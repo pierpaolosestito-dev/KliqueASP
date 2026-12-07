@@ -8,8 +8,8 @@
 
 {#if references.length > 0}
   <details class="provenance-references">
-    <summary>Riferimenti di provenienza · {references.length}</summary>
-    <ProgressiveList items={references} {resetKey} label="riferimenti di provenienza" let:item>
+    <summary>Provenance references · {references.length}</summary>
+    <ProgressiveList items={references} {resetKey} label="provenance references" let:item>
       <span>{item}</span>
     </ProgressiveList>
   </details>

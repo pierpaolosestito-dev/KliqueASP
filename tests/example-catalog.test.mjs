@@ -31,7 +31,7 @@ test("the shared catalogue lists every bundled dataset and the psychology case s
   }
   assert.match(catalog.find(({ id }) => id === "sociopatterns-invs-full").href, /start=example&example=sociopatterns-invs-full/);
   assert.match(catalog.find(({ id }) => id === "synthetic-graph").href, /start=example&example=synthetic-graph/);
-  assert.match(catalog.find(({ id }) => id === "bitcoin-otc").description, /35\.592 rating.*più attiva di 30 giorni/);
+  assert.match(catalog.find(({ id }) => id === "bitcoin-otc").description, /35,592 ratings.*most active initial 30-day window/);
   assert.equal(catalog.find(({ id }) => id === "psychology-case-study").href, "/KliqueASP/PsychologyHistoryGraph/");
 });
 
@@ -59,6 +59,6 @@ test("the landing page, toolbar, and data panel share links that open isolated t
   assert.match(sandbox, /case "bitcoin-otc":\s*await loadBitcoinOtcExample\(\)/);
   assert.match(sandbox, /fetch\(`\$\{base\}\/examples\/\$\{bitcoinOtcManifest\.bootstrapPath\}`\)/);
   assert.match(sandbox, /bitcoinOtcManifest\.shards\.length/);
-  assert.match(sandbox, /<progress[\s\S]*?Avanzamento caricamento Bitcoin OTC/);
-  assert.match(sandbox, /Riprendi/);
+  assert.match(sandbox, /<progress[\s\S]*?Bitcoin OTC loading progress/);
+  assert.match(sandbox, /Resume/);
 });

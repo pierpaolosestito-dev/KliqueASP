@@ -35,13 +35,13 @@ export function describeCliqueAnalysisMenuBlocker(options: {
   if (options.workerStatus === "error") return "";
   const blockers: string[] = [];
   if (options.workerStatus === "initializing") {
-    blockers.push("Il motore di analisi è in avvio. Attendi che sia pronto.");
+    blockers.push("The analysis engine is starting. Wait until it is ready.");
   }
   if (!options.dataAvailable) {
     const reasons = options.dataReasons.map((reason) => reason.trim()).filter(Boolean);
     blockers.push(reasons.length > 0
       ? reasons.join(" ")
-      : "Completa i dati e la mappatura prima di avviare l'analisi delle clique.");
+      : "Complete the data and the mapping before starting the clique analysis.");
   }
   return blockers.join(" ");
 }
@@ -52,7 +52,7 @@ export function describeDirectedKCoreModeBlocker(options: {
   mode: string;
 }): string {
   if (!options.directed || ["in", "out", "mutual"].includes(options.mode)) return "";
-  return "Scegli se contare i predecessori, i successori o solo i vicini reciproci.";
+  return "Choose whether to count predecessors, successors, or only mutual neighbors.";
 }
 
 /** Explains the supported integer range for a node-neighborhood focus. */
@@ -63,7 +63,7 @@ export function describeNeighborhoodRadiusBlocker(options: {
   const radius = parseNumericInput(options.radius);
   return radius !== undefined && Number.isSafeInteger(radius) && radius >= 1 && radius <= options.maximum
     ? ""
-    : `Inserisci un raggio intero da 1 a ${options.maximum}.`;
+    : `Enter an integer radius from 1 to ${options.maximum}.`;
 }
 
 /** Returns concise input guidance for the numeric controls that gate structural runs. */
@@ -73,13 +73,13 @@ export function describeStructuralParameterBlocker(options: {
 }): string {
   const value = parseNumericInput(options.parameter);
   if (options.task === "kPlex" || options.task === "maximalKPlex") {
-    return value !== undefined && Number.isInteger(value) && value >= 1 ? "" : "Inserisci un intero s pari o superiore a 1.";
+    return value !== undefined && Number.isInteger(value) && value >= 1 ? "" : "Enter an integer s of at least 1.";
   }
   if (options.task === "kCore") {
-    return value !== undefined && Number.isInteger(value) && value >= 0 ? "" : "Inserisci un intero k pari o superiore a 0.";
+    return value !== undefined && Number.isInteger(value) && value >= 0 ? "" : "Enter an integer k of at least 0.";
   }
   if (options.task === "path") {
-    return value !== undefined && Number.isInteger(value) && value >= 0 && value <= 100 ? "" : "Inserisci un limite intero da 0 a 100 archi.";
+    return value !== undefined && Number.isInteger(value) && value >= 0 && value <= 100 ? "" : "Enter an integer limit from 0 to 100 edges.";
   }
   return "";
 }
@@ -90,9 +90,9 @@ export function describeKPlexMembershipBlocker(options: {
   targetNodeId: string;
 }): string {
   if (!options.maximumAvailable) {
-    return "Calcola prima un k-plex massimo con la proiezione e i parametri correnti.";
+    return "First compute a maximum k-plex with the current projection and parameters.";
   }
-  return options.targetNodeId.trim() ? "" : "Seleziona un nodo da spiegare.";
+  return options.targetNodeId.trim() ? "" : "Select a node to explain.";
 }
 
 /** Returns field-specific guidance for an invalid community-count interval. */
@@ -103,10 +103,10 @@ export function describeCommunityCountBlocker(options: {
   const minimum = parseNumericInput(options.minimum);
   const maximum = parseNumericInput(options.maximum);
   if (minimum === undefined || maximum === undefined || !Number.isInteger(minimum) || !Number.isInteger(maximum) || minimum < 0 || maximum < 0) {
-    return "Inserisci numeri interi non negativi; 0 significa nessun limite.";
+    return "Enter non-negative integers; 0 means no limit.";
   }
   if (minimum > 0 && maximum > 0 && minimum > maximum) {
-    return "Il numero minimo non può superare il massimo. Imposta a 0 il limite che vuoi lasciare libero.";
+    return "The minimum cannot exceed the maximum. Set to 0 the limit you want to leave unbounded.";
   }
   return "";
 }
@@ -124,13 +124,13 @@ export function describeStructuralEndpointBlocker(options: {
 
   const startNodeId = options.startNodeId.trim();
   const goalNodeId = options.goalNodeId.trim();
-  if (!startNodeId && !goalNodeId) return "Seleziona un nodo iniziale e un nodo finale.";
-  if (!startNodeId) return "Seleziona un nodo iniziale.";
-  if (!goalNodeId) return "Seleziona un nodo finale.";
+  if (!startNodeId && !goalNodeId) return "Select a start node and an end node.";
+  if (!startNodeId) return "Select a start node.";
+  if (!goalNodeId) return "Select an end node.";
 
   const requiresDistinctTerminals = options.task !== "path";
   return requiresDistinctTerminals && startNodeId === goalNodeId
-    ? "Scegli due nodi terminali distinti."
+    ? "Choose two distinct terminal nodes."
     : "";
 }
 
@@ -141,11 +141,11 @@ export function describeTypedPathStepAdditionBlocker(options: {
   maximumSteps?: number;
 }): string {
   if (options.availableTypeCount <= 0) {
-    return "Non ci sono tipi d'arco disponibili. Mappa il tipo di relazione in Dati e configurazione.";
+    return "No edge types are available. Map the relation type in Data and configuration.";
   }
   const maximumSteps = options.maximumSteps ?? 100;
   return options.stepCount >= maximumSteps
-    ? `Hai raggiunto il limite di ${maximumSteps} passi per un cammino tipizzato.`
+    ? `You have reached the limit of ${maximumSteps} steps for a typed path.`
     : "";
 }
 
@@ -160,12 +160,12 @@ export function describeCommunityPairActionBlocker(options: {
   const rightNodeId = options.rightNodeId.trim();
   if (!options.analysisAvailable) {
     return options.action === "membership"
-      ? "Ricalcola la modularità sulla proiezione corrente per abilitare la verifica."
-      : "Ricalcola la modularità sulla proiezione corrente per valutare le modifiche.";
+      ? "Recompute modularity on the current projection to enable the check."
+      : "Recompute modularity on the current projection to evaluate the changes.";
   }
-  if (!leftNodeId) return "Seleziona il primo nodo della coppia.";
-  if (!rightNodeId) return "Seleziona il secondo nodo della coppia.";
-  if (leftNodeId === rightNodeId) return "Scegli due nodi distinti per la coppia.";
+  if (!leftNodeId) return "Select the first node of the pair.";
+  if (!rightNodeId) return "Select the second node of the pair.";
+  if (leftNodeId === rightNodeId) return "Choose two distinct nodes for the pair.";
   return "";
 }
 
@@ -188,8 +188,8 @@ export function describeMissingRepairAttributeMappings(options: {
   edgeAttributes: readonly string[];
 }): string[] {
   return [
-    ...options.nodeAttributes.map((attribute) => `Mappa l'attributo del nodo "${attribute}" usato dalle riparazioni.`),
-    ...options.edgeAttributes.map((attribute) => `Mappa l'attributo dell'arco "${attribute}" usato dalle riparazioni.`)
+    ...options.nodeAttributes.map((attribute) => `Map the node attribute "${attribute}" used by the repairs.`),
+    ...options.edgeAttributes.map((attribute) => `Map the edge attribute "${attribute}" used by the repairs.`)
   ];
 }
 
@@ -201,10 +201,10 @@ export function describeTypedPathCounterfactualBlocker(options: {
   edgeTypeSequence: readonly string[];
 }): string {
   if (!options.enabled || options.requirementReasons.length > 0) return "";
-  if (!options.startNodeId || !options.goalNodeId) return "Seleziona il nodo iniziale e quello finale nel pannello sopra.";
-  if (options.startNodeId === options.goalNodeId) return "Scegli due nodi terminali distinti per il cammino.";
-  if (options.edgeTypeSequence.length === 0) return "Aggiungi almeno un passo e scegli il tipo di relazione da cercare.";
-  if (options.edgeTypeSequence.some((type) => !type.trim())) return "Scegli un tipo di relazione per ogni passo della sequenza.";
+  if (!options.startNodeId || !options.goalNodeId) return "Select the start node and the end node in the panel above.";
+  if (options.startNodeId === options.goalNodeId) return "Choose two distinct terminal nodes for the path.";
+  if (options.edgeTypeSequence.length === 0) return "Add at least one step and choose the relation type to search for.";
+  if (options.edgeTypeSequence.some((type) => !type.trim())) return "Choose a relation type for each step of the sequence.";
   return "";
 }
 
@@ -219,18 +219,18 @@ export function describeStructuralCounterfactualBlocker(options: {
 }): string {
   if (options.invalidTarget) {
     const bounds = options.maximumTarget === undefined
-      ? `almeno ${options.minimumTarget}`
-      : `da ${options.minimumTarget} a ${options.maximumTarget}`;
-    return `Inserisci una soglia intera ${bounds}.`;
+      ? `of at least ${options.minimumTarget}`
+      : `from ${options.minimumTarget} to ${options.maximumTarget}`;
+    return `Enter an integer threshold ${bounds}.`;
   }
   if (options.cohortNodeCount === 0) {
-    return "Il gruppo candidato non contiene nodi. Scegli un gruppo più ampio o modifica la proiezione.";
+    return "The candidate group contains no nodes. Choose a larger group or change the projection.";
   }
   if (options.targetNodeSelection && options.targetNodeCount === 0) {
-    return "Nessun nodo obiettivo è disponibile nel gruppo corrente. Cambia gruppo o proiezione.";
+    return "No target node is available in the current group. Change the group or the projection.";
   }
   if (options.targetNodeSelection && !options.targetNodeSelected) {
-    return "Seleziona un nodo obiettivo disponibile nel dominio corrente.";
+    return "Select a target node available in the current domain.";
   }
   return "";
 }

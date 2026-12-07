@@ -74,12 +74,12 @@ test("separator ASP witnesses preserve removed node, edge identity and reachable
     showAnnotations: true,
     showLegend: true,
     resultLabel: nodeOverlay.resultLabel,
-    completionLabel: "Cardinalità minima provata"
+    completionLabel: "Minimum cardinality proven"
   });
   assert.deepEqual(nodeScene.nodes.map((node) => node.id), ["a"]);
-  assert.equal(nodeScene.nodes[0].annotation, "Nodo rimosso · separatore");
-  assert.match(nodeSvg, /Separatore di nodi/);
-  assert.match(nodeSvg, /Nodo rimosso · separatore/);
+  assert.equal(nodeScene.nodes[0].annotation, "Removed node · separator");
+  assert.match(nodeSvg, /Node separator/);
+  assert.match(nodeSvg, /Removed node · separator/);
   assert.doesNotMatch(nodeSvg, /Estraneo/);
 
   const edgeFacts = buildMinimumEdgeSeparatorFacts(graph.links, asp.indexByNodeId);
@@ -107,15 +107,15 @@ test("separator ASP witnesses preserve removed node, edge identity and reachable
     showAnnotations: true,
     showLegend: true,
     resultLabel: edgeOverlay.resultLabel,
-    completionLabel: "Cardinalità minima provata"
+    completionLabel: "Minimum cardinality proven"
   });
   assert.deepEqual(edgeScene.links.map((link) => link.id), ["e-at"]);
   assert.equal(getStructuralEdgeIdentity(graph.links.find((link) => link.sourceId === "e-at")), edgeWitness.removedIds[0]);
   assert.deepEqual(edgeScene.nodes.map((node) => node.id), ["a", "t"]);
-  assert.equal(edgeScene.links[0].annotation?.label, "Arco rimosso · taglio");
+  assert.equal(edgeScene.links[0].annotation?.label, "Removed edge · cut");
   assert.equal(edgeScene.links[0].annotation?.dashPattern, "dotted");
-  assert.match(edgeSvg, /Taglio di archi/);
-  assert.match(edgeSvg, /Arco rimosso · taglio · Record rimosso per separare i terminali · collaborazione · e-at/);
+  assert.match(edgeSvg, /Edge cut/);
+  assert.match(edgeSvg, /Removed edge · cut · Record removed to separate the terminals · collaborazione · e-at/);
   assert.doesNotMatch(edgeSvg, /Estraneo/);
 
   const sideOverlay = buildSeparatorGraph2DOverlay({ kind: "reachable-side", ids: edgeWitness.reachableNodeIds });
@@ -129,16 +129,16 @@ test("separator ASP witnesses preserve removed node, edge identity and reachable
     showAnnotations: true,
     showLegend: true,
     resultLabel: sideOverlay.resultLabel,
-    completionLabel: "Lato sorgente dopo il taglio minimo"
+    completionLabel: "Source side after the minimum cut"
   });
   assert.deepEqual(sideScene.nodes.map((node) => node.id), ["a", "s", "u"]);
   assert.equal(sideScene.links.length, 3);
   assert.ok(sideScene.links.every((link) => link.contextOnly && !link.selected),
     "gli archi indotti sul lato raggiungibile sono contesto, non evidenza del witness");
-  assert.match(sideSvg, /Lato sorgente raggiungibile dopo la rimozione/);
-  assert.match(sideSvg, /non fanno parte dell&apos;evidenza restituita dall&apos;analisi/);
-  assert.match(sideSvg, /Contesto osservato/);
-  assert.match(sideSvg, /Lato raggiungibile dal terminale iniziale/);
+  assert.match(sideSvg, /Source side reachable after removal/);
+  assert.match(sideSvg, /not part of the evidence returned by the analysis/);
+  assert.match(sideSvg, /Observed context/);
+  assert.match(sideSvg, /Side reachable from the initial terminal/);
   assert.doesNotMatch(sideSvg, /Destinazione/);
 
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
@@ -203,9 +203,9 @@ test("i separatori pesati mantengono il costo minimo nella preview SVG del witne
     graphDirection: graph.direction,
     highlightedNodeIds: nodeWitness.removedIds,
     nodeAnnotations: nodeOverlay.nodeAnnotations
-  }), { showAnnotations: true, resultLabel: nodeOverlay.resultLabel, completionLabel: "Ottimo di costo provato" });
-  assert.match(nodeSvg, /Separatore di nodi.*costo minimo 2/);
-  assert.match(nodeSvg, /Ottimo di costo provato/);
+  }), { showAnnotations: true, resultLabel: nodeOverlay.resultLabel, completionLabel: "Cost optimum proven" });
+  assert.match(nodeSvg, /Node separator.*minimum cost 2/);
+  assert.match(nodeSvg, /Cost optimum proven/);
 
   const edgeGraph = normalizeGraphData({
     nodes: [{ id: "s" }, { id: "a" }, { id: "b" }, { id: "x" }, { id: "t" }],
@@ -245,7 +245,7 @@ test("i separatori pesati mantengono il costo minimo nella preview SVG del witne
     graphDirection: graph.direction,
     highlightedEdgeIds: edgeWitness.removedIds,
     edgeAnnotations: edgeOverlay.edgeAnnotations
-  }), { showAnnotations: true, resultLabel: edgeOverlay.resultLabel, completionLabel: "Ottimo di costo provato" });
-  assert.match(edgeSvg, /Taglio di archi.*costo minimo 2/);
-  assert.doesNotMatch(edgeSvg, /Taglio minimo di archi Â· 1 arco rimosso/);
+  }), { showAnnotations: true, resultLabel: edgeOverlay.resultLabel, completionLabel: "Cost optimum proven" });
+  assert.match(edgeSvg, /Edge cut.*minimum cost 2/);
+  assert.doesNotMatch(edgeSvg, /Minimum edge cut · 1 edge removed/);
 });

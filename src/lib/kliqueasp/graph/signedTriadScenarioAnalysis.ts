@@ -78,14 +78,14 @@ function compareText(left: string, right: string): number {
 
 function requireText(value: unknown, path: string): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new TypeError(`${path} deve essere una stringa non vuota`);
+    throw new TypeError(`${path} must be a non-empty string`);
   }
   return value.trim();
 }
 
 function requireCount(value: unknown, path: string): number {
   if (!Number.isSafeInteger(value) || (value as number) < 0) {
-    throw new RangeError(`${path} deve essere un intero non negativo`);
+    throw new RangeError(`${path} must be a non-negative integer`);
   }
   return value as number;
 }
@@ -104,38 +104,38 @@ function validatePolarityValues(
   input: readonly (string | number | boolean)[],
   path: string
 ): string[] {
-  if (input.length === 0) throw new RangeError(`${path} deve contenere almeno un valore`);
+  if (input.length === 0) throw new RangeError(`${path} must contain at least one value`);
   if (input.some((value) => !isPolarityScalar(value))) {
-    throw new TypeError(`${path} deve contenere stringhe non vuote, numeri finiti o booleani`);
+    throw new TypeError(`${path} must contain non-empty strings, finite numbers, or booleans`);
   }
   const signatures = input.map(polarityValueSignature);
   if (new Set(signatures).size !== signatures.length) {
-    throw new TypeError(`${path} non deve contenere valori duplicati`);
+    throw new TypeError(`${path} must not contain duplicate values`);
   }
   return signatures;
 }
 
 function canonicalEdgeTypes(input: readonly string[]): string[] {
   if (!Array.isArray(input) || input.some((value) => typeof value !== "string" || value.trim() === "")) {
-    throw new TypeError("edgeTypes deve contenere solo stringhe non vuote");
+    throw new TypeError("edgeTypes must contain only non-empty strings");
   }
   const values = input.map((value) => value.trim());
-  if (new Set(values).size !== values.length) throw new TypeError("edgeTypes non deve contenere duplicati");
+  if (new Set(values).size !== values.length) throw new TypeError("edgeTypes must not contain duplicates");
   return values.sort(compareText);
 }
 
 function canonicalNodeIds(input: unknown, path: string): [string, string, string] {
   if (!Array.isArray(input) || input.length !== 3) {
-    throw new TypeError(`${path} deve contenere esattamente tre ID sorgente`);
+    throw new TypeError(`${path} must contain exactly three source IDs`);
   }
   const ids = input.map((value, index) => requireText(value, `${path}[${index}]`));
-  if (new Set(ids).size !== 3) throw new TypeError(`${path} deve contenere tre ID distinti`);
+  if (new Set(ids).size !== 3) throw new TypeError(`${path} must contain three distinct IDs`);
   return ids.sort(compareText) as [string, string, string];
 }
 
 function validateTriadWitness(triad: SignedTriadResult, nodeIds: readonly string[], path: string): void {
   if (!Array.isArray(triad.dyads) || triad.dyads.length !== 3) {
-    throw new TypeError(`${path}.dyads deve contenere i tre testimoni di dyade`);
+    throw new TypeError(`${path}.dyads must contain the three dyad witnesses`);
   }
   const nodeSet = new Set(nodeIds);
   const seenPairs = new Set<string>();
@@ -145,29 +145,29 @@ function validateTriadWitness(triad: SignedTriadResult, nodeIds: readonly string
     const sourceNodeId = requireText(dyad?.sourceNodeId, `${path}.dyads[${index}].sourceNodeId`);
     const targetNodeId = requireText(dyad?.targetNodeId, `${path}.dyads[${index}].targetNodeId`);
     if (sourceNodeId === targetNodeId || !nodeSet.has(sourceNodeId) || !nodeSet.has(targetNodeId)) {
-      throw new TypeError(`${path}.dyads[${index}] non collega due nodi distinti della triade`);
+      throw new TypeError(`${path}.dyads[${index}]does not connect two distinct nodes of the triad`);
     }
     const pairKey = JSON.stringify([sourceNodeId, targetNodeId].sort(compareText));
-    if (seenPairs.has(pairKey)) throw new TypeError(`${path}.dyads contiene una coppia duplicata`);
+    if (seenPairs.has(pairKey)) throw new TypeError(`${path}.dyads contains a duplicate pair`);
     seenPairs.add(pairKey);
     if (dyad.polarity !== "positive" && dyad.polarity !== "negative") {
-      throw new TypeError(`${path}.dyads[${index}].polarity non è valida`);
+      throw new TypeError(`${path}.dyads[${index}].polarity is not valid`);
     }
     if (dyad.polarity === "negative") negativeDyadCount += 1;
     if (!Array.isArray(dyad.edgeRecords) || dyad.edgeRecords.length === 0) {
-      throw new TypeError(`${path}.dyads[${index}].edgeRecords deve contenere gli ID sorgente`);
+      throw new TypeError(`${path}.dyads[${index}].edgeRecords must contain the source IDs`);
     }
     for (const [recordIndex, record] of dyad.edgeRecords.entries()) {
       const edgeId = requireText(record?.id, `${path}.dyads[${index}].edgeRecords[${recordIndex}].id`);
-      if (seenEdgeIds.has(edgeId)) throw new TypeError(`${path} riusa l'ID sorgente '${edgeId}' in più dyadi`);
+      if (seenEdgeIds.has(edgeId)) throw new TypeError(`${path} reuses the source ID '${edgeId}' in more than one dyad`);
       seenEdgeIds.add(edgeId);
       if (typeof record.generated !== "boolean") {
-        throw new TypeError(`${path}.dyads[${index}].edgeRecords[${recordIndex}].generated deve essere booleano`);
+        throw new TypeError(`${path}.dyads[${index}].edgeRecords[${recordIndex}].generated must be a boolean`);
       }
     }
   }
   if (seenPairs.size !== 3 || negativeDyadCount !== triad.negativeDyadCount) {
-    throw new TypeError(`${path} non contiene i tre legami e la parità di segni dichiarati`);
+    throw new TypeError(`${path} does not contain the three ties and the declared sign parity`);
   }
 }
 
@@ -180,7 +180,7 @@ function canonicalViewFilters(value: SignedTriadScenarioQueryScope["viewFilters"
       !["excludeIsolated", "excludeWithoutIncoming", "excludeWithoutOutgoing"].includes(key) ||
       typeof entry !== "boolean"
     )) {
-    throw new TypeError("viewFilters deve contenere liste di tipi e gruppi");
+    throw new TypeError("viewFilters must contain lists of types and groups");
   }
   return {
     types: [...new Set(value.types)].sort(compareText),
@@ -215,26 +215,26 @@ export function summarizeSignedTriadScenarios(
   queryScopeInput: SignedTriadScenarioQueryScope
 ): SignedTriadScenarioComparison {
   if (!Array.isArray(scenarioInputs) || scenarioInputs.length === 0) {
-    throw new RangeError("Serve almeno uno scenario completo per confrontare le triadi firmate");
+    throw new RangeError("At least one complete scenario is required to compare signed triads");
   }
   if (!queryScopeInput || typeof queryScopeInput !== "object" || Array.isArray(queryScopeInput)) {
-    throw new TypeError("Il confronto deve conservare la configurazione di polarità e il contesto della query");
+    throw new TypeError("The comparison must preserve the polarity configuration and the query context");
   }
   const attribute = requireText(queryScopeInput.attribute, "queryScope.attribute");
   if (!Array.isArray(queryScopeInput.positiveValues) || !Array.isArray(queryScopeInput.negativeValues)) {
-    throw new TypeError("positiveValues e negativeValues devono essere liste");
+    throw new TypeError("positiveValues and negativeValues must be lists");
   }
   const positiveSignatures = validatePolarityValues(queryScopeInput.positiveValues, "positiveValues");
   const negativeSignatures = validatePolarityValues(queryScopeInput.negativeValues, "negativeValues");
   if (negativeSignatures.some((signature) => positiveSignatures.includes(signature))) {
-    throw new TypeError("positiveValues e negativeValues devono essere disgiunti");
+    throw new TypeError("positiveValues and negativeValues must be disjoint");
   }
   if (typeof queryScopeInput.selectedGroup !== "string" || typeof queryScopeInput.timelineWindow !== "string") {
-    throw new TypeError("selectedGroup e timelineWindow devono essere stringhe");
+    throw new TypeError("selectedGroup and timelineWindow must be strings");
   }
   const threshold = queryScopeInput.minimumEdgeConfidence;
   if (threshold !== null && (!Number.isFinite(threshold) || threshold < 0)) {
-    throw new RangeError("minimumEdgeConfidence deve essere null o un numero finito non negativo");
+    throw new RangeError("minimumEdgeConfidence must be null or a finite non-negative number");
   }
   const queryScope: SignedTriadScenarioQueryScope = {
     attribute,
@@ -261,29 +261,29 @@ export function summarizeSignedTriadScenarios(
   for (const [scenarioIndex, scenario] of scenarioInputs.entries()) {
     const scenarioId = requireText(scenario?.scenarioId, `scenarios[${scenarioIndex}].scenarioId`);
     const scenarioLabel = requireText(scenario?.scenarioLabel, `scenarios[${scenarioIndex}].scenarioLabel`);
-    if (scenarioIds.has(scenarioId)) throw new TypeError(`ID scenario duplicato: ${scenarioId}`);
+    if (scenarioIds.has(scenarioId)) throw new TypeError(`Duplicate scenario ID: ${scenarioId}`);
     scenarioIds.add(scenarioId);
     const nodesCount = requireCount(scenario.nodesCount, `scenarios[${scenarioIndex}].nodesCount`);
     const linksCount = requireCount(scenario.linksCount, `scenarios[${scenarioIndex}].linksCount`);
     if (!Number.isFinite(scenario.timeMs) || scenario.timeMs < 0) {
-      throw new RangeError(`scenarios[${scenarioIndex}].timeMs deve essere finito e non negativo`);
+      throw new RangeError(`scenarios[${scenarioIndex}].timeMs must be finite and non-negative`);
     }
     if (scenario.enumerationComplete !== true) {
-      throw new Error(`Lo scenario '${scenarioId}' non ha un'enumerazione completa; il confronto è stato rifiutato`);
+      throw new Error(`Scenario '${scenarioId}' does not have a complete enumeration; the comparison was rejected`);
     }
-    if (!Array.isArray(scenario.triads)) throw new TypeError(`scenarios[${scenarioIndex}].triads deve essere una lista`);
+    if (!Array.isArray(scenario.triads)) throw new TypeError(`scenarios[${scenarioIndex}].triads must be a list`);
     const seenTriples = new Set<string>();
     let balancedTriads = 0;
     let unbalancedTriads = 0;
     for (const [triadIndex, triad] of scenario.triads.entries()) {
       const ids = canonicalNodeIds(triad?.nodeIds, `scenarios[${scenarioIndex}].triads[${triadIndex}].nodeIds`);
       const key = JSON.stringify(ids);
-      if (seenTriples.has(key)) throw new TypeError(`Triade duplicata nello scenario '${scenarioId}': ${key}`);
+      if (seenTriples.has(key)) throw new TypeError(`Duplicate triad in scenario '${scenarioId}': ${key}`);
       seenTriples.add(key);
-      if (typeof triad.balanced !== "boolean") throw new TypeError(`Classificazione non valida per ${key}`);
+      if (typeof triad.balanced !== "boolean") throw new TypeError(`Invalid classification for ${key}`);
       if (!Number.isInteger(triad.negativeDyadCount) || triad.negativeDyadCount < 0 || triad.negativeDyadCount > 3 ||
         triad.balanced !== (triad.negativeDyadCount % 2 === 0)) {
-        throw new TypeError(`La parità delle dyadi negative non coincide con la classificazione per ${key}`);
+        throw new TypeError(`The parity of the negative dyads does not match the classification for ${key}`);
       }
       validateTriadWitness(triad, ids, `scenarios[${scenarioIndex}].triads[${triadIndex}]`);
       const evidence: SignedTriadResult = { ...triad, nodeIds: ids };

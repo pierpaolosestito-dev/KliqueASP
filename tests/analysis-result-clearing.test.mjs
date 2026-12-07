@@ -19,12 +19,12 @@ const clearFromToolbar = sourceBetween(
   "\n  function getEdgeConfidenceRange() {"
 );
 
-test("the Vista menu exposes a separate action for clearing analysis results", () => {
+test("the View menu exposes a separate action for clearing analysis results", () => {
   assert.match(graphApp, /\$:\s*analysisResultsAvailable\s*=\s*Boolean\(\s*analysisStateHasResult\(lastCapturedAnalysisSession\?\.state\s*\?\?\s*\{\}\)\s*\|\|/);
   assert.doesNotMatch(graphApp, /\$:\s*analysisResultsAvailable\s*=\s*Boolean\(\s*lastAnalysisPanel\s*\|\|/);
-  assert.match(graphApp, /\{#if analysisResultsAvailable\}[\s\S]*?Cancella risultati correnti[\s\S]*?\{\/if\}/);
+  assert.match(graphApp, /\{#if analysisResultsAvailable\}[\s\S]*?Clear current results[\s\S]*?\{\/if\}/);
   assert.match(graphApp, /disabled=\{solverRunning\}[\s\S]*?on:click=\{clearAnalysisResultsFromToolbar\}/);
-  assert.ok(/Cancella i risultati correnti e mantiene rete, filtri, vista e cronologia/.test(graphApp), "tooltip should describe what clearing preserves");
+  assert.ok(/Clear the current results and keep the network, filters, view and history./.test(graphApp), "tooltip should describe what clearing preserves");
 });
 
 test("clearing results reuses the projection cleanup and returns focus to a visible toolbar control", () => {
@@ -34,7 +34,7 @@ test("clearing results reuses the projection cleanup and returns focus to a visi
   assert.match(clearFromToolbar, /closeToolbarMenus\(\);/);
   assert.match(clearFromToolbar, /refreshLinkVisuals\(\);[\s\S]*refreshNodeVisuals\(\);/);
   assert.match(clearFromToolbar, /window\.matchMedia\("\(max-width: 900px\)"\)\.matches/);
-  assert.match(clearFromToolbar, /document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Cerca un nodo per nome o ID"\]'\)/);
+  assert.match(clearFromToolbar, /document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Search for a node by name or ID"\]'\)/);
   assert.match(clearFromToolbar, /viewMenuElement\?\.querySelector\("summary"\)/);
 });
 

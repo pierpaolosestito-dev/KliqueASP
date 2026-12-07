@@ -76,24 +76,24 @@ test("analysis menu controls include accessible naming markup for their visible 
   for (const control of controls) {
     assert.match(control, /aria-(?:label|labelledby)=/, `nome accessibile mancante: ${control}`);
   }
-  assert.match(menu, /aria-labelledby="analysis-menu-label"[\s\S]*?<span id="analysis-menu-label">Analisi<\/span>/);
+  assert.match(menu, /aria-labelledby="analysis-menu-label"[\s\S]*?<span id="analysis-menu-label">Analysis<\/span>/);
   assert.match(menu, /aria-labelledby="analysis-clique-label"[\s\S]*?<span id="analysis-clique-label">\{solverRunning \?/);
-  for (const label of ["Analisi", "Calcolo in corso…", "Riavvia analisi", "k-plex, k-core e struttura…", "Motivi, triadi e gruppi contestuali…", "Verifica e riparazione…", "Requisiti mancanti", "Requisiti per la riparazione", "Confronta clique massime", "Confronto in corso…", "Apri Dati e mappatura", "Apri Dati e configurazione scenari", "Configura scenari"]) {
+  for (const label of ["Analysis", "Computing…", "Restart analysis", "k-plex, k-core and structure…", "Motifs, triads and contextual groups…", "Check and repair…", "Missing requirements", "Repair requirements", "Compare maximum cliques", "Comparing…", "Open Data and mapping", "Open Data and scenario configuration", "Configure scenarios"]) {
     assert.ok(menu.includes(label), `etichetta visibile mancante: ${label}`);
   }
   assert.deepEqual(["maximal", "all", "maximum"].map(getCliqueTaskLabel), [
-    "Clique massimali",
-    "Tutte le clique",
-    "Clique di taglia massima"
+    "Maximal cliques",
+    "All cliques",
+    "Maximum-size clique"
   ]);
 });
 
 test("scenario menu starts the clique comparison and explains blocking requirements", () => {
   assert.match(graphApp, /provenanceCliqueComparisonBlocker = provenanceScenarios\.length < 2/);
   assert.match(graphApp, /disabled=\{solverRunning \|\| provenanceCliqueComparisonBlocker !== ""\}\s*class:running=\{solverRunning && lastGraph2DAnalysisKind === "provenanceClique"\}\s*on:click=\{runProvenanceScenarioCliqueComparison\}/);
-  assert.match(graphApp, /Dichiara almeno due scenari per confrontare le clique massime/);
-  assert.match(graphApp, /Il confronto delle clique richiede un grafo non orientato/);
-  assert.match(graphApp, /Confronto in corso…\" : \"Confronta clique massime/);
+  assert.match(graphApp, /Declare at least two scenarios to compare the maximum cliques/);
+  assert.match(graphApp, /The clique comparison requires an undirected graph/);
+  assert.match(graphApp, /Comparing…\" : \"Compare maximum cliques/);
 });
 
 test("closed toolbar menus are removed from keyboard access and open menus stay above the graph", () => {
@@ -108,10 +108,10 @@ test("view menu actions use visible labels and name the icon-only zoom buttons",
   const menu = graphApp.slice(start, end);
   const controls = [...menu.matchAll(/<(?:button|summary)\b[^>]*>/g)].map(([tag]) => tag);
   assert.ok(controls.length > 0, "il menu Vista non contiene controlli");
-  assert.doesNotMatch(menu, /aria-label="(?:Vista|Nascondi etichette|Mostra etichette|Adatta alla rete|Rimuovi evidenziazione|Reimposta filtri e vista)"/);
-  assert.match(menu, /aria-label="Riduci zoom"/);
-  assert.match(menu, /aria-label="Aumenta zoom"/);
-  for (const label of ["Vista", "Nascondi etichette", "Mostra etichette", "Adatta alla rete", "Rimuovi evidenziazione", "Reimposta filtri e vista"]) {
+  assert.doesNotMatch(menu, /aria-label="(?:View|Hide labels|Show labels|Fit to network|Remove highlighting|Reset filters and view)"/);
+  assert.match(menu, /aria-label="Zoom out"/);
+  assert.match(menu, /aria-label="Zoom in"/);
+  for (const label of ["View", "Hide labels", "Show labels", "Fit to network", "Remove highlighting", "Reset filters and view"]) {
     assert.ok(menu.includes(label), `etichetta visibile mancante: ${label}`);
   }
   assert.ok(controls.length >= 7, "mancano controlli del menu Vista");
@@ -140,7 +140,7 @@ test("graph navigation hints and status text meet AA contrast on their surfaces"
   assert.ok(navigationBackground, "le istruzioni 3D devono avere uno sfondo indipendente dal grafo");
   assert.match(navigationRule[1], /width:\s*fit-content/);
   assert.match(navigationRule[1], /max-width:\s*calc\(100vw\s*-\s*24px\)/);
-  assert.match(graphApp, /graphNavigationInfo\.textContent\s*=\s*"Trascina per ruotare · Usa Vista per lo zoom"/);
+  assert.match(graphApp, /graphNavigationInfo\.textContent\s*=\s*"Drag to rotate · Use View to zoom"/);
   assert.match(graphApp, /:global\(\.app-root \.scene-container \.scene-nav-info\)\s*\{[^}]*left:\s*0;[^}]*right:\s*0;[^}]*margin:\s*0 auto;/s);
   const mobileNavigationRule = graphApp.match(/@media \(max-width:\s*600px\)\s*\{\s*:global\(\.app-root \.scene-container \.scene-nav-info\)\s*\{([^}]+)\}/);
   assert.ok(mobileNavigationRule, "le istruzioni devono restare nella zona libera della toolbar mobile");
@@ -173,8 +173,8 @@ test("worker memory notes retain AA contrast when shown in analysis details", ()
 });
 
 test("clique filters and actions use the shared panel control styling", () => {
-  assert.match(solverPanel, /<label class="solver-filter-field">\s*Gruppo/);
-  assert.match(solverPanel, /<label class="solver-filter-field">\s*Taglia minima/);
+  assert.match(solverPanel, /<label class="solver-filter-field">\s*Group to analyze/);
+  assert.match(solverPanel, /<label class="solver-filter-field">\s*Minimum size/);
   assert.match(solverPanel, /<label class="solver-toggle">\s*<input type="checkbox"/);
   assert.match(solverPanel, /class="solver-export-action"/);
   assert.match(solverPanel, /<SearchableNodeSelect[\s\S]*?id="clique-analysis-group"/);
@@ -187,7 +187,7 @@ test("clique filters and actions use the shared panel control styling", () => {
 
 test("expanded calculation details explain when a reopened result has no diagnostics", () => {
   assert.match(solverDiagnostics, /workerWasmMemoryStats \|\| \(showClingoTiming && clingoTiming\) \|\| \(showClingoStats && clingoStats\)/);
-  assert.match(solverDiagnostics, /Dettagli tecnici non disponibili per questo risultato\./);
+  assert.match(solverDiagnostics, /Technical details are not available for this result\./);
   assert.match(solverDiagnostics, /\.diagnostics-unavailable\s*\{[^}]*color:\s*#475569;[^}]*line-height:\s*1\.4;/);
   assert.ok(contrastRatio(hexRgb("#475569"), hexRgb("#f8fafc")) >= 4.5);
 });
@@ -203,8 +203,8 @@ test("structural filters use readable fields and distinguish the primary run act
 });
 
 test("community count labels keep a readable width beside their inputs", () => {
-  assert.match(structuralPanel, /<label class="community-count-field">\s*Numero minimo di comunità/);
-  assert.match(structuralPanel, /<label class="community-count-field">\s*Numero massimo di comunità/);
+  assert.match(structuralPanel, /<label class="community-count-field">\s*Minimum number of communities/);
+  assert.match(structuralPanel, /<label class="community-count-field">\s*Maximum number of communities/);
   assert.match(structuralPanel, /\.community-count-field\s*\{\s*grid-template-columns:\s*minmax\(120px,\s*132px\)\s+1fr;/);
 });
 
@@ -231,7 +231,7 @@ test("scenario comparison has a clear primary action and visible running state",
   assert.match(rule, /background:\s*#1e645d/);
   assert.match(rule, /color:\s*#fff/);
   assert.match(graphApp, /\.provenance-analysis-run:hover:not\(:disabled\)/);
-  assert.match(graphApp, /solverRunning && lastGraph2DAnalysisKind === "provenanceClique" \? "Confronto in corso…" : "Confronta clique massime"/);
+  assert.match(graphApp, /solverRunning && lastGraph2DAnalysisKind === "provenanceClique" \? "Comparing…" : "Compare maximum cliques"/);
   assert.match(graphApp, /class:running=\{solverRunning && lastGraph2DAnalysisKind === "provenanceClique"\}/);
   assert.ok(contrastRatio(hexRgb("#ffffff"), hexRgb("#1e645d")) >= 4.5);
 });
@@ -242,25 +242,25 @@ test("scenario comparisons stay secondary and name the active comparison", () =>
   for (const source of [structuralPanel, motifPanel]) {
     assert.match(source, /pendingScenarioComparison:.*\| null/);
     assert.match(source, /!running && pendingScenarioComparison !== null/);
-    assert.match(source, /"Confronto in corso…"/);
+    assert.match(source, /"Comparison in progress…"/);
     assert.match(source, /\.scenario-run\s*\{[^}]*background:\s*#fff;[^}]*color:\s*#174d47;/);
     assert.match(source, /\.scenario-run:hover:not\(:disabled\)/);
   }
 });
 
 test("counterfactual search actions announce their running state", () => {
-  assert.match(structuralCompletionPanel, /running && searchPending \? "Ricerca in corso…" : "Calcola completamento minimo"/);
-  assert.match(typedPathCounterfactualPanel, /running && searchPending \? "Ricerca in corso…" : "Calcola le aggiunte minime"/);
+  assert.match(structuralCompletionPanel, /running && searchPending \? "Search in progress…" : "Compute minimum completion"/);
+  assert.match(typedPathCounterfactualPanel, /running && searchPending \? "Search in progress…" : "Compute minimum additions"/);
   for (const source of [structuralCompletionPanel, typedPathCounterfactualPanel]) {
     assert.match(source, /disabled=\{running \|\|/);
     assert.match(source, /searchPending = true/);
     assert.match(source, /!running && searchPending/);
   }
-  assert.match(motifPanel, /running && activeAnalysisKind === "motifCount" \? "Conteggio in corso…"/);
-  assert.match(motifPanel, /running && activeAnalysisKind === "typedMotif" \? "Ricerca in corso…"/);
-  assert.match(motifPanel, /running && activeAnalysisKind === "motifNearMatch" \? "Ricerca in corso…"/);
-  assert.match(motifPanel, /running && activeAnalysisKind === "motifCounterfactual" \? "Ricerca in corso…"/);
-  assert.match(motifPanel, /running && activeAnalysisKind === "signedTriads" \? "Classificazione in corso…"/);
+  assert.match(motifPanel, /running && activeAnalysisKind === "motifCount" \? "Counting in progress…"/);
+  assert.match(motifPanel, /running && activeAnalysisKind === "typedMotif" \? "Search in progress…"/);
+  assert.match(motifPanel, /running && activeAnalysisKind === "motifNearMatch" \? "Search in progress…"/);
+  assert.match(motifPanel, /running && activeAnalysisKind === "motifCounterfactual" \? "Search in progress…"/);
+  assert.match(motifPanel, /running && activeAnalysisKind === "signedTriads" \? "Classification in progress…"/);
 });
 
 test("counterfactual criteria stay fixed while their solver query is running", () => {

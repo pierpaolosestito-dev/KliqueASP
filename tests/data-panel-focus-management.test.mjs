@@ -32,7 +32,7 @@ test("the compact data panel has dialog semantics and a programmatically focusab
   assert.match(jsonEditor, /role=\{compactViewport \? "dialog" : "complementary"\}/);
   assert.match(jsonEditor, /aria-modal=\{compactViewport \? "true" : undefined\}/);
   assert.match(jsonEditor, /aria-labelledby="json-editor-heading"/);
-  assert.match(jsonEditor, /<h1 id="json-editor-heading" tabindex="-1" bind:this=\{panelHeading\}>Dati e configurazione<\/h1>/);
+  assert.match(jsonEditor, /<h1 id="json-editor-heading" tabindex="-1" bind:this=\{panelHeading\}>Data and configuration<\/h1>/);
   assert.match(jsonEditor, /if \(open && !wasOpen\)[\s\S]*?panelHeading\?\.focus\(\{ preventScroll: true \}\)/);
 });
 

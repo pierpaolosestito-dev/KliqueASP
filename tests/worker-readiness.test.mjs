@@ -9,7 +9,7 @@ import { WorkerReadinessGate } from "../src/lib/kliqueasp/workerReadiness.ts";
 
 test("the clingo worker size guard counts UTF-8 bytes and accepts the tested limit", () => {
   assert.equal(getClingoWasmProgramSizeError("x".repeat(MAX_CLINGO_WASM_PROGRAM_BYTES)), null);
-  assert.match(getClingoWasmProgramSizeError("x".repeat(MAX_CLINGO_WASM_PROGRAM_BYTES + 1)), /supera il limite prudenziale/);
+  assert.match(getClingoWasmProgramSizeError("x".repeat(MAX_CLINGO_WASM_PROGRAM_BYTES + 1)), /exceeds the safe limit/);
   assert.match(getClingoWasmProgramSizeError("è".repeat(MAX_CLINGO_WASM_PROGRAM_BYTES / 2 + 1)), /byte/);
 });
 

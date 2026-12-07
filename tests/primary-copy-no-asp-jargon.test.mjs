@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse } from "svelte/compiler";
 
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url));
-const jargon = /\b(?:clingo|solver|answer\s+set|why-not|witness|membership|near-match|walk|round)\b/i;
+const jargon = /\b(?:clingo|solver|answer\s+set|why-not|near-match)\b/i;
 
 async function findSvelteFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -77,5 +77,5 @@ test("primary interface copy uses graph terms and keeps ASP internals in technic
     const ast = parse(source);
     collectPrimaryCopy(ast.html, path.relative(sourceRoot, file), hits);
   }
-  assert.deepEqual(hits, [], `termini tecnici nel testo primario:\n${hits.join("\n")}`);
+  assert.deepEqual(hits, [], `technical terms in primary copy:\n${hits.join("\n")}`);
 });

@@ -48,14 +48,14 @@ test("community topology edits map source IDs to a complete 2D witness and SVG",
   const overlay = buildCommunityTopologyGraph2DOverlay(result, nodes, links);
   assert.deepEqual(overlay.nodeIds, ["a", "b"]);
   assert.deepEqual([...overlay.edgeIds], ["source:removed-through-analysis-id"]);
-  assert.equal(overlay.edgeAnnotations["source:removed-through-analysis-id"].label, "Arco da rimuovere nell'ipotesi");
-  assert.match(overlay.edgeAnnotations["source:removed-through-analysis-id"].description, /costo di rimozione 2/);
+  assert.equal(overlay.edgeAnnotations["source:removed-through-analysis-id"].label, "Edge to remove in the hypothesis");
+  assert.match(overlay.edgeAnnotations["source:removed-through-analysis-id"].description, /removal cost 2/);
   assert.equal(overlay.hypotheticalLinks.length, 1);
   assert.equal(overlay.hypotheticalLinks[0].source, "b");
   assert.equal(overlay.hypotheticalLinks[0].target, "c");
   assert.equal(overlay.hypotheticalLinks[0].hypothetical, true);
-  assert.equal(overlay.nodeAnnotations.a, "Primo nodo della coppia valutata \u00b7 Estremo di una relazione da rimuovere");
-  assert.equal(overlay.nodeAnnotations.c, "Estremo di una relazione da aggiungere");
+  assert.equal(overlay.nodeAnnotations.a, "First node of the evaluated pair \u00b7 Endpoint of a relation to remove");
+  assert.equal(overlay.nodeAnnotations.c, "Endpoint of a relation to add");
 
   const scene = buildGraph2DScene(nodes, [...links, ...overlay.hypotheticalLinks], {
     mode: "witness",
@@ -70,19 +70,19 @@ test("community topology edits map source IDs to a complete 2D witness and SVG",
     "removed-through-analysis-id",
     "hypothetical:community-topology:add-bc"
   ]);
-  assert.equal(scene.links[0].annotation?.label, "Arco da rimuovere nell'ipotesi");
-  assert.equal(scene.links[1].annotation?.description, "Costo candidato 3");
+  assert.equal(scene.links[0].annotation?.label, "Edge to remove in the hypothesis");
+  assert.equal(scene.links[1].annotation?.description, "Candidate cost 3");
   const svg = buildGraph2DSvg(scene, {
     showLegend: true,
     showAnnotations: true,
     resultLabel: overlay.resultLabel,
     completionLabel: overlay.completionLabel
   });
-  assert.match(svg, /Scenario di modularit\u00e0 \u00b7 sempre insieme \u00b7 2 modifiche/);
-  assert.match(svg, /Costo minimo verificato \u00b7 una proposta tra eventuali pari merito \u00b7 4 ipotesi esaminate/);
+  assert.match(svg, /Modularity scenario \u00b7 always together \u00b7 2 edits/);
+  assert.match(svg, /Minimum cost verified \u00b7 one proposal among any tied ones \u00b7 4 hypotheses examined/);
   assert.match(svg, /removed-through-analysis-id/);
   assert.match(svg, /hypothetical:community-topology:add-bc/);
-  assert.match(svg, /Arco da rimuovere nell&apos;ipotesi/);
+  assert.match(svg, /Edge to remove in the hypothesis/);
 });
 
 test("un controfattuale di modularità provato da clingo arriva all'SVG con ID e costo dell'edit", async () => {
@@ -176,8 +176,8 @@ test("un controfattuale di modularità provato da clingo arriva all'SVG con ID e
   assert.deepEqual(scene.links.map(({ id }) => id), ["hypothetical:community-topology:candidate-bc"]);
   assert.equal(scene.links[0].hypothetical, true);
   assert.match(svg, /candidate-bc/);
-  assert.match(svg, /Costo candidato 1/);
-  assert.match(svg, /Costo minimo verificato/);
+  assert.match(svg, /Candidate cost 1/);
+  assert.match(svg, /Minimum cost verified/);
   assert.match(svg, /Bruno/);
   assert.match(svg, /Carla/);
 });

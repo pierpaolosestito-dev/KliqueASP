@@ -35,7 +35,7 @@ function normalizeSearchText(value: string): string {
   return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("it-IT");
+    .toLocaleLowerCase("en-US");
 }
 
 /** Describes search counts for a persistent live region without adding visible copy. */
@@ -49,13 +49,13 @@ export function describeSearchableNodeResults(
   const visible = Number.isFinite(visibleCount) ? Math.min(total, Math.max(0, Math.floor(visibleCount))) : 0;
   if (total === 0) {
     return query.trim()
-      ? copy.noResultsMessage ?? "Nessun nodo corrisponde alla ricerca."
-      : copy.emptyMessage ?? "Nessun nodo disponibile.";
+      ? copy.noResultsMessage ?? "No node matches the search."
+      : copy.emptyMessage ?? "No nodes available.";
   }
-  const optionLabel = visible === 1 ? "opzione mostrata" : "opzioni mostrate";
+  const optionLabel = visible === 1 ? "option shown" : "options shown";
   const resultLabel = total === 1
-    ? copy.singularResultLabel ?? "nodo trovato"
-    : copy.pluralResultLabel ?? "nodi trovati";
+    ? copy.singularResultLabel ?? "node found"
+    : copy.pluralResultLabel ?? "nodes found";
   return `${total} ${resultLabel}. ${visible} ${optionLabel}.`;
 }
 

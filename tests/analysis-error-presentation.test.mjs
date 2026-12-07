@@ -3,139 +3,139 @@ import assert from "node:assert/strict";
 import { presentAnalysisError } from "../src/lib/kliqueasp/graph/analysisErrorPresentation.ts";
 
 test("solver failures have a concise user message and retain technical detail", () => {
-  const presentation = presentAnalysisError("clingo non ha completato l'enumerazione (UNKNOWN)");
-  assert.equal(presentation.message, "L’analisi non è stata completata. Riprova oppure apri i dettagli tecnici.");
-  assert.equal(presentation.technicalDetails, "clingo non ha completato l'enumerazione (UNKNOWN)");
+  const presentation = presentAnalysisError("clingo did not complete the enumeration (UNKNOWN)");
+  assert.equal(presentation.message, "The analysis was not completed. Try again or open the technical details.");
+  assert.equal(presentation.technicalDetails, "clingo did not complete the enumeration (UNKNOWN)");
 });
 
 test("graph-analysis jargon in diagnostics stays behind technical details", () => {
   for (const detail of [
-    "Il certificato why-not non è stato completato.",
+    "The why-not certificate was not completed.",
     "The witness walk repeats a round.",
-    "Errore di membership nel near-match."
+    "Membership error in the near-match."
   ]) {
     const presentation = presentAnalysisError(detail);
-    assert.equal(presentation.message, "L’analisi non è stata completata. Riprova oppure apri i dettagli tecnici.");
+    assert.equal(presentation.message, "The analysis was not completed. Try again or open the technical details.");
     assert.equal(presentation.technicalDetails, detail);
   }
 });
 
 test("short mixed-language graph diagnostics keep their source text in technical details", () => {
-  const sourceMessage = "Manca il mapping dell'attributo richiesto";
+  const sourceMessage = "The mapping of the required attribute is missing";
   const presentation = presentAnalysisError(sourceMessage);
-  assert.equal(presentation.message, "L’analisi non è stata completata. Riprova oppure apri i dettagli tecnici.");
+  assert.equal(presentation.message, "The analysis was not completed. Try again or open the technical details.");
   assert.equal(presentation.technicalDetails, sourceMessage);
 });
 
 test("timeouts suggest a useful next step", () => {
-  const presentation = presentAnalysisError("Tempo massimo superato (60 s): il calcolo è stato interrotto.");
-  assert.match(presentation.message, /Riduci il grafo/);
-  assert.match(presentation.message, /Dati → Opzioni di calcolo/);
-  assert.equal(presentation.technicalDetails, "Tempo massimo superato (60 s): il calcolo è stato interrotto.");
+  const presentation = presentAnalysisError("Time limit exceeded (60 s): the computation was interrupted.");
+  assert.match(presentation.message, /Reduce the graph/);
+  assert.match(presentation.message, /Data and configuration → Compute options/);
+  assert.equal(presentation.technicalDetails, "Time limit exceeded (60 s): the computation was interrupted.");
 });
 
 test("cancelled calculations are described as incomplete", () => {
-  assert.match(presentAnalysisError("Conteggio annullato; il totale parziale è stato scartato.").message, /Calcolo interrotto/);
+  assert.match(presentAnalysisError("Count cancelled; the partial total was discarded.").message, /Computation interrupted/);
 });
 
 test("empty projection and unavailable engine errors avoid internal terms", () => {
-  const empty = presentAnalysisError("Non sono stati generati fatti ASP dalla proiezione visibile corrente.");
-  assert.match(empty.message, /Controlla i filtri e la mappatura/);
+  const empty = presentAnalysisError("No ASP facts were generated from the current visible projection.");
+  assert.match(empty.message, /Check the filters and the mapping/);
   assert.doesNotMatch(empty.message, /ASP/);
 
-  const unavailable = presentAnalysisError("Il worker clingo non è disponibile.");
-  assert.match(unavailable.message, /motore di calcolo non è disponibile/);
+  const unavailable = presentAnalysisError("The clingo worker is not available.");
+  assert.match(unavailable.message, /compute engine is not available/);
   assert.doesNotMatch(unavailable.message, /clingo|worker/i);
 });
 
 test("configuration errors give a user-facing next step and preserve the JSON detail", () => {
-  const temporal = "motif.temporal.maximumSpan non è applicabile: dichiarare graphMapping.edge.validity.numericUnit per i timestamp numerici";
+  const temporal = "motif.temporal.maximumSpan is not applicable: declare graphMapping.edge.validity.numericUnit for numeric timestamps";
   const temporalPresentation = presentAnalysisError(temporal);
-  assert.match(temporalPresentation.message, /unità dei tempi numerici/);
-  assert.match(temporalPresentation.message, /Dati → Campi opzionali e attributi/);
+  assert.match(temporalPresentation.message, /unit of numeric times/);
+  assert.match(temporalPresentation.message, /Data and configuration → Optional fields and attributes/);
   assert.equal(temporalPresentation.technicalDetails, temporal);
   assert.doesNotMatch(temporalPresentation.message, /graphMapping|motif\.temporal/);
 
-  const attributeDetail = "L'attributo 'polarity' non è mappato in graphMapping.edge.attributes.";
+  const attributeDetail = "The attribute 'polarity' is not mapped in graphMapping.edge.attributes.";
   const attribute = presentAnalysisError(attributeDetail);
-  assert.match(attribute.message, /attributo del grafo \(arco\)/);
-  assert.match(attribute.message, /Dati → Campi opzionali e attributi/);
+  assert.match(attribute.message, /graph attribute \(edge\)/);
+  assert.match(attribute.message, /Data and configuration → Optional fields and attributes/);
   assert.equal(attribute.technicalDetails, attributeDetail);
 
-  const invalidConfig = "graphAnalysis.signedTriads.edgeTypes deve contenere valori non vuoti.";
+  const invalidConfig = "graphAnalysis.signedTriads.edgeTypes must contain non-empty values.";
   const invalidAnalysis = presentAnalysisError(invalidConfig);
-  assert.match(invalidAnalysis.message, /configurazione richiesta da questa analisi non è valida/);
-  assert.match(invalidAnalysis.message, /Dati → Configurazione/);
+  assert.match(invalidAnalysis.message, /configuration required by this analysis is not valid/);
+  assert.match(invalidAnalysis.message, /Data and configuration/);
   assert.doesNotMatch(invalidAnalysis.message, /graphAnalysis/);
   assert.equal(invalidAnalysis.technicalDetails, invalidConfig);
 });
 
 test("an impossible dominating set is distinct from an unverified target diagnosis", () => {
   const presentation = presentAnalysisError(
-    "La copertura è impossibile, ma la diagnosi dei target non è stata verificata: il certificato why-not non è stato completato (UNKNOWN)."
+    "Coverage is impossible, but the target diagnosis was not verified: the why-not certificate was not completed (UNKNOWN)."
   );
   assert.equal(
     presentation.message,
-    "La copertura è impossibile; l’elenco dei nodi non coperti non è stato verificato. Apri i dettagli tecnici."
+    "Coverage is impossible; the list of uncovered nodes was not verified. Open the technical details."
   );
   assert.match(presentation.technicalDetails ?? "", /why-not/);
 });
 
 test("localized covering-diagnosis failures keep their technical detail behind a clear summary", () => {
-  const detail = "La copertura è impossibile, ma la verifica dei nodi non coperti non ha superato il controllo indipendente sul grafo attuale.";
+  const detail = "Coverage is impossible, but the verification of the uncovered nodes failed the independent check on the current graph.";
   const presentation = presentAnalysisError(detail);
   assert.equal(
     presentation.message,
-    "La copertura è impossibile; l’elenco dei nodi non coperti non è stato verificato. Apri i dettagli tecnici."
+    "Coverage is impossible; the list of uncovered nodes was not verified. Open the technical details."
   );
   assert.equal(presentation.technicalDetails, detail);
 });
 
 test("an impossible path is distinct from an unverified optional explanation", () => {
   const presentation = presentAnalysisError(
-    "Il cammino è impossibile, ma la diagnosi non è stata verificata: il certificato di raggiungibilità limitata non è stato completato (UNKNOWN)."
+    "The path is impossible, but the diagnosis was not verified: the bounded-reachability certificate was not completed (UNKNOWN)."
   );
   assert.equal(
     presentation.message,
-    "Il cammino non esiste con i vincoli impostati; la spiegazione dettagliata non è stata verificata. Apri i dettagli tecnici."
+    "No path exists with the constraints set; the detailed explanation was not verified. Open the technical details."
   );
   assert.match(presentation.technicalDetails ?? "", /UNKNOWN/);
 });
 
 test("plain prerequisite messages stay intact and long errors remain inspectable", () => {
-  assert.deepEqual(presentAnalysisError("Seleziona almeno un gruppo."), { message: "Seleziona almeno un gruppo." });
+  assert.deepEqual(presentAnalysisError("Select at least one group."), { message: "Select at least one group." });
   for (const detail of [
     "TypeError: Cannot read properties of undefined (reading 'id')",
     "Failed to fetch",
     "Script error."
   ]) {
     const presentation = presentAnalysisError(detail);
-    assert.equal(presentation.message, "L'analisi non è stata completata. Riprova oppure apri i dettagli tecnici.");
+    assert.equal(presentation.message, "The analysis was not completed. Try again or open the technical details.");
     assert.equal(presentation.technicalDetails, detail);
   }
 
-  const longError = "Errore inatteso: " + "x".repeat(250);
+  const longError = "Unexpected error: " + "x".repeat(250);
   const presentation = presentAnalysisError(longError);
-  assert.match(presentation.message, /dettagli tecnici/);
+  assert.match(presentation.message, /technical details/);
   assert.equal(presentation.technicalDetails, longError);
   assert.deepEqual(presentAnalysisError(" "), { message: "" });
 });
 
 test("structural counterfactual fallback messages stay concise in the visible error state", () => {
   for (const message of [
-    "Il risultato non è interpretabile e non è stato mostrato.",
-    "Non è stato possibile verificare tutte le modifiche a costo minimo per includere il nodo selezionato nel k-core; i risultati parziali non vengono mostrati.",
-    "La proposta non è stata verificata e non è stata mostrata."
+    "The result is not interpretable and was not shown.",
+    "Could not verify all minimum-cost changes to include the selected node in the k-core; partial results are not shown.",
+    "The proposal was not verified and was not shown."
   ]) {
     assert.deepEqual(presentAnalysisError(message), { message });
   }
 });
 
 test("oversized solver input suggests reducing the selected graph projection", () => {
-  const detail = "Il programma ASP occupa 7.143.927 byte e supera il limite prudenziale di 1.000.000 byte del solver WASM. Riduci il grafo o applica filtri prima dell'analisi.";
+  const detail = "The ASP program occupies 7,143,927 bytes and exceeds the safe limit of 1,000,000 bytes of the WASM solver. Reduce the graph or apply filters before the analysis.";
   const presentation = presentAnalysisError(detail);
 
-  assert.match(presentation.message, /Riduci la finestra temporale o applica filtri/);
+  assert.match(presentation.message, /Narrow the time window or apply filters/);
   assert.doesNotMatch(presentation.message, /ASP|WASM|solver/);
   assert.equal(presentation.technicalDetails, detail);
 });
@@ -144,9 +144,9 @@ test("WASM memory exhaustion gives a next step and never implies a partial resul
   const detail = "RuntimeError: memory access out of bounds\n    at clingo-web-worker.js:1:44677";
   const presentation = presentAnalysisError(detail);
 
-  assert.match(presentation.message, /Il motore ha esaurito memoria/);
-  assert.match(presentation.message, /Riduci la finestra temporale o applica filtri/);
-  assert.match(presentation.message, /nessun risultato parziale/);
+  assert.match(presentation.message, /The engine ran out of memory/);
+  assert.match(presentation.message, /Narrow the time window or apply filters/);
+  assert.match(presentation.message, /no partial result/);
   assert.doesNotMatch(presentation.message, /WASM|out of bounds|clingo/);
   assert.equal(presentation.technicalDetails, detail);
 });

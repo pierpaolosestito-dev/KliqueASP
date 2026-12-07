@@ -28,7 +28,7 @@ function optionalCost(value: number | undefined, label: string): string {
 }
 
 function optionalGroup(group: string | undefined): string {
-  return group ? ` · gruppo ${group}` : "";
+  return group ? ` · group ${group}` : "";
 }
 
 function modularityDetails(input: Graph2DStructuralSummaryInput): string {
@@ -38,10 +38,10 @@ function modularityDetails(input: Graph2DStructuralSummaryInput): string {
   const details = [
     Number.isFinite(input.modularity) ? `Qγ=${formatItalianNumber(input.modularity, 4)}` : "",
     typeof resolution === "number" && Number.isFinite(resolution)
-      ? `γ=${new Intl.NumberFormat("it-IT", { maximumFractionDigits: 4 }).format(resolution)}`
+      ? `γ=${new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(resolution)}`
       : "",
     typeof input.weightedModularity === "boolean"
-      ? (input.weightedModularity ? "pesata" : "non pesata")
+      ? (input.weightedModularity ? "weighted" : "unweighted")
       : ""
   ].filter(Boolean);
   return details.length > 0 ? ` · ${details.join(" · ")}` : "";
@@ -56,41 +56,41 @@ export function buildGraph2DStructuralResultLabel(input: Graph2DStructuralSummar
 
   switch (input.task) {
     case "kPlex":
-      return `k-plex massimo${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} nodi evidenziati${group}`;
+      return `Maximum k-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
     case "maximalKPlex":
-      return `k-plex massimale${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} nodi evidenziati${group}`;
+      return `Maximal k-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
     case "kCore":
       return input.hasKCoreProfile
-        ? `Profilo dei core sulla proiezione corrente${group}`
-        : `k-core${parameter ? ` · k=${input.parameter}` : ""} · ${nodeCount} nodi evidenziati${group}`;
+        ? `Core profile on the current projection${group}`
+        : `k-core${parameter ? ` · k=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
     case "components":
-      return `Componente connessa · ${nodeCount} nodi evidenziati${group}`;
+      return `Connected component · ${nodeCount} highlighted nodes${group}`;
     case "weakComponents":
-      return `Componente debolmente connessa · ${nodeCount} nodi evidenziati${group}`;
+      return `Weakly connected component · ${nodeCount} highlighted nodes${group}`;
     case "strongComponents":
-      return `Componente fortemente connessa · ${nodeCount} nodi evidenziati${group}`;
+      return `Strongly connected component · ${nodeCount} highlighted nodes${group}`;
     case "path":
-      return `Cammino minimo in numero di archi selezionato · ${nodeCount} nodi in ordine${parameter ? ` · massimo ${input.parameter} archi` : ""}${group}`;
+      return `Selected minimum-edge-count path · ${nodeCount} nodes in order${parameter ? ` · at most ${input.parameter} edges` : ""}${group}`;
     case "typedPath":
-      return `Cammino tipizzato selezionato · ${nodeCount} nodi in ordine${group}`;
+      return `Selected typed path · ${nodeCount} nodes in order${group}`;
     case "dominatingSet":
-      return `Insieme dominante minimo · ${nodeCount} ${nodeCount === 1 ? "nodo selezionato" : "nodi selezionati"} · ${edgeCount} ${edgeCount === 1 ? "arco di supporto" : "archi di supporto"}${input.targetGroup ? ` · obiettivo ${input.targetGroup}` : group}`;
+      return `Minimum dominating set · ${nodeCount} ${nodeCount === 1 ? "node selected" : "nodes selected"} · ${edgeCount} ${edgeCount === 1 ? "supporting edge" : "supporting edges"}${input.targetGroup ? ` · target ${input.targetGroup}` : group}`;
     case "minimumNodeSeparator":
       return nodeCount > 0
-        ? `Separatore minimo per numero di nodi · ${nodeCount} ${nodeCount === 1 ? "nodo rimosso" : "nodi rimossi"}${group}`
-        : "Terminali già disconnessi · nessun nodo rimosso";
+        ? `Minimum separator by node count · ${nodeCount} ${nodeCount === 1 ? "node removed" : "nodes removed"}${group}`
+        : "Terminals already disconnected · no node removed";
     case "minimumCostNodeSeparator":
       return nodeCount > 0
-        ? `Separatore di nodi a costo minimo · ${nodeCount} ${nodeCount === 1 ? "nodo rimosso" : "nodi rimossi"}${optionalCost(input.minimumNodeRemovalCost, "costo totale")}${group}`
-        : `Terminali già disconnessi · nessun nodo rimosso${optionalCost(input.minimumNodeRemovalCost, "costo totale")}`;
+        ? `Minimum-cost node separator · ${nodeCount} ${nodeCount === 1 ? "node removed" : "nodes removed"}${optionalCost(input.minimumNodeRemovalCost, "total cost")}${group}`
+        : `Terminals already disconnected · no node removed${optionalCost(input.minimumNodeRemovalCost, "total cost")}`;
     case "minimumEdgeSeparator":
       return edgeCount > 0
-        ? `Taglio minimo per numero di archi · ${edgeCount} ${edgeCount === 1 ? "arco rimosso" : "archi rimossi"}`
-        : "Terminali già disconnessi · nessun arco rimosso";
+        ? `Minimum cut by edge count · ${edgeCount} ${edgeCount === 1 ? "edge removed" : "edges removed"}`
+        : "Terminals already disconnected · no edge removed";
     case "minimumCostEdgeSeparator":
       return edgeCount > 0
-        ? `Taglio di archi a costo minimo · ${edgeCount} ${edgeCount === 1 ? "arco rimosso" : "archi rimossi"}${optionalCost(input.minimumCutCost, "costo totale")}`
-        : `Terminali già disconnessi · nessun arco rimosso${optionalCost(input.minimumCutCost, "costo totale")}`;
+        ? `Minimum-cost edge cut · ${edgeCount} ${edgeCount === 1 ? "edge removed" : "edges removed"}${optionalCost(input.minimumCutCost, "total cost")}`
+        : `Terminals already disconnected · no edge removed${optionalCost(input.minimumCutCost, "total cost")}`;
     case "communities": {
       const partitionCount = nonNegativeCount(input.communityCount ?? 0);
       if (partitionCount === 0) return null;
@@ -98,8 +98,8 @@ export function buildGraph2DStructuralResultLabel(input: Graph2DStructuralSummar
       const communityIndex = Number.isInteger(input.communityIndex) ? input.communityIndex! : -1;
       const metrics = modularityDetails(input);
       return communityIndex >= 0
-        ? `Comunità ${communityIndex + 1} evidenziata · partizione ${partitionNumber}${metrics}${group}`
-        : `Partizione ottima ${partitionNumber} · ${partitionCount} comunità${metrics}${group}`;
+        ? `Community ${communityIndex + 1} highlighted · partition ${partitionNumber}${metrics}${group}`
+        : `Optimal partition ${partitionNumber} · ${partitionCount} ${partitionCount === 1 ? "community" : "communities"}${metrics}${group}`;
     }
     default:
       return null;

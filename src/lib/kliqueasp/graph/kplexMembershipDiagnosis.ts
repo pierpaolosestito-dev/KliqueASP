@@ -24,12 +24,12 @@ export function summarizeMaximumKPlexMembershipAcrossOptima(
 ): KPlexMaximumMembershipOptimaSummary {
   const candidates = new Set(options.candidateNodeIds);
   if (!targetNodeId || !candidates.has(targetNodeId)) {
-    throw new Error("Il nodo da classificare non appartiene al dominio candidato.");
+    throw new Error("The node to classify does not belong to the candidate domain.");
   }
   if (candidates.size !== options.candidateNodeIds.length ||
     !Number.isSafeInteger(options.globalMaximumSize) || options.globalMaximumSize < 1 ||
     !Array.isArray(maximumKplexes) || maximumKplexes.length === 0) {
-    throw new Error("L'enumerazione dei k-plex massimi non è valida o completa.");
+    throw new Error("The enumeration of maximal k-plexes is not valid or complete.");
   }
 
   const seen = new Set<string>();
@@ -38,10 +38,10 @@ export function summarizeMaximumKPlexMembershipAcrossOptima(
     if (!Array.isArray(nodeIds) || nodeIds.length !== options.globalMaximumSize ||
       nodeIds.some((nodeId) => typeof nodeId !== "string" || !candidates.has(nodeId)) ||
       new Set(nodeIds).size !== nodeIds.length) {
-      throw new Error("L'enumerazione contiene un k-plex massimo con taglia o dominio incoerenti.");
+      throw new Error("The enumeration contains a maximal k-plex with inconsistent size or domain.");
     }
     const signature = JSON.stringify([...nodeIds].sort((left, right) => left.localeCompare(right)));
-    if (seen.has(signature)) throw new Error("L'enumerazione ripete un k-plex massimo.");
+    if (seen.has(signature)) throw new Error("The enumeration repeats a maximal k-plex.");
     seen.add(signature);
     if (nodeIds.includes(targetNodeId)) targetOptimalKplexes += 1;
   }
@@ -73,7 +73,7 @@ function pairKey(left: string, right: string): string {
 /** Forces an eligible node into the exact maximum s-plex query. */
 export function buildKPlexRequiredNodeConstraint(nodeIndex: number): string {
   if (!Number.isSafeInteger(nodeIndex) || nodeIndex < 1) {
-    throw new Error("L'indice ASP del nodo richiesto deve essere un intero positivo.");
+    throw new Error("The ASP index of the requested node must be a positive integer.");
   }
   return `:- not in(${nodeIndex}).`;
 }
@@ -96,18 +96,18 @@ export function parseKPlexMaximumMembershipDiagnosis(
 ): KPlexMaximumMembershipDiagnosis {
   const result = record(resultInput);
   if (result.Result !== "OPTIMUM FOUND") {
-    throw new Error("Clingo non ha provato l'ottimo del k-plex contenente il nodo selezionato.");
+    throw new Error("Clingo did not prove the optimum of the k-plex containing the selected node.");
   }
   if (!Number.isSafeInteger(options.s) || options.s < 1) {
-    throw new Error("Il parametro s del k-plex non è valido.");
+    throw new Error("The k-plex parameter s is not valid.");
   }
   if (!Number.isSafeInteger(options.globalMaximumSize) || options.globalMaximumSize < 1) {
-    throw new Error("La cardinalità massima globale del k-plex non è valida.");
+    throw new Error("The global maximum cardinality of the k-plex is not valid.");
   }
 
   const candidateNodeIds = new Set(options.candidateNodeIds);
   if (!options.targetNodeId || !candidateNodeIds.has(options.targetNodeId)) {
-    throw new Error("Il nodo selezionato non appartiene al dominio candidato.");
+    throw new Error("The selected node does not belong to the candidate domain.");
   }
 
   const adjacentPairs = new Set(options.edgeRecords.flatMap((edge) =>
@@ -120,13 +120,13 @@ export function parseKPlexMaximumMembershipDiagnosis(
     return Array.isArray(rawWitnesses) ? rawWitnesses : [];
   });
   if (witnesses.length === 0) {
-    throw new Error("Clingo non ha restituito un witness per il k-plex vincolato.");
+    throw new Error("Clingo did not return a witness for the constrained k-plex.");
   }
 
   const parsedWitnesses = witnesses.map((witness) => {
     const atoms = record(witness).Value;
     if (!Array.isArray(atoms) || atoms.some((atom) => typeof atom !== "string")) {
-      throw new Error("Il witness ASP del k-plex ha un formato non valido.");
+      throw new Error("The ASP k-plex witness has an invalid format.");
     }
 
     const selectedIndices: number[] = [];
@@ -136,7 +136,7 @@ export function parseKPlexMaximumMembershipDiagnosis(
       if (selectedMatch) {
         const index = Number(selectedMatch[1]);
         if (!Number.isSafeInteger(index) || index < 1) {
-          throw new Error("Il witness ASP contiene un indice di nodo non valido.");
+          throw new Error("The ASP witness contains an invalid node index.");
         }
         selectedIndices.push(index);
         continue;
@@ -151,28 +151,28 @@ export function parseKPlexMaximumMembershipDiagnosis(
         if (!Number.isSafeInteger(leftIndex) || leftIndex < 1 ||
           !Number.isSafeInteger(rightIndex) || rightIndex < 1 ||
           typeof left !== "string" || typeof right !== "string" || left === right) {
-          throw new Error("Il witness ASP contiene una coppia mancante fuori dal dominio.");
+          throw new Error("The ASP witness contains a missing pair outside the domain.");
         }
         const key = pairKey(left, right);
         if (reportedMissingPairs.has(key)) {
-          throw new Error("Il witness ASP ripete una coppia mancante.");
+          throw new Error("The ASP witness repeats a missing pair.");
         }
         reportedMissingPairs.add(key);
         continue;
       }
 
-      throw new Error("Il witness ASP contiene un atomo inatteso.");
+      throw new Error("The ASP witness contains an unexpected atom.");
     }
 
     if (selectedIndices.length === 0 || new Set(selectedIndices).size !== selectedIndices.length) {
-      throw new Error("Il witness ASP non contiene un insieme di nodi valido.");
+      throw new Error("The ASP witness does not contain a valid node set.");
     }
     const nodeIds = selectedIndices.map((index) => options.reverseIndex[index]);
     if (nodeIds.some((nodeId) => typeof nodeId !== "string" || !candidateNodeIds.has(nodeId))) {
-      throw new Error("Il witness ASP contiene nodi fuori dal dominio candidato.");
+      throw new Error("The ASP witness contains nodes outside the candidate domain.");
     }
     if (!nodeIds.includes(options.targetNodeId)) {
-      throw new Error("Il witness ASP non include il nodo selezionato.");
+      throw new Error("The ASP witness does not include the selected node.");
     }
 
     const expectedMissingPairs: Array<[string, string]> = [];
@@ -191,11 +191,11 @@ export function parseKPlexMaximumMembershipDiagnosis(
       }
     }
     if ([...missingDegree.values()].some((degree) => degree > options.s - 1)) {
-      throw new Error("Il witness ASP non soddisfa la definizione del k-plex.");
+      throw new Error("The ASP witness does not satisfy the k-plex definition.");
     }
     if (reportedMissingPairs.size !== expectedMissingKeys.size ||
       [...expectedMissingKeys].some((key) => !reportedMissingPairs.has(key))) {
-      throw new Error("Le coppie mancanti del witness ASP non coincidono con il grafo sorgente.");
+      throw new Error("The missing pairs of the ASP witness do not match the source graph.");
     }
     return {
       nodeIds: [...nodeIds].sort((left, right) => left.localeCompare(right)),
@@ -207,7 +207,7 @@ export function parseKPlexMaximumMembershipDiagnosis(
 
   const maximumContainingSize = Math.max(...parsedWitnesses.map((witness) => witness.nodeIds.length));
   if (maximumContainingSize > options.globalMaximumSize) {
-    throw new Error("Il k-plex vincolato supera il massimo globale; i risultati non sono coerenti.");
+    throw new Error("The constrained k-plex exceeds the global maximum; the results are inconsistent.");
   }
   const witness = parsedWitnesses.find((candidate) => candidate.nodeIds.length === maximumContainingSize)!;
 

@@ -4,25 +4,25 @@ import test from "node:test";
 import { getUserFacingConfigurationError } from "../src/lib/kliqueasp/graph/configurationErrorCopy.ts";
 
 test("configuration errors replace internal JSON paths with the supplied action", () => {
-  const fallback = "Apri Dati e configurazione e verifica gli archi candidati.";
+  const fallback = "Open Data and configuration and check the candidate edges.";
 
   assert.equal(
     getUserFacingConfigurationError(
-      new TypeError("edgeAdditions[2].sourceNodeId deve indicare un ID nodo."),
+      new TypeError("edgeAdditions[2].sourceNodeId must specify a node ID."),
       fallback
     ),
     fallback
   );
   assert.equal(
     getUserFacingConfigurationError(
-      new TypeError("Le sostituzioni richiedono graphMapping.edge.typeField."),
+      new TypeError("Replacements require graphMapping.edge.typeField."),
       fallback
     ),
     fallback
   );
   assert.equal(
-    getUserFacingConfigurationError(new Error("Il calcolo è stato interrotto."), fallback),
-    "Il calcolo è stato interrotto."
+    getUserFacingConfigurationError(new Error("The computation was interrupted."), fallback),
+    "The computation was interrupted."
   );
 });
 
@@ -33,10 +33,10 @@ test("primary configuration messages use graph terms and direct users to the cor
     app.indexOf("\n  let query =")
   );
 
-  assert.match(integrityReadiness, /associa un campo al tipo nella mappatura dei dati/);
+  assert.match(integrityReadiness, /map a field to the type in the data mapping/);
   assert.doesNotMatch(integrityReadiness, /reasons\.push\([^\n]*(?:graphMapping|graphIntegrity|graphAnalysis)\./);
-  assert.match(app, /Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione/);
-  assert.match(app, /getUserFacingConfigurationError\(\s*error,\s*"La configurazione degli archi candidati non è valida/);
+  assert.match(app, /Add candidate edges with source, target and cost in Data and configuration/);
+  assert.match(app, /getUserFacingConfigurationError\(\s*error,\s*"The candidate-edge configuration is not valid/);
   assert.doesNotMatch(app, /(?:structural\w+Error|integrityRepairError)\s*=\s*"[^"]*(?:graphMapping|graphIntegrity|graphAnalysis)\./);
   assert.doesNotMatch(app, /(?:structural\w+Error|integrityRepairError)\s*=\s*"[^"]*edgeAdditions/);
 });

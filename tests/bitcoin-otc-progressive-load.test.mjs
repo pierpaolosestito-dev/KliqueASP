@@ -16,7 +16,7 @@ test("Bitcoin OTC shows its exact initial window before fetching the remaining r
   assert.match(sandbox, /<progress[\s\S]*?max=\{bitcoinOtcManifest\.edgeCount\}[\s\S]*?value=\{bitcoinLoadedEdges\}/);
   assert.match(sandbox, /bitcoinLoadStatus === "failed"[\s\S]*?retryBitcoinOtcLoading/);
   assert.match(sandbox, /onOpen: \(\) => \{\s*if \(bitcoinLoadStatus === "loading" \|\| bitcoinLoadStatus === "failed"\) \{\s*bitcoinLoadNotice = "[^"]+";\s*return;/);
-  assert.match(sandbox, /Attendi il caricamento completo di Bitcoin OTC prima di esportare il progetto/);
+  assert.match(sandbox, /Wait for Bitcoin OTC to finish loading before exporting the project/);
 });
 
 test("the timeline unlocks only after all records arrive, while the bootstrap projection stays stable", () => {
@@ -31,7 +31,7 @@ test("the timeline unlocks only after all records arrive, while the bootstrap pr
 test("Bitcoin's oversized full-range view gets a sampled preview but never a sampled file download", () => {
   assert.match(exportPanel, /allowSampledProjectionPreview = false/);
   assert.match(exportPanel, /mode === "projection" && exportTooLarge/);
-  assert.match(exportPanel, /Anteprima campionata deterministica/);
-  assert.match(exportPanel, /SVG e PNG completi restano disattivati/);
+  assert.match(exportPanel, /Deterministic sampled preview/);
+  assert.match(exportPanel, /full SVG and PNG remain disabled/);
   assert.match(exportPanel, /disabled=\{!svg \|\| exportTooLarge \|\| Boolean\(dimensionBlocker\)\}/);
 });

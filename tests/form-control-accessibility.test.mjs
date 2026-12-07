@@ -76,7 +76,7 @@ function inspectControls(node, source, file, labelTargets, nestedLabel = false, 
       const labelledByElement = nestedLabel || labelTargets.has(id);
       if (!labelledByElement && !hasExplicitName(node, source, type)) {
         const line = source.slice(0, node.start).split(/\r?\n/).length;
-        issues.push(`${file}:${line} <${node.name}${type ? ` type="${type}"` : ""}> senza nome accessibile`);
+        issues.push(`${file}:${line} <${node.name}${type ? ` type="${type}"` : ""}> without an accessible name`);
       }
     }
 
@@ -109,17 +109,17 @@ test("all Svelte input, select, and textarea controls have an accessible name", 
     unnamed.push(...findUnnamedControls(source, path.relative(repositoryRoot, file)));
   }
 
-  assert.deepEqual(unnamed, [], `controlli senza nome accessibile:\n${unnamed.join("\n")}`);
+  assert.deepEqual(unnamed, [], `controls without an accessible name:\n${unnamed.join("\n")}`);
 });
 
 test("form-control audit recognizes a dynamic label-for and input-id association", () => {
-  const source = '<label for={controlId}>Cerca per nodo</label><input id={controlId} type="search" placeholder="Cerca…">';
+  const source = '<label for={controlId}>Search by node</label><input id={controlId} type="search" placeholder="Search…">';
   assert.deepEqual(findUnnamedControls(source, "fixture.svelte"), []);
 });
 
 test("form-control audit rejects a placeholder-only label", () => {
-  const source = '<input type="search" placeholder="Cerca nodo…">';
+  const source = '<input type="search" placeholder="Search node…">';
   assert.deepEqual(findUnnamedControls(source, "fixture.svelte"), [
-    'fixture.svelte:1 <input type="search"> senza nome accessibile'
+    'fixture.svelte:1 <input type="search"> without an accessible name'
   ]);
 });

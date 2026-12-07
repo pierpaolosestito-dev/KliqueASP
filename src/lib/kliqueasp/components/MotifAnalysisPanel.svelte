@@ -284,7 +284,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
   $: selectedRequirementReasons = !requirementsAvailable
     ? requirementReasons
     : selectedAbsenceSemanticsUnsupported
-      ? ["I vincoli di assenza sono disponibili solo per motivi senza tempo; i motivi temporali richiedono una condizione che specifichi quando la relazione deve mancare."]
+      ? ["Absence constraints are available only for non-temporal motifs; temporal motifs require a condition specifying when the relationship must be missing."]
     : selectedIsTemporal && !temporalRequirementsAvailable
       ? temporalRequirementReasons
       : [];
@@ -463,18 +463,18 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
 
   function signedTriadStabilityLabel(stability: SignedTriadScenarioStability): string {
     switch (stability) {
-      case "stable-balanced": return "Bilanciata in tutti gli scenari";
-      case "stable-unbalanced": return "Non bilanciata in tutti gli scenari";
-      case "balance-varies": return "Il bilanciamento varia tra gli scenari";
-      case "classification-varies": return "Classificabile solo in alcuni scenari";
-      case "balance-and-classification-vary": return "Variano classificabilità e bilanciamento";
+      case "stable-balanced": return "Balanced in all scenarios";
+      case "stable-unbalanced": return "Unbalanced in all scenarios";
+      case "balance-varies": return "Balance varies across scenarios";
+      case "classification-varies": return "Classifiable only in some scenarios";
+      case "balance-and-classification-vary": return "Classifiability and balance vary";
     }
   }
 
   function signedTriadWorldStatusLabel(status: "balanced" | "unbalanced" | "not-classified"): string {
-    if (status === "balanced") return "bilanciata";
-    if (status === "unbalanced") return "non bilanciata";
-    return "non classificata";
+    if (status === "balanced") return "balanced";
+    if (status === "unbalanced") return "unbalanced";
+    return "unclassified";
   }
 
   function diagnose() {
@@ -702,26 +702,26 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         {#if templates.length > 0}
           <p>
             {selectedHasInducedConditions
-            ? `Relazioni richieste e controlli indotti su ${selectedInducedEdgeTypes.length} ${selectedInducedEdgeTypes.length === 1 ? "tipo di arco" : "tipi di arco"} nella proiezione filtrata.`
+            ? `Required relationships and induced checks on ${selectedInducedEdgeTypes.length} ${selectedInducedEdgeTypes.length === 1 ? "edge type" : "edge types"} in the filtered projection.`
             : selectedHasAbsenceConditions
-            ? "Relazioni richieste e assenze sono valutate nella proiezione filtrata."
+            ? "Required relationships and absences are evaluated in the filtered projection."
             : selectedTemporalSemantics === "coValid"
-            ? "Le relazioni dell'istanza devono condividere un istante di validità."
+            ? "The instance's relationships must share an instant of validity."
             : selectedTemporalSemantics === "orderedByStart"
-              ? `Confronta gli inizi di validità nell’ordine degli archi dichiarato${selectedStrictTemporalOrder ? ", in modo stretto" : ", consentendo parità"}.`
-              : "Assegnazioni dei ruoli e relazioni del motivo nella proiezione filtrata."}
+              ? `Compares validity start times in the declared edge order${selectedStrictTemporalOrder ? ", strictly" : ", allowing ties"}.`
+              : "Role assignments and motif relationships in the filtered projection."}
           </p>
           {#if selectedHasInducedConditions}
             <details class="induced-edge-types">
-              <summary>Tipi di arco controllati · {selectedInducedEdgeTypes.length}</summary>
-              <ProgressiveList items={selectedInducedEdgeTypes} label="tipi di arco" let:item>
+              <summary>Edge types checked ·  {selectedInducedEdgeTypes.length}</summary>
+              <ProgressiveList items={selectedInducedEdgeTypes} label="edge types" let:item>
                 <span class="induced-edge-type"><code>{item}</code></span>
               </ProgressiveList>
             </details>
           {/if}
         {/if}
       </div>
-      <button type="button" class="close" aria-label="Chiudi analisi relazionale" title="Chiudi analisi relazionale" on:click={() => dispatch("close")}>×</button>
+      <button type="button" class="close" aria-label="Close relational analysis" title="Close relational analysis" on:click={() => dispatch("close")}>×</button>
     </header>
 
     <AnalysisProjectionScopeSummary scope={analysisScope} />
@@ -736,87 +736,87 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
     />
 
     {#if templates.length > 0}
-    <p class="motif-configuration-note">Motivi e gruppi disponibili dipendono dalla configurazione.</p>
+    <p class="motif-configuration-note">Available motifs and groups depend on the configuration.</p>
     <div class="controls">
       <label>
-        Motivo
+        Motif
         <SearchableNodeSelect
           id="motif-analysis-template"
           bind:value={selectedTemplateIndex}
           options={searchableTemplateOptions}
-          ariaLabel="Cerca un motivo configurato"
-          placeholder="Cerca un motivo..."
-          emptyMessage="Nessun motivo configurato."
-          noResultsMessage="Nessun motivo corrisponde alla ricerca."
-          singularResultLabel="motivo trovato"
-          pluralResultLabel="motivi trovati"
+          ariaLabel="Search for a configured motif"
+          placeholder="Search for a motif..."
+          emptyMessage="No motif configured."
+          noResultsMessage="No motifs match the search."
+          singularResultLabel="motif found"
+          pluralResultLabel="motifs found"
           disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
           disabled={running || templates.length === 0}
           on:change={clearResults}
         />
       </label>
       <label>
-        Gruppo
+        Group
         <SearchableNodeSelect
           id="motif-analysis-group"
           bind:value={selectedGroup}
           options={searchableGroupOptions}
-          ariaLabel="Cerca un gruppo per l'analisi dei motivi"
-          placeholder="Tutti i nodi"
+          ariaLabel="Search for a group for motif analysis"
+          placeholder="All nodes"
           disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
           disabled={running}
           on:change={clearResults}
         />
       </label>
       <button type="button" class="run" on:click={run} aria-describedby={motifAnalysisActionDescriptionIds} disabled={running || !selectedTemplate || !selectedRequirementsAvailable}>
-        {running && activeAnalysisKind === "typedMotif" ? "Ricerca in corso…" : "Esegui motivo"}
+        {running && activeAnalysisKind === "typedMotif" ? "Search in progress…" : "Run motif"}
       </button>
       <button type="button" on:click={count} aria-describedby={motifAnalysisActionDescriptionIds} disabled={running || !selectedTemplate || !selectedRequirementsAvailable}>
-        {running && activeAnalysisKind === "motifCount" ? "Conteggio in corso…" : "Conta istanze"}
+        {running && activeAnalysisKind === "motifCount" ? "Counting in progress…" : "Count instances"}
       </button>
       <details class="scenario-comparison-options" open={scenarioComparison !== null || pendingScenarioComparison === "motif"}>
         <summary>
-          <span>Confronto tra scenari</span>
-          <span class="scenario-comparison-status">{provenanceScenarioCount === 0 ? "non configurato" : `${provenanceScenarioCount} ${provenanceScenarioCount === 1 ? "scenario" : "scenari"}`}</span>
+          <span>Scenario comparison</span>
+          <span class="scenario-comparison-status">{provenanceScenarioCount === 0 ? "not configured" : `${provenanceScenarioCount} ${provenanceScenarioCount === 1 ? "scenario" : "scenarios"}`}</span>
         </summary>
         <div class="scenario-comparison-body">
           {#if provenanceScenarioCount > 0}
             <button type="button" class="scenario-run" class:running={pendingScenarioComparison === "motif"} on:click={compareScenarios} aria-describedby={motifScenarioDescriptionIds} disabled={running || !scenarioComparisonAvailable || !selectedTemplate || !selectedRequirementsAvailable}>
-              {pendingScenarioComparison === "motif" ? "Confronto in corso…" : "Confronta istanze tra scenari"}
+              {pendingScenarioComparison === "motif" ? "Comparison in progress…" : "Compare instances across scenarios"}
             </button>
             {#if !scenarioComparisonAvailable}
               <small id="motif-scenario-readiness" class="field-note scenario-readiness-note" role="status" aria-live="polite">{scenarioComparisonRequirementReason}</small>
-              <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e configurazione scenari</button>
+              <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and scenario configuration</button>
             {/if}
           {:else}
-            <small class="field-note scenario-readiness-note">Definisci almeno uno scenario per confrontare le istanze.</small>
-            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configura scenari</button>
+            <small class="field-note scenario-readiness-note">Define at least one scenario to compare instances.</small>
+            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configure scenarios</button>
           {/if}
         </div>
       </details>
     </div>
 
     <div id="motif-analysis-readiness" class="readiness" role="status">
-      <strong>{selectedRequirementsAvailable ? "Prerequisiti disponibili" : "Prerequisiti dati mancanti"}</strong>
-      <span>{graphNodesCount} nodi · {graphEdgesCount} archi visibili</span>
+      <strong>{selectedRequirementsAvailable ? "Prerequisites met" : "Missing data prerequisites"}</strong>
+      <span>{graphNodesCount} nodes · {graphEdgesCount} visible edges</span>
       {#if selectedRequirementReasons.length > 0}
         <div class="readiness-reasons">
-          <ProgressiveList items={selectedRequirementReasons} label="prerequisiti mancanti" let:item>
+          <ProgressiveList items={selectedRequirementReasons} label="missing prerequisites" let:item>
             <div>{item}</div>
           </ProgressiveList>
         </div>
         {#if !requirementsAvailable || (selectedIsTemporal && !temporalRequirementsAvailable)}
-          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
         {/if}
       {/if}
       {#if selectedTemplateEdgeAttributeSummaries.length > 0}
-        <span>Filtri esatti sugli attributi mappati degli archi · {selectedTemplateEdgeAttributeSummaries.length}:</span>
+        <span>Exact filters on mapped edge attributes ·  {selectedTemplateEdgeAttributeSummaries.length}:</span>
         <div class="configured-constraint-list">
           <ProgressiveList
             items={selectedTemplateEdgeAttributeSummaries}
             pageSize={templateConstraintPageSize}
             resetKey={selectedTemplate}
-            label="vincoli sugli archi"
+            label="edge constraints"
             let:item
           >
             <div>{item}</div>
@@ -824,13 +824,13 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         </div>
       {/if}
       {#if selectedTemplateNodeAttributeSummaries.length > 0}
-        <span>Filtri esatti sugli attributi mappati dei nodi · {selectedTemplateNodeAttributeSummaries.length}:</span>
+        <span>Exact filters on mapped node attributes ·  {selectedTemplateNodeAttributeSummaries.length}:</span>
         <div class="configured-constraint-list">
           <ProgressiveList
             items={selectedTemplateNodeAttributeSummaries}
             pageSize={templateConstraintPageSize}
             resetKey={selectedTemplate}
-            label="vincoli sui nodi"
+            label="node constraints"
             let:item
           >
             <div>{item}</div>
@@ -841,46 +841,46 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
 
     {#if selectedHasAbsenceConditions}
       <div class="readiness absence-semantics" role="note">
-        <strong>Relazioni assenti</strong>
-        <span>I filtri correnti definiscono il perimetro; si presume che i dati siano completi per questi tipi.</span>
+        <strong>Absent relationships</strong>
+        <span>The current filters define the scope; data are assumed to be complete for these types.</span>
         <details>
-          <summary>Semantica dei vincoli di assenza</summary>
-          <p>Una relazione configurata come assente non deve comparire nella proiezione filtrata. Se il dataset è incompleto per il tipo di relazione, l’assenza osservata non basta a concludere che la relazione manchi nel caso reale. Il focus grafico non restringe l’analisi.</p>
+          <summary>Semantics of absence constraints</summary>
+          <p>A relationship configured as absent must not appear in the filtered projection. If the dataset is incomplete for the relationship type, the observed absence is not enough to conclude that the relationship is missing in the real case. The graph focus does not restrict the analysis.</p>
           {#if selectedHasInducedConditions}
-            <p>Per i tipi indotti si controllano tutte le coppie di ruoli nella direzione del grafo, incluse le relazioni di un ruolo con sé stesso. I tipi non elencati sono ignorati, salvo gli archi positivi richiesti esplicitamente.</p>
+            <p>For induced types, all pairs of roles are checked in the direction of the graph, including a role's relationships with itself. Types not listed are ignored, except for positive edges explicitly required.</p>
           {/if}
         </details>
       </div>
     {/if}
     {#if !hasRun && !error}
       <details class="motif-enumeration-details">
-        <summary>Dettagli su conteggio ed enumerazione</summary>
+        <summary>Details on counting and enumeration</summary>
         <p>{selectedTemporalSemantics === "orderedByStart"
-          ? "Sono elencate tutte le sequenze valide; archi paralleli possono produrre più sequenze per la stessa assegnazione dei ruoli."
-          : "Sono elencate tutte le assegnazioni dei ruoli compatibili con il motivo configurato."}</p>
-        <p>Il conteggio restituisce il totale esatto senza elencare le istanze; sui grafi densi può richiedere più tempo.</p>
+          ? "All valid sequences are listed; parallel edges can produce several sequences for the same role assignment."
+          : "All role assignments compatible with the configured motif are listed."}</p>
+        <p>Counting returns the exact total without listing instances; on dense graphs it may take longer.</p>
       </details>
     {/if}
     {#if motifCountMaxDurationMs !== undefined}
       <small>
-        Budget complessivo del conteggio: {motifCountMaxDurationMs?.toLocaleString("it-IT")} ms.
+        Overall counting budget:  {motifCountMaxDurationMs?.toLocaleString("en-US")} ms.
       </small>
     {/if}
 
     {#if motifCountProgress}
       <div class="readiness">
-        <div role="progressbar" aria-label="Avanzamento del conteggio dei motivi"
+        <div role="progressbar" aria-label="Motif counting progress"
           aria-valuemin="0" aria-valuemax={motifCountProgress.total} aria-valuenow={motifCountProgress.completed}>
-          <strong>{motifCountProgress.completed}/{motifCountProgress.total} passaggi completati</strong>
+          <strong>{motifCountProgress.completed}/{motifCountProgress.total} steps completed</strong>
         </div>
         {#if motifCountProgress.completed < motifCountProgress.total && running}
           <button
             type="button"
             on:click={() => dispatch("cancelCount")}
-            aria-describedby={motifCountNotice.startsWith("Annullamento") ? "motif-count-cancel-status" : undefined}
-            disabled={motifCountNotice.startsWith("Annullamento")}
+            aria-describedby={motifCountNotice.startsWith("Cancellation") ? "motif-count-cancel-status" : undefined}
+            disabled={motifCountNotice.startsWith("Cancellation")}
           >
-            {motifCountNotice.startsWith("Annullamento") ? "Annullamento in corso…" : "Interrompi conteggio"}
+            {motifCountNotice.startsWith("Cancellation") ? "Cancellation in progress…" : "Stop count"}
           </button>
         {/if}
       </div>
@@ -898,10 +898,10 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
       <div class="summary" role="status">
         <strong>{motifCount}</strong>
         {selectedTemporalSemantics === "orderedByStart"
-          ? motifCount === "1" ? " sequenza temporale valida" : " sequenze temporali valide"
-          : motifCount === "1" ? " istanza del motivo" : " istanze del motivo"}
+          ? motifCount === "1" ? " valid temporal sequence" : " valid temporal sequences"
+          : motifCount === "1" ? " motif instance" : " motif instances"}
         {#if motifCountTimeMs !== undefined}<span> · {formatItalianNumber(motifCountTimeMs, 1)} ms</span>{/if}
-        <p>Conteggio esatto per il motivo e la proiezione visibile correnti. Non vengono mostrati i singoli nodi e archi di ogni istanza; se il calcolo si interrompe, non compare un totale parziale.</p>
+        <p>Exact count for the current motif and visible projection. The individual nodes and edges of each instance are not shown; if the computation is interrupted, no partial total appears.</p>
       </div>
     {/if}
 
@@ -916,31 +916,31 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
       <AnalysisErrorMessage message={scenarioComparisonError} />
     {/if}
     {#if scenarioComparison}
-      <div class="summary" role="status" aria-label="Confronto della presenza dei motivi tra scenari">
+      <div class="summary" role="status" aria-label="Comparison of motif presence across scenarios">
         <strong>{scenarioComparison.memberships.length}</strong>
-        {scenarioComparison.memberships.length === 1 ? " assegnazione di ruoli distinta" : " assegnazioni di ruoli distinte"}
-        · {scenarioComparisonCautiousCount} presenti in tutti gli scenari · {scenarioComparisonBraveOnlyCount} presenti in alcuni scenari
-        {#if scenarioComparisonTimeMs !== undefined}<span> · {formatItalianNumber(scenarioComparisonTimeMs, 1)} ms complessivi</span>{/if}
+        {scenarioComparison.memberships.length === 1 ? " distinct role assignment" : " distinct role assignments"}
+        · {scenarioComparisonCautiousCount} present in all scenarios · {scenarioComparisonBraveOnlyCount} present in some scenarios
+        {#if scenarioComparisonTimeMs !== undefined}<span> · {formatItalianNumber(scenarioComparisonTimeMs, 1)} ms in total</span>{/if}
         <div class="results-heading">
-          <strong>Presenza per assegnazione dei ruoli</strong>
-          <button type="button" on:click={exportScenarioComparison}>Esporta CSV</button>
+          <strong>Presence by role assignment</strong>
+          <button type="button" on:click={exportScenarioComparison}>Export CSV</button>
         </div>
         <div class="readiness">
           {#each visibleMotifScenarioSummaries as scenario (scenario.scenarioId)}
-            <span>{scenario.scenarioLabel}: {scenario.distinctRoleAssignments} {scenario.distinctRoleAssignments === 1 ? "assegnamento" : "assegnamenti"} · {scenario.nodesCount} nodi · {scenario.linksCount} {scenario.linksCount === 1 ? "arco" : "archi"} · enumerazione completa · {formatItalianNumber(scenario.timeMs, 1)} ms</span>
+            <span>{scenario.scenarioLabel}: {scenario.distinctRoleAssignments} {scenario.distinctRoleAssignments === 1 ? "assignment" : "assignments"} · {scenario.nodesCount} nodes ·  {scenario.linksCount} {scenario.linksCount === 1 ? "edge" : "edges"} · complete enumeration · {formatItalianNumber(scenario.timeMs, 1)} ms</span>
           {/each}
         </div>
         <ResultListPager
           total={scenarioComparison.scenarios.length}
           visible={visibleMotifScenarioSummaries.length}
           pageSize={scenarioDetailPageSize}
-          label="scenari del motivo"
+          label="motif scenarios"
           showMore={() => visibleMotifScenarioLimit += scenarioDetailPageSize}
         />
         <div class="readiness">
-          <strong>Ambito del confronto</strong>
-          <span>Gruppo: {scenarioComparison.queryScope.selectedGroup || "tutti i nodi"} · direzione: {scenarioComparison.queryScope.graphDirection}</span>
-          <span>Finestra: {scenarioComparison.queryScope.timelineWindow || "non attiva"} · confidenza minima: {scenarioComparison.queryScope.minimumEdgeConfidence ?? "non applicata"}</span>
+          <strong>Comparison scope</strong>
+          <span>Group:  {scenarioComparison.queryScope.selectedGroup || "all nodes"} · direction:  {scenarioComparison.queryScope.graphDirection}</span>
+          <span>Time window:  {scenarioComparison.queryScope.timelineWindow || "inactive"} · minimum confidence:  {scenarioComparison.queryScope.minimumEdgeConfidence ?? "not applied"}</span>
           <GraphFilterSummary
             types={scenarioComparison.queryScope.viewFilters.types}
             groups={scenarioComparison.queryScope.viewFilters.groups}
@@ -952,20 +952,20 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
             {#each scenarioComparison.memberships.slice(0, visibleScenarioMembershipLimit) as membership, index}
               {@const visibleEvidence = visibleMotifScenarioEvidence(membership)}
               <li class="match scenario-membership">
-                <strong>{index + 1}. {membership.status === "brave-and-cautious" ? "Presente in tutti gli scenari" : "Presente in alcuni scenari"}</strong>
+                <strong>{index + 1}. {membership.status === "brave-and-cautious" ? "Present in all scenarios" : "Present in some scenarios"}</strong>
                 <details class="role-assignment-details">
-                  <summary>Assegnazione dei ruoli · {scenarioComparison.roleNames.length}</summary>
+                  <summary>Role assignment ·  {scenarioComparison.roleNames.length}</summary>
                   <div class="role-assignment-list">
-                    <ProgressiveList items={scenarioComparison.roleNames} resetKey={membership} label="ruoli assegnati" let:item={role}>
-                      <span><strong>{role}</strong>: {membership.roleAssignments[role] ?? "non assegnato"}</span>
+                    <ProgressiveList items={scenarioComparison.roleNames} resetKey={membership} label="assigned roles" let:item={role}>
+                      <span><strong>{role}</strong>: {membership.roleAssignments[role] ?? "unassigned"}</span>
                     </ProgressiveList>
                   </div>
                 </details>
-                <span>Presente in {membership.scenariosPresent}/{membership.totalScenarios} scenari</span>
+                <span>Present in {membership.scenariosPresent}/{membership.totalScenarios} scenarios</span>
                 <div class="world-witnesses">
                   {#each visibleEvidence as evidence (evidence.scenarioId)}
                     <button type="button" aria-describedby={running ? "analysis-in-progress-status" : undefined} disabled={running} on:click={() => inspectScenarioMatch(evidence.scenarioId, evidence.match)}>
-                      Mostra un'istanza in {evidence.scenarioLabel}
+                      Show an instance in  {evidence.scenarioLabel}
                     </button>
                   {/each}
                 </div>
@@ -973,7 +973,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                   total={membership.evidenceByScenario.length}
                   visible={visibleEvidence.length}
                   pageSize={scenarioDetailPageSize}
-                  label="scenari con un'istanza"
+                  label="scenarios with an instance"
                   showMore={() => showMoreMotifScenarioEvidence(membership)}
                 />
               </li>
@@ -987,16 +987,16 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
             showMore={() => visibleScenarioMembershipLimit += 100}
           />
         {:else}
-          <p>Nessuna assegnazione di ruoli realizza il motivo in alcuno degli scenari dichiarati.</p>
-          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi motivo e scenari in Dati</button>
+          <p>No role assignment realizes the motif in any of the declared scenarios.</p>
+          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review motif and scenarios in Data</button>
         {/if}
-        <small>La presenza segue l’assegnazione dei ruoli; gli archi di supporto possono variare tra scenari.</small>
+        <small>Presence follows the role assignment; supporting edges may vary across scenarios.</small>
         <details class="scenario-interpretation">
-          <summary>Come leggere presenza e identità</summary>
+          <summary>How to read presence and identity</summary>
           <p>
-            L’identità dell’istanza è l’assegnazione ordinata di tutti i ruoli, inclusi quelli di contesto, agli ID sorgente dei nodi. Archi o tempi diversi possono sostenere la stessa istanza nei diversi scenari; il confronto non afferma che persista lo stesso arco o lo stesso istante. I pulsanti aprono lo scenario e mostrano un esempio grafico dell'istanza.
-            {#if selectedHasAbsenceConditions} I vincoli di assenza e di indotto sono rivalutati separatamente sulla proiezione chiusa di ciascuno scenario.{/if}
-            “Presente in alcuni scenari” significa almeno uno, “presente in tutti” richiede ogni scenario elencato. Il confronto appare solo quando il calcolo termina per tutti gli scenari; se si interrompe, non viene mostrato un risultato parziale. Questa lettura assume che la lista sia esaustiva e non assegna probabilità agli scenari. Ogni motivo viene valutato sulla propria proiezione, mantenendo gruppo, filtri, soglia di confidenza e finestra correnti.
+            An instance's identity is the ordered assignment of all roles, including context roles, to node source IDs. Different edges or times can support the same instance in different scenarios; the comparison does not claim that the same edge or the same instant persists. The buttons open the scenario and show a graphical example of the instance.
+            {#if selectedHasAbsenceConditions} Absence and induced constraints are re-evaluated separately on each scenario's closed projection.{/if}
+            “Present in some scenarios” means at least one, “present in all” requires every listed scenario. The comparison appears only when the computation finishes for all scenarios; if it is interrupted, no partial result is shown. This reading assumes the list is exhaustive and assigns no probabilities to the scenarios. Each motif is evaluated on its own projection, keeping the current group, filters, confidence threshold, and time window.
           </p>
         </details>
       </div>
@@ -1005,19 +1005,19 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
     {#if hasRun && matches.length === 0 && !error}
       <div class="near-match-controls">
           <button type="button" on:click={diagnose} aria-describedby={motifAnalysisActionDescriptionIds} disabled={running || !selectedRequirementsAvailable}>
-          {running && activeAnalysisKind === "motifNearMatch" ? "Ricerca in corso…" : selectedIsTemporal ? "Analizza la struttura più vicina" : "Spiega il mancato match"}
+          {running && activeAnalysisKind === "motifNearMatch" ? "Search in progress…" : selectedIsTemporal ? "Analyze the closest structure" : "Explain the missed match"}
         </button>
         <small>
-          Cerca un assegnamento che riempie il maggior numero di ruoli e poi minimizza i vincoli strutturali violati.
-          È una verifica aggiuntiva e può richiedere tempo sui grafi grandi.
+          Looks for an assignment that fills the largest number of roles and then minimizes violated structural constraints.
+          This is an additional check and may take time on large graphs.
           {#if selectedIsTemporal}
             {#if selectedTemporalSemantics === "coValid"}
-              A parità strutturale sceglie l’istante che rende temporalmente attive più relazioni richieste; distingue le relazioni senza intervalli validi da quelle inattive all’istante scelto.
+              With structural ties, it chooses the instant that makes more required relationships temporally active; it distinguishes relationships without valid intervals from those inactive at the chosen instant.
             {:else}
-              A parità strutturale sceglie i record con meno inversioni tra inizi consecutivi; distingue le relazioni senza intervalli validi.
+              With structural ties, it chooses the records with fewer inversions between consecutive start times; it distinguishes relationships without valid intervals.
             {/if}
           {:else}
-            A parità di ruoli assegnati, minimizza sia le relazioni richieste mancanti sia gli archi presenti che violano un vincolo di assenza.
+            With equal assigned roles, it minimizes both the missing required relationships and the present edges that violate an absence constraint.
           {/if}
         </small>
       </div>
@@ -1026,20 +1026,20 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
     {#if hasRun && matches.length === 0 && !error && counterfactualEnabled}
       <div class="counterfactual-controls">
         <button type="button" on:click={proposeCounterfactual} aria-describedby={motifAnalysisActionDescriptionIds} disabled={running || !selectedRequirementsAvailable}>
-          {running && activeAnalysisKind === "motifCounterfactual" ? "Ricerca in corso…" : "Cerca aggiunte ipotetiche minime"}
+          {running && activeAnalysisKind === "motifCounterfactual" ? "Search in progress…" : "Find minimum hypothetical additions"}
         </button>
         <small>
-          Valuta solo i {counterfactualCandidateCount} archi esplicitamente configurati con costo positivo.
-          La proposta non viene applicata al grafo; il costo ordina gli scenari dichiarati e non esprime probabilità o causalità.
-          {#if selectedIsTemporal} Ogni candidato deve dichiarare un intervallo di validità.{/if}
+          Evaluates only the {counterfactualCandidateCount} edges explicitly configured with a positive cost.
+          The proposal is not applied to the graph; the cost orders the declared scenarios and does not express probability or causality.
+          {#if selectedIsTemporal} Each candidate must declare a validity interval.{/if}
         </small>
       </div>
     {/if}
 
     {#if hasRun && matches.length === 0 && !error && !counterfactualEnabled}
       <CounterfactualConfigHint
-        description="Puoi cercare una completazione ipotetica aggiungendo archi candidati e i relativi costi alla configurazione del grafo."
-        actionLabel="Configura candidati"
+        description="You can search for a hypothetical completion by adding candidate edges and their costs to the graph configuration."
+        actionLabel="Configure candidates"
         on:openData={() => dispatch("openData")}
       />
     {/if}
@@ -1051,66 +1051,66 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
     {#if counterfactualHasRun}
       <div class="summary" role="status">
         {#if counterfactuals.length > 0}
-          <strong>{counterfactuals.length}</strong> proposta{counterfactuals.length === 1 ? " ottima" : " ottime"} a costo minimo
+          <strong>{counterfactuals.length}</strong> optimal proposal{counterfactuals.length === 1 ? "" : "s"} at minimum cost
         {:else}
-          Nessuna combinazione dei candidati configurati completa il motivo.
+          No combination of the configured candidates completes the motif.
         {/if}
         {#if counterfactualTimeMs !== undefined}<span> · {formatItalianNumber(counterfactualTimeMs, 1)} ms</span>{/if}
         {#if counterfactualExcludedCandidateCount > 0}
-          <p>{counterfactualExcludedCandidateCount} candidati esclusi perché fuori dalla proiezione visibile o dal gruppo selezionato.</p>
+          <p>{counterfactualExcludedCandidateCount} candidates excluded because they are outside the visible projection or the selected group.</p>
         {/if}
       </div>
     {/if}
     {#if counterfactualHasRun && counterfactuals.length === 0}
-      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi candidati e vincoli del motivo</button>
+      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review candidates and motif constraints</button>
     {/if}
 
     {#if counterfactuals.length > 0}
       <div class="results-heading">
-        <strong>Proposte ipotetiche · costo totale {counterfactuals[0].totalCost}</strong>
-        <button type="button" on:click={exportCounterfactuals}>Esporta CSV</button>
+        <strong>Hypothetical proposals · total cost {counterfactuals[0].totalCost}</strong>
+        <button type="button" on:click={exportCounterfactuals}>Export CSV</button>
       </div>
       <ul class="results">
         {#each visibleCounterfactuals as proposal, index}
           <li>
             <button type="button" class="match" aria-pressed={selectedCounterfactualIndex === index} on:click={() => highlightCounterfactual(proposal, index)}>
-              <strong>{index + 1}. {proposal.label} · costo {proposal.totalCost}</strong>
-              <span>{Object.keys(proposal.match.roles).length} ruoli · {proposal.addedEdges.length} archi ipotetici · {proposal.match.supportingEdges.length} relazioni osservate</span>
+              <strong>{index + 1}. {proposal.label} · cost {proposal.totalCost}</strong>
+              <span>{Object.keys(proposal.match.roles).length} roles · {proposal.addedEdges.length} hypothetical edges · {proposal.match.supportingEdges.length} observed relationships</span>
             </button>
             <details
               class="result-evidence"
               open={resultEvidenceIsOpen("counterfactual", index)}
               on:toggle={(event) => setResultEvidenceOpen("counterfactual", index, event.currentTarget.open)}
             >
-              <summary>Dettagli della proposta</summary>
+              <summary>Proposal details</summary>
               {#if resultEvidenceIsOpen("counterfactual", index)}
                 <div class="result-evidence-content">
-                  <ProgressiveList items={Object.entries(proposal.match.roles)} resetKey={proposal} label="ruoli" let:item>
+                  <ProgressiveList items={Object.entries(proposal.match.roles)} resetKey={proposal} label="roles" let:item>
                     <span>{item[0]}: {item[1].sourceId}</span>
-                    {#if item[1].requiredAttributes}<span>Attributi richiesti per {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
+                    {#if item[1].requiredAttributes}<span>Required attributes for  {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
                   </ProgressiveList>
-                  <ProgressiveList items={proposal.addedEdges} resetKey={proposal} label="archi ipotetici" let:item>
+                  <ProgressiveList items={proposal.addedEdges} resetKey={proposal} label="hypothetical edges" let:item>
                     <span>
-                      {#if formatAttributeConstraints(item.attributes)}Attributi ipotizzati: {formatAttributeConstraints(item.attributes)} · {/if}
-                      Aggiunta ipotetica {item.id}: {item.sourceNodeId} —{item.edgeType}→ {item.targetNodeId} · costo {item.cost} · {item.patternIndexes.length} relazioni del motivo
-                      {#if item.validity} · validità {displayMappedGraphTime(item.validity.from)}–{displayMappedGraphTime(item.validity.to)}{/if}
+                      {#if formatAttributeConstraints(item.attributes)}Hypothesized attributes:  {formatAttributeConstraints(item.attributes)} · {/if}
+                      Hypothetical addition {item.id}: {item.sourceNodeId} —{item.edgeType}→ {item.targetNodeId} · cost {item.cost} · {item.patternIndexes.length} motif relationships
+                      {#if item.validity} · validity {displayMappedGraphTime(item.validity.from)}–{displayMappedGraphTime(item.validity.to)}{/if}
                     </span>
                     <details class="edge-record-evidence">
-                      <summary>Relazioni del motivo associate · {item.patternIndexes.length}</summary>
-                      <ProgressiveList items={item.patternIndexes} resetKey={item} label="relazioni del motivo" let:item={patternIndex}>
-                        <span>Relazione {patternIndex + 1}</span>
+                      <summary>Associated motif relationships ·  {item.patternIndexes.length}</summary>
+                      <ProgressiveList items={item.patternIndexes} resetKey={item} label="motif relationships" let:item={patternIndex}>
+                        <span>Relationship {patternIndex + 1}</span>
                       </ProgressiveList>
                     </details>
                   </ProgressiveList>
-                  <ProgressiveList items={proposal.match.supportingEdges} resetKey={proposal} label="relazioni osservate" let:item>
+                  <ProgressiveList items={proposal.match.supportingEdges} resetKey={proposal} label="observed relationships" let:item>
                     {#if item.edgeIds.length > 0}
                     <span>
-                      {#if formatAttributeConstraints(item.attributes)}Attributi richiesti: {formatAttributeConstraints(item.attributes)} · {/if}
-                      Supporto osservato {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} record d'arco
+                      {#if formatAttributeConstraints(item.attributes)}Required attributes:  {formatAttributeConstraints(item.attributes)} · {/if}
+                      Observed support {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} edge records
                     </span>
                     <details class="edge-record-evidence">
-                      <summary>Mostra ID e fonti dei record</summary>
-                      <ProgressiveList items={item.edgeIds} resetKey={item} label="record d'arco" let:item={edgeId}>
+                      <summary>Show record IDs and sources</summary>
+                      <ProgressiveList items={item.edgeIds} resetKey={item} label="edge records" let:item={edgeId}>
                         <span><code>{edgeId}</code></span>
                         <ProvenanceReferences
                           references={provenanceReferencesForEdge(edgeId)}
@@ -1121,8 +1121,8 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                     </details>
                     {/if}
                   </ProgressiveList>
-                  <ProgressiveList items={proposal.match.absenceConditions ?? []} resetKey={proposal} label="assenze richieste" let:item>
-                    <span>Relazione assente nella proiezione visibile: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+                  <ProgressiveList items={proposal.match.absenceConditions ?? []} resetKey={proposal} label="required absences" let:item>
+                    <span>Relationship absent in the visible projection:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
                   </ProgressiveList>
                 </div>
               {/if}
@@ -1134,13 +1134,13 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         total={counterfactuals.length}
         visible={visibleCounterfactuals.length}
         pageSize={100}
-        label="proposte"
+        label="proposals"
         showMore={() => visibleCounterfactualLimit += 100}
       />
-      <small>Le evidenziazioni mostrano solo il supporto osservato; gli archi ipotetici restano separati.</small>
+      <small>Highlights show only the observed support; hypothetical edges remain separate.</small>
       <details class="counterfactual-evidence-details">
-        <summary>Dettagli sull'evidenza</summary>
-        <p>Gli archi ipotetici non entrano nella vista del grafo. L'ottimalità dipende dagli archi candidati, dai costi, dal motivo e dalla proiezione corrente.</p>
+        <summary>Evidence details</summary>
+        <p>Hypothetical edges do not enter the graph view. Optimality depends on the candidate edges, the costs, the motif, and the current projection.</p>
       </details>
     {/if}
 
@@ -1152,16 +1152,16 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
       <div class="summary" role="status">
         <strong>{matches.length}</strong>
         {selectedTemporalSemantics === "orderedByStart"
-          ? matches.length === 1 ? " sequenza valida" : " sequenze valide"
-          : matches.length === 1 ? " istanza del motivo" : " istanze del motivo"}
+          ? matches.length === 1 ? " valid sequence" : " valid sequences"
+          : matches.length === 1 ? " motif instance" : " motif instances"}
         {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
         {#if matches.length === 0}
           <p>
             {selectedTemporalSemantics === "orderedByStart"
-              ? "Nessuna sequenza di relazioni osservate rispetta l’ordine degli inizi di validità richiesto."
+              ? "No sequence of observed relationships respects the required order of validity start times."
               : selectedTemporalSemantics === "coValid"
-                ? "Nessuna assegnazione presenta tutte le relazioni richieste nello stesso istante."
-                : "Nessuna assegnazione realizza il motivo con i tipi e le relazioni richiesti."}
+                ? "No assignment has all the required relationships at the same instant."
+                : "No assignment realizes the motif with the required types and relationships."}
           </p>
         {/if}
       </div>
@@ -1169,40 +1169,40 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
 
     {#if matches.length > 0}
       <div class="results-heading">
-        <strong>Ruoli e relazioni presenti</strong>
-        <button type="button" on:click={exportResults}>Esporta CSV</button>
+        <strong>Roles and relationships present</strong>
+        <button type="button" on:click={exportResults}>Export CSV</button>
       </div>
       <ul class="results">
         {#each visibleMatches as match, index}
           <li>
             <button type="button" class="match" aria-pressed={selectedMatchIndex === index} on:click={() => highlightMatch(match, index)}>
               <strong>{index + 1}. {match.label}</strong>
-              {#if match.timeValue !== undefined}<span>Istante comune di validità: {displayMappedGraphTime(match.timeValue)}</span>{/if}
-              {#if match.maximumSpan}<span>Durata massima fra il primo e l'ultimo inizio: {match.maximumSpan.value} {match.maximumSpan.unit}</span>{/if}
-              <span>{Object.keys(match.roles).length} ruoli · {match.supportingEdges.length} relazioni · {match.nodeIds.length} nodi</span>
+              {#if match.timeValue !== undefined}<span>Common instant of validity:  {displayMappedGraphTime(match.timeValue)}</span>{/if}
+              {#if match.maximumSpan}<span>Maximum span between the first and the last start:  {match.maximumSpan.value} {match.maximumSpan.unit}</span>{/if}
+              <span>{Object.keys(match.roles).length} roles · {match.supportingEdges.length} relationships · {match.nodeIds.length} nodes</span>
             </button>
             <details
               class="result-evidence"
               open={resultEvidenceIsOpen("match", index)}
               on:toggle={(event) => setResultEvidenceOpen("match", index, event.currentTarget.open)}
             >
-              <summary>Dettagli dell'istanza</summary>
+              <summary>Instance details</summary>
               {#if resultEvidenceIsOpen("match", index)}
                 <div class="result-evidence-content">
-                  <ProgressiveList items={Object.entries(match.roles)} resetKey={match} label="ruoli" let:item>
+                  <ProgressiveList items={Object.entries(match.roles)} resetKey={match} label="roles" let:item>
                     <span>{item[0]}: {item[1].sourceId}</span>
-                    {#if item[1].requiredAttributes}<span>Attributi richiesti per {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
+                    {#if item[1].requiredAttributes}<span>Required attributes for  {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
                   </ProgressiveList>
-                  <ProgressiveList items={match.supportingEdges} resetKey={match} label="relazioni" let:item>
+                  <ProgressiveList items={match.supportingEdges} resetKey={match} label="relationships" let:item>
                     <span>
-                      {#if formatAttributeConstraints(item.attributes)}Attributi richiesti: {formatAttributeConstraints(item.attributes)} · {/if}
-                      {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} record d'arco
+                      {#if formatAttributeConstraints(item.attributes)}Required attributes:  {formatAttributeConstraints(item.attributes)} · {/if}
+                      {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} edge records
                       {#if item.startTimeValue !== undefined} · inizio {displayMappedGraphTime(item.startTimeValue)}{/if}
                     </span>
                     {#if item.edgeIds.length > 0}
                       <details class="edge-record-evidence">
-                        <summary>Mostra ID e fonti dei record</summary>
-                        <ProgressiveList items={item.edgeIds} resetKey={item} label="record d'arco" let:item={edgeId}>
+                        <summary>Show record IDs and sources</summary>
+                        <ProgressiveList items={item.edgeIds} resetKey={item} label="edge records" let:item={edgeId}>
                           <span><code>{edgeId}</code></span>
                           <ProvenanceReferences
                             references={provenanceReferencesForEdge(edgeId)}
@@ -1213,8 +1213,8 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                       </details>
                     {/if}
                   </ProgressiveList>
-                  <ProgressiveList items={match.absenceConditions ?? []} resetKey={match} label="assenze richieste" let:item>
-                    <span>Relazione assente nella proiezione visibile: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+                  <ProgressiveList items={match.absenceConditions ?? []} resetKey={match} label="required absences" let:item>
+                    <span>Relationship absent in the visible projection:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
                   </ProgressiveList>
                 </div>
               {/if}
@@ -1226,77 +1226,77 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         total={matches.length}
         visible={visibleMatches.length}
         pageSize={100}
-        label="istanze"
+        label="instances"
         showMore={() => visibleLimit += 100}
       />
       <small>
-        Ogni istanza assegna nodi distinti ai ruoli e mostra almeno un record d’arco per ogni relazione richiesta.
-        {#if selectedHasAbsenceConditions} Le relazioni assenti sono valutate nella proiezione visibile e richiedono dati completi per i tipi indicati.{/if}
+        Each instance assigns distinct nodes to the roles and shows at least one edge record for every required relationship.
+        {#if selectedHasAbsenceConditions} Absent relationships are evaluated in the visible projection and require complete data for the types indicated.{/if}
       </small>
       <details class="instance-interpretation">
-        <summary>Dettagli sulla verifica</summary>
+        <summary>Check details</summary>
         <p>
-        Per co-validità mostra anche l’istante comune; per l’ordine temporale mostra il record e l’inizio di validità usati per ogni passo.
-        Tipi e intervalli seguono la mappatura e lo schema del motivo; la verifica prova compatibilità strutturale, non causalità o verità storica.
+        For co-validity it also shows the common instant; for temporal order it shows the record and validity start used at each step.
+        Types and intervals follow the mapping and the motif schema; the check proves structural compatibility, not causality or historical truth.
         </p>
       </details>
     {/if}
 
     {#if nearMatchHasRun && nearMatches.length > 0}
       <div class="summary" role="status">
-        <strong>{nearMatches.length}</strong> {nearMatches.length === 1 ? "configurazione più vicina" : "configurazioni più vicine"} {nearMatches[0].temporalEvidence ? "temporale" : "strutturale"}
+        <strong>{nearMatches.length}</strong> {nearMatches.length === 1 ? "closest configuration" : "closest configurations"} {nearMatches[0].temporalEvidence ? "temporal" : "structural"}
         {#if nearMatchTimeMs !== undefined}<span> · {formatItalianNumber(nearMatchTimeMs, 1)} ms</span>{/if}
         {#if nearMatches[0].temporalEvidence}
-          <p>Prima si massimizzano i ruoli assegnati, poi le relazioni esistenti; infine si riducono le incompatibilità temporali.</p>
+          <p>First the assigned roles are maximized, then the existing relationships; finally the temporal incompatibilities are reduced.</p>
         {:else}
-          <p>Prima si massimizza il numero di ruoli assegnati; poi si minimizza il numero totale di relazioni richieste mancanti e di vincoli di assenza violati.</p>
+          <p>First the number of assigned roles is maximized; then the total number of missing required relationships and violated absence constraints is minimized.</p>
         {/if}
-        <p>Il punteggio migliore è provato; l'elenco può non includere tutte le configurazioni a pari merito.</p>
+        <p>The best score is proven; the list may not include all tied configurations.</p>
       </div>
       <div class="results-heading">
-        <strong>{nearMatches[0].temporalEvidence ? "Corrispondenze temporali più vicine" : "Corrispondenze strutturali più vicine"}</strong>
-        <button type="button" on:click={exportNearMatches}>Esporta CSV</button>
+        <strong>{nearMatches[0].temporalEvidence ? "Closest temporal matches" : "Closest structural matches"}</strong>
+        <button type="button" on:click={exportNearMatches}>Export CSV</button>
       </div>
       <ul class="near-matches">
         {#each visibleNearMatches as nearMatch, index}
           <li class="near-match">
             <button type="button" class="match" aria-pressed={selectedNearMatchIndex === index} on:click={() => highlightNearMatch(nearMatch, index)}>
               <strong>{index + 1}. {nearMatch.label}</strong>
-              <span>Ruoli assegnati: {Object.keys(nearMatch.roles).length} / {Object.keys(selectedTemplate?.roles ?? {}).length} · relazioni mancanti: {nearMatch.missingPatterns.length} · assenze violate: {nearMatch.violatedAbsencePatterns.length}</span>
+              <span>Assigned roles:  {Object.keys(nearMatch.roles).length} / {Object.keys(selectedTemplate?.roles ?? {}).length} · missing relationships:  {nearMatch.missingPatterns.length} · violated absences:  {nearMatch.violatedAbsencePatterns.length}</span>
             </button>
             <details
               class="result-evidence"
               open={resultEvidenceIsOpen("nearMatch", index)}
               on:toggle={(event) => setResultEvidenceOpen("nearMatch", index, event.currentTarget.open)}
             >
-              <summary>Dettagli della diagnosi</summary>
+              <summary>Diagnosis details</summary>
               {#if resultEvidenceIsOpen("nearMatch", index)}
                 <div class="result-evidence-content">
-              <ProgressiveList items={Object.entries(nearMatch.roles)} resetKey={nearMatch} label="ruoli assegnati" let:item>
+              <ProgressiveList items={Object.entries(nearMatch.roles)} resetKey={nearMatch} label="assigned roles" let:item>
                 <span>{item[0]}: {item[1].sourceId}</span>
-                {#if item[1].requiredAttributes}<span>Attributi richiesti per {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
+                {#if item[1].requiredAttributes}<span>Required attributes for  {item[0]}: {formatAttributeConstraints(item[1].requiredAttributes)}</span>{/if}
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.missingRoles} resetKey={nearMatch} label="ruoli senza candidato" let:item>
-                <span>Nessun candidato per il ruolo nella proiezione visibile corrente: {item}</span>
+              <ProgressiveList items={nearMatch.missingRoles} resetKey={nearMatch} label="roles without a candidate" let:item>
+                <span>No candidate for the role in the current visible projection:  {item}</span>
                 {#if selectedTemplate?.roles[item]?.attributes}
-                  <span>Filtri richiesti per {item}: {formatAttributeConstraints(selectedTemplate.roles[item].attributes)}</span>
+                  <span>Required filters for  {item}: {formatAttributeConstraints(selectedTemplate.roles[item].attributes)}</span>
                 {/if}
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.missingPatterns} resetKey={nearMatch} label="relazioni mancanti" let:item>
-                {#if formatAttributeConstraints(item.attributes)}<span>Filtri richiesti: {formatAttributeConstraints(item.attributes)}</span>{/if}
-                <span>Relazione non trovata nella proiezione visibile corrente: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+              <ProgressiveList items={nearMatch.missingPatterns} resetKey={nearMatch} label="missing relationships" let:item>
+                {#if formatAttributeConstraints(item.attributes)}<span>Required filters:  {formatAttributeConstraints(item.attributes)}</span>{/if}
+                <span>Relationship not found in the current visible projection:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.unresolvedPatterns} resetKey={nearMatch} label="relazioni non valutabili" let:item>
-                {#if formatAttributeConstraints(item.attributes)}<span>Filtri richiesti: {formatAttributeConstraints(item.attributes)}</span>{/if}
-                <span>Relazione non valutabile perché manca un ruolo: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+              <ProgressiveList items={nearMatch.unresolvedPatterns} resetKey={nearMatch} label="unevaluable relationships" let:item>
+                {#if formatAttributeConstraints(item.attributes)}<span>Required filters:  {formatAttributeConstraints(item.attributes)}</span>{/if}
+                <span>Relationship cannot be evaluated because a role is missing:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.violatedAbsencePatterns} resetKey={nearMatch} label="assenze violate" let:item>
+              <ProgressiveList items={nearMatch.violatedAbsencePatterns} resetKey={nearMatch} label="violated absences" let:item>
                 <span>
-                  Relazione presente ma dichiarata assente: {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} record d'arco
+                  Relationship present but declared absent:  {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} edge records
                 </span>
                 <details class="edge-record-evidence">
-                  <summary>Mostra ID e fonti dei record</summary>
-                  <ProgressiveList items={item.edgeIds} resetKey={item} label="record d'arco" let:item={edgeId}>
+                  <summary>Show record IDs and sources</summary>
+                  <ProgressiveList items={item.edgeIds} resetKey={item} label="edge records" let:item={edgeId}>
                     <span><code>{edgeId}</code></span>
                     <ProvenanceReferences
                       references={provenanceReferencesForEdge(edgeId)}
@@ -1306,18 +1306,18 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                   </ProgressiveList>
                 </details>
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.unresolvedAbsencePatterns} resetKey={nearMatch} label="assenze non valutabili" let:item>
-                <span>Assenza non valutabile perché manca un ruolo: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+              <ProgressiveList items={nearMatch.unresolvedAbsencePatterns} resetKey={nearMatch} label="unevaluable absences" let:item>
+                <span>Absence cannot be evaluated because a role is missing:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
               </ProgressiveList>
-              <ProgressiveList items={nearMatch.supportingEdges} resetKey={nearMatch} label="relazioni presenti" let:item>
+              <ProgressiveList items={nearMatch.supportingEdges} resetKey={nearMatch} label="present relationships" let:item>
                 {#if item.edgeIds.length > 0}
                 <span>
-                  {#if formatAttributeConstraints(item.attributes)}Attributi richiesti: {formatAttributeConstraints(item.attributes)} · {/if}
-                  Relazione presente: {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} record d'arco
+                  {#if formatAttributeConstraints(item.attributes)}Required attributes:  {formatAttributeConstraints(item.attributes)} · {/if}
+                  Relationship present:  {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} edge records
                 </span>
                 <details class="edge-record-evidence">
-                  <summary>Mostra ID e fonti dei record</summary>
-                  <ProgressiveList items={item.edgeIds} resetKey={item} label="record d'arco" let:item={edgeId}>
+                  <summary>Show record IDs and sources</summary>
+                  <ProgressiveList items={item.edgeIds} resetKey={item} label="edge records" let:item={edgeId}>
                     <span><code>{edgeId}</code></span>
                     <ProvenanceReferences
                       references={provenanceReferencesForEdge(edgeId)}
@@ -1331,31 +1331,31 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
               {#if nearMatch.temporalEvidence}
                 {#if nearMatch.temporalEvidence.maximumSpan}
                   <span>
-                    Finestra massima {nearMatch.temporalEvidence.maximumSpan.value} {nearMatch.temporalEvidence.maximumSpan.unit}:
-                    {nearMatch.temporalEvidence.spanViolation ? "superata" : "rispettata"}
+                    Maximum window {nearMatch.temporalEvidence.maximumSpan.value} {nearMatch.temporalEvidence.maximumSpan.unit}:
+                    {nearMatch.temporalEvidence.spanViolation ? "exceeded" : "respected"}
                   </span>
                 {/if}
                 {#if nearMatch.temporalEvidence.timeValue !== undefined}
-                  <span>Istante scelto che rende attive contemporaneamente più relazioni: {displayMappedGraphTime(nearMatch.temporalEvidence.timeValue)}</span>
+                  <span>Chosen instant that makes several relationships active simultaneously:  {displayMappedGraphTime(nearMatch.temporalEvidence.timeValue)}</span>
                 {/if}
-                <ProgressiveList items={nearMatch.temporalEvidence.unavailablePatterns} resetKey={nearMatch} label="intervalli non disponibili" let:item>
-                  <span>Intervallo temporale assente o non valido: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+                <ProgressiveList items={nearMatch.temporalEvidence.unavailablePatterns} resetKey={nearMatch} label="unavailable intervals" let:item>
+                  <span>Temporal interval missing or invalid:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
                 </ProgressiveList>
-                <ProgressiveList items={nearMatch.temporalEvidence.inactivePatterns} resetKey={nearMatch} label="relazioni inattive" let:item>
-                  <span>Nessun record attivo all'istante scelto: {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
+                <ProgressiveList items={nearMatch.temporalEvidence.inactivePatterns} resetKey={nearMatch} label="inactive relationships" let:item>
+                  <span>No record active at the chosen instant:  {item.sourceRole} —{item.edgeType}→ {item.targetRole}</span>
                 </ProgressiveList>
-                <ProgressiveList items={nearMatch.temporalEvidence.orderViolations} resetKey={nearMatch} label="inversioni temporali" let:item>
-                  <span>Ordine invertito tra relazioni {item.firstIndex} e {item.secondIndex}</span>
+                <ProgressiveList items={nearMatch.temporalEvidence.orderViolations} resetKey={nearMatch} label="temporal inversions" let:item>
+                  <span>Order reversed between relationships {item.firstIndex} and {item.secondIndex}</span>
                 </ProgressiveList>
-                <ProgressiveList items={nearMatch.temporalEvidence.supportingEdges} resetKey={nearMatch} label="relazioni temporali" let:item>
+                <ProgressiveList items={nearMatch.temporalEvidence.supportingEdges} resetKey={nearMatch} label="temporal relationships" let:item>
                   {#if item.edgeIds.length > 0}
                   <span>
-                    Supporto temporale {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} record d'arco
+                    Temporal support {item.sourceRole} —{item.edgeType}→ {item.targetRole} · {item.edgeIds.length} edge records
                     {#if item.startTimeValue !== undefined} · inizio {displayMappedGraphTime(item.startTimeValue)}{/if}
                   </span>
                   <details class="edge-record-evidence">
-                    <summary>Mostra ID e fonti dei record</summary>
-                    <ProgressiveList items={item.edgeIds} resetKey={item} label="record d'arco" let:item={edgeId}>
+                    <summary>Show record IDs and sources</summary>
+                    <ProgressiveList items={item.edgeIds} resetKey={item} label="edge records" let:item={edgeId}>
                       <span><code>{edgeId}</code></span>
                       <ProvenanceReferences
                         references={provenanceReferencesForEdge(edgeId)}
@@ -1381,16 +1381,16 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         showMore={() => visibleNearMatchLimit += 100}
       />
       <small>
-        È una spiegazione strutturale ordinata dal criterio dichiarato: non propone di aggiungere archi e non attribuisce loro significato causale.
+        This is a structural explanation ordered by the declared criterion: it does not propose adding edges and does not attribute causal meaning to them.
         {#if nearMatches[0].temporalEvidence}
-          Per co-validità il tempo è scelto fra gli estremi degli intervalli mappati; per l’ordine le sequenze individuate riducono le inversioni consecutive. L’ottimo temporale descrive una realizzazione del motivo, non un intervento causale.
+          For co-validity, the time is chosen among the endpoints of the mapped intervals; for ordering, the sequences found reduce consecutive inversions. The temporal optimum describes a realization of the motif, not a causal intervention.
         {/if}
       </small>
     {/if}
     {:else if ["typedMotif", "motifScenarioComparison", "motifCount", "motifNearMatch", "motifCounterfactual"].includes(activeAnalysisKind) || (!activeAnalysisKind && !signedTriadsEnabled && !contextualCliqueConfig)}
       <div class="readiness empty-motif-configuration" role="status">
-        <p>Nessun motivo tipizzato è configurato. Per avviare un’analisi di motivi, aggiungi un modello in Dati.</p>
-        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configura motivi in Dati</button>
+        <p>No typed motif is configured. To start a motif analysis, add a template in Data.</p>
+        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configure motifs in Data</button>
       </div>
     {/if}
 
@@ -1419,80 +1419,80 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
     {/if}
 
     {#if signedTriadsEnabled}
-      <section class="signed-triad-section" aria-label="Bilanciamento delle triadi firmate">
+      <section class="signed-triad-section" aria-label="Balance of signed triads">
         <div class="signed-triad-heading">
           <div>
-            <h4>Bilanciamento delle triadi firmate</h4>
+            <h4>Balance of signed triads</h4>
             <small>
-              Attributo: <code>{signedTriadAttribute}</code>; valori positivi: <code>{JSON.stringify(signedTriadPositiveValues)}</code>; valori negativi: <code>{JSON.stringify(signedTriadNegativeValues)}</code>; tipi di arco: <code>{signedTriadEdgeTypes.length ? JSON.stringify(signedTriadEdgeTypes) : "tutti"}</code>. Una triade è bilanciata quando contiene un numero pari di dyadi negative; la classificazione descrive la struttura configurata e non inferisce sentimenti o causalità.
+              Attribute: <code>{signedTriadAttribute}</code>; positive values: <code>{JSON.stringify(signedTriadPositiveValues)}</code>; negative values: <code>{JSON.stringify(signedTriadNegativeValues)}</code>; edge types: <code>{signedTriadEdgeTypes.length ? JSON.stringify(signedTriadEdgeTypes) : "all"}</code>. A triad is balanced when it contains an even number of negative dyads; the classification describes the configured structure and does not infer sentiments or causality.
             </small>
           </div>
         </div>
         {#if signedTriadContract}
           <details class="signed-triad-contract">
-            <summary>Regole di classificazione</summary>
+            <summary>Classification rules</summary>
             <p>{signedTriadContract.querySemantics}</p>
             <small>
               {getTaskEnumerationDescription("signedTriads")} · encoding: {signedTriadContract.aspEncoding} v{signedTriadContract.encodingVersion} ·
-              dati di ingresso: {signedTriadContract.inputPredicates.join(", ")} · risultato: {signedTriadContract.witnessPredicates.join(", ")} ·
+              input data:  {signedTriadContract.inputPredicates.join(", ")} · result:  {signedTriadContract.witnessPredicates.join(", ")} ·
               parser: {signedTriadContract.parser}.
             </small>
           </details>
         {/if}
         <div class="controls">
           <label>
-            Gruppo
+            Group
             <SearchableNodeSelect
               id="signed-triad-group"
               bind:value={signedTriadGroup}
               options={searchableGroupOptions}
-              ariaLabel="Cerca un gruppo per le triadi firmate"
-              placeholder="Tutti i nodi"
+              ariaLabel="Search for a group for signed triads"
+              placeholder="All nodes"
               disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
               disabled={running}
               on:change={clearSignedTriadResults}
             />
           </label>
           <button type="button" class="run" on:click={runSignedTriads} aria-describedby={signedTriadActionDescriptionIds} disabled={running || !signedTriadRequirementsAvailable}>
-            {running && activeAnalysisKind === "signedTriads" ? "Classificazione in corso…" : "Classifica le triadi"}
+            {running && activeAnalysisKind === "signedTriads" ? "Classification in progress…" : "Classify triads"}
           </button>
           <details class="scenario-comparison-options" open={signedTriadScenarioComparison !== null || pendingScenarioComparison === "signedTriads"}>
             <summary>
-              <span>Confronto tra scenari</span>
-              <span class="scenario-comparison-status">{provenanceScenarioCount === 0 ? "non configurato" : `${provenanceScenarioCount} ${provenanceScenarioCount === 1 ? "scenario" : "scenari"}`}</span>
+              <span>Scenario comparison</span>
+              <span class="scenario-comparison-status">{provenanceScenarioCount === 0 ? "not configured" : `${provenanceScenarioCount} ${provenanceScenarioCount === 1 ? "scenario" : "scenarios"}`}</span>
             </summary>
             <div class="scenario-comparison-body">
               {#if provenanceScenarioCount > 0}
                 <button type="button" class="run scenario-run" class:running={pendingScenarioComparison === "signedTriads"} on:click={compareSignedTriadScenarios} aria-describedby={signedTriadScenarioDescriptionIds} disabled={running || !signedTriadScenarioComparisonAvailable}>
-                  {pendingScenarioComparison === "signedTriads" ? "Confronto in corso…" : "Confronta le triadi tra scenari"}
+                  {pendingScenarioComparison === "signedTriads" ? "Comparison in progress…" : "Compare triads across scenarios"}
                 </button>
                 {#if !signedTriadScenarioComparisonAvailable}
                   <small id="signed-triad-scenario-readiness" class="field-note scenario-readiness-note" role="status" aria-live="polite">{signedTriadScenarioComparisonRequirementReason}</small>
-                  <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e configurazione scenari</button>
+                  <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and scenario configuration</button>
                 {/if}
               {:else}
-                <small class="field-note scenario-readiness-note">Definisci almeno due scenari per confrontare le triadi.</small>
-                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configura scenari</button>
+                <small class="field-note scenario-readiness-note">Define at least two scenarios to compare triads.</small>
+                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configure scenarios</button>
               {/if}
             </div>
           </details>
         </div>
         <div id="signed-triad-readiness" class="readiness" role="status">
-          <strong>{signedTriadRequirementsAvailable ? "Prerequisiti disponibili" : "Prerequisiti non soddisfatti"}</strong>
-          <span>{graphNodesCount} nodi · {graphEdgesCount} archi visibili</span>
+          <strong>{signedTriadRequirementsAvailable ? "Prerequisites met" : "Prerequisites not met"}</strong>
+          <span>{graphNodesCount} nodes · {graphEdgesCount} visible edges</span>
           {#if signedTriadRequirementReasons.length > 0}
             <div class="readiness-reasons">
-              <ProgressiveList items={signedTriadRequirementReasons} label="prerequisiti delle triadi" let:item>
+              <ProgressiveList items={signedTriadRequirementReasons} label="triad prerequisites" let:item>
                 <div>{item}</div>
               </ProgressiveList>
             </div>
-            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
           {/if}
         </div>
-        <small>I record paralleli concordi contano come una diade; record discordanti o segni mancanti impediscono il calcolo.</small>
+        <small>Concordant parallel records count as one dyad; discordant records or missing signs prevent the computation.</small>
         <details class="triad-record-details">
-          <summary>Dettagli su record e proiezione</summary>
-          <p>I record concordi conservano tutti gli ID sorgente. I cappi sono esclusi dai triangoli e i filtri correnti definiscono il grafo esaminato.</p>
+          <summary>Details on records and projection</summary>
+          <p>Concordant records keep all source IDs. Self-loops are excluded from triangles and the current filters define the graph examined.</p>
         </details>
 
         {#if signedTriadError}
@@ -1500,39 +1500,39 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
         {/if}
         {#if signedTriadHasRun}
           <div class="summary" role="status">
-            <strong>{signedTriadSummary.completeTriadCount}</strong> triadi complete · {signedTriadSummary.balancedTriadCount} bilanciate · {signedTriadSummary.unbalancedTriadCount} non bilanciate · quota bilanciata:
+            <strong>{signedTriadSummary.completeTriadCount}</strong> complete triads ·  {signedTriadSummary.balancedTriadCount} balanced ·  {signedTriadSummary.unbalancedTriadCount} unbalanced · balanced share: 
             {#if signedTriadSummary.balancedShare === null}
               n/d
             {:else}
               {formatItalianNumber(signedTriadSummary.balancedShare * 100, 1)}%
             {/if}
-            <small>La quota è calcolata solo sui triangoli completi classificati nella proiezione corrente.</small>
+            <small>The share is computed only over the complete triangles classified in the current projection.</small>
             {#if signedTriadTimeMs !== undefined}<span> · {formatItalianNumber(signedTriadTimeMs, 1)} ms</span>{/if}
-            {#if signedTriadResults.length === 0}<p>La proiezione corrente non contiene triangoli completi.</p>{/if}
+            {#if signedTriadResults.length === 0}<p>The current projection contains no complete triangles.</p>{/if}
           </div>
         {/if}
         {#if signedTriadHasRun && !signedTriadError && signedTriadResults.length === 0}
           <div class="signed-triad-next-step">
-            <p>Se ti aspettavi triadi, controlla i filtri correnti e la mappatura di polarità e tipi di arco.</p>
-            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi Dati e mappatura</button>
+            <p>If you expected triads, check the current filters and the mapping of polarity and edge types.</p>
+            <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review Data and mapping</button>
           </div>
         {/if}
         {#if signedTriadResults.length > 0}
           <div class="results-heading">
-            <strong>Triadi classificate per polarità</strong>
-            <button type="button" on:click={exportSignedTriads}>Esporta CSV</button>
+            <strong>Triads classified by polarity</strong>
+            <button type="button" on:click={exportSignedTriads}>Export CSV</button>
           </div>
           {#if signedTriadFocusedKey}
             <div class="signed-triad-focus-status" role="status">
-              Focus 3D attivo: nodi e collegamenti fuori dalla triade selezionata sono nascosti solo nella vista; dati e risultati restano invariati.
-              <button type="button" on:click={clearSignedTriadFocus}>Mostra rete completa</button>
+              3D focus active: nodes and links outside the selected triad are hidden only in the view; data and results remain unchanged.
+              <button type="button" on:click={clearSignedTriadFocus}>Show full network</button>
             </div>
           {/if}
           <ul class="results">
             {#each visibleSignedTriads as triad, index (`${triad.nodeIds.join("|")}-${index}`)}
               <li class="signed-triad-item">
                 <button type="button" class="match signed-triad-match" aria-pressed={selectedSignedTriadKey === signedTriadResultKey(triad)} on:click={() => highlightSignedTriadResult(triad)}>
-                  <strong>{index + 1}. {triad.balanced ? "Bilanciata" : "Non bilanciata"} · {triad.negativeDyadCount} dyadi negative</strong>
+                  <strong>{index + 1}. {triad.balanced ? "Balanced" : "Unbalanced"} · {triad.negativeDyadCount} negative dyads</strong>
                   <span>{triad.nodeIds.map(signedTriadNodeDisplay).join(" · ")}</span>
                   {#each triad.dyads as dyad}
                     {@const evidenceKey = signedTriadDyadEvidenceKey(triad.nodeIds, "current", dyad)}
@@ -1550,8 +1550,8 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                     : focusSignedTriad(triad)}
                 >
                   {signedTriadFocusedKey !== "" && signedTriadFocusedKey === triad.nodeIds.join("\u0000")
-                    ? "Ripristina rete in 3D"
-                    : "Isola triade in 3D"}
+                    ? "Restore network in 3D"
+                    : "Isolate triad in 3D"}
                 </button>
                 {#each triad.dyads as dyad}
                   {@const evidenceKey = signedTriadDyadEvidenceKey(triad.nodeIds, "current", dyad)}
@@ -1560,7 +1560,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                     total={dyad.edgeRecords.length}
                     visible={visibleEdgeRecords.length}
                     pageSize={scenarioDetailPageSize}
-                    label="record d'arco della relazione"
+                    label="edge records of the relationship"
                     showMore={() => showMoreSignedTriadEdgeRecords(evidenceKey)}
                   />
                 {/each}
@@ -1571,10 +1571,10 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
             total={signedTriadResults.length}
             visible={visibleSignedTriads.length}
             pageSize={100}
-            label="triadi"
+            label="triads"
             showMore={() => visibleSignedTriadLimit += 100}
           />
-          <small>Seleziona una triade per evidenziare i suoi tre nodi e i record che sostengono ciascuna dyade. L’esportazione include tutti i risultati, anche quelli oltre l’elenco visibile.</small>
+          <small>Select a triad to highlight its three nodes and the records supporting each dyad. The export includes all results, even those beyond the visible list.</small>
         {/if}
 
         {#if signedTriadScenarioComparisonProgress}
@@ -1584,13 +1584,13 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
           <AnalysisErrorMessage message={signedTriadScenarioComparisonError} />
         {/if}
         {#if signedTriadScenarioComparison}
-          <section class="signed-triad-scenario-comparison" aria-label="Stabilità delle triadi firmate tra scenari">
+          <section class="signed-triad-scenario-comparison" aria-label="Stability of signed triads across scenarios">
             <div class="summary" role="status">
-              <strong>{stableBalancedScenarioTriadCount}</strong> bilanciate in tutti gli scenari ·
-              <strong>{stableUnbalancedScenarioTriadCount}</strong> non bilanciate in tutti gli scenari ·
-              <strong>{variableScenarioTriadCount}</strong> con esito variabile<br />
-              {signedTriadScenarioComparison.scenarios.length} scenari confrontati ·
-              {signedTriadScenarioComparison.memberships.length} triadi classificate in almeno uno scenario
+              <strong>{stableBalancedScenarioTriadCount}</strong> balanced in all scenarios · 
+              <strong>{stableUnbalancedScenarioTriadCount}</strong> unbalanced in all scenarios · 
+              <strong>{variableScenarioTriadCount}</strong> with a variable outcome<br />
+              {signedTriadScenarioComparison.scenarios.length} scenarios compared · 
+              {signedTriadScenarioComparison.memberships.length} triads classified in at least one scenario
               {#if signedTriadScenarioComparisonTimeMs !== undefined}<span> · {formatItalianNumber(signedTriadScenarioComparisonTimeMs, 1)} ms</span>{/if}
             </div>
             <GraphFilterSummary
@@ -1599,22 +1599,22 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
               degreeFilters={signedTriadScenarioComparison.queryScope.viewFilters.degreeFilters}
             />
             <div class="results-heading">
-              <strong>Stabilità e classificazioni per scenario</strong>
-              <button type="button" on:click={exportSignedTriadScenarioComparison}>Esporta CSV</button>
+              <strong>Stability and classifications per scenario</strong>
+              <button type="button" on:click={exportSignedTriadScenarioComparison}>Export CSV</button>
             </div>
-            <div class="signed-triad-world-summaries" aria-label="Riepilogo bilanciamento per scenario">
+            <div class="signed-triad-world-summaries" aria-label="Balance summary per scenario">
               {#each visibleSignedTriadScenarioSummaries as scenario (scenario.scenarioId)}
                 <div class="signed-triad-world-summary">
                   <strong>{scenario.scenarioLabel}</strong>
-                  <span>{scenario.classifiedTriads} triangoli completi · {scenario.balancedTriads} bilanciati · {scenario.unbalancedTriads} non bilanciati</span>
-                  <span>Quota bilanciata:
+                  <span>{scenario.classifiedTriads} complete triangles · {scenario.balancedTriads} balanced · {scenario.unbalancedTriads} unbalanced</span>
+                  <span>Balanced share: 
                     {#if scenario.balancedShare === null}
                       n/d
                     {:else}
                       {formatItalianNumber(scenario.balancedShare * 100, 1)}%
                     {/if}
                   </span>
-                  <span>{scenario.commonTriads} triangoli classificati in tutti gli scenari · quota bilanciata sul nucleo comune:
+                  <span>{scenario.commonTriads} triangles classified in all scenarios · balanced share on the common core: 
                     {#if scenario.balancedCommonShare === null}
                       n/d
                     {:else}
@@ -1628,15 +1628,15 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
               total={signedTriadScenarioComparison.scenarios.length}
               visible={visibleSignedTriadScenarioSummaries.length}
               pageSize={scenarioDetailPageSize}
-              label="riepiloghi di scenario"
+              label="scenario summaries"
               showMore={() => visibleSignedTriadScenarioSummaryLimit += scenarioDetailPageSize}
             />
-            <small>“Non classificata” non significa “non bilanciata”.</small>
+            <small>“Unclassified” does not mean “unbalanced”.</small>
             {#if signedTriadScenarioComparison.memberships.length === 0}
               <div class="signed-triad-next-step">
-                <p>Nessuna triade completa è stata classificata in alcuno scenario.</p>
-                <small>Se il risultato è inatteso, rivedi tipi e polarità degli archi, scenari e filtri in Dati.</small>
-                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi tipi, polarità e scenari in Dati</button>
+                <p>No complete triad was classified in any scenario.</p>
+                <small>If the result is unexpected, review the edge types and polarity, scenarios, and filters in Data.</small>
+                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review types, polarity, and scenarios in Data</button>
               </div>
             {:else}
               <ul class="results signed-triad-scenario-results">
@@ -1646,7 +1646,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                     <strong>{signedTriadStabilityLabel(membership.stability)}</strong>
                     <span>{membership.nodeIds.map(signedTriadNodeDisplay).join(" · ")}</span>
                     <details>
-                      <summary>Esito e relazioni presenti per scenario</summary>
+                      <summary>Outcome and relationships present per scenario</summary>
                       <ul>
                         {#each visibleWorlds as world (world.scenarioId)}
                           <li>
@@ -1662,7 +1662,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                                       total={dyad.edgeRecords.length}
                                       visible={visibleEdgeRecords.length}
                                       pageSize={scenarioDetailPageSize}
-                                      label="record d'arco della relazione"
+                                      label="edge records of the relationship"
                                       showMore={() => showMoreSignedTriadEdgeRecords(evidenceKey)}
                                     />
                                   </div>
@@ -1675,7 +1675,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                                 disabled={running}
                                 on:click={() => inspectSignedTriadScenarioWitness(world.scenarioId, world.evidence)}
                               >
-                                Mostra questa triade nello scenario
+                                Show this triad in the scenario
                               </button>
                             {/if}
                           </li>
@@ -1685,7 +1685,7 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                         total={membership.worlds.length}
                         visible={visibleWorlds.length}
                         pageSize={scenarioDetailPageSize}
-                        label="scenari per questa triade"
+                        label="scenarios for this triad"
                         showMore={() => showMoreSignedTriadWorlds(membership)}
                       />
                     </details>
@@ -1696,16 +1696,16 @@ import { summarizeSignedTriads, type SignedTriadDyad, type SignedTriadResult } f
                 total={signedTriadScenarioComparison.memberships.length}
                 visible={visibleSignedTriadScenarioMemberships.length}
                 pageSize={100}
-                label="triadi"
+                label="triads"
                 showMore={() => visibleSignedTriadScenarioLimit += 100}
               />
             {/if}
-            <small>Le quote descrivono gli scenari configurati, non probabilità o affidabilità delle fonti.</small>
+            <small>Shares describe the configured scenarios, not probability or reliability of the sources.</small>
             <details class="scenario-interpretation">
-              <summary>Come leggere quote e classificazioni</summary>
+              <summary>How to read shares and classifications</summary>
               <p>
-                La prima quota usa i triangoli completi classificati in ciascuno scenario. La quota sul nucleo comune usa soltanto gli stessi ID di triade, classificati in tutti gli scenari; n/d indica un'intersezione vuota. Le triadi assenti dall'unione osservata restano non classificate.
-                Una triade è confrontata tramite i tre ID sorgente indipendentemente dall'ordine. “Non classificata” indica che lo scenario non ha prodotto una classificazione per quella tripla. Sono elencate solo le triadi classificate in almeno uno scenario. L'esito presuppone che gli scenari configurati includano tutti i casi da considerare.
+                The first share uses the complete triangles classified in each scenario. The share on the common core uses only the same triad IDs, classified in all scenarios; n/a indicates an empty intersection. Triads absent from the observed union remain unclassified.
+                A triad is compared through its three source IDs regardless of order. “Unclassified” means the scenario did not produce a classification for that triple. Only triads classified in at least one scenario are listed. The outcome presupposes that the configured scenarios include all the cases to consider.
               </p>
             </details>
           </section>

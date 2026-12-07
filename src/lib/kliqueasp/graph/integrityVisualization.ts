@@ -63,13 +63,13 @@ export function buildIntegrityViolationVisualization(
 
   const nodeIds = [...selectedNodeIds];
   const edgeIds = matchingLinks.map((link) => getStructuralEdgeIdentity(link));
-  const nodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, `Violazione · ${label}`]));
+  const nodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, `Violation · ${label}`]));
   const edgeAnnotations = Object.fromEntries(edgeIds.map((edgeId, index) => {
     const sourceId = String(matchingLinks[index]?.sourceId ?? matchingLinks[index]?.analysis?.id ?? "");
     const provenance = sourceId ? getOwnRecordValue<string>(provenanceBySourceId, sourceId) : undefined;
-    const detail = provenance ? `Fonte dichiarata · ${sourceId}: ${provenance}` : undefined;
+    const detail = provenance ? `Declared source · ${sourceId}: ${provenance}` : undefined;
     return [edgeId, {
-      label: `Violazione · ${label}`,
+      label: `Violation · ${label}`,
       ...(detail ? { description: detail } : {}),
       color: "#b4233c",
       dashPattern: "dotted"
@@ -83,8 +83,8 @@ export function buildIntegrityViolationVisualization(
     nodeAnnotations,
     edgeAnnotations,
     resultLabel: hasWitness
-      ? `Violazione · ${label}`
-      : `Vincolo globale · ${label} (nessun testimone nel grafo)`,
+      ? `Violation · ${label}`
+      : `Global constraint · ${label} (no witness in the graph)`,
     hasWitness
   };
 }

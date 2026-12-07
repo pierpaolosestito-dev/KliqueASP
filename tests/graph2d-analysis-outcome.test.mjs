@@ -19,49 +19,49 @@ const integrityPanel = await readFile(new URL("../src/lib/kliqueasp/components/I
 
 test("a timed-out query is labeled as context only, without a witness", () => {
   const summary = buildGraph2DIncompleteAnalysisSummary("TIMEOUT");
-  assert.equal(summary?.resultLabel, "Risultato non disponibile");
-  assert.match(summary?.completionLabel ?? "", /Limite di calcolo raggiunto/);
-  assert.match(summary?.completionLabel ?? "", /grafo di contesto/);
+  assert.equal(summary?.resultLabel, "Result not available");
+  assert.match(summary?.completionLabel ?? "", /Compute limit reached/);
+  assert.match(summary?.completionLabel ?? "", /context graph/);
 });
 
 test("temporal why-not witnesses remain labeled as diagnostics, not as simple-path solutions", () => {
   assert.deepEqual(buildGraph2DTemporalNoRouteDiagnosticSummary(true), {
-    resultLabel: "Diagnosi del cammino temporale",
-    completionLabel: "Nessun cammino semplice ammissibile \u00b7 la meta si raggiunge solo ripassando da nodi visitati"
+    resultLabel: "Temporal path diagnosis",
+    completionLabel: "No feasible simple path \u00b7 the goal is reachable only by revisiting visited nodes"
   });
   assert.deepEqual(buildGraph2DTemporalNoRouteDiagnosticSummary(false), {
-    resultLabel: "Diagnosi del cammino temporale",
-    completionLabel: "Nessun cammino semplice ammissibile \u00b7 il prefisso massimo non raggiunge la meta"
+    resultLabel: "Temporal path diagnosis",
+    completionLabel: "No feasible simple path \u00b7 the longest prefix does not reach the goal"
   });
 });
 
 test("cancelled and incomplete solver runs have distinct completion labels", () => {
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Conteggio annullato; il totale parziale non è stato pubblicato.")?.completionLabel ?? "",
-    /Calcolo interrotto/);
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Tempo massimo superato (20 s): il calcolo è stato interrotto prima del risultato completo.")?.completionLabel ?? "",
-    /Limite di calcolo raggiunto/,
-    "un timeout resta riconoscibile anche quando il dettaglio tecnico dice che il calcolo è stato interrotto");
-  assert.match(buildGraph2DIncompleteAnalysisSummary("clingo non conferma che tutti gli ottimi siano stati enumerati")?.completionLabel ?? "",
-    /Calcolo non completato/);
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Errore inatteso")?.completionLabel ?? "",
-    /Errore durante il calcolo/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("Count cancelled; the partial total was not published.")?.completionLabel ?? "",
+    /Computation interrupted/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("Time limit exceeded (20 s): the computation was interrupted before the complete result.")?.completionLabel ?? "",
+    /Compute limit reached/,
+    "a timeout stays recognizable even when the technical detail says the computation was interrupted");
+  assert.match(buildGraph2DIncompleteAnalysisSummary("clingo does not confirm that all optima were enumerated")?.completionLabel ?? "",
+    /Computation not completed/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("Unexpected error")?.completionLabel ?? "",
+    /Error during computation/);
 });
 
 test("engine failures and missing prerequisites are distinct from solver interruptions", () => {
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Il worker clingo non è disponibile")?.completionLabel ?? "",
-    /Motore di calcolo non disponibile/);
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Il tipo di nodo richiesto è assente dalla proiezione")?.completionLabel ?? "",
-    /Analisi non eseguita/);
-  assert.match(buildGraph2DIncompleteAnalysisSummary("Il gruppo candidato è vuoto")?.completionLabel ?? "",
-    /Analisi non eseguita/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("The clingo worker is not available")?.completionLabel ?? "",
+    /Compute engine not available/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("The requested node type is absent from the projection")?.completionLabel ?? "",
+    /Analysis not run/);
+  assert.match(buildGraph2DIncompleteAnalysisSummary("The candidate group is empty")?.completionLabel ?? "",
+    /Analysis not run/);
 });
 
 test("an integrity diagnosis without a model is reported as incomplete in the 2D summary", () => {
   const summary = buildGraph2DIncompleteAnalysisSummary(
-    "Clingo non ha restituito alcun modello diagnostico. L'assenza di modelli non dimostra che il grafo sia privo di violazioni."
+    "Clingo returned no diagnostic model. The absence of models does not prove that the graph is free of violations."
   );
-  assert.match(summary?.completionLabel ?? "", /Calcolo non completato/);
-  assert.match(summary?.completionLabel ?? "", /solo il grafo di contesto/);
+  assert.match(summary?.completionLabel ?? "", /Computation not completed/);
+  assert.match(summary?.completionLabel ?? "", /only the context graph is shown/);
 });
 
 test("empty or non-text errors do not create an incomplete-result label", () => {
@@ -72,20 +72,20 @@ test("empty or non-text errors do not create an incomplete-result label", () => 
 
 test("a proved infeasible task is distinguished from an analysis that did not run", () => {
   const summary = buildGraph2DInfeasibleAnalysisSummary(
-    "Separatore di nodi",
-    "nessun insieme consentito separa i terminali"
+    "Node separator",
+    "no allowed set separates the terminals"
   );
   assert.deepEqual(summary, {
-    resultLabel: "Separatore di nodi · nessuna soluzione ammissibile · solo grafo di contesto",
-    completionLabel: "Infeasibilità provata · nessun insieme consentito separa i terminali"
+    resultLabel: "Node separator · no feasible solution · context graph only",
+    completionLabel: "Infeasibility proven · no allowed set separates the terminals"
   });
   assert.equal(buildGraph2DIncompleteAnalysisSummary("UNSATISFIABLE", true), null,
     "un esito infeasible già provato non deve essere declassato a calcolo non eseguito");
   const scene = buildGraph2DScene([{ id: "a" }, { id: "b" }], [{ source: "a", target: "b" }]);
   const svg = buildGraph2DSvg(scene, summary);
-  assert.match(svg, /nessuna soluzione ammissibile/);
-  assert.match(svg, /Infeasibilit\u00e0 provata/);
-  assert.throws(() => buildGraph2DInfeasibleAnalysisSummary(" ", "motivo"), /task e motivo/);
+  assert.match(svg, /no feasible solution/);
+  assert.match(svg, /Infeasibility proven/);
+  assert.throws(() => buildGraph2DInfeasibleAnalysisSummary(" ", "reason"), /task and reason/);
 });
 
 test("an infeasible integrity repair is a proved outcome separate from a repair error", () => {
@@ -101,10 +101,10 @@ test("an infeasible integrity repair is a proved outcome separate from a repair 
   assert.match(infeasibleBranch, /integrityRepairOutcomeMessage\s*=/);
   assert.doesNotMatch(infeasibleBranch, /integrityRepairError\s*=/,
     "l'assenza provata di riparazioni non è un errore di esecuzione");
-  assert.match(graphApp, /analysisLabel:\s*"Riparazione minima d'integrità"[\s\S]*?completionLabel:\s*"Ottimo di costo provato[\s\S]*?kind:\s*"collection"/);
-  assert.match(graphApp, /buildGraph2DInfeasibleAnalysisSummary\([\s\S]*?"Riparazione d'integrità"/);
+  assert.match(graphApp, /analysisLabel:\s*"Minimum integrity repair"[\s\S]*?completionLabel:\s*"Cost optimum proven[\s\S]*?kind:\s*"collection"/);
+  assert.match(graphApp, /buildGraph2DInfeasibleAnalysisSummary\([\s\S]*?"Integrity repair"/);
   assert.match(integrityPanel, /\{#if repairOutcomeMessage\}[\s\S]*?class="repair-outcome" role="status" aria-live="polite"/);
-  assert.match(integrityPanel, /Rivedi le azioni candidate/);
+  assert.match(integrityPanel, /Review candidate actions/);
 });
 
 test("dominating-set infeasibility remains visible if its optional why-not certificate fails", () => {
@@ -114,8 +114,8 @@ test("dominating-set infeasibility remains visible if its optional why-not certi
   const primaryProof = graphApp.slice(start, explanation);
   assert.match(primaryProof, /structuralError = ""/,
     "l'esito infeasible provato non deve comparire come errore dell'analisi");
-  assert.match(primaryProof, /setGraph2DProvenInfeasibility\([\s\S]*?Copertura minima/);
-  assert.match(primaryProof, /nessun insieme di nodi candidato copre tutti i nodi obiettivo selezionati/);
+  assert.match(primaryProof, /setGraph2DProvenInfeasibility\([\s\S]*?Minimum coverage/);
+  assert.match(primaryProof, /no candidate node set covers all selected target nodes/);
 
   const successStart = graphApp.indexOf("structuralDominatingSetUncoverableTargetNodeIds = expectedUncoverableIds;", explanation);
   const successEnd = graphApp.indexOf("return;", successStart);
@@ -124,7 +124,7 @@ test("dominating-set infeasibility remains visible if its optional why-not certi
   assert.doesNotMatch(successfulCertificate, /structuralError\s*=/,
     "la diagnosi verificata viene mostrata nel suo pannello dedicato, senza un falso alert di errore");
   assert.match(graphApp.slice(explanation, successStart),
-    /La copertura è impossibile, ma la verifica dei nodi non coperti/,
+    /Coverage is impossible, but the verification of the uncovered nodes/,
     "gli errori della diagnosi opzionale devono distinguersi dall'infeasibilità provata");
 });
 
@@ -140,7 +140,7 @@ test("proven structural infeasibility is presented as an outcome, not a calculat
       assert.doesNotMatch(branch, /structuralError\s*=\s*["'`]/,
         `${task}: un'infeasibilità provata non è un errore del calcolo`);
     } else {
-      assert.match(branch, /structuralError\s*=\s*["'`]Il cammino è impossibile, ma la diagnosi non è stata verificata/,
+      assert.match(branch, /structuralError\s*=\s*["'`]The path is impossible, but the diagnosis was not verified/,
         `${task}: solo l'eventuale certificato opzionale può produrre un errore`);
     }
   }
@@ -155,31 +155,31 @@ test("contextual optimization requires a proof before labeling infeasibility or 
     optimizationProven: false,
     hasSolution: false,
     enumerateAllOptima: false
-  }), "Prova dell'ottimo non verificata");
+  }), "Optimum proof not verified");
   assert.match(buildGraph2DOptimizationCompletionLabel({
     optimizationProven: true,
     hasSolution: false,
     enumerateAllOptima: false
-  }), /Infeasibilità provata/);
+  }), /Infeasibility proven/);
   assert.equal(buildGraph2DOptimizationCompletionLabel({
     optimizationProven: true,
     hasSolution: true,
     enumerateAllOptima: false
   }),
-    "Ottimo provato · una soluzione ottima mostrata");
+    "Optimum proven · one optimal solution shown");
   assert.equal(buildGraph2DOptimizationCompletionLabel({
     optimizationProven: true,
     hasSolution: true,
     enumerateAllOptima: true,
     allOptimaEnumerationComplete: true
   }),
-    "Ottimo provato · enumerazione completa degli ottimi");
+    "Optimum proven · complete enumeration of the optima");
   assert.equal(buildGraph2DOptimizationCompletionLabel({
     optimizationProven: true,
     hasSolution: true,
     enumerateAllOptima: true
   }),
-    "Ottimo provato · completezza dell’enumerazione non verificata");
+    "Optimum proven · completeness of the enumeration not verified");
 });
 
 test("maximum k-plex is never labeled optimal unless the cardinality search is complete", () => {
@@ -195,18 +195,18 @@ test("maximum k-plex is never labeled optimal unless the cardinality search is c
   assert.equal(buildGraph2DStructuralCompletionLabel({
     ...options,
     maximumKPlexSearchComplete: true
-  }), "Ottimo provato · una soluzione ottima mostrata");
+  }), "Optimum proven · one optimal solution shown");
   assert.equal(buildGraph2DStructuralCompletionLabel({
     ...options,
     maximumKPlexSearchComplete: true,
     enumerateAllOptima: true
-  }), "Ottimo provato · completezza dell’enumerazione non verificata");
+  }), "Optimum proven · completeness of the enumeration not verified");
   assert.equal(buildGraph2DStructuralCompletionLabel({
     ...options,
     maximumKPlexSearchComplete: true,
     enumerateAllOptima: true,
     completeModelEnumeration: true
-  }), "Ottimo provato · enumerazione completa degli ottimi");
+  }), "Optimum proven · complete enumeration of the optima");
 });
 
 test("path tasks report their witness scope even when the single model stream is exhausted", () => {
@@ -217,21 +217,21 @@ test("path tasks report their witness scope even when the single model stream is
       completeModelEnumeration,
       hasSolution: true,
       enumerateAllOptima: false
-    }), "Cammino minimo provato · un testimone mostrato");
+    }), "Shortest path proven · one witness shown");
     assert.equal(buildGraph2DStructuralCompletionLabel({
       task: "typedPath",
       resultStatus: "SATISFIABLE",
       completeModelEnumeration,
       hasSolution: true,
       enumerateAllOptima: false
-    }), "Vincoli tipizzati soddisfatti · un cammino testimone mostrato");
+    }), "Typed constraints satisfied · one witness path shown");
   }
 });
 
 test("selected paths and temporal why-not walks keep their distinct 2D result labels", () => {
   assert.match(graphApp, /graph2DOverlayResultLabel = path\.resultLabel\?\.trim\(\) \?\? ""/);
   assert.match(graphApp, /graph2DOverlayCompletionLabel = path\.completionLabel\?\.trim\(\) \?\? ""/);
-  assert.match(structuralPanel, /resultLabel: task === "path" \? "Cammino minimo selezionato"/);
+  assert.match(structuralPanel, /resultLabel: task === "path" \? "Selected shortest path"/);
   assert.match(structuralPanel, /resultLabel: summary\.resultLabel/);
   assert.match(structuralPanel, /completionLabel: summary\.completionLabel/);
 });
@@ -245,7 +245,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
       hasSolution: true,
       enumerateAllOptima: false,
       enumerateAllMaximalKPlex: false
-    }), "K-plex massimale certificato · un risultato mostrato");
+    }), "Maximal k-plex certified · one result shown");
   }
   assert.equal(buildGraph2DStructuralCompletionLabel({
     task: "maximalKPlex",
@@ -254,7 +254,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
     hasSolution: true,
     enumerateAllOptima: false,
     enumerateAllMaximalKPlex: true
-  }), "Enumerazione completa · k-plex massimali");
+  }), "Complete enumeration · maximal k-plexes");
   assert.equal(buildGraph2DStructuralCompletionLabel({
     task: "maximalKPlex",
     resultStatus: "SATISFIABLE",
@@ -262,7 +262,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
     hasSolution: true,
     enumerateAllOptima: false,
     enumerateAllMaximalKPlex: true
-  }), "Enumerazione incompleta · k-plex massimali");
+  }), "Incomplete enumeration · maximal k-plexes");
 });
 
 test("unique k-core and deterministic component partitions use task semantics", () => {
@@ -272,7 +272,7 @@ test("unique k-core and deterministic component partitions use task semantics", 
     completeModelEnumeration: true,
     hasSolution: true,
     enumerateAllOptima: false
-  }), "k-core calcolato · risultato unico alla soglia");
+  }), "k-core computed · unique result at the threshold");
   for (const task of ["components", "weakComponents", "strongComponents"]) {
     for (const completeModelEnumeration of [false, true]) {
       assert.equal(buildGraph2DStructuralCompletionLabel({
@@ -281,7 +281,7 @@ test("unique k-core and deterministic component partitions use task semantics", 
         completeModelEnumeration,
         hasSolution: true,
         enumerateAllOptima: false
-      }), "Partizione completa · tutte le componenti");
+      }), "Complete partition · all components");
     }
   }
 });
@@ -335,14 +335,14 @@ test("parsed empty answer sets keep valid task-specific outcomes", () => {
     completeModelEnumeration: true,
     hasSolution: true,
     enumerateAllOptima: false
-  }), "k-core calcolato · risultato unico alla soglia");
+  }), "k-core computed · unique result at the threshold");
   assert.equal(buildGraph2DStructuralCompletionLabel({
     task: "components",
     resultStatus: "SATISFIABLE",
     completeModelEnumeration: true,
     hasSolution: true,
     enumerateAllOptima: false
-  }), "Partizione completa · tutte le componenti");
+  }), "Complete partition · all components");
 });
 
 test("maximum k-plex completion follows the proven search and the all-optima setting", () => {
@@ -388,22 +388,22 @@ test("restored k-core and component partitions keep their unique task-scoped sta
 });
 
 test("scenario witnesses report only the completion of their own comparison", () => {
-  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenari", scenarioCount: 4 }),
-    "Confronto completo · 4 scenari");
-  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenari", scenarioCount: 4, error: "timeout" }),
-    "Completezza del confronto non verificata");
-  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenari", scenarioCount: 0 }),
-    "Completezza del confronto non verificata");
-  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenari", scenarioCount: 1.5 }),
-    "Completezza del confronto non verificata");
+  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenarios", scenarioCount: 4 }),
+    "Complete comparison · 4 scenarios");
+  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenarios", scenarioCount: 4, error: "timeout" }),
+    "Completeness of the comparison not verified");
+  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenarios", scenarioCount: 0 }),
+    "Completeness of the comparison not verified");
+  assert.equal(buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "scenarios", scenarioCount: 1.5 }),
+    "Completeness of the comparison not verified");
   assert.throws(() => buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: " ", scenarioCount: 2 }),
-    /dichiarare il tipo di analisi/);
+    /declare the analysis type/);
 });
 
 test("a missing prerequisite is labeled as an analysis that did not run", () => {
-  assert.deepEqual(buildGraph2DIncompleteAnalysisSummary("Il confronto richiede almeno due scenari."), {
-    resultLabel: "Risultato non disponibile",
-    completionLabel: "Analisi non eseguita · è mostrato solo il grafo di contesto"
+  assert.deepEqual(buildGraph2DIncompleteAnalysisSummary("The comparison requires at least two scenarios."), {
+    resultLabel: "Result not available",
+    completionLabel: "Analysis not run · only the context graph is shown"
   });
 });
 
@@ -433,38 +433,38 @@ test("scenario comparison failures are attributed to the active motif task", () 
 });
 
 test("the 2D result summary excludes completion data from inactive analyses", () => {
-  const structural = { resultLabel: "k-core · k=2", completionLabel: "Enumerazione completa" };
+  const structural = { resultLabel: "k-core · k=2", completionLabel: "Complete enumeration" };
   assert.deepEqual(selectGraph2DPanelSummary({ panel: "clique", structural }), {
-    resultLabel: "Proiezione corrente",
+    resultLabel: "Current projection",
     completionLabel: ""
   });
   assert.deepEqual(selectGraph2DPanelSummary({ panel: "structural", structural }), structural);
   assert.deepEqual(selectGraph2DPanelSummary({
     panel: "clique",
     structural,
-    clique: { resultLabel: "Clique massimali", completionLabel: "Enumerazione completa" }
-  }), { resultLabel: "Clique massimali", completionLabel: "Enumerazione completa" });
+    clique: { resultLabel: "Maximal cliques", completionLabel: "Complete enumeration" }
+  }), { resultLabel: "Maximal cliques", completionLabel: "Complete enumeration" });
 });
 
 test("the 2D motif-completion summary reports the minimum proposal cost", () => {
-  assert.match(graphApp, /analysisLabel: "Completamento del motivo",\s*resultSummary: motifCounterfactuals\.length\s*\?\s*`\$\{motifCounterfactuals\.length\} proposte minime · costo minimo \$\{motifCounterfactuals\[0\]\.totalCost\}`/);
+  assert.match(graphApp, /analysisLabel: "Motif completion",\s*resultSummary: motifCounterfactuals\.length\s*\?\s*`\$\{motifCounterfactuals\.length\} minimum proposals · minimum cost \$\{motifCounterfactuals\[0\]\.totalCost\}`/);
 });
 
 test("incomplete or overlay summaries take priority over saved analysis summaries", () => {
-  const structural = { resultLabel: "k-core · k=2", completionLabel: "Enumerazione completa" };
+  const structural = { resultLabel: "k-core · k=2", completionLabel: "Complete enumeration" };
   assert.deepEqual(selectGraph2DPanelSummary({
     panel: "structural",
     structural,
-    incomplete: { resultLabel: "Risultato non disponibile", completionLabel: "Calcolo non completato" }
-  }), { resultLabel: "Risultato non disponibile", completionLabel: "Calcolo non completato" });
+    incomplete: { resultLabel: "Result not available", completionLabel: "Computation not completed" }
+  }), { resultLabel: "Result not available", completionLabel: "Computation not completed" });
   assert.deepEqual(selectGraph2DPanelSummary({
     panel: "structural",
     structural,
-    overlay: { resultLabel: "Controfattuale", completionLabel: "Ottimo provato" }
-  }), { resultLabel: "Controfattuale", completionLabel: "Ottimo provato" });
+    overlay: { resultLabel: "Counterfactual", completionLabel: "Optimum proven" }
+  }), { resultLabel: "Counterfactual", completionLabel: "Optimum proven" });
   assert.deepEqual(selectGraph2DPanelSummary({
     panel: "structural",
-    aggregate: { resultLabel: "k-core · confronto tra scenari", completionLabel: "Confronto completo" },
+    aggregate: { resultLabel: "k-core · scenario comparison", completionLabel: "Complete comparison" },
     structural
-  }), { resultLabel: "k-core · confronto tra scenari", completionLabel: "Confronto completo" });
+  }), { resultLabel: "k-core · scenario comparison", completionLabel: "Complete comparison" });
 });

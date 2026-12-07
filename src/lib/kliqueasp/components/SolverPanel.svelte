@@ -270,9 +270,9 @@
       : 0;
 
   const CLIQUE_MODE_LABELS: Record<string, string> = {
-    maximal: "clique massimali",
-    all: "tutte le clique (incluse le sottoclique)",
-    maximum: "solo clique di taglia massima"
+    maximal: "maximal cliques",
+    all: "all cliques (including sub-cliques)",
+    maximum: "maximum-size cliques only"
   };
 
   $: histogramRows = Array.from(stats?.histogram?.entries?.() ?? [])
@@ -327,10 +327,10 @@
 
   <div class="solver-header">
     <div>
-      <h3 id="solver-panel-title">Risultati clique</h3>
+      <h3 id="solver-panel-title">Clique results</h3>
       <p class="task-question">{taskQuestion}</p>
     </div>
-    <button class="close-btn" aria-label="Chiudi risultati clique" title="Chiudi risultati clique" on:click={closePanel}>×</button>
+    <button class="close-btn" aria-label="Close clique results" title="Close clique results" on:click={closePanel}>×</button>
   </div>
 
   <AnalysisProjectionScopeSummary scope={analysisScope} />
@@ -338,22 +338,22 @@
   {#if F.stats !== false}
   <div class="solver-meta">
     {#if stats?.cliqueMode}
-    <div><strong>Modalità:</strong> {CLIQUE_MODE_LABELS[stats.cliqueMode] ?? stats.cliqueMode}</div>
+    <div><strong>Mode:</strong> {CLIQUE_MODE_LABELS[stats.cliqueMode] ?? stats.cliqueMode}</div>
     {/if}
-    <div><strong>Gruppo analizzato:</strong> {stats?.selectedGroup || "tutti i nodi"}</div>
-    <div><strong>Clique di almeno 3 nodi trovate:</strong> {stats?.totalCliques ?? 0}</div>
-    <div><strong>Taglia massima:</strong> {stats?.maxSize ?? 0}</div>
+    <div><strong>Analyzed group:</strong> {stats?.selectedGroup || "all nodes"}</div>
+    <div><strong>Cliques of at least 3 nodes found:</strong> {stats?.totalCliques ?? 0}</div>
+    <div><strong>Maximum size:</strong> {stats?.maxSize ?? 0}</div>
 
     {#if stats?.timeMs}
-      <div><strong>Tempo di calcolo:</strong> {formatItalianNumber(stats.timeMs, 2)} ms</div>
+      <div><strong>Computation time:</strong> {formatItalianNumber(stats.timeMs, 2)} ms</div>
     {/if}
 
     {#if stats?.nodesCount}
-      <div><strong>Nodi analizzati:</strong> {stats.nodesCount}</div>
+      <div><strong>Nodes analyzed:</strong> {stats.nodesCount}</div>
     {/if}
 
     {#if stats?.linksCount}
-      <div><strong>Archi analizzati:</strong> {stats.linksCount}</div>
+      <div><strong>Edges analyzed:</strong> {stats.linksCount}</div>
     {/if}
 
     <SolverDiagnosticsDetails
@@ -370,17 +370,17 @@
 
   {#if error}
     <div class="solver-error">
-      <strong>Errore di calcolo</strong>
+      <strong>Computation error</strong>
       <AnalysisErrorMessage message={error} />
     </div>
   {/if}
 
   {#if F.histogram !== false && histogramRows.length > 0}
-  <div class="histogram" aria-label="Distribuzione delle clique per taglia">
-    <ProgressiveList items={histogramRows} label="taglie della distribuzione" let:item>
+  <div class="histogram" aria-label="Distribution of cliques by size">
+    <ProgressiveList items={histogramRows} label="distribution sizes" let:item>
       {@const [size, count] = item}
       <div class="histogram-row">
-        <span class="histogram-label">Taglia {size}</span>
+        <span class="histogram-label">Size {size}</span>
         <span class="histogram-track">
           <span class="histogram-bar" style="width: {(count / histogramMax) * 100}%"></span>
         </span>
@@ -392,13 +392,13 @@
 
   {#if F.selectedAnalysis !== false && selectedNodeId}
   <div class="selected-analysis">
-    <div><strong>Nodo selezionato:</strong> {selectedNodeId}</div>
-    <div><strong>Clique mostrate che lo includono:</strong> {selectedCliqueCount}</div>
+    <div><strong>Selected node:</strong> {selectedNodeId}</div>
+    <div><strong>Displayed cliques that include it:</strong> {selectedCliqueCount}</div>
     <div>
-      <strong>In una clique massima:</strong>
-      {selectedInMaximum ? "Sì" : "No"}
+      <strong>In a maximum clique:</strong>
+      {selectedInMaximum ? "Yes" : "No"}
     </div>
-    <div><strong>Gruppo analizzato:</strong> {stats?.selectedGroup || "tutti i nodi"}</div>
+    <div><strong>Analyzed group:</strong> {stats?.selectedGroup || "all nodes"}</div>
     {#if !selectedInMaximum && stats?.maxSize > 0}
       <button
         type="button"
@@ -406,42 +406,42 @@
         disabled={running || cliqueMembershipDiagnosisRunning}
         on:click={() => dispatch("diagnoseMaximumMembership", selectedNodeId)}
       >
-      {cliqueMembershipDiagnosisRunning ? "Verifica in corso…" : "Spiega l’esclusione dall’ottimo"}
+      {cliqueMembershipDiagnosisRunning ? "Verification in progress…" : "Explain exclusion from the optimum"}
       </button>
       {#if cliqueMembershipQueryContract}
         <details class="membership-query-contract">
-          <summary>Dettagli tecnici della spiegazione</summary>
+          <summary>Technical details of the explanation</summary>
           <p>{cliqueMembershipQueryContract.querySemantics}</p>
           <p><strong>Enumerazione:</strong> {cliqueMembershipQueryContract.supportedEnumeration.join(" / ")}.</p>
-          <p><strong>Dati di ingresso:</strong> {cliqueMembershipQueryContract.inputPredicates.join(", ")}.</p>
-          <p><strong>Testimone:</strong> {cliqueMembershipQueryContract.witnessPredicates.join(", ")}.</p>
-          <p><strong>Campi:</strong> {cliqueMembershipQueryContract.resultFields.join(", ")}.</p>
+          <p><strong>Input data:</strong> {cliqueMembershipQueryContract.inputPredicates.join(", ")}.</p>
+          <p><strong>Witness:</strong> {cliqueMembershipQueryContract.witnessPredicates.join(", ")}.</p>
+          <p><strong>Fields:</strong> {cliqueMembershipQueryContract.resultFields.join(", ")}.</p>
           <small>Encoding `{cliqueMembershipQueryContract.aspEncoding}` v{cliqueMembershipQueryContract.encodingVersion}; parser `{cliqueMembershipQueryContract.parser}`.</small>
         </details>
       {/if}
     {/if}
     {#if cliqueMembershipDiagnosisTargetNodeId === selectedNodeId && cliqueMembershipDiagnosisError}
-      <AnalysisErrorMessage message={"Diagnosi non disponibile: " + cliqueMembershipDiagnosisError} />
+      <AnalysisErrorMessage message={"Diagnosis unavailable: " + cliqueMembershipDiagnosisError} />
     {/if}
     {#if cliqueMembershipDiagnosisTargetNodeId === selectedNodeId && cliqueMembershipDiagnosis}
       {#if cliqueMembershipDiagnosis.outcome === "excluded-from-maximum"}
-        <strong>Esclusione dalla clique massima verificata</strong>
+        <strong>Exclusion from the maximum clique verified</strong>
         <p>
-          La migliore clique che contiene il nodo ha taglia {cliqueMembershipDiagnosis.maximumContainingSize};
-          l'ottimo globale è {cliqueMembershipDiagnosis.globalMaximumSize} (gap {cliqueMembershipDiagnosis.sizeGap}).
-          La ricerca vincolata al nodo è stata confrontata con il massimo globale e il testimone è stato verificato sul grafo corrente.
+          The best clique containing the node has size {cliqueMembershipDiagnosis.maximumContainingSize};
+          the global optimum is {cliqueMembershipDiagnosis.globalMaximumSize} (gap {cliqueMembershipDiagnosis.sizeGap}).
+          The search constrained to the node was compared with the global maximum, and the witness was verified on the current graph.
         </p>
       {:else}
-        <strong>Controesempio: il nodo appartiene a una clique massima</strong>
-        <p>Una verifica ha trovato una clique con il nodo di taglia {cliqueMembershipDiagnosis.maximumContainingSize}; il precedente elenco non è coerente con questo testimone.</p>
+        <strong>Counterexample: the node belongs to a maximum clique</strong>
+        <p>A check found a clique of size {cliqueMembershipDiagnosis.maximumContainingSize} containing the node; the previous list is not consistent with this witness.</p>
       {/if}
-      <p>È una spiegazione strutturale della proiezione analizzata, non una causa storica o sociale.</p>
+      <p>This is a structural explanation of the analyzed projection, not a historical or social cause.</p>
       <div class="membership-witness">
-        <strong>Testimone ({cliqueMembershipDiagnosis.witnessNodeIds.length} nodi)</strong>
+        <strong>Witness ({cliqueMembershipDiagnosis.witnessNodeIds.length} nodes)</strong>
         <ProgressiveList
           items={cliqueMembershipDiagnosis.witnessNodeIds}
           resetKey={cliqueMembershipDiagnosis}
-          label="nodi del testimone"
+          label="witness nodes"
           let:item
           let:index
         >
@@ -453,7 +453,7 @@
           {#each visibleMembershipSupportingEdges as edge}
             <li>
               {displayResultNode(edge.sourceNodeId)} — {displayResultNode(edge.targetNodeId)}
-              {#if edge.edgeId}<small>{edge.edgeIdGenerated ? "chiave record locale" : "ID arco sorgente"}: {edge.edgeId}</small>{/if}
+              {#if edge.edgeId}<small>{edge.edgeIdGenerated ? "local record key" : "source edge ID"}: {edge.edgeId}</small>{/if}
             </li>
           {/each}
         </ul>
@@ -461,15 +461,15 @@
           total={cliqueMembershipDiagnosis.supportingEdges.length}
           visible={visibleMembershipSupportingEdges.length}
           pageSize={100}
-          label="archi testimoni"
+          label="witness edges"
           showMore={() => membershipEvidenceLimit += 100}
         />
       {/if}
       <div class="membership-diagnosis-actions">
         <button type="button" on:click={() => dispatch("highlightMembershipWitness", cliqueMembershipDiagnosis)}>
-          Evidenzia testimone 3D
+          Highlight witness in 3D
         </button>
-        <button type="button" on:click={downloadMembershipDiagnosisCSV}>Esporta diagnosi CSV</button>
+        <button type="button" on:click={downloadMembershipDiagnosisCSV}>Export diagnosis CSV</button>
       </div>
     {/if}
   </div>
@@ -479,13 +479,13 @@
 
     {#if F.groupFilter !== false}
     <label class="solver-filter-field">
-      Gruppo da analizzare
+     Group to analyze
       <SearchableNodeSelect
         id="clique-analysis-group"
         bind:value={selectedGroup}
         options={searchableGroupOptions}
-        ariaLabel="Cerca il gruppo da analizzare"
-        placeholder="Tutti i nodi"
+        ariaLabel="Search for the group to analyze"
+        placeholder="All nodes"
         disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
         disabled={running}
       />
@@ -499,17 +499,17 @@
         on:click={() => dispatch("rerun")}
       >
         {running
-          ? "Calcolo in corso…"
+          ? "Computing…"
           : selectedGroup
-            ? `Ricalcola clique nel gruppo: ${selectedGroup}`
-            : "Ricalcola clique su tutti i nodi"}
+            ? `Recompute cliques in group: ${selectedGroup}`
+            : "Recompute cliques on all nodes"}
       </button>
     {/if}
     {/if}
 
     {#if F.minSize !== false}
     <label class="solver-filter-field">
-      Taglia minima
+     Minimum size
       <input type="number" bind:value={minSize} min="3" />
     </label>
     {/if}
@@ -517,44 +517,44 @@
     {#if F.onlyMaximum !== false}
     <label class="solver-toggle">
       <input type="checkbox" bind:checked={showOnlyMaximum} />
-      Mostra solo le clique massime
+      Show only maximum cliques
     </label>
     {/if}
 
     {#if F.filterBySelectedNode !== false && selectedNodeId}
     <label class="solver-toggle">
       <input type="checkbox" bind:checked={filterBySelectedNode} />
-      Solo clique che includono "{selectedNodeId}"
+      Only cliques that include "{selectedNodeId}"
     </label>
     {/if}
 
     {#if F.topPerSize !== false || F.showAll !== false}
     <details class="solver-advanced-options">
-      <summary>Altre opzioni</summary>
+      <summary>More options</summary>
       {#if F.topPerSize !== false}
         <label class="solver-filter-field">
-          Numero iniziale per taglia
+          Initial number per size
           <input type="number" bind:value={topPerSize} min="1" max="50" aria-describedby="clique-list-limit-help" />
         </label>
-        <small id="clique-list-limit-help">Numero di clique inizialmente visibili per taglia; il calcolo non cambia.</small>
+        <small id="clique-list-limit-help">Number of cliques initially visible per size; the computation does not change.</small>
       {/if}
       {#if F.showAll !== false}
         <label class="solver-toggle">
           <input type="checkbox" bind:checked={showAll} aria-describedby="clique-list-all-help" />
-          Consenti di sfogliare l'intero elenco
+          Allow browsing the entire list
         </label>
-        <small id="clique-list-all-help">Carica progressivamente le clique dell'elenco corrente senza rilanciare l'analisi.</small>
+        <small id="clique-list-all-help">Progressively loads the cliques in the current list without rerunning the analysis.</small>
       {/if}
     </details>
     {/if}
 
     {#if F.downloadCSV !== false}
     <button type="button" class="solver-export-action" on:click={downloadCSV}>
-      Esporta risultati CSV
+      Export results CSV
     </button>
     {#if Object.keys(supportingEdgesByClique).length > 0}
     <button type="button" class="solver-export-action solver-export-secondary" on:click={downloadExplanationCSV}>
-      Esporta gli archi testimoni CSV
+      Export witness edges CSV
     </button>
     {/if}
     {/if}
@@ -564,22 +564,22 @@
   {#if F.selectedAnalysis !== false && selectedCliqueSignature}
     <details class="selected-analysis clique-explanation">
       <summary>
-        Evidenza della clique
-        · {selectedCliqueNodes.length} nodi
+        Clique evidence
+        · {selectedCliqueNodes.length} nodes
         {#if selectedCliqueSupportingEdges.length > 0}
-          · {formatItalianNumber(selectedCliqueSupportingEdges.length)} record di supporto
+          · {formatItalianNumber(selectedCliqueSupportingEdges.length)} supporting records
         {/if}
       </summary>
-      <p>Ogni coppia di nodi della clique è sostenuta da almeno un record di arco.</p>
+      <p>Every pair of nodes in the clique is supported by at least one edge record.</p>
       <details
         class="clique-member-evidence"
         open={selectedCliqueMembersOpen}
         on:toggle={(event) => selectedCliqueMembersOpen = event.currentTarget.open}
       >
-        <summary>Elenco dei nodi</summary>
+        <summary>Node list</summary>
         {#if selectedCliqueMembersOpen}
           <div class="clique-member-list">
-            <ProgressiveList items={selectedCliqueNodes} resetKey={selectedCliqueSignature} label="nodi della clique" let:item>
+            <ProgressiveList items={selectedCliqueNodes} resetKey={selectedCliqueSignature} label="clique nodes" let:item>
               <span>{displayResultNode(item)}</span>
             </ProgressiveList>
           </div>
@@ -591,9 +591,9 @@
             <li>
               {displayResultNode(edge.sourceNodeId)} — {displayResultNode(edge.targetNodeId)}
               {#if edge.edgeId}
-                <small>{edge.edgeIdGenerated ? "chiave locale del record" : "ID arco sorgente"}: {edge.edgeId}</small>
+                <small>{edge.edgeIdGenerated ? "local record key" : "source edge ID"}: {edge.edgeId}</small>
                 {#if edgeProvenance(edge.edgeId)}
-                  <small>fonte dichiarata: {edgeProvenance(edge.edgeId)}</small>
+                  <small>declared source: {edgeProvenance(edge.edgeId)}</small>
                 {/if}
               {/if}
             </li>
@@ -603,34 +603,34 @@
           total={selectedCliqueSupportingEdges.length}
           visible={visibleSelectedCliqueSupportingEdges.length}
           pageSize={100}
-          label="archi testimoni"
+          label="witness edges"
           showMore={() => selectedCliqueEvidenceLimit += 100}
         />
       {:else}
-        <small>I dettagli dei record di arco non sono disponibili per questo risultato.</small>
+        <small>Edge record details are not available for this result.</small>
       {/if}
     </details>
   {/if}
 
   <div class="solver-cliques">
-    <h4>Risultati</h4>
+    <h4>Results</h4>
 
     {#if grouped.length === 0 && cliqueAnalysisCompleted}
       <div class="empty">
         <div role="status">
           {#if stats?.maxSize > 0 && stats.maxSize < 3}
-            <strong>La clique più grande ha {stats.maxSize} nodi; nessuna raggiunge la soglia minima di 3.</strong>
+            <strong>The largest clique has {stats.maxSize} nodes; none reaches the minimum threshold of 3.</strong>
           {:else}
-            <strong>Nessuna clique corrisponde alla visualizzazione corrente.</strong>
+            <strong>No clique matches the current view.</strong>
           {/if}
           {#if groupSelectionChanged}
-            <p>Il gruppo selezionato è diverso da quello analizzato. Ricalcola per aggiornare i risultati.</p>
+            <p>The selected group differs from the analyzed one. Recompute to update the results.</p>
           {:else if hasCliqueSourceResults}
-            <p>La taglia minima o i filtri dei risultati escludono tutte le clique trovate.</p>
+            <p>The minimum size or the result filters exclude all the cliques found.</p>
           {:else if stats?.maxSize > 0 && stats.maxSize < 3}
-            <p>La lista mostra gruppi di almeno 3 nodi.</p>
+            <p>The list shows groups of at least 3 nodes.</p>
           {:else}
-            <p>La ricerca non ha restituito clique per il perimetro analizzato. Rivedi i filtri del grafo o il gruppo e ripeti l'analisi.</p>
+            <p>The search returned no cliques for the analyzed scope. Review the graph filters or the group and repeat the analysis.</p>
           {/if}
         </div>
         {#if !groupSelectionChanged && !hasCliqueSourceResults && stats?.maxSize > 0 && stats.maxSize < 3}
@@ -638,10 +638,10 @@
             type="button"
             class="clique-threshold-next-step"
             on:click={() => dispatch("openStructuralAnalysis")}
-          >Apri k-plex e k-core</button>
+          >Open k-plex and k-core</button>
         {/if}
         {#if !groupSelectionChanged && hasCliqueSourceResults}
-          <button type="button" on:click={resetResultFilters}>Rimuovi i filtri dei risultati</button>
+          <button type="button" on:click={resetResultFilters}>Remove result filters</button>
         {/if}
       </div>
     {/if}
@@ -649,14 +649,14 @@
     {#each visibleGrouped as group}
       <div class="size-group">
         <div class="size-title">
-          Taglia {group.size}
+         Size {group.size}
         </div>
 
         {#each group.visibleCliques as c}
           <button type="button" class="clique-item" aria-pressed={cliqueSignature(c) === selectedCliqueSignature} on:click={() => highlightClique(c)}>
-            <span class="clique-label">{c.length} nodi · {c.slice(0, 5).map(displayResultNode).join(", ")}{c.length > 5 ? ` · +${c.length - 5} altri` : ""}</span>
+            <span class="clique-label">{c.length} nodes · {c.slice(0, 5).map(displayResultNode).join(", ")}{c.length > 5 ? ` · +${c.length - 5} more` : ""}</span>
             {#if c.length === stats?.maxSize}
-              <span class="max-badge">MASSIMA</span>
+              <span class="max-badge">MAXIMUM</span>
             {/if}
           </button>
         {/each}
@@ -665,7 +665,7 @@
             total={group.cliques.length}
             visible={group.visibleCliques.length}
             pageSize={cliquePageSize}
-            label={`clique di taglia ${group.size}`}
+            label={`cliques of size ${group.size}`}
             showMore={() => showMoreCliques(group.size)}
           />
         {/if}

@@ -16,14 +16,14 @@ export function buildSeparatorGraph2DOverlay(
   request: SeparatorGraph2DRequest
 ): SeparatorGraph2DOverlay {
   const costLabel = Number.isFinite(request.removalCost)
-    ? ` · costo minimo ${request.removalCost}`
+    ? ` · minimum cost ${request.removalCost}`
     : "";
 
   if (request.kind === "removed-nodes") {
     return {
-      nodeAnnotations: Object.fromEntries(request.ids.map((id) => [id, "Nodo rimosso · separatore"])),
+      nodeAnnotations: Object.fromEntries(request.ids.map((id) => [id, "Removed node · separator"])),
       edgeAnnotations: {},
-      resultLabel: `Separatore di nodi${costLabel}`
+      resultLabel: `Node separator${costLabel}`
     };
   }
 
@@ -31,21 +31,21 @@ export function buildSeparatorGraph2DOverlay(
     return {
       nodeAnnotations: {},
       edgeAnnotations: Object.fromEntries(request.ids.map((id) => [id, {
-        label: "Arco rimosso · taglio",
-        description: "Record rimosso per separare i terminali",
+        label: "Removed edge · cut",
+        description: "Record removed to separate the terminals",
         color: "#b4233c",
         dashPattern: "dotted"
       }])),
-      resultLabel: `Taglio di archi${costLabel}`
+      resultLabel: `Edge cut${costLabel}`
     };
   }
 
   return {
     nodeAnnotations: Object.fromEntries(request.ids.map((id) => [
       id,
-      "Lato raggiungibile dal terminale iniziale"
+      "Side reachable from the initial terminal"
     ])),
     edgeAnnotations: {},
-    resultLabel: `Lato sorgente raggiungibile dopo la rimozione${costLabel}`
+    resultLabel: `Source side reachable after removal${costLabel}`
   };
 }

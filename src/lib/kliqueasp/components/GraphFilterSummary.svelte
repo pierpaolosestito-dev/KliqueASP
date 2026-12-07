@@ -7,42 +7,42 @@
   export let degreeFilters: Partial<NodeDegreeProjectionFilters> = {};
 
   $: degreeFilterLabels = [
-    ...(degreeFilters.excludeIsolated ? ["senza archi incidenti"] : []),
-    ...(degreeFilters.excludeWithoutIncoming ? ["senza archi entranti"] : []),
-    ...(degreeFilters.excludeWithoutOutgoing ? ["senza archi uscenti"] : [])
+    ...(degreeFilters.excludeIsolated ? ["without incident edges"] : []),
+    ...(degreeFilters.excludeWithoutIncoming ? ["without incoming edges"] : []),
+    ...(degreeFilters.excludeWithoutOutgoing ? ["without outgoing edges"] : [])
   ];
   $: hasFilters = types.length > 0 || groups.length > 0 || degreeFilterLabels.length > 0;
-  $: typeCountLabel = types.length === 1 ? "1 tipo" : `${types.length} tipi`;
-  $: groupCountLabel = groups.length === 1 ? "1 gruppo" : `${groups.length} gruppi`;
+  $: typeCountLabel = types.length === 1 ? "1 type" : `${types.length} types`;
+  $: groupCountLabel = groups.length === 1 ? "1 group" : `${groups.length} groups`;
 </script>
 
 <div class="graph-filter-summary">
   <span>
-    Filtri vista: {types.length ? typeCountLabel : "tutti i tipi"} · {groups.length ? groupCountLabel : "tutti i gruppi"}
-    {#if degreeFilterLabels.length} · grado: {degreeFilterLabels.join(", ")}{/if}
+    View filters: {types.length ? typeCountLabel : "all types"} · {groups.length ? groupCountLabel : "all groups"}
+    {#if degreeFilterLabels.length} · degree: {degreeFilterLabels.join(", ")}{/if}
   </span>
   {#if hasFilters}
     <details>
-      <summary>Valori dei filtri</summary>
+      <summary>Filter values</summary>
       {#if types.length > 0}
         <div class="filter-values">
-          <strong>Tipi di nodo · {types.length}</strong>
-          <ProgressiveList items={types} resetKey={types} label="tipi di nodo" let:item>
+          <strong>Node types · {types.length}</strong>
+          <ProgressiveList items={types} resetKey={types} label="node types" let:item>
             <code>{item}</code>
           </ProgressiveList>
         </div>
       {/if}
       {#if groups.length > 0}
         <div class="filter-values">
-          <strong>Gruppi · {groups.length}</strong>
-          <ProgressiveList items={groups} resetKey={groups} label="gruppi del filtro" let:item>
+          <strong>Groups · {groups.length}</strong>
+          <ProgressiveList items={groups} resetKey={groups} label="filter groups" let:item>
             <code>{item}</code>
           </ProgressiveList>
         </div>
       {/if}
       {#if degreeFilterLabels.length > 0}
         <div class="filter-values">
-          <strong>Esclusioni per grado · {degreeFilterLabels.length}</strong>
+          <strong>Degree exclusions · {degreeFilterLabels.length}</strong>
           {#each degreeFilterLabels as filterLabel (filterLabel)}
             <span>{filterLabel}</span>
           {/each}

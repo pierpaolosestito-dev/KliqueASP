@@ -97,7 +97,7 @@ function prepareGraphMapping(configInput: unknown, dataset: unknown): {
   node: MappingConfig;
   edge: MappingConfig;
 } {
-  if (!isRecord(configInput)) throw new TypeError("Correggi prima il JSON della configurazione.");
+  if (!isRecord(configInput)) throw new TypeError("Fix the configuration JSON first.");
   const config = { ...configInput };
   const { node, edge } = config.schemaVersion === 2
     ? {
@@ -121,11 +121,11 @@ export function updateGraphFieldMapping(
   field: string,
   value: string
 ): MappingConfig {
-  if (scope !== "node" && scope !== "edge") throw new TypeError("Seleziona una mappatura valida.");
+  if (scope !== "node" && scope !== "edge") throw new TypeError("Select a valid mapping.");
   const isSupportedField = scope === "node"
     ? NODE_MAPPING_FIELDS.has(field)
     : EDGE_MAPPING_FIELDS.has(field) || EDGE_VALIDITY_FIELDS.has(field);
-  if (!isSupportedField) throw new TypeError("Il campo di mappatura selezionato non è supportato.");
+  if (!isSupportedField) throw new TypeError("The selected mapping field is not supported.");
   const { config, node, edge } = prepareGraphMapping(configInput, dataset);
   const mapping = scope === "node" ? node : edge;
   if (field === "groupFields") {
@@ -166,8 +166,8 @@ export function updateGraphAttributeMapping(
   path: string
 ): MappingConfig {
   const cleanAlias = alias.trim();
-  if (scope !== "node" && scope !== "edge") throw new TypeError("Seleziona una mappatura valida.");
-  if (!cleanAlias) throw new TypeError("Inserisci un nome per l'attributo.");
+  if (scope !== "node" && scope !== "edge") throw new TypeError("Select a valid mapping.");
+  if (!cleanAlias) throw new TypeError("Enter a name for the attribute.");
   const { config, node, edge } = prepareGraphMapping(configInput, dataset);
   const mapping = scope === "node" ? node : edge;
   const existingEntries = isRecord(mapping.attributes) ? Object.entries(mapping.attributes) : [];

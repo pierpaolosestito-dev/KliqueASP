@@ -45,12 +45,12 @@ test("community pair actions reference the visible selection or stale-analysis b
   assert.match(structural, /\$:\s*communityPairAnalysisDescriptionIds\s*=\s*\[[\s\S]*?running \? "analysis-in-progress-status" : ""[\s\S]*?communityPairMembershipRunning \? "community-pair-membership-in-progress" : ""[\s\S]*?communityTopologyCounterfactualRunning \? "community-topology-counterfactual-in-progress" : ""[\s\S]*?\.filter\(Boolean\)\.join\(" "\) \|\| undefined/);
   assert.equal((structural.match(/disabledDescriptionId=\{communityPairAnalysisDescriptionIds\}/g) ?? []).length, 2);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds \|\| \(communityPairMembershipBlocker \? "community-pair-membership-blocker" : undefined\)\}/);
-  assert.match(structural, /id="community-pair-membership-in-progress" class="scenario-status" role="status">Confronta le migliori partizioni/);
+  assert.match(structural, /id="community-pair-membership-in-progress" class="scenario-status" role="status">Compares the best partitions/);
   assert.match(structural, /id="community-pair-membership-blocker" class="field-note" role="status" aria-live="polite">\{communityPairMembershipBlocker\}/);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds \|\| \(communityTopologyCounterfactualBlocker \? "community-topology-counterfactual-blocker" : undefined\)\}/);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds\} disabled=\{running \|\| communityPairAnalysisRunning\}/);
   assert.match(structural, /id="community-topology-counterfactual-blocker" class="field-note" role="status" aria-live="polite">\{communityTopologyCounterfactualBlocker\}/);
-  assert.match(structural, /id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">La ricerca valuta le modifiche/);
+  assert.match(structural, /id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">The search evaluates changes/);
 });
 
 test("structural and typed-path counterfactual controls describe their running state", () => {
@@ -91,13 +91,13 @@ test("structural secondary actions reference their task, option, and scenario bl
 });
 
 test("scenario comparison help keeps the action clear and the detailed scope optional", () => {
-  assert.match(structural, /Confronta i k-plex di cardinalità massima in ogni scenario, con gli stessi parametri\./);
-  assert.match(structural, /Confronta gli insiemi dominanti minimi in tutti gli scenari, con gli stessi parametri\./);
-  assert.equal((structural.match(/<details class="field-note scenario-comparison-details">\s*<summary>Dettagli del confronto<\/summary>/g) ?? []).length, 2);
-  assert.match(structural, /Usa lo stesso k, gruppo, direzione, filtri, intervallo temporale e soglia di confidenza\. Il limite di calcolo è condiviso e il confronto può richiedere tempo\./);
-  assert.match(structural, /Usa gli stessi gruppi candidati e obiettivo, filtri, intervallo temporale e soglia di confidenza\./);
-  assert.match(structural, /Se uno scenario non ha una copertura o la ricerca non è completa, non mostra confronti parziali\./);
-  assert.match(structural, /Un gruppo obiettivo vuoto ha copertura minima di taglia zero\./);
+  assert.match(structural, /Compares the maximum-cardinality k-plexes in each scenario, with the same parameters\./);
+  assert.match(structural, /Compares the minimum dominating sets across all scenarios, with the same parameters\./);
+  assert.equal((structural.match(/<details class="field-note scenario-comparison-details">\s*<summary>Comparison details<\/summary>/g) ?? []).length, 2);
+  assert.match(structural, /Uses the same k, group, direction, filters, time range, and confidence threshold\. The computation limit is shared and the comparison may take time\./);
+  assert.match(structural, /Uses the same candidate and target groups, filters, time range, and confidence threshold\./);
+  assert.match(structural, /If a scenario has no covering or the search is incomplete, it shows no partial comparisons\./);
+  assert.match(structural, /An empty target group has a minimum covering of size zero\./);
   assert.doesNotMatch(structural, /<details class="field-note scenario-comparison-details" open/);
   assert.match(structural, /\.scenario-comparison-details summary:focus-visible/);
 });
@@ -110,30 +110,30 @@ test("the disabled clique menu action references visible data and engine readine
 
 test("disabled analysis and result actions identify an active calculation", () => {
   assert.match(graphApp, /id="analysis-in-progress-status" class="visually-hidden-analysis-status" role="status" aria-live="polite" aria-atomic="true"/);
-  assert.match(graphApp, /Calcolo in corso\. Le altre analisi saranno disponibili al termine\./);
+  assert.match(graphApp, /Computation in progress\. The other analyses will be available when it finishes\./);
   assert.match(graphApp, /aria-describedby=\{solverRunning \? "analysis-in-progress-status" : undefined\} disabled=\{solverRunning\} on:click=\{\(\) => openAnalysisPanel\("structural"\)\}/);
   assert.match(graphApp, /aria-describedby=\{solverRunning \? "analysis-in-progress-status" : undefined\} disabled=\{solverRunning\} on:click=\{\(\) => openAnalysisPanel\("motif"\)\}/);
-  assert.match(graphApp, /Attendi il termine del calcolo prima di cancellare i risultati\./);
+  assert.match(graphApp, /Wait for the computation to finish before clearing the results\./);
   assert.match(graphApp, /provenanceCliqueComparisonBlocker && provenanceScenarios\.length > 1\s*\? "provenance-clique-comparison-menu-blocker"\s*:\s*provenanceScenarios\.length < 2 \? "provenance-clique-comparison-menu-readiness"/);
   assert.match(graphApp, /id="provenance-clique-comparison-menu-blocker" class="menu-requirement"/);
   assert.match(graphApp, /id="provenance-clique-comparison-menu-readiness" class="menu-readiness"/);
   assert.equal((graphApp.match(/disabled=\{solverRunning\}\s+aria-describedby=\{solverRunning \? "analysis-in-progress-status" : undefined\}/g) ?? []).length, 8,
-    "ricerche, filtri di tipo/gruppo/grado e reset dei tipi devono esporre il motivo del blocco durante il calcolo");
+    "searches, type/group/degree filters and the type reset must expose the blocking reason during computation");
   assert.match(motif, /aria-describedby=\{running \? "analysis-in-progress-status" : undefined\} disabled=\{running\} on:click=\{\(\) => inspectScenarioMatch/);
   assert.match(motif, /class="inspect-signed-triad-scenario"\s+aria-describedby=\{running \? "analysis-in-progress-status" : undefined\}\s+disabled=\{running\}/);
   assert.match(solverPanel, /aria-describedby=\{running \|\| cliqueMembershipDiagnosisRunning \? "analysis-in-progress-status" : undefined\}\s+disabled=\{running \|\| cliqueMembershipDiagnosisRunning\}/);
   assert.match(solverPanel, /class="solver-rerun-action"\s+aria-describedby=\{running \? "analysis-in-progress-status" : undefined\}\s+disabled=\{running\}/);
   assert.match(solverPanel, /id="clique-analysis-group"[\s\S]*?disabledDescriptionId=\{running \? "analysis-in-progress-status" : undefined\}[\s\S]*?disabled=\{running\}/);
-  assert.match(motif, /aria-describedby=\{motifCountNotice\.startsWith\("Annullamento"\) \? "motif-count-cancel-status" : undefined\}\s+disabled=\{motifCountNotice\.startsWith\("Annullamento"\)\}/);
+  assert.match(motif, /aria-describedby=\{motifCountNotice\.startsWith\("Cancellation"\) \? "motif-count-cancel-status" : undefined\}\s+disabled=\{motifCountNotice\.startsWith\("Cancellation"\)\}/);
 });
 
 test("disabled partition and empty-prefix actions explain their boundary state", () => {
   assert.match(graph2DExportPanel, /aria-describedby=\{!hasWitness \? "graph2d-witness-readiness" : undefined\}\s+disabled=\{!hasWitness\}/);
-  assert.match(graph2DExportPanel, /<small id="graph2d-witness-readiness">\{hasWitness \? "Elementi evidenziati nell'analisi" : "Seleziona prima un risultato"\}<\/small>/);
-  assert.match(graph2DExportPanel, /aria-label=\{selectedPartitionIndex <= 0 \? "Precedente: è già selezionata la prima partizione" : "Partizione ottima precedente"\} disabled=\{selectedPartitionIndex <= 0\}/);
-  assert.match(graph2DExportPanel, /aria-label=\{selectedPartitionIndex >= communityPartitions\.length - 1 \? "Successiva: è già selezionata l'ultima partizione" : "Partizione ottima successiva"\} disabled=\{selectedPartitionIndex >= communityPartitions\.length - 1\}/);
+  assert.match(graph2DExportPanel, /<small id="graph2d-witness-readiness">\{hasWitness \? "Elements highlighted in the analysis" : "Select a result first"\}<\/small>/);
+  assert.match(graph2DExportPanel, /aria-label=\{selectedPartitionIndex <= 0 \? "Previous: the first partition is already selected" : "Previous optimal partition"\} disabled=\{selectedPartitionIndex <= 0\}/);
+  assert.match(graph2DExportPanel, /aria-label=\{selectedPartitionIndex >= communityPartitions\.length - 1 \? "Next: the last partition is already selected" : "Next optimal partition"\} disabled=\{selectedPartitionIndex >= communityPartitions\.length - 1\}/);
   assert.match(typedPathCounterfactual, /aria-describedby=\{layer\.nodeIds\.length === 0 \? `typed-path-prefix-nodes-\$\{layer\.step\}` : undefined\} disabled=\{layer\.nodeIds\.length === 0\}/);
-  assert.match(typedPathCounterfactual, /id=\{`typed-path-prefix-nodes-\$\{layer\.step\}`\}[\s\S]*?"Nessun nodo raggiungibile in questo prefisso\."/);
+  assert.match(typedPathCounterfactual, /id=\{`typed-path-prefix-nodes-\$\{layer\.step\}`\}[\s\S]*?"No node reachable in this prefix\."/);
 });
 
 test("disabled mapping and k-plex export actions identify their missing prerequisites", () => {

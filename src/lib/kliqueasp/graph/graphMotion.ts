@@ -47,7 +47,7 @@ export function getGraphMotionSettings(reducedMotion: boolean, nodeCount = 0): G
 /** Removes camera tweening while leaving ordinary users' configured durations unchanged. */
 export function getGraphTransitionDuration(durationMs: number, reducedMotion: boolean): number {
   if (!Number.isFinite(durationMs) || durationMs < 0) {
-    throw new RangeError("La durata della transizione deve essere un numero finito non negativo.");
+    throw new RangeError("The transition duration must be a finite non-negative number.");
   }
   return reducedMotion ? 0 : durationMs;
 }

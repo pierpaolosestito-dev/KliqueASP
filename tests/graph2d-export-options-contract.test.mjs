@@ -15,14 +15,14 @@ test("common graph export choices stay visible while custom dimensions are secon
 
   const visibleControls = panel.slice(controlsStart, advancedStart);
   const advancedOptions = panel.slice(advancedStart, advancedEnd + "</details>".length);
-  assert.match(visibleControls, /Proiezione completa/);
-  assert.match(visibleControls, /Solo risultato selezionato/);
-  assert.match(visibleControls, /<legend>Visualizzazione<\/legend>/);
-  assert.match(visibleControls, /Zoom anteprima/);
-  assert.match(visibleControls, /Sfondo trasparente/);
-  assert.match(advancedOptions, /<summary>Altre opzioni<\/summary>/);
+  assert.match(visibleControls, /Full projection/);
+  assert.match(visibleControls, /Selected result only/);
+  assert.match(visibleControls, /<legend>Display<\/legend>/);
+  assert.match(visibleControls, /Preview zoom/);
+  assert.match(visibleControls, /Transparent background/);
+  assert.match(advancedOptions, /<summary>More options<\/summary>/);
   assert.doesNotMatch(advancedOptions, /<details[^>]*\bopen(?:\s|=|>)/);
-  assert.match(advancedOptions, /Dimensioni personalizzate/);
+  assert.match(advancedOptions, /Custom dimensions/);
   assert.match(advancedOptions, /bind:value=\{width\}/);
   assert.match(advancedOptions, /bind:value=\{height\}/);
   assert.match(advancedOptions, /step="1" bind:value=\{width\} aria-invalid=\{widthBlocker/);
@@ -40,7 +40,7 @@ test("invalid custom dimensions suspend the preview and disable both exports wit
   assert.match(panel, /scene = open && \(!exportTooLarge \|\| isSampledProjectionPreview\) && resolvedWidth !== null && resolvedHeight !== null/);
   assert.match(panel, /dimensionBlocker = \[widthBlocker, heightBlocker\]/);
   assert.match(panel, /id="graph2d-export-dimensions-blocker"[\s\S]*?role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"[\s\S]*?>\{dimensionBlocker\}<\/small>/);
-  assert.match(panel, /Correggi le dimensioni dell’immagine/);
+  assert.match(panel, /Fix the image dimensions/);
   assert.match(panel, /disabled=\{!svg \|\| exportTooLarge \|\| Boolean\(dimensionBlocker\)\}/);
   assert.match(panel, /aria-describedby=\{exportBlockerDescriptionIds\}/);
 });

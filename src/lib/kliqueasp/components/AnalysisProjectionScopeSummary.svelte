@@ -5,28 +5,28 @@
 
   export let scope: AnalysisProjectionScope;
 
-  $: directionLabel = scope.direction === "directed" ? "grafo orientato" : "grafo non orientato";
+  $: directionLabel = scope.direction === "directed" ? "directed graph" : "undirected graph";
   $: confidenceLabel = scope.confidenceThreshold === null
     ? ""
     : formatItalianNumber(scope.confidenceThreshold, 6);
 </script>
 
-<div class="analysis-scope-summary" role="group" aria-label="Ambito dell'analisi">
+<div class="analysis-scope-summary" role="group" aria-label="Analysis scope">
   <div class="scope-line">
-    <strong>Ambito:</strong>
-    {scope.usesVisibleProjection ? "proiezione corrente" : "grafo di origine"}
+    <strong>Scope:</strong>
+    {scope.usesVisibleProjection ? "current projection" : "source graph"}
     · {directionLabel}
     {#if scope.provenanceScenarioAvailable}
-      · scenario {scope.provenanceScenarioLabel || "tutte le fonti"}
+      · scenario {scope.provenanceScenarioLabel || "all sources"}
     {/if}
   </div>
   {#if scope.usesVisibleProjection}
     <GraphFilterSummary types={scope.viewTypes} groups={scope.viewGroups} degreeFilters={scope.viewDegreeFilters} />
-    {#if scope.periodLabel}<span>Periodo: {scope.periodLabel}</span>{/if}
-    {#if confidenceLabel}<span>Confidenza minima: ≥ {confidenceLabel}</span>{/if}
-    <small>Il focus temporaneo di un nodo cambia la vista, non l'insieme analizzato.</small>
+    {#if scope.periodLabel}<span>Time window: {scope.periodLabel}</span>{/if}
+    {#if confidenceLabel}<span>Minimum confidence: ≥ {confidenceLabel}</span>{/if}
+    <small>Temporarily focusing on a node changes the view, not the set that is analyzed.</small>
   {:else}
-    <small>Filtri della vista e periodo non applicati.</small>
+    <small>View filters and time window are not applied.</small>
   {/if}
 </div>
 

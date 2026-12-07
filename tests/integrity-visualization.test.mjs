@@ -17,9 +17,9 @@ test("maps a record-level integrity witness to source nodes and edge identity", 
 
   assert.deepEqual(result.nodeIds.sort(), ["n1", "n2"]);
   assert.deepEqual(result.edgeIds, ["source:source-edge"]);
-  assert.match(result.nodeAnnotations.n1, /Tipo arco richiesto ma assente/);
+  assert.match(result.nodeAnnotations.n1, /Required edge type is absent/);
   assert.deepEqual(result.edgeAnnotations["source:source-edge"], {
-    label: "Violazione · Tipo arco richiesto ma assente",
+    label: "Violation · Required edge type is absent",
     color: "#b4233c",
     dashPattern: "dotted"
   });
@@ -60,5 +60,5 @@ test("does not fabricate a graph witness for a global constraint violation", () 
   assert.deepEqual(result.nodeIds, []);
   assert.deepEqual(result.edgeIds, []);
   assert.equal(result.hasWitness, false);
-  assert.match(result.resultLabel, /nessun testimone nel grafo/);
+  assert.match(result.resultLabel, /no witness in the graph/);
 });

@@ -26,7 +26,7 @@ export function buildGraphNodeDirectoryEntries(
       type: String(node.type ?? "").trim()
     }];
   }).sort((left, right) =>
-    left.label.localeCompare(right.label, "it", { sensitivity: "base" }) ||
+    left.label.localeCompare(right.label, "en", { sensitivity: "base" }) ||
     left.id.localeCompare(right.id, "en")
   );
 }

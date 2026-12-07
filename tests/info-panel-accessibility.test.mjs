@@ -6,8 +6,8 @@ const infoPanel = await readFile(new URL("../src/lib/kliqueasp/components/InfoPa
 
 test("node details dialog has an accessible name and close control", () => {
   assert.match(infoPanel, /role="dialog"\s+aria-modal="true"\s+aria-labelledby="node-details-title"/);
-  assert.match(infoPanel, /id="node-details-title">\s*Dettagli del nodo \{selectedNode\.label\}/);
-  assert.match(infoPanel, /aria-label=\{`Chiudi dettagli di \$\{selectedNode\.label\}`\}/);
+  assert.match(infoPanel, /id="node-details-title">\s*Node details \{selectedNode\.label\}/);
+  assert.match(infoPanel, /aria-label=\{`Close details of \$\{selectedNode\.label\}`\}/);
 });
 
 test("opening node details focuses the dialog and closing restores its trigger", () => {

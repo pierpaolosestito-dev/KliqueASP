@@ -11,7 +11,7 @@ export type TypedMotifGraph2DAnnotations = {
 function roleAnnotations(roles: TypedMotifMatch["roles"]): Record<string, string> {
   return Object.fromEntries(Object.entries(roles).map(([role, assignment]) => [
     assignment.nodeId,
-    `Ruolo ${role}`
+    `Role ${role}`
   ]));
 }
 
@@ -26,9 +26,9 @@ export function buildTypedMotifGraph2DAnnotations(match: TypedMotifMatch): Typed
   for (const edge of match.supportingEdges) {
     const relation = `${edge.sourceRole} —${edge.edgeType}→ ${edge.targetRole}`;
     const timeEvidence = match.timeValue !== undefined
-      ? `istante comune ${displayMappedGraphTime(match.timeValue)}`
+      ? `common instant ${displayMappedGraphTime(match.timeValue)}`
       : edge.startTimeValue !== undefined
-        ? `inizio scelto ${displayMappedGraphTime(edge.startTimeValue)}`
+        ? `selected start ${displayMappedGraphTime(edge.startTimeValue)}`
         : "";
     const description = [relation, timeEvidence].filter(Boolean).join(" · ");
     for (const edgeId of edge.edgeIds) {
@@ -41,7 +41,7 @@ export function buildTypedMotifGraph2DAnnotations(match: TypedMotifMatch): Typed
   return {
     nodeAnnotations,
     edgeAnnotations: Object.fromEntries([...descriptionsByEdgeId].map(([edgeId, descriptions]) => [edgeId, {
-      label: "Relazione temporale del motivo",
+      label: "Motif temporal relation",
       description: descriptions.join(" · ")
     }]))
   };
@@ -57,22 +57,22 @@ export function buildTypedMotifNearMatchGraph2DAnnotations(match: TypedMotifNear
   for (const edge of evidence.supportingEdges) {
     const descriptionParts = [`${edge.sourceRole} —${edge.edgeType}→ ${edge.targetRole}`];
     if (edge.startTimeValue !== undefined) {
-      descriptionParts.push(`inizio scelto ${displayMappedGraphTime(edge.startTimeValue)}`);
+      descriptionParts.push(`selected start ${displayMappedGraphTime(edge.startTimeValue)}`);
     } else if (evidence.timeValue !== undefined) {
-      descriptionParts.push(`istante esaminato ${displayMappedGraphTime(evidence.timeValue)}`);
+      descriptionParts.push(`examined instant ${displayMappedGraphTime(evidence.timeValue)}`);
     }
     const orderViolations = evidence.orderViolations.filter((violation) =>
       violation.firstIndex === edge.index || violation.secondIndex === edge.index
     );
     if (orderViolations.length) {
-      descriptionParts.push(`ordine temporale invertito con pattern ${orderViolations.map((violation) =>
+      descriptionParts.push(`temporal order reversed with pattern ${orderViolations.map((violation) =>
         violation.firstIndex === edge.index ? violation.secondIndex : violation.firstIndex
       ).join(", ")}`);
     }
     if (evidence.maximumSpan && evidence.spanViolation !== undefined &&
       (edge.index === 1 || edge.index === evidence.supportingEdges.length)) {
       descriptionParts.push(
-        `finestra massima ${evidence.maximumSpan.value} ${evidence.maximumSpan.unit} ${evidence.spanViolation ? "superata" : "rispettata"}`
+        `maximum window ${evidence.maximumSpan.value} ${evidence.maximumSpan.unit} ${evidence.spanViolation ? "exceeded" : "respected"}`
       );
     }
     const description = descriptionParts.join(" · ");
@@ -86,7 +86,7 @@ export function buildTypedMotifNearMatchGraph2DAnnotations(match: TypedMotifNear
   return {
     nodeAnnotations,
     edgeAnnotations: Object.fromEntries([...descriptionsByEdgeId].map(([edgeId, descriptions]) => [edgeId, {
-      label: "Relazione temporale esaminata",
+      label: "Examined temporal relation",
       description: descriptions.join(" · ")
     }]))
   };

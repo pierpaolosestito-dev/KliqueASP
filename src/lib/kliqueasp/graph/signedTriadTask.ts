@@ -76,40 +76,40 @@ function validateConfig(
   mappedEdgeAttributes: Set<string>,
   mappedEdgeTypeAvailable: boolean
 ): string[] {
-  if (!isRecord(config)) return ["Completa la configurazione delle triadi firmate in Dati e configurazione."];
+  if (!isRecord(config)) return ["Complete the signed-triad configuration in Data and configuration."];
   const attribute = typeof config.attribute === "string" ? config.attribute : "";
   const reasons: string[] = [];
-  if (!attribute) reasons.push("Indica l'alias dell'attributo di arco che contiene il segno della relazione.");
-  else if (!mappedEdgeAttributes.has(attribute)) reasons.push(`In Dati → Campi opzionali e attributi, mappa l'attributo di arco «${attribute}» usato per il segno.`);
+  if (!attribute) reasons.push("Specify the alias of the edge attribute that contains the relation sign.");
+  else if (!mappedEdgeAttributes.has(attribute)) reasons.push(`In Data → Optional fields and attributes, map the edge attribute "${attribute}" used for the sign.`);
   for (const key of ["positiveValues", "negativeValues"] as const) {
     const values = config[key];
     if (!Array.isArray(values) || values.length === 0 || values.some((value) => !isJsonScalar(value))) {
       const polarity = key === "positiveValues" ? "positivi" : "negativi";
-      reasons.push(`Indica uno o più valori ${polarity} del segno della relazione (testo, numero o booleano).`);
+      reasons.push(`Specify one or more ${polarity} values of the relation sign (text, number, or boolean).`);
       continue;
     }
     const signatures = values.map((value) => scalarSignature(value));
     if (new Set(signatures).size !== signatures.length) {
       const polarity = key === "positiveValues" ? "positivi" : "negativi";
-      reasons.push(`Rimuovi i valori duplicati dall'elenco dei segni ${polarity}.`);
+      reasons.push(`Remove the duplicate values from the ${polarity} sign list.`);
     }
   }
   if (Array.isArray(config.positiveValues) && Array.isArray(config.negativeValues) &&
     config.positiveValues.every(isJsonScalar) && config.negativeValues.every(isJsonScalar)) {
     const positive = new Set(config.positiveValues.map(scalarSignature));
     if (config.negativeValues.some((value) => positive.has(scalarSignature(value)))) {
-      reasons.push("I valori positivi e negativi devono essere disgiunti.");
+      reasons.push("Positive and negative values must be disjoint.");
     }
   }
   if (config.edgeTypes !== undefined) {
     if (!Array.isArray(config.edgeTypes) || config.edgeTypes.length === 0 ||
       config.edgeTypes.some((value) => typeof value !== "string" || value.trim() === "")) {
-      reasons.push("Il filtro per tipo di arco deve contenere almeno un nome di tipo non vuoto.");
+      reasons.push("The edge type filter must contain at least one non-empty type name.");
     } else if (new Set(config.edgeTypes.map((value) => value.trim())).size !== config.edgeTypes.length) {
-      reasons.push("Rimuovi i tipi di arco ripetuti dal filtro delle triadi firmate.");
+      reasons.push("Remove the repeated edge types from the signed-triad filter.");
     }
     if (!mappedEdgeTypeAvailable) {
-      reasons.push("In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni arco.");
+      reasons.push("In Data → Quick mapping, associate the field that contains the type of each edge.");
     }
   }
   return reasons;
@@ -129,9 +129,9 @@ export function prepareSignedTriads(
   mappedEdgeTypeAvailable = false
 ): SignedTriadPreparation {
   const reasons = validateConfig(configInput, mappedEdgeAttributes, mappedEdgeTypeAvailable);
-  if (schemaVersion !== 2) reasons.push("Le triadi firmate richiedono la versione 2 del formato di configurazione del grafo.");
+  if (schemaVersion !== 2) reasons.push("Signed triads require version 2 of the graph configuration format.");
   if (direction !== "undirected") {
-    reasons.push("Imposta «Direzione» su «Non orientato» in Dati → Mappatura rapida: questa analisi richiede relazioni non orientate.");
+    reasons.push("Set \"Direction\" to \"Undirected\" in Data → Quick mapping: this analysis requires undirected relations.");
   }
   if (reasons.length > 0) return { available: false, reasons, candidateNodeIndices: [], dyads: [] };
   const config = configInput as GraphSignedTriadConfig;
@@ -145,9 +145,9 @@ export function prepareSignedTriads(
     return index && (!selectedGroup || groups.includes(selectedGroup)) ? [index] : [];
   });
   const candidateSet = new Set(candidateNodeIndices);
-  if (nodes.length === 0) reasons.push("La proiezione corrente non contiene nodi da analizzare: rimuovi i filtri o cambia gruppo.");
+  if (nodes.length === 0) reasons.push("The current projection contains no nodes to analyze: remove the filters or change the group.");
   if (selectedGroup && candidateNodeIndices.length === 0) {
-    reasons.push(`Il gruppo «${selectedGroup}» non contiene nodi nella proiezione corrente: cambia gruppo o rimuovi i filtri.`);
+    reasons.push(`The group "${selectedGroup}" contains no nodes in the current projection: change the group or remove the filters.`);
   }
 
   const rawDyads = new Map<string, {
@@ -215,14 +215,14 @@ export function prepareSignedTriads(
   });
 
   if (missingOrUnknown > 0) {
-    reasons.push(`${missingOrUnknown} arco/i senza una polarità positiva o negativa riconosciuta${missingExamples.length ? ` (esempi di ID: ${missingExamples.join(", ")})` : ""}.`);
+    reasons.push(`${missingOrUnknown} edge(s) without a recognized positive or negative polarity${missingExamples.length ? ` (example IDs: ${missingExamples.join(", ")})` : ""}.`);
   }
   const conflictingDyads = [...rawDyads.values()].filter((dyad) => dyad.conflictingIds.length > 0);
   if (conflictingDyads.length > 0) {
     const examples = conflictingDyads.slice(0, 3).map((dyad) =>
       `${dyad.sourceNodeId}—${dyad.targetNodeId} (${dyad.edgeRecords.map((record) => record.id).join(", ")})`
     );
-    reasons.push(`${conflictingDyads.length} coppia/e ha/hanno archi paralleli con polarità discordanti; esempi: ${examples.join("; ")}.`);
+    reasons.push(`${conflictingDyads.length} pair(s) have parallel edges with conflicting polarities; examples: ${examples.join("; ")}.`);
   }
 
   const dyads = [...rawDyads.values()]
@@ -242,7 +242,7 @@ export function prepareSignedTriads(
 
 /** ASP derives every triangle and classifies it by the parity of its negative dyads. */
 export function buildSignedTriadProgram(preparation: SignedTriadPreparation): string {
-  if (!preparation.available) throw new TypeError("I prerequisiti delle triadi firmate non sono soddisfatti.");
+  if (!preparation.available) throw new TypeError("The signed-triad prerequisites are not met.");
   const facts = [
     ...preparation.candidateNodeIndices.map((node) => `signed_candidate(${node}).`),
     ...preparation.dyads.map((dyad) =>
@@ -282,7 +282,7 @@ export function parseSignedTriadResults(
     for (const atom of Array.isArray(value) ? value : []) {
       if (typeof atom !== "string" || !atom.startsWith("signed_triad(")) continue;
       const match = /^signed_triad\((\d+),(\d+),(\d+),(\d+),(\d+),(\d+),(balanced|unbalanced)\)$/.exec(atom);
-      if (!match) throw new TypeError(`Atomo di triade firmata malformato: ${atom}`);
+      if (!match) throw new TypeError(`Malformed signed-triad atom: ${atom}`);
       const [u, v, w, uv, uw, vw] = match.slice(1, 7).map(Number);
       const nodeIds = [reverseNodeIndex[u], reverseNodeIndex[v], reverseNodeIndex[w]] as const;
       const pairIds = [uv, uw, vw];
@@ -291,12 +291,12 @@ export function parseSignedTriadResults(
         const dyad = dyadById.get(id);
         const [expectedSource, expectedTarget] = expectedPairs[index];
         if (!dyad || dyad.sourceIndex !== expectedSource || dyad.targetIndex !== expectedTarget) {
-          throw new TypeError(`Atomo di triade firmata con dyade di supporto incoerente: ${atom}`);
+          throw new TypeError(`Signed-triad atom with inconsistent supporting dyad: ${atom}`);
         }
         return dyad;
       });
       if (nodeIds.some((id) => typeof id !== "string")) {
-        throw new TypeError(`Atomo di triade firmata con nodo sconosciuto: ${atom}`);
+        throw new TypeError(`Signed-triad atom with unknown node: ${atom}`);
       }
       const key = `${u}:${v}:${w}`;
       if (seen.has(key)) continue;
@@ -305,7 +305,7 @@ export function parseSignedTriadResults(
       const negativeDyadCount = typedDyads.filter((dyad) => dyad.polarity === "negative").length;
       const balanced = match[7] === "balanced";
       if (balanced !== (negativeDyadCount % 2 === 0)) {
-        throw new TypeError(`Classificazione ASP non coerente con le polarità della triade: ${atom}`);
+        throw new TypeError(`ASP classification inconsistent with the triad polarities: ${atom}`);
       }
       results.push({
         nodeIds: nodeIds as [string, string, string],

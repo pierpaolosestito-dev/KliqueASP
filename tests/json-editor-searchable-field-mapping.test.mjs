@@ -16,15 +16,15 @@ test("all JSON field mappings use the searchable paged picker", () => {
 
 test("dataset field discovery updates automatically without a redundant scan action", () => {
   assert.match(editor, /\$: if \(open && datasetText !== inspectedDatasetText\) scheduleFieldInspection\(datasetText\);/);
-  assert.match(editor, /Trovati \{nodeFieldPaths\.length\} campi nodo e \{edgeFieldPaths\.length\} campi arco\./);
-  assert.doesNotMatch(editor, /Rileva campi|mapping-heading/);
+  assert.match(editor, /Found \{nodeFieldPaths\.length\} node fields and \{edgeFieldPaths\.length\} edge fields\./);
+  assert.doesNotMatch(editor, /Detect fields|mapping-heading/);
 });
 
-test("field picker keeps clear and no-result states in Italian and forwards the chosen path", () => {
+test("field picker keeps clear and no-result states in English and forwards the chosen path", () => {
   assert.match(fieldSelect, /includeEmptyOption/);
   assert.match(fieldSelect, /emptyOptionLabel/);
-  assert.match(fieldSelect, /Nessun campo JSON disponibile/);
-  assert.match(fieldSelect, /Nessun campo JSON corrisponde alla ricerca/);
+  assert.match(fieldSelect, /No JSON fields available/);
+  assert.match(fieldSelect, /No JSON fields match the search/);
   assert.match(fieldSelect, /on:change=\{\(event\) => dispatch\("change", event\.detail\)\}/);
   assert.match(searchableSelect, /id=\{id\}/);
   assert.match(searchableSelect, /visibleOptions = matchingOptions\.slice\(0, visibleLimit\)/);
@@ -45,7 +45,7 @@ test("optional node and edge attribute mappings are revealed in bounded pages", 
   assert.match(editor, /visibleEdgeAttributeEntries = edgeAttributeEntries\.slice\(0, visibleEdgeAttributeLimit\)/);
   assert.match(editor, /#each visibleNodeAttributeEntries as \[alias, path\], attributeIndex \(alias\)/);
   assert.match(editor, /#each visibleEdgeAttributeEntries as \[alias, path\], attributeIndex \(alias\)/);
-  assert.match(editor, /total=\{nodeAttributeEntries\.length\}[\s\S]*?visible=\{visibleNodeAttributeEntries\.length\}[\s\S]*?label="attributi nodo"/);
-  assert.match(editor, /total=\{edgeAttributeEntries\.length\}[\s\S]*?visible=\{visibleEdgeAttributeEntries\.length\}[\s\S]*?label="attributi arco"/);
+  assert.match(editor, /total=\{nodeAttributeEntries\.length\}[\s\S]*?visible=\{visibleNodeAttributeEntries\.length\}[\s\S]*?label="node attributes"/);
+  assert.match(editor, /total=\{edgeAttributeEntries\.length\}[\s\S]*?visible=\{visibleEdgeAttributeEntries\.length\}[\s\S]*?label="edge attributes"/);
   assert.doesNotMatch(editor, /#each Object\.entries\((?:node|edge)Mapping\.attributes/);
 });

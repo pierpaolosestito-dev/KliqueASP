@@ -85,8 +85,8 @@
   class="timeline-container"
   role="group"
   aria-label={Math.abs(min) >= 100_000_000_000 || Math.abs(max) >= 100_000_000_000
-    ? "Intervallo temporale del grafo; date in UTC"
-    : "Intervallo temporale del grafo"}
+    ? "Graph time range; dates in UTC"
+    : "Graph time range"}
   style="
     --tl-bottom: {UI.timeline.bottom}px;
     --tl-width: {UI.timeline.width};
@@ -121,8 +121,8 @@
     <button
       class="timeline-dismiss"
       type="button"
-      aria-label="Nascondi timeline"
-      title="Nascondi timeline"
+      aria-label="Hide timeline"
+      title="Hide timeline"
       on:click={() => dispatch("dismiss")}
     >×</button>
   </div>
@@ -130,7 +130,7 @@
   <div class="slider-wrapper">
     <input
       type="range"
-      aria-label="Inizio del periodo"
+      aria-label="Start of the period"
       aria-describedby={disabled ? "analysis-in-progress-status" : undefined}
       min={min}
       max={max}
@@ -142,7 +142,7 @@
 
     <input
       type="range"
-      aria-label="Fine del periodo"
+      aria-label="End of the period"
       aria-describedby={disabled ? "analysis-in-progress-status" : undefined}
       min={min}
       max={max}

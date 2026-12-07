@@ -53,13 +53,13 @@ export function getStructuralCounterfactualSolverOptions(enumerateAllOptima = fa
 
 function validateIntegerParameter(name: string, value: number, minimum: number): void {
   if (!Number.isInteger(value) || value < minimum) {
-    throw new RangeError(`${name} deve essere un intero maggiore o uguale a ${minimum}`);
+    throw new RangeError(`${name} must be an integer greater than or equal to ${minimum}`);
   }
 }
 
 export function formatPathLengthBound(maximumLength: number): string {
   validateIntegerParameter("maximumLength", maximumLength, 0);
-  return `${maximumLength} ${maximumLength === 1 ? "arco" : "archi"}`;
+  return `${maximumLength} ${maximumLength === 1 ? "edge" : "edges"}`;
 }
 
 function candidateDomain(group: string): { declaration: string; predicate: string } {
@@ -416,14 +416,14 @@ export interface StructuralEdgeCompletionProposal extends KPlexCompletionProposa
 /** Validates configured hypothetical edges independently of projection/group filtering. */
 export function validateKPlexCompletionCandidates(input: unknown): KPlexCompletionCandidate[] {
   if (!Array.isArray(input)) {
-    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions deve essere un array");
+    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions must be an array");
   }
   const ids = new Set<string>();
   const records = new Set<number>();
   let maximumCost = 0;
   return input.map((raw, index) => {
     if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
-      throw new TypeError(`edgeAdditions[${index}] deve essere un oggetto`);
+      throw new TypeError(`edgeAdditions[${index}] must be an object`);
     }
     const candidate = raw as Record<string, unknown>;
     const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
@@ -435,27 +435,27 @@ export function validateKPlexCompletionCandidates(input: unknown): KPlexCompleti
       : "";
     const edgeType = typeof candidate.edgeType === "string" ? candidate.edgeType.trim() : "";
     const { sourceNode, targetNode, cost, recordIndex } = candidate;
-    if (!id) throw new TypeError(`edgeAdditions[${index}].id deve essere una stringa non vuota`);
-    if (!sourceNodeId) throw new TypeError(`edgeAdditions[${index}].sourceNodeId deve essere un ID non vuoto`);
-    if (!targetNodeId) throw new TypeError(`edgeAdditions[${index}].targetNodeId deve essere un ID non vuoto`);
-    if (!edgeType) throw new TypeError(`edgeAdditions[${index}].edgeType deve essere una stringa non vuota`);
+    if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string`);
+    if (!sourceNodeId) throw new TypeError(`edgeAdditions[${index}].sourceNodeId must be a non-empty ID`);
+    if (!targetNodeId) throw new TypeError(`edgeAdditions[${index}].targetNodeId must be a non-empty ID`);
+    if (!edgeType) throw new TypeError(`edgeAdditions[${index}].edgeType must be a non-empty string`);
     if (typeof sourceNode !== "number" || !Number.isSafeInteger(sourceNode) || sourceNode < 1 ||
       typeof targetNode !== "number" || !Number.isSafeInteger(targetNode) || targetNode < 1) {
-      throw new TypeError(`edgeAdditions[${index}] deve riferirsi a due nodi ASP validi`);
+      throw new TypeError(`edgeAdditions[${index}] must refer to two valid ASP nodes`);
     }
-    if (sourceNode === targetNode) throw new TypeError(`edgeAdditions[${index}] non può essere un cappio`);
+    if (sourceNode === targetNode) throw new TypeError(`edgeAdditions[${index}] cannot be a self-loop`);
     if (typeof cost !== "number" || !Number.isSafeInteger(cost) || cost < 1) {
-      throw new TypeError(`edgeAdditions[${index}].cost deve essere un intero positivo sicuro`);
+      throw new TypeError(`edgeAdditions[${index}].cost must be a positive safe integer`);
     }
     if (typeof recordIndex !== "number" || !Number.isSafeInteger(recordIndex) || recordIndex < 1 || records.has(recordIndex)) {
-      throw new TypeError(`edgeAdditions[${index}].recordIndex deve essere un indice ASP positivo e univoco`);
+      throw new TypeError(`edgeAdditions[${index}].recordIndex must be a unique positive ASP index`);
     }
-    if (ids.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'`);
+    if (ids.has(id)) throw new TypeError(`edgeAdditions contains the duplicate ID '${id}'`);
     ids.add(id);
     records.add(recordIndex);
     maximumCost += cost;
     if (!Number.isSafeInteger(maximumCost)) {
-      throw new TypeError("La somma dei costi dei candidati supera l'intero sicuro JavaScript");
+      throw new TypeError("The sum of the candidate costs exceeds the JavaScript safe integer");
     }
     return { id, sourceNodeId, targetNodeId, sourceNode, targetNode, edgeType, cost, recordIndex };
   });
@@ -471,13 +471,13 @@ export function buildKPlexCompletionCounterfactualProgram(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const cohortFacts = [...cohort].sort((left, right) => left - right).map((node) => `cf_plex_cohort(${node}).`);
@@ -508,13 +508,13 @@ export function buildKPlexCompletionWhyNotProgram(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const cohortFacts = [...cohort].sort((left, right) => left - right)
@@ -551,14 +551,14 @@ export function parseKPlexCompletionWhyNot(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
-  if (!Array.isArray(observedEdges)) throw new TypeError("Gli archi osservati devono essere un array");
+  if (!Array.isArray(observedEdges)) throw new TypeError("Observed edges must be an array");
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const pairKey = (left: number, right: number) => left < right ? `${left}:${right}` : `${right}:${left}`;
@@ -566,7 +566,7 @@ export function parseKPlexCompletionWhyNot(
   for (const edge of observedEdges) {
     if (!Number.isSafeInteger(edge.sourceNode) || edge.sourceNode < 1 ||
       !Number.isSafeInteger(edge.targetNode) || edge.targetNode < 1) {
-      throw new TypeError("Gli archi osservati devono riferirsi a indici ASP positivi");
+      throw new TypeError("Observed edges must refer to positive ASP indices");
     }
     if (edge.sourceNode !== edge.targetNode && cohort.has(edge.sourceNode) && cohort.has(edge.targetNode)) {
       observed.add(pairKey(edge.sourceNode, edge.targetNode));
@@ -591,16 +591,16 @@ export function parseKPlexCompletionWhyNot(
     (unfillableNeighbors.get(node)?.size ?? 0) >= s
   ));
   if (expectedBlockers.size === 0) {
-    throw new Error("Il risultato UNSAT del completamento non concorda con il calcolo indipendente del k-plex");
+    throw new Error("The UNSAT result of the completion disagrees with the independent k-plex computation");
   }
 
   if (!Array.isArray(witnesses) || witnesses.length !== 1 ||
     witnesses[0] === null || typeof witnesses[0] !== "object") {
-    throw new Error("clingo non ha restituito un answer set why-not unico e verificabile");
+    throw new Error("clingo did not return a unique, verifiable why-not answer set");
   }
   const witness = witnesses[0] as Record<string, unknown>;
   if (!Array.isArray(witness.Value) || witness.Value.some((atom) => typeof atom !== "string")) {
-    throw new Error("Il witness why-not di clingo non contiene atomi validi");
+    throw new Error("The clingo why-not witness contains no valid atoms");
   }
   const actualUnfillable = new Set<string>();
   const actualBlockers = new Set<number>();
@@ -610,10 +610,10 @@ export function parseKPlexCompletionWhyNot(
       const left = Number(pairMatch[1]);
       const right = Number(pairMatch[2]);
       if (left >= right || !cohort.has(left) || !cohort.has(right)) {
-        throw new Error("Il witness why-not contiene una coppia mancante non canonica o fuori cohort");
+        throw new Error("The why-not witness contains a missing pair that is non-canonical or outside the cohort");
       }
       const key = pairKey(left, right);
-      if (actualUnfillable.has(key)) throw new Error("Il witness why-not duplica una coppia non completabile");
+      if (actualUnfillable.has(key)) throw new Error("The why-not witness duplicates a pair that cannot be completed");
       actualUnfillable.add(key);
       continue;
     }
@@ -621,25 +621,25 @@ export function parseKPlexCompletionWhyNot(
     if (blockerMatch) {
       const blocker = Number(blockerMatch[1]);
       if (!cohort.has(blocker) || actualBlockers.has(blocker)) {
-        throw new Error("Il witness why-not contiene un nodo bloccante duplicato o fuori cohort");
+        throw new Error("The why-not witness contains a blocking node that is duplicated or outside the cohort");
       }
       actualBlockers.add(blocker);
       continue;
     }
-    throw new Error(`Atomo inatteso nel witness why-not: ${atom}`);
+    throw new Error(`Unexpected atom in the why-not witness: ${atom}`);
   }
   if (actualUnfillable.size !== expectedUnfillable.size ||
     [...expectedUnfillable].some((key) => !actualUnfillable.has(key))) {
-    throw new Error("Il witness why-not ASP non elenca esattamente tutte le coppie mancanti non completabili");
+    throw new Error("The ASP why-not witness does not list exactly all the missing pairs that cannot be completed");
   }
   if (actualBlockers.size !== expectedBlockers.size ||
     [...expectedBlockers].some((node) => !actualBlockers.has(node))) {
-    throw new Error("Il witness why-not ASP non elenca esattamente i nodi che violano la soglia s");
+    throw new Error("The ASP why-not witness does not list exactly the nodes that violate threshold s");
   }
   const mapNodeId = (index: number) => {
     const nodeId = nodeIdByIndex.get(index);
     if (typeof nodeId !== "string" || nodeId === "") {
-      throw new Error(`Il mapping ASP del nodo ${index} non e verificabile`);
+      throw new Error(`The ASP mapping of node ${index} is not verifiable`);
     }
     return nodeId;
   };
@@ -672,13 +672,13 @@ export function buildKCoreCompletionWhyNotProgram(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const cohortFacts = [...cohort].sort((left, right) => left - right)
@@ -717,21 +717,21 @@ export function parseKCoreCompletionWhyNot(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
-  if (!Array.isArray(observedEdges)) throw new TypeError("Gli archi osservati devono essere un array");
+  if (!Array.isArray(observedEdges)) throw new TypeError("Observed edges must be an array");
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const currentNeighbors = new Map([...cohort].map((node) => [node, new Set<number>()]));
   for (const edge of observedEdges) {
     if (!Number.isSafeInteger(edge.sourceNode) || edge.sourceNode < 1 ||
       !Number.isSafeInteger(edge.targetNode) || edge.targetNode < 1) {
-      throw new TypeError("Gli archi osservati devono riferirsi a indici ASP positivi");
+      throw new TypeError("Observed edges must refer to positive ASP indices");
     }
     if (edge.sourceNode === edge.targetNode || !cohort.has(edge.sourceNode) || !cohort.has(edge.targetNode)) continue;
     currentNeighbors.get(edge.sourceNode)?.add(edge.targetNode);
@@ -746,15 +746,15 @@ export function parseKCoreCompletionWhyNot(
     (maximumNeighbors.get(node)?.size ?? 0) < k
   ));
   if (expectedBlockers.size === 0) {
-    throw new Error("Il risultato UNSAT del completamento non concorda con il calcolo indipendente del k-core");
+    throw new Error("The UNSAT result of the completion disagrees with the independent k-core computation");
   }
   if (!Array.isArray(witnesses) || witnesses.length !== 1 ||
     witnesses[0] === null || typeof witnesses[0] !== "object") {
-    throw new Error("clingo non ha restituito un answer set why-not unico e verificabile");
+    throw new Error("clingo did not return a unique, verifiable why-not answer set");
   }
   const witness = witnesses[0] as Record<string, unknown>;
   if (!Array.isArray(witness.Value) || witness.Value.some((atom) => typeof atom !== "string")) {
-    throw new Error("Il witness why-not di clingo non contiene atomi validi");
+    throw new Error("The clingo why-not witness contains no valid atoms");
   }
   const currentDegrees = new Map<number, number>();
   const maximumDegrees = new Map<number, number>();
@@ -764,7 +764,7 @@ export function parseKCoreCompletionWhyNot(
     if (currentMatch) {
       const node = Number(currentMatch[1]);
       const degree = Number(currentMatch[2]);
-      if (!cohort.has(node) || currentDegrees.has(node)) throw new Error("Grado corrente duplicato o fuori cohort nel witness why-not");
+      if (!cohort.has(node) || currentDegrees.has(node)) throw new Error("Current degree duplicated or outside the cohort in the why-not witness");
       currentDegrees.set(node, degree);
       continue;
     }
@@ -772,34 +772,34 @@ export function parseKCoreCompletionWhyNot(
     if (maximumMatch) {
       const node = Number(maximumMatch[1]);
       const degree = Number(maximumMatch[2]);
-      if (!cohort.has(node) || maximumDegrees.has(node)) throw new Error("Grado massimo duplicato o fuori cohort nel witness why-not");
+      if (!cohort.has(node) || maximumDegrees.has(node)) throw new Error("Maximum degree duplicated or outside the cohort in the why-not witness");
       maximumDegrees.set(node, degree);
       continue;
     }
     const blockerMatch = /^cf_core_diag_blocker\((\d+)\)$/.exec(atom);
     if (blockerMatch) {
       const node = Number(blockerMatch[1]);
-      if (!cohort.has(node) || actualBlockers.has(node)) throw new Error("Nodo blocker duplicato o fuori cohort nel witness why-not");
+      if (!cohort.has(node) || actualBlockers.has(node)) throw new Error("Blocker node duplicated or outside the cohort in the why-not witness");
       actualBlockers.add(node);
       continue;
     }
-    throw new Error(`Atomo inatteso nel witness why-not: ${atom}`);
+    throw new Error(`Unexpected atom in the why-not witness: ${atom}`);
   }
   for (const node of cohort) {
     const actualCurrent = currentDegrees.get(node);
     const actualMaximum = maximumDegrees.get(node);
     if (actualCurrent !== currentNeighbors.get(node)?.size || actualMaximum !== maximumNeighbors.get(node)?.size) {
-      throw new Error("Il witness why-not ASP riporta gradi non coerenti con il grafo e i candidati");
+      throw new Error("The ASP why-not witness reports degrees inconsistent with the graph and the candidates");
     }
   }
   if (currentDegrees.size !== cohort.size || maximumDegrees.size !== cohort.size ||
     actualBlockers.size !== expectedBlockers.size ||
     [...expectedBlockers].some((node) => !actualBlockers.has(node))) {
-    throw new Error("Il witness why-not ASP non elenca esattamente i blocker del target k-core");
+    throw new Error("The ASP why-not witness does not list exactly the blockers of the k-core target");
   }
   const mapNodeId = (index: number) => {
     const nodeId = nodeIdByIndex.get(index);
-    if (typeof nodeId !== "string" || nodeId === "") throw new Error(`Il mapping ASP del nodo ${index} non e verificabile`);
+    if (typeof nodeId !== "string" || nodeId === "") throw new Error(`The ASP mapping of node ${index} is not verifiable`);
     return nodeId;
   };
   const sortedCohort = [...cohort].sort((left, right) => left - right);
@@ -831,19 +831,19 @@ export function buildKCoreMembershipCompletionWhyNotProgram(
 ): { candidates: StructuralEdgeCompletionCandidate[]; program: string } {
   validateIntegerParameter("k", k, 0);
   if (!Number.isSafeInteger(targetNodeIndex) || targetNodeIndex < 1) {
-    throw new TypeError("Il nodo obiettivo deve avere un indice ASP positivo");
+    throw new TypeError("The target node must have a positive ASP index");
   }
   if (!Array.isArray(candidateNodeIndices) || candidateNodeIndices.length === 0 ||
     candidateNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(candidateNodeIndices).size !== candidateNodeIndices.length ||
     !candidateNodeIndices.includes(targetNodeIndex)) {
-    throw new TypeError("Il dominio candidato deve essere non vuoto, univoco e contenere il nodo obiettivo");
+    throw new TypeError("The candidate domain must be non-empty, unique, and contain the target node");
   }
   const cohort = new Set(candidateNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del dominio candidato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the candidate domain`);
     }
   }
   const cohortFacts = [...cohort].sort((left, right) => left - right)
@@ -923,14 +923,14 @@ export function parseKCoreMembershipCompletionWhyNot(
     candidateNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(candidateNodeIndices).size !== candidateNodeIndices.length ||
     !candidateNodeIndices.includes(targetNodeIndex)) {
-    throw new TypeError("Il dominio candidato deve essere valido, univoco e contenere il nodo obiettivo");
+    throw new TypeError("The candidate domain must be valid, unique, and contain the target node");
   }
-  if (!Array.isArray(observedEdges)) throw new TypeError("Gli archi osservati devono essere un array");
+  if (!Array.isArray(observedEdges)) throw new TypeError("Observed edges must be an array");
   const cohort = new Set(candidateNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del dominio candidato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the candidate domain`);
     }
   }
   const edgeByKey = new Map<string, [number, number]>();
@@ -943,7 +943,7 @@ export function parseKCoreMembershipCompletionWhyNot(
   for (const edge of observedEdges) {
     if (!Number.isSafeInteger(edge.sourceNode) || edge.sourceNode < 1 ||
       !Number.isSafeInteger(edge.targetNode) || edge.targetNode < 1) {
-      throw new TypeError("Gli archi osservati devono riferirsi a indici ASP positivi");
+      throw new TypeError("Observed edges must refer to positive ASP indices");
     }
     addPair(edge.sourceNode, edge.targetNode);
   }
@@ -952,11 +952,11 @@ export function parseKCoreMembershipCompletionWhyNot(
   const expectedProfile = computeKCoreMembershipExpectedPeeling(k, [...cohort], [...edgeByKey.values()]);
   const expectedPeeling = expectedProfile.peeling;
   if (expectedProfile.remaining.has(targetNodeIndex)) {
-    throw new Error("Il risultato UNSAT dell'appartenenza non concorda con il k-core del grafo che usa tutti i candidati");
+    throw new Error("The UNSAT result of the membership check disagrees with the k-core of the graph that uses all candidates");
   }
   const targetRemovalRound = expectedPeeling.find((step) => Number(step.nodeId) === targetNodeIndex)?.round;
   if (targetRemovalRound === undefined) {
-    throw new Error("Il peeling indipendente non ha individuato il round di eliminazione del target");
+    throw new Error("The independent peeling did not identify the target's elimination round");
   }
   const expectedCertificatePeeling = options.stopAfterTargetRemoval
     ? expectedPeeling.filter((step) => step.round <= targetRemovalRound)
@@ -964,11 +964,11 @@ export function parseKCoreMembershipCompletionWhyNot(
 
   if (!Array.isArray(witnesses) || witnesses.length !== 1 ||
     witnesses[0] === null || typeof witnesses[0] !== "object") {
-    throw new Error("clingo non ha restituito un answer set why-not unico e verificabile");
+    throw new Error("clingo did not return a unique, verifiable why-not answer set");
   }
   const witness = witnesses[0] as Record<string, unknown>;
   if (!Array.isArray(witness.Value) || witness.Value.some((atom) => typeof atom !== "string")) {
-    throw new Error("Il witness why-not di clingo non contiene atomi validi");
+    throw new Error("The clingo why-not witness contains no valid atoms");
   }
   const actualPeeling = new Map<number, { round: number; neighbors: Set<number> }>();
   for (const atom of witness.Value as string[]) {
@@ -977,7 +977,7 @@ export function parseKCoreMembershipCompletionWhyNot(
       const node = Number(peeledMatch[1]);
       const round = Number(peeledMatch[2]);
       if (!cohort.has(node) || round < 1 || round > cohort.size || actualPeeling.has(node)) {
-        throw new Error("Il witness why-not contiene un nodo o round di peeling duplicato o fuori dominio");
+        throw new Error("The why-not witness contains a peeling node or round that is duplicated or outside the domain");
       }
       actualPeeling.set(node, { round, neighbors: new Set<number>() });
       continue;
@@ -989,12 +989,12 @@ export function parseKCoreMembershipCompletionWhyNot(
       const neighbor = Number(supportMatch[3]);
       const peeled = actualPeeling.get(node);
       if (!peeled || peeled.round !== round || !cohort.has(neighbor) || neighbor === node || peeled.neighbors.has(neighbor)) {
-        throw new Error("Il witness why-not contiene supporti di peeling duplicati o non coerenti col round");
+        throw new Error("The why-not witness contains peeling supports that are duplicated or inconsistent with the round");
       }
       peeled.neighbors.add(neighbor);
       continue;
     }
-    throw new Error(`Atomo inatteso nel witness why-not k-core membership: ${atom}`);
+    throw new Error(`Unexpected atom in the why-not k-core membership witness: ${atom}`);
   }
   const expectedByNode = new Map(expectedCertificatePeeling.map((step) => [Number(step.nodeId), step]));
   if (actualPeeling.size !== expectedByNode.size ||
@@ -1005,12 +1005,12 @@ export function parseKCoreMembershipCompletionWhyNot(
         expected.survivingNeighborIds.map(Number).sort((left, right) => left - right).join(",");
     })) {
     throw new Error(options.stopAfterTargetRemoval
-      ? "Il witness why-not ASP non corrisponde ai round indipendenti fino all'eliminazione del target"
-      : "Il witness why-not ASP non corrisponde all'intera sequenza indipendente di peeling");
+      ? "The ASP why-not witness does not match the independent rounds up to the target's elimination"
+      : "The ASP why-not witness does not match the entire independent peeling sequence");
   }
   const mapNodeId = (index: number) => {
     const nodeId = nodeIdByIndex.get(index);
-    if (typeof nodeId !== "string" || nodeId === "") throw new Error(`Il mapping ASP del nodo ${index} non e verificabile`);
+    if (typeof nodeId !== "string" || nodeId === "") throw new Error(`The ASP mapping of node ${index} is not verifiable`);
     return nodeId;
   };
   const peeling = expectedCertificatePeeling.map((step) => ({
@@ -1088,24 +1088,24 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
     candidateNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(candidateNodeIndices).size !== candidateNodeIndices.length ||
     !candidateNodeIndices.includes(targetNodeIndex)) {
-    throw new TypeError("Il dominio candidato deve essere valido, univoco e contenere il nodo obiettivo");
+    throw new TypeError("The candidate domain must be valid, unique, and contain the target node");
   }
-  if (!Array.isArray(observedEdges)) throw new TypeError("Gli archi osservati devono essere un array");
-  if (typeof solveRound !== "function") throw new TypeError("solveRound deve essere una funzione");
+  if (!Array.isArray(observedEdges)) throw new TypeError("Observed edges must be an array");
+  if (typeof solveRound !== "function") throw new TypeError("solveRound must be a function");
   const maxRoundsPerQueryCap = options.maxRoundsPerQuery ?? 1;
   if (!Number.isSafeInteger(maxRoundsPerQueryCap) || maxRoundsPerQueryCap < 1 ||
     maxRoundsPerQueryCap > MAX_KCORE_WHY_NOT_ROUNDS_PER_QUERY) {
-    throw new RangeError(`maxRoundsPerQuery deve essere un intero fra 1 e ${MAX_KCORE_WHY_NOT_ROUNDS_PER_QUERY}`);
+    throw new RangeError(`maxRoundsPerQuery must be an integer between 1 and ${MAX_KCORE_WHY_NOT_ROUNDS_PER_QUERY}`);
   }
   if (options.adaptiveBatching !== undefined && typeof options.adaptiveBatching !== "boolean") {
-    throw new TypeError("adaptiveBatching deve essere booleano");
+    throw new TypeError("adaptiveBatching must be a boolean");
   }
 
   const cohort = new Set(candidateNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del dominio candidato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the candidate domain`);
     }
   }
   const edgeByKey = new Map<string, [number, number]>();
@@ -1119,7 +1119,7 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
     if (edge === null || typeof edge !== "object" ||
       !Number.isSafeInteger(edge.sourceNode) || edge.sourceNode < 1 ||
       !Number.isSafeInteger(edge.targetNode) || edge.targetNode < 1) {
-      throw new TypeError("Gli archi osservati devono riferirsi a indici ASP positivi");
+      throw new TypeError("Observed edges must refer to positive ASP indices");
     }
     addPair(edge.sourceNode, edge.targetNode);
   }
@@ -1131,13 +1131,13 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
   if (options.stopAfterTargetRemoval || options.adaptiveBatching) {
     const expectedProfile = computeKCoreMembershipExpectedPeeling(k, [...cohort], edgeIndexPairs);
     if (options.stopAfterTargetRemoval && expectedProfile.remaining.has(targetNodeIndex)) {
-      throw new Error("Il risultato UNSAT dell'appartenenza non concorda con il k-core del grafo che usa tutti i candidati");
+      throw new Error("The UNSAT result of the membership check disagrees with the k-core of the graph that uses all candidates");
     }
     if (options.stopAfterTargetRemoval) {
       plannedTargetRemovalRound = expectedProfile.peeling
         .find((step) => Number(step.nodeId) === targetNodeIndex)?.round;
       if (plannedTargetRemovalRound === undefined) {
-        throw new Error("Il peeling indipendente non ha individuato il round di eliminazione del target");
+        throw new Error("The independent peeling did not identify the target's elimination round");
       }
     }
     if (options.adaptiveBatching) {
@@ -1161,7 +1161,7 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
       ? plannedTargetRemovalRound - round + 1
       : cohort.size - round + 1;
     const roundLimit = Math.min(maxRoundsPerQuery, remainingRounds);
-    if (roundLimit < 1) throw new Error("Il piano ASP ha superato il round indipendente di rimozione del target.");
+    if (roundLimit < 1) throw new Error("The ASP plan went past the independent removal round of the target.");
     const program = roundLimit === 1
       ? [
           buildKCorePeelingRoundFacts(activeIndices, edgeIndexPairs, new Map(), "undirected"),
@@ -1172,20 +1172,20 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
     if (result?.Result !== "SATISFIABLE") {
       const detail = result?.Result === "ERROR" && typeof result.Error === "string"
         ? result.Error
-        : result?.Result ?? "risposta vuota";
-      throw new Error(`Il solver non ha completato il round ${round} di peeling (${detail}).`);
+        : result?.Result ?? "empty response";
+      throw new Error(`The solver did not complete peeling round ${round} (${detail}).`);
     }
     if (result.Models?.More !== "no") {
-      throw new Error(`Il solver non ha provato la completezza del round ${round} di peeling.`);
+      throw new Error(`The solver did not prove the completeness of peeling round ${round}.`);
     }
     const witnesses = result.Call?.[0]?.Witnesses;
     if (!Array.isArray(witnesses) || witnesses.length !== 1 ||
       witnesses[0] === null || typeof witnesses[0] !== "object") {
-      throw new Error(`Il solver non ha restituito un witness unico per il round ${round} di peeling.`);
+      throw new Error(`The solver did not return a unique witness for peeling round ${round}.`);
     }
     const value = (witnesses[0] as Record<string, unknown>).Value;
     if (!Array.isArray(value) || value.some((atom) => typeof atom !== "string")) {
-      throw new Error(`Il witness del round ${round} di peeling non contiene atomi validi.`);
+      throw new Error(`The witness of peeling round ${round} contains no valid atoms.`);
     }
     const atoms = roundLimit === 1
       ? (value as string[]).map((atom) => {
@@ -1204,10 +1204,10 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
         const node = Number(peeledMatch[1]);
         const localRound = Number(peeledMatch[2]);
         if (!active.has(node) || localRound < 1 || localRound > roundLimit) {
-          throw new Error(`Il witness del batch ${round} contiene un nodo o round fuori dal dominio attivo.`);
+          throw new Error(`The witness of batch ${round} contains a node or round outside the active domain.`);
         }
         const wave = peeledByLocalRound.get(localRound) ?? new Set<number>();
-        if (wave.has(node)) throw new Error(`Il witness del batch ${round} duplica un nodo eliminato.`);
+        if (wave.has(node)) throw new Error(`The witness of batch ${round} duplicates an eliminated node.`);
         wave.add(node);
         peeledByLocalRound.set(localRound, wave);
         continue;
@@ -1220,27 +1220,27 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
         const key = `${node}\u0000${neighbor}`;
         if (!active.has(node) || !active.has(neighbor) || node === neighbor ||
           localRound < 1 || localRound > roundLimit) {
-          throw new Error(`Il witness del batch ${round} contiene un supporto fuori dal dominio attivo.`);
+          throw new Error(`The witness of batch ${round} contains a support outside the active domain.`);
         }
         const supports = supportByLocalRound.get(localRound) ?? new Set<string>();
-        if (supports.has(key)) throw new Error(`Il witness del batch ${round} duplica un supporto.`);
+        if (supports.has(key)) throw new Error(`The witness of batch ${round} duplicates a support.`);
         supports.add(key);
         supportByLocalRound.set(localRound, supports);
         continue;
       }
-      throw new Error(`Atomo inatteso nel witness del batch di peeling ${round}: ${atom}`);
+      throw new Error(`Unexpected atom in the witness of peeling batch ${round}: ${atom}`);
     }
     for (const [localRound, supports] of supportByLocalRound) {
       const peeled = peeledByLocalRound.get(localRound) ?? new Set<number>();
       if ([...supports].some((key) => !peeled.has(Number(key.split("\u0000")[0])))) {
-        throw new Error(`Il witness del batch ${round} attribuisce supporti a nodi non eliminati.`);
+        throw new Error(`The witness of batch ${round} assigns supports to nodes that were not eliminated.`);
       }
     }
     const firstEmptyLocalRound = Array.from({ length: roundLimit }, (_, index) => index + 1)
       .find((localRound) => (peeledByLocalRound.get(localRound)?.size ?? 0) === 0);
     if (firstEmptyLocalRound !== undefined &&
       [...peeledByLocalRound.keys()].some((localRound) => localRound > firstEmptyLocalRound)) {
-      throw new Error(`Il witness del batch ${round} riprende il peeling dopo un round senza eliminazioni.`);
+      throw new Error(`The witness of batch ${round} resumes peeling after a round with no eliminations.`);
     }
     const targetLocalRound = [...peeledByLocalRound].find(([, peeled]) => peeled.has(targetNodeIndex))?.[0];
     const processedLocalRound = options.stopAfterTargetRemoval && targetLocalRound !== undefined
@@ -1263,7 +1263,7 @@ export async function solveKCoreMembershipCompletionWhyNotByRounds(
     if (options.stopAfterTargetRemoval && targetLocalRound !== undefined) break;
     if (firstEmptyLocalRound !== undefined || active.size === 0) break;
     if (round >= cohort.size && active.size > 0) {
-      throw new Error("Il peeling ASP non ha raggiunto un punto fisso entro il numero di nodi candidati.");
+      throw new Error("ASP peeling did not reach a fixed point within the number of candidate nodes.");
     }
     round += processedLocalRound;
   }
@@ -1290,13 +1290,13 @@ export function buildKCoreCompletionCounterfactualProgram(
   if (!Array.isArray(cohortNodeIndices) || cohortNodeIndices.length === 0 ||
     cohortNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(cohortNodeIndices).size !== cohortNodeIndices.length) {
-    throw new TypeError("Il cohort deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The cohort must contain positive, unique, non-empty ASP indices");
   }
   const cohort = new Set(cohortNodeIndices);
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!cohort.has(candidate.sourceNode) || !cohort.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare due nodi del cohort selezionato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect two nodes of the selected cohort`);
     }
   }
   const cohortFacts = [...cohort].sort((left, right) => left - right).map((node) => `cf_core_cohort(${node}).`);
@@ -1327,21 +1327,21 @@ export function buildKCoreMembershipCompletionCounterfactualProgram(
 ): { candidates: StructuralEdgeCompletionCandidate[]; program: string } {
   validateIntegerParameter("k", k, 0);
   if (!Number.isSafeInteger(targetNodeIndex) || targetNodeIndex < 1) {
-    throw new TypeError("Il nodo obiettivo deve avere un indice ASP positivo");
+    throw new TypeError("The target node must have a positive ASP index");
   }
   if (!Array.isArray(candidateNodeIndices) || candidateNodeIndices.length === 0 ||
     candidateNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1) ||
     new Set(candidateNodeIndices).size !== candidateNodeIndices.length) {
-    throw new TypeError("Il dominio candidato deve contenere indici ASP positivi, univoci e non vuoti");
+    throw new TypeError("The candidate domain must contain positive, unique, non-empty ASP indices");
   }
   const candidateNodeSet = new Set(candidateNodeIndices);
   if (!candidateNodeSet.has(targetNodeIndex)) {
-    throw new TypeError("Il nodo obiettivo deve appartenere al dominio candidato");
+    throw new TypeError("The target node must belong to the candidate domain");
   }
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
   for (const candidate of candidates) {
     if (!candidateNodeSet.has(candidate.sourceNode) || !candidateNodeSet.has(candidate.targetNode)) {
-      throw new TypeError(`edgeAdditions.${candidate.id} deve collegare nodi del dominio candidato`);
+      throw new TypeError(`edgeAdditions.${candidate.id} must connect nodes of the candidate domain`);
     }
   }
 
@@ -1490,7 +1490,7 @@ export interface KPlexFeasibilityResult {
 export function normalizeKPlexTimeoutResult(result: KPlexFeasibilityResult): KPlexFeasibilityResult {
   return result.Result === "ERROR" &&
     typeof result.Error === "string" &&
-    result.Error.startsWith("Tempo massimo superato")
+    result.Error.startsWith("Time limit exceeded")
     ? { ...result, Result: "TIMEOUT" }
     : result;
 }
@@ -1558,18 +1558,18 @@ export function buildKCoreProgram(
 ): string {
   validateIntegerParameter("k", k, 0);
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   if (direction === "directed" && directedMode !== "in" && directedMode !== "out" && directedMode !== "mutual") {
-    throw new TypeError("Un k-core diretto richiede una semantica esplicita: in, out oppure mutual");
+    throw new TypeError("A directed k-core requires explicit semantics: in, out, or mutual");
   }
   if (direction === "undirected" && directedMode !== undefined) {
-    throw new TypeError("La semantica direzionale del k-core si applica soltanto ai grafi diretti");
+    throw new TypeError("The directional k-core semantics applies only to directed graphs");
   }
   if (peelingRoundLimit !== undefined) {
     validateIntegerParameter("peelingRoundLimit", peelingRoundLimit, 0);
     if (!explainExclusions) {
-      throw new TypeError("peelingRoundLimit si applica soltanto quando explainExclusions e attivo");
+      throw new TypeError("peelingRoundLimit applies only when explainExclusions is enabled");
     }
   }
   const domain = candidateDomain(group);
@@ -1626,10 +1626,10 @@ export function buildKCorePeelingRoundFacts(
   direction: "undirected" | "directed" = "undirected"
 ): string {
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   if (!Array.isArray(activeNodeIndices) || activeNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 0)) {
-    throw new RangeError("activeNodeIndices deve contenere indici ASP interi non negativi");
+    throw new RangeError("activeNodeIndices must contain non-negative integer ASP indices");
   }
   const active = [...new Set(activeNodeIndices)].sort((left, right) => left - right);
   const activeSet = new Set(active);
@@ -1645,7 +1645,7 @@ export function buildKCorePeelingRoundFacts(
   };
   for (const pair of edgeIndexPairs) {
     if (!Array.isArray(pair) || pair.length !== 2 || pair.some((index) => !Number.isSafeInteger(index) || index < 0)) {
-      throw new RangeError("edgeIndexPairs deve contenere coppie di indici ASP interi non negativi");
+      throw new RangeError("edgeIndexPairs must contain pairs of non-negative integer ASP indices");
     }
     const [source, target] = pair;
     if (!activeSet.has(source) || !activeSet.has(target)) continue;
@@ -1668,16 +1668,16 @@ export function buildKCorePeelingRoundProgram(
 ): string {
   validateIntegerParameter("k", k, 0);
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   if (direction === "directed" && directedMode !== "in" && directedMode !== "out" && directedMode !== "mutual") {
-    throw new TypeError("Un k-core diretto richiede una semantica esplicita: in, out oppure mutual");
+    throw new TypeError("A directed k-core requires explicit semantics: in, out, or mutual");
   }
   if (direction === "undirected" && directedMode !== undefined) {
-    throw new TypeError("La semantica direzionale del k-core si applica soltanto ai grafi diretti");
+    throw new TypeError("The directional k-core semantics applies only to directed graphs");
   }
   if (!Array.isArray(activeNodeIndices) || activeNodeIndices.some((index) => !Number.isSafeInteger(index) || index < 1)) {
-    throw new RangeError("activeNodeIndices deve contenere indici ASP interi positivi");
+    throw new RangeError("activeNodeIndices must contain positive integer ASP indices");
   }
   const activeFacts = [...new Set(activeNodeIndices)].sort((left, right) => left - right)
     .map((index) => `peel_active(${index}).`);
@@ -1712,13 +1712,13 @@ function buildKCoreAdjacency(
   affectedByRemoval: Map<string, Set<string>>;
 } {
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   if (direction === "directed" && directedMode !== "in" && directedMode !== "out" && directedMode !== "mutual") {
-    throw new TypeError("Una decomposizione diretta richiede una semantica esplicita: in, out oppure mutual");
+    throw new TypeError("A directed decomposition requires explicit semantics: in, out, or mutual");
   }
   if (direction === "undirected" && directedMode !== undefined) {
-    throw new TypeError("La semantica direzionale del k-core si applica soltanto ai grafi diretti");
+    throw new TypeError("The directional k-core semantics applies only to directed graphs");
   }
 
   const candidates = [...new Set(nodeIds.map(normalizeGraphId).filter(Boolean))];
@@ -1945,7 +1945,7 @@ function buildNodeSeparatorProgram(
 ): string {
   validateIntegerParameter("startNode", startNode, 1);
   validateIntegerParameter("goalNode", goalNode, 1);
-  if (startNode === goalNode) throw new RangeError("I due terminali del separatore devono essere distinti");
+  if (startNode === goalNode) throw new RangeError("The two terminals of the separator must be distinct");
   const removableRule = removalGroup
     ? `removable_node(V) :- node(V), group(V, ${escapeAspString(removalGroup)}).`
     : "removable_node(V) :- node(V).";
@@ -1994,9 +1994,9 @@ function buildEdgeSeparatorProgram(
 ): string {
   validateIntegerParameter("startNode", startNode, 1);
   validateIntegerParameter("goalNode", goalNode, 1);
-  if (startNode === goalNode) throw new RangeError("I due terminali del taglio d'arco devono essere distinti");
+  if (startNode === goalNode) throw new RangeError("The two terminals of the edge cut must be distinct");
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   const reverseArcRule = direction === "undirected"
     ? ["reachable(U) :- reachable(V), cut_edge_record(E), cut_edge_source(E,U), cut_edge_target(E,V), not removed_edge(E)."]
@@ -2220,13 +2220,13 @@ export function getKCoreInducedEdgeIdentities(
   directedMode?: DirectedKCoreMode
 ): string[] {
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
   if (direction === "directed" && directedMode !== "in" && directedMode !== "out" && directedMode !== "mutual") {
-    throw new TypeError("Una proiezione diretta richiede una semantica esplicita: in, out oppure mutual");
+    throw new TypeError("A directed projection requires explicit semantics: in, out, or mutual");
   }
   if (direction === "undirected" && directedMode !== undefined) {
-    throw new TypeError("La semantica direzionale del k-core si applica soltanto ai grafi diretti");
+    throw new TypeError("The directional k-core semantics applies only to directed graphs");
   }
 
   const candidates = new Set(nodeIds.map(normalizeGraphId));
@@ -2464,7 +2464,7 @@ export function buildModularityFacts(
 ): ModularityFacts {
   const candidates = [...new Set(candidateNodeIds)];
   if (candidates.length === 0 || candidates.some((node) => !Number.isInteger(node) || node < 1)) {
-    throw new RangeError("La modularità richiede almeno un nodo candidato con indice ASP positivo");
+    throw new RangeError("Modularity requires at least one candidate node with a positive ASP index");
   }
   const candidateSet = new Set(candidates);
   const degreeByNode = new Map(candidates.map((node) => [node, 0]));
@@ -2472,11 +2472,11 @@ export function buildModularityFacts(
   const scaledResolution = scaleNonNegativeDecimalWeights([options.resolution ?? 1]);
   if (!scaledResolution.ok) {
     throw new RangeError(scaledResolution.reason === "unsafe"
-      ? "La risoluzione della modularità eccede il dominio numerico esatto supportato"
-      : "La risoluzione della modularità deve essere un numero decimale finito positivo");
+      ? "The modularity resolution exceeds the supported exact numeric domain"
+      : "The modularity resolution must be a positive finite decimal number");
   }
   if (scaledResolution.value.values[0] === 0) {
-    throw new RangeError("La risoluzione della modularità deve essere positiva");
+    throw new RangeError("The modularity resolution must be positive");
   }
   const resolutionNumerator = scaledResolution.value.values[0];
   const resolutionDenominator = scaledResolution.value.scaleFactor;
@@ -2489,12 +2489,12 @@ export function buildModularityFacts(
     const scaled = scaleNonNegativeDecimalWeights(edges.map((edge) => edge.weight));
     if (!scaled.ok) {
       if (scaled.reason === "negative") {
-        throw new RangeError("Il peso della modularità deve essere non negativo");
+        throw new RangeError("The modularity weight must be non-negative");
       }
       if (scaled.reason === "invalid") {
-        throw new RangeError("Ogni peso della modularità deve essere un numero decimale finito");
+        throw new RangeError("Every modularity weight must be a finite decimal number");
       }
-      throw new RangeError("I pesi o il punteggio intero della modularità eccedono il dominio numerico esatto supportato");
+      throw new RangeError("The weights or the integer score of the modularity exceed the supported exact numeric domain");
     }
     scaledWeights = scaled.value.values;
     totalWeight = scaled.value.total;
@@ -2504,15 +2504,15 @@ export function buildModularityFacts(
   for (const [index, edge] of edges.entries()) {
     if (!Number.isInteger(edge.source) || !Number.isInteger(edge.target) ||
       !candidateSet.has(edge.source) || !candidateSet.has(edge.target)) {
-      throw new RangeError(`L'arco ${index + 1} della modularità deve avere entrambi gli estremi nel dominio candidato`);
+      throw new RangeError(`Modularity edge ${index + 1} must have both endpoints in the candidate domain`);
     }
     const weight = weighted ? scaledWeights?.[index] : 1;
-    if (weight === undefined) throw new RangeError(`Il peso dell'arco ${index + 1} non è disponibile`);
+    if (weight === undefined) throw new RangeError(`The weight of edge ${index + 1} is not available`);
     if (!weighted) totalWeight += weight;
     degreeByNode.set(edge.source, (degreeByNode.get(edge.source) ?? 0) + weight);
     degreeByNode.set(edge.target, (degreeByNode.get(edge.target) ?? 0) + weight);
     if (!Number.isSafeInteger(degreeByNode.get(edge.source)) || !Number.isSafeInteger(degreeByNode.get(edge.target))) {
-      throw new RangeError("Il volume pesato dei nodi deve restare un intero sicuro");
+      throw new RangeError("The weighted node volume must remain a safe integer");
     }
   }
   const componentNeighbors = new Map(candidates.map((node) => [node, new Set<number>()]));
@@ -2541,15 +2541,15 @@ export function buildModularityFacts(
     .map((node) => `modularity_component(${node},${componentByNode.get(node)}).`)
     .join("\n") + "\n";
   if (weighted && totalWeight === 0) {
-    throw new RangeError("La modularità pesata richiede un peso totale positivo");
+    throw new RangeError("Weighted modularity requires a positive total weight");
   }
   if (totalWeight > 0 && !Number.isSafeInteger(4 * totalWeight * totalWeight)) {
-    throw new RangeError("Il punteggio intero della modularità eccede il dominio numerico esatto supportato");
+    throw new RangeError("The integer score of the modularity exceeds the supported exact numeric domain");
   }
   const maximumAbsoluteScore = 4n * BigInt(totalWeight) * BigInt(totalWeight) * BigInt(resolutionDenominator)
     + BigInt(resolutionNumerator) * BigInt(2 * totalWeight) * BigInt(2 * totalWeight);
   if (maximumAbsoluteScore > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new RangeError("La risoluzione o il punteggio intero della modularità eccedono il dominio numerico esatto supportato");
+    throw new RangeError("The resolution or the integer score of the modularity exceed the supported exact numeric domain");
   }
 
   const lines = [
@@ -2766,7 +2766,7 @@ export function validateCommunityConfiguration(
 ): string {
   if (value === undefined) return "";
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return "graphAnalysis.communities deve essere un oggetto JSON.";
+    return "graphAnalysis.communities must be a JSON object.";
   }
 
   const config = value as Record<string, unknown>;
@@ -2778,49 +2778,49 @@ export function validateCommunityConfiguration(
   for (const name of ["minCount", "maxCount"] as const) {
     const count = config[name];
     if (count !== undefined && (typeof count !== "number" || !Number.isInteger(count) || count < 0)) {
-      return `graphAnalysis.communities.${name} deve essere un intero non negativo; 0 significa nessun limite.`;
+      return `graphAnalysis.communities.${name} must be a non-negative integer; 0 means no limit.`;
     }
   }
   if (config.useEdgeWeights !== undefined && typeof config.useEdgeWeights !== "boolean") {
-    return "graphAnalysis.communities.useEdgeWeights deve essere booleano.";
+    return "graphAnalysis.communities.useEdgeWeights must be a boolean.";
   }
   if (config.diagnosisCosts !== undefined) {
     if (config.diagnosisCosts === null || typeof config.diagnosisCosts !== "object" || Array.isArray(config.diagnosisCosts)) {
-      return "graphAnalysis.communities.diagnosisCosts deve essere un oggetto di costi per categoria.";
+      return "graphAnalysis.communities.diagnosisCosts must be an object of per-category costs.";
     }
     const diagnosisCosts = config.diagnosisCosts as Record<string, unknown>;
     for (const name of ["minimumCommunityCount", "maximumCommunityCount", "mustLink", "cannotLink", "attributeBound"] as const) {
       const cost = diagnosisCosts[name];
       if (cost !== undefined && (!Number.isSafeInteger(cost) || Number(cost) <= 0)) {
-        return `graphAnalysis.communities.diagnosisCosts.${name} deve essere un intero positivo sicuro.`;
+        return `graphAnalysis.communities.diagnosisCosts.${name} must be a positive safe integer.`;
       }
     }
   }
   if (config.resolution !== undefined &&
     (typeof config.resolution !== "number" || !Number.isFinite(config.resolution) || config.resolution <= 0)) {
-    return "graphAnalysis.communities.resolution deve essere un numero finito positivo.";
+    return "graphAnalysis.communities.resolution must be a positive finite number.";
   }
   if (config.resolution !== undefined && !scaleNonNegativeDecimalWeights([config.resolution]).ok) {
-    return "graphAnalysis.communities.resolution non è rappresentabile nel dominio numerico esatto supportato.";
+    return "graphAnalysis.communities.resolution cannot be represented in the supported exact numeric domain.";
   }
   const minimum = Number(config.minCount ?? 0);
   const maximum = Number(config.maxCount ?? 0);
   if (minimum > 0 && maximum > 0 && minimum > maximum) {
-    return "graphAnalysis.communities.minCount non deve superare maxCount.";
+    return "graphAnalysis.communities.minCount must not exceed maxCount.";
   }
 
   const attributeBounds = config.attributeBounds;
   if (attributeBounds !== undefined && !Array.isArray(attributeBounds)) {
-    return "graphAnalysis.communities.attributeBounds deve essere un array di vincoli per comunità.";
+    return "graphAnalysis.communities.attributeBounds must be an array of per-community constraints.";
   }
   const seenAttributeValues = new Set<string>();
   for (const [index, rawBound] of (Array.isArray(attributeBounds) ? attributeBounds : []).entries()) {
     if (rawBound === null || typeof rawBound !== "object" || Array.isArray(rawBound)) {
-      return `graphAnalysis.communities.attributeBounds[${index}] deve essere un oggetto.`;
+      return `graphAnalysis.communities.attributeBounds[${index}] must be an object.`;
     }
     const bound = rawBound as Record<string, unknown>;
     if (typeof bound.attribute !== "string" || bound.attribute.trim() === "") {
-      return `graphAnalysis.communities.attributeBounds[${index}].attribute deve nominare un attributo mappato non vuoto.`;
+      return `graphAnalysis.communities.attributeBounds[${index}].attribute must name a non-empty mapped attribute.`;
     }
     const hasValue = Object.prototype.hasOwnProperty.call(bound, "value");
     if (!hasValue || !(
@@ -2828,29 +2828,29 @@ export function validateCommunityConfiguration(
       typeof bound.value === "boolean" ||
       (typeof bound.value === "number" && Number.isFinite(bound.value))
     )) {
-      return `graphAnalysis.communities.attributeBounds[${index}].value deve essere una stringa, un numero finito o un booleano esplicito.`;
+      return `graphAnalysis.communities.attributeBounds[${index}].value must be a string, a finite number, or an explicit boolean.`;
     }
     for (const name of ["minPerCommunity", "maxPerCommunity"] as const) {
       const count = bound[name];
       if (count !== undefined && (typeof count !== "number" || !Number.isInteger(count) || count < 0)) {
-        return `graphAnalysis.communities.attributeBounds[${index}].${name} deve essere un intero non negativo; 0 significa nessun limite.`;
+        return `graphAnalysis.communities.attributeBounds[${index}].${name} must be a non-negative integer; 0 means no limit.`;
       }
     }
     const minimumPerCommunity = Number(bound.minPerCommunity ?? 0);
     const maximumPerCommunity = Number(bound.maxPerCommunity ?? 0);
     if (minimumPerCommunity === 0 && maximumPerCommunity === 0) {
-      return `graphAnalysis.communities.attributeBounds[${index}] deve dichiarare almeno un limite positivo.`;
+      return `graphAnalysis.communities.attributeBounds[${index}] must declare at least one positive bound.`;
     }
     if (maximumPerCommunity > 0 && minimumPerCommunity > maximumPerCommunity) {
-      return `graphAnalysis.communities.attributeBounds[${index}].minPerCommunity non deve superare maxPerCommunity.`;
+      return `graphAnalysis.communities.attributeBounds[${index}].minPerCommunity must not exceed maxPerCommunity.`;
     }
     const attribute = bound.attribute.trim();
     if (availableNodeAttributes && !availableNodeAttributes.has(attribute)) {
-      return `graphAnalysis.communities.attributeBounds[${index}].attribute '${attribute}' non è definito in graphMapping.node.attributes.`;
+      return `graphAnalysis.communities.attributeBounds[${index}].attribute '${attribute}' is not defined in graphMapping.node.attributes.`;
     }
     const valueKey = JSON.stringify([attribute, typeof bound.value, bound.value]);
     if (seenAttributeValues.has(valueKey)) {
-      return `graphAnalysis.communities.attributeBounds non deve ripetere la coppia attribute/value (${attribute}).`;
+      return `graphAnalysis.communities.attributeBounds must not repeat the attribute/value pair (${attribute}).`;
     }
     seenAttributeValues.add(valueKey);
   }
@@ -2859,13 +2859,13 @@ export function validateCommunityConfiguration(
     const pairs = config[name];
     if (pairs === undefined) continue;
     if (!Array.isArray(pairs)) {
-      return `graphAnalysis.communities.${name} deve essere un array di coppie di ID nodo.`;
+      return `graphAnalysis.communities.${name} must be an array of node ID pairs.`;
     }
     for (const [index, pair] of pairs.entries()) {
       if (!Array.isArray(pair) || pair.length !== 2 || pair.some((id) =>
         !((typeof id === "string" && id.trim() !== "") || (typeof id === "number" && Number.isFinite(id)))
       )) {
-        return `graphAnalysis.communities.${name}[${index}] deve contenere due ID nodo stringa o numerici.`;
+        return `graphAnalysis.communities.${name}[${index}] must contain two string or numeric node IDs.`;
       }
     }
   }
@@ -2890,20 +2890,20 @@ export function resolveCommunityAttributeBounds(
 ): ResolvedCommunityAttributeBound[] {
   if (configuredBounds === undefined) return [];
   if (!Array.isArray(configuredBounds)) {
-    throw new Error("graphAnalysis.communities.attributeBounds deve essere un array di vincoli per comunità.");
+    throw new Error("graphAnalysis.communities.attributeBounds must be an array of per-community constraints.");
   }
   return configuredBounds.map((rawBound, boundIndex) => {
     if (rawBound === null || typeof rawBound !== "object" || Array.isArray(rawBound)) {
-      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] non è valido.`);
+      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] is not valid.`);
     }
     const bound = rawBound as Record<string, unknown>;
     if (typeof bound.attribute !== "string" || !Object.prototype.hasOwnProperty.call(bound, "value")) {
-      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] deve dichiarare attributo e valore.`);
+      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] must declare an attribute and a value.`);
     }
     const attributeName = bound.attribute.trim();
     const value = bound.value;
     if (!((typeof value === "string") || (typeof value === "number" && Number.isFinite(value)) || typeof value === "boolean")) {
-      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}].value deve essere una stringa, un numero finito o un booleano esplicito.`);
+      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}].value must be a string, a finite number, or an explicit boolean.`);
     }
     const matchingNodes = candidateNodes.filter((node) => {
       const attributes = node.analysis?.attributes;
@@ -2915,16 +2915,16 @@ export function resolveCommunityAttributeBounds(
     const maximum = bound.maxPerCommunity === undefined ? 0 : bound.maxPerCommunity;
     if (typeof minimum !== "number" || !Number.isInteger(minimum) || minimum < 0 ||
       typeof maximum !== "number" || !Number.isInteger(maximum) || maximum < 0) {
-      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] contiene limiti non validi.`);
+      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] contains invalid bounds.`);
     }
     if (minimum > matchingNodes.length && !allowUnsatisfiableMinimum) {
       throw new Error(
-        `graphAnalysis.communities.attributeBounds[${boundIndex}] richiede almeno ${minimum} nodi con ${attributeName}=${JSON.stringify(value)} per comunità, ma la proiezione candidata ne contiene ${matchingNodes.length}.`
+        `graphAnalysis.communities.attributeBounds[${boundIndex}] requires at least ${minimum} nodes with ${attributeName}=${JSON.stringify(value)} per community, but the candidate projection contains ${matchingNodes.length}.`
       );
     }
     const nodeIndexes = matchingNodes.map((node) => indexByNodeId.get(node.id));
     if (nodeIndexes.some((index) => index === undefined || !Number.isInteger(index) || index < 1)) {
-      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] contiene nodi candidati non indicizzati per ASP.`);
+      throw new Error(`graphAnalysis.communities.attributeBounds[${boundIndex}] contains candidate nodes that are not indexed for ASP.`);
     }
     return {
       nodeIndexes: nodeIndexes as number[],
@@ -2942,18 +2942,18 @@ function communityAttributeBoundFacts(
   for (const [index, bound] of bounds.entries()) {
     const id = index + 1;
     if (!Array.isArray(bound.nodeIndexes) || bound.nodeIndexes.some((node) => !Number.isInteger(node) || node < 1)) {
-      throw new RangeError(`attributeBounds ${id} deve avere indici nodo ASP positivi`);
+      throw new RangeError(`attributeBounds ${id} must have positive ASP node indices`);
     }
     const members = [...new Set(bound.nodeIndexes)].sort((left, right) => left - right);
     for (const [name, value] of [["minPerCommunity", bound.minPerCommunity], ["maxPerCommunity", bound.maxPerCommunity]] as const) {
       if (value !== undefined && (!Number.isInteger(value) || value < 0)) {
-        throw new RangeError(`${name} deve essere un intero non negativo`);
+        throw new RangeError(`${name} must be a non-negative integer`);
       }
     }
     const minimum = bound.minPerCommunity ?? 0;
     const maximum = bound.maxPerCommunity ?? 0;
-    if (minimum === 0 && maximum === 0) throw new RangeError(`attributeBounds ${id} deve avere almeno un limite positivo`);
-    if (maximum > 0 && minimum > maximum) throw new RangeError(`attributeBounds ${id}: il minimo non può superare il massimo`);
+    if (minimum === 0 && maximum === 0) throw new RangeError(`attributeBounds ${id} must have at least one positive bound`);
+    if (maximum > 0 && minimum > maximum) throw new RangeError(`attributeBounds ${id}: the minimum cannot exceed the maximum`);
     if (minimum > 0) lines.push(`community_attribute_min(${id},${minimum}).`);
     if (maximum > 0) lines.push(`community_attribute_max(${id},${maximum}).`);
     for (const member of members) lines.push(`community_attribute_member(${id},${member}).`);
@@ -2964,7 +2964,7 @@ function communityAttributeBoundFacts(
 
 function validateCommunityCount(name: string, value: number | undefined): void {
   if (value !== undefined && (!Number.isInteger(value) || value < 1)) {
-    throw new RangeError(`${name} deve essere un intero positivo`);
+    throw new RangeError(`${name} must be a positive integer`);
   }
 }
 
@@ -2976,10 +2976,10 @@ function communityPairFacts(
   const lines: string[] = [];
   for (const [index, pair] of pairs.entries()) {
     if (!Array.isArray(pair) || pair.length !== 2 || pair.some((node) => !Number.isInteger(node) || node < 1)) {
-      throw new RangeError(`${predicate} ${index + 1} deve contenere due indici ASP positivi`);
+      throw new RangeError(`${predicate} ${index + 1} must contain two positive ASP indices`);
     }
     const [left, right] = pair;
-    if (left === right) throw new RangeError(`${predicate} ${index + 1} deve riferirsi a due nodi distinti`);
+    if (left === right) throw new RangeError(`${predicate} ${index + 1} must refer to two distinct nodes`);
     const [source, target] = left < right ? [left, right] : [right, left];
     const key = `${source}:${target}`;
     if (uniquePairs.has(key)) continue;
@@ -2992,22 +2992,22 @@ function communityPairFacts(
 /** Maximizes exact Newman-Girvan modularity over canonical node partitions. */
 export function buildMaximumModularityProgram(options: ModularityCommunityOptions = {}): string {
   if (options.weighted !== undefined && typeof options.weighted !== "boolean") {
-    throw new TypeError("weighted deve essere booleano");
+    throw new TypeError("weighted must be a boolean");
   }
   if (options.separateDisconnectedComponents !== undefined && typeof options.separateDisconnectedComponents !== "boolean") {
-    throw new TypeError("separateDisconnectedComponents deve essere booleano");
+    throw new TypeError("separateDisconnectedComponents must be a boolean");
   }
   if (options.enforceConnectedPositiveVolumeCommunities !== undefined &&
     typeof options.enforceConnectedPositiveVolumeCommunities !== "boolean") {
-    throw new TypeError("enforceConnectedPositiveVolumeCommunities deve essere booleano");
+    throw new TypeError("enforceConnectedPositiveVolumeCommunities must be a boolean");
   }
   validateCommunityCount("minCount", options.minCount);
   validateCommunityCount("maxCount", options.maxCount);
   if (options.pairwiseObjectiveOffset !== undefined && !Number.isSafeInteger(options.pairwiseObjectiveOffset)) {
-    throw new RangeError("pairwiseObjectiveOffset deve essere un intero sicuro");
+    throw new RangeError("pairwiseObjectiveOffset must be a safe integer");
   }
   if (options.minCount !== undefined && options.maxCount !== undefined && options.minCount > options.maxCount) {
-    throw new RangeError("minCount non può essere maggiore di maxCount");
+    throw new RangeError("minCount cannot be greater than maxCount");
   }
 
   if (options.separateDisconnectedComponents && (
@@ -3017,7 +3017,7 @@ export function buildMaximumModularityProgram(options: ModularityCommunityOption
     (options.cannotLinkPairs?.length ?? 0) > 0 ||
     (options.attributeBounds?.length ?? 0) > 0
   )) {
-    throw new RangeError("La separazione delle componenti richiede modularita senza vincoli globali sulle comunita");
+    throw new RangeError("Component separation requires modularity without global constraints on communities");
   }
 
   const hasCommunityConstraints =
@@ -3027,7 +3027,7 @@ export function buildMaximumModularityProgram(options: ModularityCommunityOption
     (options.cannotLinkPairs?.length ?? 0) > 0 ||
     (options.attributeBounds?.length ?? 0) > 0;
   if (options.enforceConnectedPositiveVolumeCommunities && hasCommunityConstraints) {
-    throw new RangeError("La connettivita delle comunita richiede modularita senza vincoli globali");
+    throw new RangeError("Community connectivity requires modularity without global constraints");
   }
 
   const lines = [
@@ -3104,12 +3104,12 @@ export function buildCommunityPairMembershipPrograms(
   pair: [number, number]
 ): { together: string; separate: string } {
   if (!Array.isArray(pair) || pair.length !== 2 || pair.some((node) => !Number.isSafeInteger(node) || node < 1)) {
-    throw new RangeError("La coppia deve contenere due indici ASP positivi e sicuri");
+    throw new RangeError("The pair must contain two positive, safe ASP indices");
   }
   const [first, second] = pair;
-  if (first === second) throw new RangeError("La coppia deve riferirsi a due nodi distinti");
+  if (first === second) throw new RangeError("The pair must refer to two distinct nodes");
   if (options.enforceConnectedPositiveVolumeCommunities) {
-    throw new RangeError("Le query di co-appartenenza non supportano il vincolo di connettività positiva configurato");
+    throw new RangeError("Co-membership queries do not support the configured positive connectivity constraint");
   }
 
   const normalizedPair: [number, number] = first < second ? [first, second] : [second, first];
@@ -3142,10 +3142,10 @@ export function buildExperimentalModularityThresholdProgram(
   options: { weighted?: boolean } = {}
 ): string {
   if (!Number.isSafeInteger(minimumScaledScore)) {
-    throw new RangeError("minimumScaledScore deve essere un intero sicuro");
+    throw new RangeError("minimumScaledScore must be a safe integer");
   }
   if (options.weighted !== undefined && typeof options.weighted !== "boolean") {
-    throw new TypeError("weighted deve essere booleano");
+    throw new TypeError("weighted must be a boolean");
   }
   const contributionPredicate = options.weighted ? "community_internal_weight" : "community_edge_count";
   return [
@@ -3177,12 +3177,12 @@ export function buildExperimentalIncrementalModularityProgram(
   options: Omit<ModularityCommunityOptions, "pairwiseObjectiveOffset" | "separateDisconnectedComponents"> = {}
 ): string {
   if (options.weighted !== undefined && typeof options.weighted !== "boolean") {
-    throw new TypeError("weighted deve essere booleano");
+    throw new TypeError("weighted must be a boolean");
   }
   validateCommunityCount("minCount", options.minCount);
   validateCommunityCount("maxCount", options.maxCount);
   if (options.minCount !== undefined && options.maxCount !== undefined && options.minCount > options.maxCount) {
-    throw new RangeError("minCount non può essere maggiore di maxCount");
+    throw new RangeError("minCount cannot be greater than maxCount");
   }
   const lines = [
     ...(options.minCount !== undefined ? [`minimum_community_count(${options.minCount}).`] : []),
@@ -3230,15 +3230,15 @@ export function buildExperimentalModularityEquivalenceProgram(
   options: Omit<ModularityCommunityOptions, "separateDisconnectedComponents"> = {}
 ): string {
   if (options.weighted !== undefined && typeof options.weighted !== "boolean") {
-    throw new TypeError("weighted deve essere booleano");
+    throw new TypeError("weighted must be a boolean");
   }
   validateCommunityCount("minCount", options.minCount);
   validateCommunityCount("maxCount", options.maxCount);
   if (options.pairwiseObjectiveOffset === undefined || !Number.isSafeInteger(options.pairwiseObjectiveOffset)) {
-    throw new RangeError("pairwiseObjectiveOffset deve essere un intero sicuro per l'encoding di equivalenza");
+    throw new RangeError("pairwiseObjectiveOffset must be a safe integer for the equivalence encoding");
   }
   if (options.minCount !== undefined && options.maxCount !== undefined && options.minCount > options.maxCount) {
-    throw new RangeError("minCount non può essere maggiore di maxCount");
+    throw new RangeError("minCount cannot be greater than maxCount");
   }
 
   const lines = [
@@ -3280,7 +3280,7 @@ export function buildMinimumHopPathProgram(
   validateIntegerParameter("startNode", startNode, 1);
   validateIntegerParameter("goalNode", goalNode, 1);
   validateIntegerParameter("maximumLength", maximumLength, 0);
-  if (maximumLength > 100) throw new RangeError("maximumLength non può superare 100" );
+  if (maximumLength > 100) throw new RangeError("maximumLength cannot exceed 100" );
 
   const domain = candidateDomain(group);
   const minimalityCertificate = explainMinimality && maximumLength > 0
@@ -3350,9 +3350,9 @@ export function buildBoundedPathNoRouteProgram(
   validateIntegerParameter("startNode", startNode, 1);
   validateIntegerParameter("goalNode", goalNode, 1);
   validateIntegerParameter("maximumLength", maximumLength, 0);
-  if (maximumLength > 100) throw new RangeError("maximumLength non può superare 100");
+  if (maximumLength > 100) throw new RangeError("maximumLength cannot exceed 100");
   if (direction !== "undirected" && direction !== "directed") {
-    throw new TypeError("direction deve essere undirected oppure directed");
+    throw new TypeError("direction must be undirected or directed");
   }
 
   const domain = candidateDomain(group);
@@ -3395,7 +3395,7 @@ export interface TypedPathOptions {
 function assertStaticTypedPathOptions(options: TypedPathOptions): void {
   if ((options.temporalSemantics !== undefined && options.temporalSemantics !== "static") ||
     options.strictTemporalOrder === true) {
-    throw new TypeError("Questo builder supporta soltanto cammini tipizzati statici");
+    throw new TypeError("This builder supports only static typed paths");
   }
 }
 
@@ -3410,27 +3410,27 @@ export function buildTypedPathProgram(options: TypedPathOptions): string {
   validateIntegerParameter("startNode", options.startNode, 1);
   validateIntegerParameter("goalNode", options.goalNode, 1);
   if (options.startNode === options.goalNode) {
-    throw new RangeError("I nodi iniziale e finale devono essere distinti");
+    throw new RangeError("The start and end nodes must be distinct");
   }
   if (!Array.isArray(options.edgeTypeSequence) || options.edgeTypeSequence.length === 0 ||
     options.edgeTypeSequence.some((type) => typeof type !== "string" || type.trim() === "")) {
-    throw new RangeError("edgeTypeSequence deve contenere almeno un tipo di arco non vuoto per ogni passo");
+    throw new RangeError("edgeTypeSequence must contain at least one non-empty edge type for each step");
   }
   if (options.edgeTypeSequence.length > 100) {
-    throw new RangeError("edgeTypeSequence non puo superare 100 passi");
+    throw new RangeError("edgeTypeSequence cannot exceed 100 steps");
   }
   if (options.direction !== "undirected" && options.direction !== "directed") {
-    throw new RangeError("direction deve essere undirected oppure directed");
+    throw new RangeError("direction must be undirected or directed");
   }
   const temporalSemantics = options.temporalSemantics ?? "static";
   if (temporalSemantics !== "static" && temporalSemantics !== "coValid" && temporalSemantics !== "orderedByStart") {
-    throw new RangeError("temporalSemantics deve essere static, coValid oppure orderedByStart");
+    throw new RangeError("temporalSemantics must be static, coValid, or orderedByStart");
   }
   if (options.strictTemporalOrder !== undefined && typeof options.strictTemporalOrder !== "boolean") {
-    throw new TypeError("strictTemporalOrder deve essere booleano");
+    throw new TypeError("strictTemporalOrder must be a boolean");
   }
   if (options.strictTemporalOrder === true && temporalSemantics !== "orderedByStart") {
-    throw new RangeError("strictTemporalOrder si applica soltanto alla semantica orderedByStart");
+    throw new RangeError("strictTemporalOrder applies only to the orderedByStart semantics");
   }
 
   const domain = candidateDomain(options.group ?? "");
@@ -3484,17 +3484,17 @@ export function buildTypedPathNoRouteProgram(options: TypedPathOptions): string 
   validateIntegerParameter("startNode", options.startNode, 1);
   validateIntegerParameter("goalNode", options.goalNode, 1);
   if (options.startNode === options.goalNode) {
-    throw new RangeError("I nodi iniziale e finale devono essere distinti");
+    throw new RangeError("The start and end nodes must be distinct");
   }
   if (!Array.isArray(options.edgeTypeSequence) || options.edgeTypeSequence.length === 0 ||
     options.edgeTypeSequence.some((type) => typeof type !== "string" || type.trim() === "")) {
-    throw new RangeError("edgeTypeSequence deve contenere almeno un tipo di arco non vuoto per ogni passo");
+    throw new RangeError("edgeTypeSequence must contain at least one non-empty edge type for each step");
   }
   if (options.edgeTypeSequence.length > 100) {
-    throw new RangeError("edgeTypeSequence non puo superare 100 passi");
+    throw new RangeError("edgeTypeSequence cannot exceed 100 steps");
   }
   if (options.direction !== "undirected" && options.direction !== "directed") {
-    throw new RangeError("direction deve essere undirected oppure directed");
+    throw new RangeError("direction must be undirected or directed");
   }
 
   const finalStep = options.edgeTypeSequence.length;
@@ -3526,7 +3526,7 @@ export function buildTypedPathTemporalNoRouteProgram(
   options: TypedPathOptions & { temporalSemantics: TypedPathTemporalSemantics }
 ): string {
   if (options.temporalSemantics !== "coValid" && options.temporalSemantics !== "orderedByStart") {
-    throw new TypeError("Il why-not temporale richiede la semantica coValid oppure orderedByStart");
+    throw new TypeError("The temporal why-not requires the coValid or orderedByStart semantics");
   }
   buildTypedPathProgram(options);
   const finalStep = options.edgeTypeSequence.length;
@@ -3603,11 +3603,11 @@ export function buildTypedPathCompletionCounterfactualProgram(
   if (temporalSemantics === "static") assertStaticTypedPathOptions(options);
   const pathProgram = buildTypedPathProgram(options);
   if (!Array.isArray(candidatesInput)) {
-    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions deve essere un array");
+    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions must be an array");
   }
   if (temporalSemantics === "static" && candidatesInput.some((candidate) => candidate !== null && typeof candidate === "object" &&
     !Array.isArray(candidate) && (candidate as Record<string, unknown>).validity !== undefined)) {
-    throw new TypeError("Il controfattuale di cammino tipizzato non usa intervalli temporali; rimuovi validity dai candidati");
+    throw new TypeError("The typed-path counterfactual does not use temporal intervals; remove validity from the candidates");
   }
   const validatedCandidates = validateKPlexCompletionCandidates(candidatesInput);
   const candidates: TypedPathCompletionCandidate[] = validatedCandidates.map((candidate, index) => {
@@ -3615,24 +3615,24 @@ export function buildTypedPathCompletionCounterfactualProgram(
     const raw = candidatesInput[index] as Record<string, unknown>;
     const validity = raw.validity;
     if (validity === null || typeof validity !== "object" || Array.isArray(validity)) {
-      throw new TypeError(`edgeAdditions[${index}].validity deve dichiarare from e to per un cammino temporale`);
+      throw new TypeError(`edgeAdditions[${index}].validity must declare from and to for a temporal path`);
     }
     const interval = validity as Record<string, unknown>;
     const from = parseGraphTemporalValue(interval.from);
     const to = parseGraphTemporalValue(interval.to);
     if (!from || !to || from.domain !== to.domain || from.value > to.value) {
-      throw new TypeError(`edgeAdditions[${index}].validity deve contenere estremi validi, ordinati e dello stesso dominio temporale`);
+      throw new TypeError(`edgeAdditions[${index}].validity must contain valid, ordered endpoints from the same temporal domain`);
     }
     if (!temporalEncoding) {
-      throw new TypeError("La codifica temporale del grafo è obbligatoria per i candidati del cammino temporale");
+      throw new TypeError("The temporal encoding of the graph is required for temporal path candidates");
     }
     if (temporalEncoding.domain !== from.domain) {
-      throw new TypeError(`edgeAdditions[${index}].validity deve usare lo stesso dominio temporale degli archi osservati`);
+      throw new TypeError(`edgeAdditions[${index}].validity must use the same temporal domain as the observed edges`);
     }
     const validityFrom = temporalEncoding.encode(interval.from);
     const validityTo = temporalEncoding.encode(interval.to);
     if (validityFrom === null || validityTo === null || validityFrom > validityTo) {
-      throw new RangeError(`edgeAdditions[${index}].validity non è inclusa nella codifica temporale ASP del grafo`);
+      throw new RangeError(`edgeAdditions[${index}].validity is not included in the ASP temporal encoding of the graph`);
     }
     return { ...candidate, validityFrom, validityTo };
   });
@@ -3673,13 +3673,13 @@ export function buildTypedPathTemporalCompletionWhyNotProgram(
   temporalEncoding: AspTemporalEncoding
 ): { candidates: TypedPathCompletionCandidate[]; program: string } {
   if (options.temporalSemantics !== "coValid" && options.temporalSemantics !== "orderedByStart") {
-    throw new TypeError("Il why-not temporale di completion richiede coValid oppure orderedByStart");
+    throw new TypeError("The temporal completion why-not requires coValid or orderedByStart");
   }
   const compiled = buildTypedPathCompletionCounterfactualProgram(options, candidatesInput, temporalEncoding);
   const candidateFacts = compiled.candidates.flatMap((candidate) => {
     if (!Number.isSafeInteger(candidate.validityFrom) || !Number.isSafeInteger(candidate.validityTo) ||
       candidate.validityFrom! > candidate.validityTo!) {
-      throw new TypeError(`L'arco candidato '${candidate.id}' non ha un intervallo temporale ASP valido`);
+      throw new TypeError(`The candidate edge '${candidate.id}' has no valid ASP temporal interval`);
     }
     return [
       `cf_typed_path_temporal_why_not_candidate(${candidate.recordIndex}).`,
@@ -5313,7 +5313,7 @@ export function combineModularityComponentPartitions(
 ): ParsedModularityPartition[] {
   if (components.length === 0 || components.length !== partitionsByComponent.length ||
     partitionsByComponent.some((partitions) => partitions.length === 0)) {
-    throw new TypeError("Ogni componente ASP deve avere almeno un insieme di ottimi completi");
+    throw new TypeError("Every ASP component must have at least one complete set of optima");
   }
 
   let combined: ParsedModularityPartition[] = [{ communities: [], scaledScore: 0 }];
@@ -5325,7 +5325,7 @@ export function combineModularityComponentPartitions(
       for (const local of localPartitions) {
         const scaledScore = prefix.scaledScore + local.scaledScore;
         if (!Number.isSafeInteger(scaledScore)) {
-          throw new RangeError("La somma dei contributi di modularità non è un intero sicuro");
+          throw new RangeError("The sum of the modularity contributions is not a safe integer");
         }
         const communities = [
           ...prefix.communities.map((community) => [...community]),
@@ -5339,21 +5339,21 @@ export function combineModularityComponentPartitions(
             edgeIndexes: contribution.edgeIndexes.map((localEdgeIndex) => {
               const globalEdgeIndex = component.globalEdgeIndexByLocalEdgeIndex[localEdgeIndex - 1];
               if (!Number.isSafeInteger(globalEdgeIndex) || globalEdgeIndex < 1) {
-                throw new TypeError("Un contributo ASP non si mappa a un arco della proiezione globale");
+                throw new TypeError("An ASP contribution does not map to an edge of the global projection");
               }
               return globalEdgeIndex;
             })
           }));
         } else if (prefix.communityContributions !== undefined || local.communityContributions !== undefined) {
           if (!prefix.communityContributions || !local.communityContributions) {
-            throw new TypeError("I componenti devono esporre tutti o nessuno i contributi di modularità");
+            throw new TypeError("Components must expose either all or none of the modularity contributions");
           }
           const remappedContributions = local.communityContributions.map((contribution) => ({
             ...contribution,
             edgeIndexes: contribution.edgeIndexes.map((localEdgeIndex) => {
               const globalEdgeIndex = component.globalEdgeIndexByLocalEdgeIndex[localEdgeIndex - 1];
               if (!Number.isSafeInteger(globalEdgeIndex) || globalEdgeIndex < 1) {
-                throw new TypeError("Un contributo ASP non si mappa a un arco della proiezione globale");
+                throw new TypeError("An ASP contribution does not map to an edge of the global projection");
               }
               return globalEdgeIndex;
             })
@@ -5420,13 +5420,13 @@ export async function solveModularityByPositiveWeightComponents(
     if (resultRecord.Result === "ERROR") {
       throw new Error(typeof resultRecord.Error === "string"
         ? resultRecord.Error
-        : `Errore ASP nella componente ${componentIndex + 1}.`);
+        : `ASP error in component ${componentIndex + 1}.`);
     }
     if (resultRecord.Result !== "OPTIMUM FOUND") {
-      throw new Error(`L'ottimo ASP della componente ${componentIndex + 1} non è stato provato (${String(resultRecord.Result ?? "risposta vuota")}).`);
+      throw new Error(`The ASP optimum of component ${componentIndex + 1} was not proven (${String(resultRecord.Result ?? "empty response")}).`);
     }
     if (options.enumerateAllOptima === true && !hasCompleteOptimalModelEnumeration(result)) {
-      throw new Error(`L'enumerazione degli ottimi della componente ${componentIndex + 1} è incompleta.`);
+      throw new Error(`The enumeration of the optima of component ${componentIndex + 1} is incomplete.`);
     }
     const localOptima = selectMaximumModularityPartitions(
       parseWitnessModularityPartitions(
@@ -5435,23 +5435,23 @@ export async function solveModularityByPositiveWeightComponents(
       )
     );
     if (localOptima.length === 0) {
-      throw new Error(`La componente ${componentIndex + 1} non ha restituito un witness di modularità leggibile.`);
+      throw new Error(`Component ${componentIndex + 1} did not return a readable modularity witness.`);
     }
     partitionsByComponent.push(localOptima);
     if (options.enumerateAllOptima === true) {
       combinedOptimumCount *= BigInt(localOptima.length);
       if (combinedOptimumCount > BigInt(MAX_FACTORED_MODULARITY_OPTIMA)) {
         throw new Error(
-          `L'enumerazione esatta produrrebbe ${combinedOptimumCount.toString()} partizioni globali ` +
-          `(limite di visualizzazione ${MAX_FACTORED_MODULARITY_OPTIMA}); disattiva l'enumerazione ` +
-          `completa per calcolare e mostrare un solo ottimo per componente.`
+          `Exact enumeration would produce ${combinedOptimumCount.toString()} global partitions ` +
+          `(display limit ${MAX_FACTORED_MODULARITY_OPTIMA}); turn off complete enumeration ` +
+          `to compute and show a single optimum per component.`
         );
       }
     }
   }
 
   const partitions = combineModularityComponentPartitions(components, partitionsByComponent);
-  if (partitions.length === 0) throw new Error("La ricomposizione non ha prodotto partizioni globali.");
+  if (partitions.length === 0) throw new Error("Recomposition produced no global partitions.");
   return {
     partitions,
     result: {

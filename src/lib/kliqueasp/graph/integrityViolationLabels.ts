@@ -1,23 +1,23 @@
 const INTEGRITY_VIOLATION_LABELS: Record<string, string> = {
-  edge_endpoint_type: "Tipo degli estremi incompatibile",
-  missing_endpoint_node_type: "Tipo nodo mancante su un estremo",
-  missing_node_type: "Tipo nodo richiesto ma assente",
-  missing_edge_type: "Tipo arco richiesto ma assente",
-  node_type_out_of_domain: "Tipo nodo fuori dal vocabolario dichiarato",
-  edge_type_out_of_domain: "Tipo arco fuori dal vocabolario dichiarato",
-  missing_node_attribute: "Attributo nodo obbligatorio assente",
-  missing_edge_attribute: "Attributo arco obbligatorio assente",
-  node_attribute_out_of_domain: "Attributo nodo fuori dal dominio dichiarato",
-  edge_attribute_out_of_domain: "Attributo arco fuori dal dominio dichiarato",
-  missing_edge_interval: "Estremo dell'intervallo temporale assente",
-  invalid_edge_interval_value: "Valore temporale non interpretabile",
-  invalid_edge_interval: "Intervallo temporale invertito",
-  duplicate_node_attribute: "Valore univoco duplicato",
-  duplicate_edge_attribute: "Valore arco univoco duplicato",
-  cardinality_min: "Cardinalità minima non rispettata",
-  cardinality_max: "Cardinalità massima superata"
+  edge_endpoint_type: "Incompatible endpoint type",
+  missing_endpoint_node_type: "Node type missing on an endpoint",
+  missing_node_type: "Required node type is absent",
+  missing_edge_type: "Required edge type is absent",
+  node_type_out_of_domain: "Node type outside the declared vocabulary",
+  edge_type_out_of_domain: "Edge type outside the declared vocabulary",
+  missing_node_attribute: "Required node attribute is absent",
+  missing_edge_attribute: "Required edge attribute is absent",
+  node_attribute_out_of_domain: "Node attribute outside the declared domain",
+  edge_attribute_out_of_domain: "Edge attribute outside the declared domain",
+  missing_edge_interval: "Temporal interval endpoint is absent",
+  invalid_edge_interval_value: "Uninterpretable temporal value",
+  invalid_edge_interval: "Inverted temporal interval",
+  duplicate_node_attribute: "Duplicate unique value",
+  duplicate_edge_attribute: "Duplicate unique edge value",
+  cardinality_min: "Minimum cardinality not met",
+  cardinality_max: "Maximum cardinality exceeded"
 };
 
 export function getIntegrityViolationLabel(kind: string): string {
-  return INTEGRITY_VIOLATION_LABELS[kind] ?? `Violazione non riconosciuta (${kind.replaceAll("_", " ")})`;
+  return INTEGRITY_VIOLATION_LABELS[kind] ?? `Unrecognized violation (${kind.replaceAll("_", " ")})`;
 }

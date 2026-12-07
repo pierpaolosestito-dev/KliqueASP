@@ -61,11 +61,11 @@ export function buildGraphInputPreview(
 }
 
 export function formatGraphDiagnostic(diagnostic: GraphDiagnostic): string {
-  if (diagnostic.recordIndex === undefined || /\b(?:nodo|arco)\s+\d+/i.test(diagnostic.message)) {
+  if (diagnostic.recordIndex === undefined || /\b(?:node|edge)\s+\d+/i.test(diagnostic.message)) {
     return diagnostic.message;
   }
   const code = diagnostic.code.toLowerCase();
-  const recordType = code.includes("node") ? "nodo" : code.includes("edge") ? "arco" : "record";
+  const recordType = code.includes("node") ? "node" : code.includes("edge") ? "edge" : "record";
   return `${recordType} ${diagnostic.recordIndex + 1}: ${diagnostic.message}`;
 }
 
@@ -98,11 +98,11 @@ export function inspectGraphInput(configText: string, datasetText: string): Grap
   } catch (error) {
     return failedInspection(
       "invalid-config-json",
-      `Configurazione JSON non valida: ${error instanceof Error ? error.message : "controlla la sintassi"}`
+      `Invalid configuration JSON: ${error instanceof Error ? error.message : "check the syntax"}`
     );
   }
   if (!isRecord(config)) {
-    return failedInspection("invalid-config-root", "La configurazione JSON deve essere un oggetto.");
+    return failedInspection("invalid-config-root", "The configuration JSON must be an object.");
   }
 
   let dataset: unknown;
@@ -111,7 +111,7 @@ export function inspectGraphInput(configText: string, datasetText: string): Grap
   } catch (error) {
     return failedInspection(
       "invalid-dataset-json",
-      `Dataset JSON non valido: ${error instanceof Error ? error.message : "controlla la sintassi"}`
+      `Invalid dataset JSON: ${error instanceof Error ? error.message : "check the syntax"}`
     );
   }
 
@@ -120,7 +120,7 @@ export function inspectGraphInput(configText: string, datasetText: string): Grap
   } catch (error) {
     return failedInspection(
       "invalid-dataset-shape",
-      error instanceof Error ? error.message : "Il dataset non ha la struttura richiesta."
+      error instanceof Error ? error.message : "The dataset does not have the required structure."
     );
   }
 
@@ -147,7 +147,7 @@ export function inspectGraphInput(configText: string, datasetText: string): Grap
         const target = normalizeGraphId(getGraphEndpointId(link.target));
         if (!source || !target || !validPreviewNodeIds.has(source) || !validPreviewNodeIds.has(target)) return [];
         return [{
-          id: String(link.sourceId ?? link.analysis?.id ?? `arco-${index + 1}`),
+          id: String(link.sourceId ?? link.analysis?.id ?? `edge-${index + 1}`),
           source,
           target,
           type: String(link.analysis?.type ?? link.type ?? ""),

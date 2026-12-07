@@ -17,9 +17,9 @@ test("JSON validation announces the short state without rereading the diagnostic
   assert.ok(liveState, "regione di stato sintetico non trovata");
   assert.match(liveState, /class:has-message=\{Boolean\(draftValidationPending \|\| draftValidation\)\}/);
   assert.match(liveState, /role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"/);
-  assert.match(liveState, /Controllo in corso…/);
-  assert.match(liveState, /Pronto con avvisi/);
-  assert.match(liveState, /Da correggere/);
+  assert.match(liveState, /Checking…/);
+  assert.match(liveState, /Ready with warnings/);
+  assert.match(liveState, /Needs fixing/);
 
   assert.match(validation, /formatGraphDiagnostic\(diagnostic\)/,
     "le diagnosi dettagliate restano visibili e navigabili fuori dalla regione live");

@@ -11,16 +11,16 @@ export function getMotifPanelHeading({
   signedTriadsEnabled,
   contextualCliqueConfigured
 }: MotifPanelHeadingOptions): string {
-  if (activeAnalysisKind === "contextualClique") return "Clique contestuale";
+  if (activeAnalysisKind === "contextualClique") return "Contextual clique";
   if (activeAnalysisKind === "signedTriads" || activeAnalysisKind === "signedTriadScenarioComparison") {
-    return "Triadi firmate";
+    return "Signed triads";
   }
   if (["typedMotif", "motifScenarioComparison", "motifCount", "motifNearMatch", "motifCounterfactual"].includes(activeAnalysisKind)) {
-    return "Motivi relazionali";
+    return "Relational motifs";
   }
 
-  if (hasMotifTemplates) return signedTriadsEnabled ? "Motivi e triadi" : "Motivi relazionali";
-  if (signedTriadsEnabled && !contextualCliqueConfigured) return "Triadi firmate";
-  if (contextualCliqueConfigured && !signedTriadsEnabled) return "Clique contestuale";
-  return "Analisi relazionali";
+  if (hasMotifTemplates) return signedTriadsEnabled ? "Motifs and triads" : "Relational motifs";
+  if (signedTriadsEnabled && !contextualCliqueConfigured) return "Signed triads";
+  if (contextualCliqueConfigured && !signedTriadsEnabled) return "Contextual clique";
+  return "Relational analyses";
 }

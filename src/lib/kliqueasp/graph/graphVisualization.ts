@@ -175,7 +175,7 @@ export function getGraphDisplayNodeTypeLegend(
     const defaultColor = typeof defaultStyle?.color === "string" ? defaultStyle.color.trim() : "";
     const color = configuredColor || defaultColor;
     if (!color || entries.has(type)) continue;
-    entries.set(type, { type, label: hasType ? type : "Senza tipo", color });
+    entries.set(type, { type, label: hasType ? type : "No type", color });
   }
 
   return [...entries.values()].sort((left, right) => left.label.localeCompare(right.label));
@@ -195,10 +195,10 @@ export function getGraphNodeTypeSummary(nodes: readonly GraphDisplayNode[]): Gra
   return [...counts.entries()]
     .map(([type, count]) => ({
       type,
-      label: type === "default" ? "Senza tipo" : type,
+      label: type === "default" ? "No type" : type,
       count
     }))
-    .sort((left, right) => left.label.localeCompare(right.label, "it"));
+    .sort((left, right) => left.label.localeCompare(right.label, "en"));
 }
 
 /** Plain-text tooltip content for a typed display edge. */
@@ -216,9 +216,9 @@ export function formatGraphDisplayEdgeTypeTooltip(
   const id = link.sourceId ?? link.analysis?.id;
   const endpoints = source && target
     ? `${source} ${direction === "directed" ? "→" : "—"} ${target}`
-    : "estremi non disponibili";
+    : "endpoints unavailable";
   return [
-    relation ? `Tipo: ${relation}` : "Arco",
+    relation ? `Type: ${relation}` : "Edge",
     endpoints,
     id === undefined || id === null || String(id) === "" ? "" : `ID: ${String(id)}`
   ].filter(Boolean).join("; ");
@@ -233,19 +233,19 @@ export function getGraphNeighborhoodNodeIds(
 ): Set<string> {
   if (!Array.isArray(nodeIds) || nodeIds.some((id) => typeof id !== "string" || id.length === 0) ||
     new Set(nodeIds).size !== nodeIds.length) {
-    throw new TypeError("Il dominio nodi deve contenere ID stringa univoci e non vuoti.");
+    throw new TypeError("The node domain must contain unique, non-empty string IDs.");
   }
-  if (!Array.isArray(links)) throw new TypeError("Gli archi del vicinato devono essere un array.");
-  if (!nodeIds.includes(rootNodeId)) throw new RangeError("Il nodo radice non appartiene al dominio visibile.");
+  if (!Array.isArray(links)) throw new TypeError("The neighborhood edges must be an array.");
+  if (!nodeIds.includes(rootNodeId)) throw new RangeError("The root node does not belong to the visible domain.");
   if (!Number.isSafeInteger(options?.maxHops) || options.maxHops < 0) {
-    throw new RangeError("maxHops deve essere un intero non negativo sicuro.");
+    throw new RangeError("maxHops must be a safe non-negative integer.");
   }
   if (!["weak", "outgoing", "incoming"].includes(options.direction)) {
-    throw new RangeError("La direzione del vicinato non è supportata.");
+    throw new RangeError("The neighborhood direction is not supported.");
   }
   const defaultDirection = options.defaultGraphDirection ?? "undirected";
   if (defaultDirection !== "directed" && defaultDirection !== "undirected") {
-    throw new RangeError("defaultGraphDirection deve essere directed o undirected.");
+    throw new RangeError("defaultGraphDirection must be directed or undirected.");
   }
 
   const domain = new Set(nodeIds);
@@ -253,7 +253,7 @@ export function getGraphNeighborhoodNodeIds(
   const addArc = (from: string, to: string) => adjacency.get(from)?.add(to);
 
   for (const link of links) {
-    if (!link || typeof link !== "object") throw new TypeError("Il grafo contiene un arco non valido.");
+    if (!link || typeof link !== "object") throw new TypeError("The graph contains an invalid edge.");
     const source = endpointId(link.source);
     const target = endpointId(link.target);
     if (!domain.has(source) || !domain.has(target)) continue;
@@ -381,13 +381,13 @@ export function formatGraphDisplayLinkTooltip(link: AggregatedGraphDisplayLink, 
   const sourceIds = link.visualSourceIds.filter(Boolean);
   if (link.visualRecordCount < 2) {
     return sourceIds.length > 0
-      ? `1 record di contatto; ID: ${sourceIds[0]}.`
-      : "1 record di contatto; ID non disponibile.";
+      ? `1 contact record; ID: ${sourceIds[0]}.`
+      : "1 contact record; ID unavailable.";
   }
   if (sourceIds.length === 0) {
-    return `${link.visualRecordCount} record distinti aggregati solo nella vista.`;
+    return `${link.visualRecordCount} distinct records aggregated in the view only.`;
   }
   const preview = sourceIds.slice(0, visibleSourceIdLimit).join(", ");
   const omittedCount = sourceIds.length - visibleSourceIdLimit;
-  return `${link.visualRecordCount} record di contatto aggregati solo nella vista; ID: ${preview}${omittedCount > 0 ? `, altri ${omittedCount}` : ""}.`;
+  return `${link.visualRecordCount} contact records aggregated in the view only; ID: ${preview}${omittedCount > 0 ? `, ${omittedCount} more` : ""}.`;
 }

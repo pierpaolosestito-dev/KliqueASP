@@ -525,7 +525,7 @@ test("il controfattuale di membership k-plex registra selettore e due query di o
   );
   assert.ok(contract);
   assert.equal(contract.resultKind, "counterfactual");
-  assert.match(contract.querySemantics, /ottimo s-plex globale.*ottimo con il target forzato/s);
+  assert.match(contract.querySemantics, /global s-plex optimum.*optimum with the target forced/s);
   assert.deepEqual(contract.supportedEnumeration, ["one-proven-minimum-cost-proposal"]);
 
   const graph = normalizeGraphData({
@@ -875,14 +875,14 @@ test("il vocabolario dei contratti coincide con i fatti e gli atomi ASP realment
   assert.ok(!GRAPH_TASK_CONTRACTS.typedPath.visualization.includes("ruoli"));
   assert.deepEqual(GRAPH_TASK_CONTRACTS.kCore.resultFields, ["nodeIds", "supportPairs", "peeling"]);
   assert.deepEqual(GRAPH_TASK_CONTRACTS.kCore.applicationDerivedFields, ["coreNumbers"]);
-  assert.match(GRAPH_TASK_CONTRACTS.kCore.querySemantics, /non è un output ASP/);
+  assert.match(GRAPH_TASK_CONTRACTS.kCore.querySemantics, /is not an ASP output/);
   assert.deepEqual(GRAPH_TASK_CONTRACTS.kCore.supportedEnumeration, ["unique-core"]);
   assert.deepEqual(GRAPH_TASK_CONTRACTS.kPlex.witnessPredicates, ["in/1", "missing_tie/2"]);
 });
 
 test("ogni capability richiesta dal registro esiste nel grafo normalizzato", () => {
   assert.deepEqual(Object.keys(GRAPH_CAPABILITY_LABELS).sort(), [...GRAPH_CAPABILITY_IDS].sort());
-  assert.equal(GRAPH_CAPABILITY_LABELS.modularityWeights, "Pesi validi per la modularità");
+  assert.equal(GRAPH_CAPABILITY_LABELS.modularityWeights, "Weights valid for modularity");
   const graph = normalizeGraphData({
     nodes: [{ id: "a" }, { id: "b" }],
     edges: [{ source: "a", target: "b" }]
@@ -982,7 +982,7 @@ test("il contratto kCore distingue le chiavi del witness ASP dal profilo derivat
   assert.ok(!Object.hasOwn(parsedCore, "coreNumbers"));
   assert.deepEqual(GRAPH_TASK_CONTRACTS.kCore.applicationDerivedFields, ["coreNumbers"]);
   assert.equal(resolveTaskEnumeration("kCore", { includeKCoreNumbers: true }), "unique-core");
-  assert.equal(getTaskEnumerationDescription("kCore", { includeKCoreNumbers: true }), "unico k-core alla soglia scelta");
+  assert.equal(getTaskEnumerationDescription("kCore", { includeKCoreNumbers: true }), "unique k-core at the chosen threshold");
 });
 
 test("motifCount separa il conteggio ASP dal numero di partizioni orchestrate dall'app", () => {
@@ -1596,24 +1596,24 @@ test("i task ignoti non leggono il prototipo del registro e le modalità mostran
     assert.equal(getGraphTaskContract(task), null);
   }
 
-  assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: false }), /un solo ottimo/);
-  assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: true }), /tutti gli ottimi/);
-  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: false }), /un k-plex massimale certificato/);
-  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: true }), /tutti i k-plex massimali/);
-  assert.match(getTaskEnumerationDescription("boundedPath"), /mancato raggiungimento/);
-  assert.match(getTaskEnumerationDescription("typedMotif"), /enumerazione completa/);
-  assert.match(getTaskEnumerationDescription("motifCount", { partitionedCount: true }), /tutte le partizioni disgiunte/);
-  assert.match(getTaskEnumerationDescription("graphIntegrity"), /tutte le violazioni dichiarate/);
-  assert.match(getTaskEnumerationDescription("minimumIntegrityRepair"), /ottimalità provata/);
-  assert.match(getTaskEnumerationDescription("signedTriads"), /triangoli con tre dyadi firmate coerenti/);
-  assert.match(getTaskEnumerationDescription("typedMotifNearMatch"), /risultato parziale ottimo secondo l’ordine delle priorità dichiarate/);
-  assert.match(GRAPH_TASK_CONTRACTS.typedMotifNearMatch.querySemantics, /intervalli assenti o invalidi sono diagnostica del task, non una condizione che lo disabilita/i);
-  assert.match(getTaskEnumerationDescription("motifCompletionCounterfactual"), /costo minimo provata sui candidati configurati/);
+  assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: false }), /a single optimum/);
+  assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: true }), /all optima/);
+  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: false }), /a certified maximal k-plex/);
+  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: true }), /all maximal k-plexes/);
+  assert.match(getTaskEnumerationDescription("boundedPath"), /non-reachability/);
+  assert.match(getTaskEnumerationDescription("typedMotif"), /complete enumeration/);
+  assert.match(getTaskEnumerationDescription("motifCount", { partitionedCount: true }), /all disjoint partitions/);
+  assert.match(getTaskEnumerationDescription("graphIntegrity"), /all declared violations/);
+  assert.match(getTaskEnumerationDescription("minimumIntegrityRepair"), /proven optimality/);
+  assert.match(getTaskEnumerationDescription("signedTriads"), /triangles with three consistent signed dyads/);
+  assert.match(getTaskEnumerationDescription("typedMotifNearMatch"), /optimal partial result according to the declared priority order/);
+  assert.match(GRAPH_TASK_CONTRACTS.typedMotifNearMatch.querySemantics, /Absent or invalid intervals are task diagnostics, not a condition that disables it/i);
+  assert.match(getTaskEnumerationDescription("motifCompletionCounterfactual"), /minimum-cost proposal proven over the configured candidates/);
   assert.deepEqual(GRAPH_TASK_CONTRACTS.typedMotif.supportedEnumeration, ["all-distinct-role-assignments"]);
   assert.deepEqual(GRAPH_TASK_CONTRACTS.temporalMotif.supportedEnumeration, ["all-distinct-role-assignments"]);
-  assert.match(GRAPH_TASK_CONTRACTS.motifCount.querySemantics, /assegnamenti distinti dei ruoli nei template statici\/co-validi/);
-  assert.match(GRAPH_TASK_CONTRACTS.motifCount.querySemantics, /sequenze temporali distinte, includendo record di arco e istanti di inizio/);
-  assert.equal(getTaskEnumerationDescription("components"), "partizione completa deterministica");
+  assert.match(GRAPH_TASK_CONTRACTS.motifCount.querySemantics, /distinct role assignments in static\/co-valid templates/);
+  assert.match(GRAPH_TASK_CONTRACTS.motifCount.querySemantics, /distinct temporal sequences, including edge records and start instants/);
+  assert.equal(getTaskEnumerationDescription("components"), "complete deterministic partition");
 });
 
 test("le modalit\u00e0 clique sono dichiarate dal contratto e il runtime usa il fallback registrato", () => {
@@ -1628,15 +1628,15 @@ test("le modalit\u00e0 clique sono dichiarate dal contratto e il runtime usa il 
   assert.match(getTaskEnumerationDescription("clique", {
     cliqueMode: "maximal",
     minimumCliqueSize: 3
-  }), /massimali per inclusione.*almeno 3/);
+  }), /inclusion-maximal cliques.*at least 3/);
   assert.match(getTaskEnumerationDescription("clique", {
     cliqueMode: "all",
     minimumCliqueSize: 3
-  }), /tutte le clique.*almeno 3.*incluse le sotto-clique/);
+  }), /all cliques.*at least 3.*including sub-cliques/);
   assert.match(getTaskEnumerationDescription("clique", {
     cliqueMode: "maximum",
     minimumCliqueSize: 3
-  }), /cardinalit\u00e0 massima.*almeno 3/);
+  }), /maximum-cardinality.*at least 3/);
 });
 
 test("ogni protocollo di enumerazione dichiarato si risolve e produce una descrizione del contratto", () => {
@@ -1659,10 +1659,10 @@ test("ogni protocollo di enumerazione dichiarato si risolve e produce una descri
                   ? { enumerateAllOptima: enumeration.startsWith("all-") || enumeration === "all-optima" }
                   : {};
       assert.equal(resolveTaskEnumeration(task, context), enumeration, `${task}: ${enumeration}`);
-      assert.doesNotMatch(getTaskEnumerationDescription(task, context), /non dichiarata dal contratto/);
+      assert.doesNotMatch(getTaskEnumerationDescription(task, context), /not declared for this analysis/);
     }
   }
 
   assert.equal(resolveTaskEnumeration("unknown"), null);
-  assert.equal(getTaskEnumerationDescription("unknown"), "Modalità di calcolo non dichiarata per questa analisi.");
+  assert.equal(getTaskEnumerationDescription("unknown"), "Calculation mode not declared for this analysis.");
 });

@@ -15,7 +15,7 @@ test("editor JSON parsing identifies invalid configuration text", () => {
     (error) => {
       assert.ok(error instanceof GraphJsonTextParseError);
       assert.equal(error.input, "configurazione");
-      assert.match(error.message, /Il JSON della configurazione non è valido/);
+      assert.match(error.message, /The configuration JSON is not valid/);
       assert.ok(error.technicalDetails.length > 0);
       return true;
     }
@@ -28,7 +28,7 @@ test("editor JSON parsing identifies invalid dataset text after valid configurat
     (error) => {
       assert.ok(error instanceof GraphJsonTextParseError);
       assert.equal(error.input, "dataset");
-      assert.match(error.message, /Il JSON del dataset non è valido/);
+      assert.match(error.message, /The dataset JSON is not valid/);
       assert.ok(error.technicalDetails.length > 0);
       return true;
     }
@@ -44,14 +44,14 @@ test("valid editor JSON is returned unchanged for the existing graph normalizati
   });
 });
 
-test("the editor presents concise Italian apply errors and keeps parser text in an optional disclosure", () => {
+test("the editor presents concise English apply errors and keeps parser text in an optional disclosure", () => {
   assert.match(sandbox, /parseGraphJsonTexts\(configText, datasetText\)/);
   assert.match(sandbox, /errorTechnicalDetails = error\.technicalDetails/);
   assert.match(jsonEditor, /id="graph-config"[\s\S]*?invalid=\{errorInput === "configurazione"\}[\s\S]*?describedBy=\{errorInput === "configurazione" \? "graph-apply-error" : undefined\}/);
   assert.match(jsonEditor, /id="graph-dataset"[\s\S]*?invalid=\{errorInput === "dataset"\}[\s\S]*?describedBy=\{errorInput === "dataset" \? "graph-apply-error" : undefined\}/);
   assert.match(jsonCodeEditor, /aria-label=\{ariaLabel\}/);
   assert.match(jsonCodeEditor, /aria-invalid=\{invalid \? "true" : undefined\}[\s\S]*?aria-describedby=\{describedBy\}/);
-  assert.match(jsonEditor, /<div id="graph-apply-error" class="error-box" role="alert">[\s\S]*?<summary>Dettagli tecnici<\/summary>[\s\S]*?<pre>\{errorTechnicalDetails\}<\/pre>/);
+  assert.match(jsonEditor, /<div id="graph-apply-error" class="error-box" role="alert">[\s\S]*?<summary>Technical details<\/summary>[\s\S]*?<pre>\{errorTechnicalDetails\}<\/pre>/);
   assert.match(sandbox, /errorInput = error\.input/);
   assert.match(sandbox, /onConfigTextChange:[\s\S]*?errorInput = ""/);
   assert.match(sandbox, /onDatasetTextChange:[\s\S]*?errorInput = ""/);

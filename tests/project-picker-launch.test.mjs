@@ -7,7 +7,7 @@ const jsonEditor = readFileSync(new URL("../src/lib/kliqueasp/components/JsonEdi
 
 test("the empty-graph open-project action opens Data before the project picker", () => {
   assert.match(graphApp, /async function openProjectPickerFromEmptyState\(\)\s*\{\s*openDataPanel\(\);\s*await tick\(\);\s*jsonEditorComponent\?\.openProjectPicker\?\.\(\);\s*\}/);
-  assert.match(graphApp, /<button type="button" on:click=\{openProjectPickerFromEmptyState\}>Apri un progetto<\/button>/);
+  assert.match(graphApp, /<button type="button" on:click=\{openProjectPickerFromEmptyState\}>Open a project<\/button>/);
   assert.match(graphApp, /bind:this=\{jsonEditorComponent\}/);
 });
 

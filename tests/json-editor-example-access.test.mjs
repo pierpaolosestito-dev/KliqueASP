@@ -13,9 +13,9 @@ test("example presets stay inside the scrollable data editor instead of the fixe
   assert.ok(footerStart > bodyStart, "the fixed action footer should follow the scrollable body");
   assert.ok(examples > bodyStart && examples < footerStart, "example choices should scroll with the editor body");
   assert.match(jsonEditor, /const workspaceExamples = getGraphExampleCatalog\(base\)\.filter\(\(example\) => example\.opensWorkspaceExample\)/);
-  assert.match(jsonEditor, /<summary>Apri un esempio in una nuova scheda<\/summary>/);
+  assert.match(jsonEditor, /<summary>Open an example in a new tab<\/summary>/);
   assert.match(jsonEditor, /<a class="example-link" href=\{example\.href\} target="_blank" rel="noopener">/);
   assert.doesNotMatch(jsonEditor, /on:click=\{onLoad(?:Davis|Karate|GahukuGama|TemporalEdges|InVS(?:Full)?)\}/);
-  assert.match(jsonEditor, /<div class="project-file-actions" role="group" aria-label="Azioni progetto">[\s\S]*?Nuovo[\s\S]*?Apri progetto[\s\S]*?Esporta progetto/);
-  assert.match(jsonEditor, /<div class="source-data-actions" role="group" aria-label="Carica dati e configurazione">[\s\S]*?Carica dataset JSON[\s\S]*?Carica configurazione/);
+  assert.match(jsonEditor, /<div class="project-file-actions" role="group" aria-label="Project actions">[\s\S]*?New project[\s\S]*?Open project[\s\S]*?Export project/);
+  assert.match(jsonEditor, /<div class="source-data-actions" role="group" aria-label="Load data and configuration">[\s\S]*?Load JSON dataset[\s\S]*?Load configuration/);
 });

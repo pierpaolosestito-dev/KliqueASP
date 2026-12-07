@@ -95,7 +95,7 @@ test("il gruppo contestuale massimizza la coesione pairwise anche quando ogni co
     hasSolution: true,
     enumerateAllOptima: true,
     allOptimaEnumerationComplete: hasCompleteOptimalModelEnumeration(result)
-  }), "Ottimo provato · enumerazione completa degli ottimi");
+  }), "Optimum proven · complete enumeration of the optima");
   const groups = parse(result.Call?.[0]?.Witnesses);
   assert.deepEqual(Object.keys(groups[0]).sort(), [...GRAPH_TASK_CONTRACTS.contextualClique.resultFields].sort());
   assert.deepEqual(groups.map(({ sourceNodeIds }) => sourceNodeIds.sort()), [
@@ -128,7 +128,7 @@ test("il gruppo selezionato limita solo i nodi focali e non elimina i contesti t
     optimizationProven: hasCompleteOptimalModelEnumeration(result),
     hasSolution: true,
     enumerateAllOptima: false
-  }), "Ottimo provato · una soluzione ottima mostrata");
+  }), "Optimum proven · one optimal solution shown");
   const groups = parse(result.Call?.[0]?.Witnesses);
   assert.deepEqual(groups.map(({ sourceNodeIds }) => sourceNodeIds.sort()), [["p1", "p2", "p3"]]);
   assert.ok(groups[0].pairWitnesses.every(({ contextSourceId }) => ["a", "b", "c"].includes(contextSourceId)));
@@ -156,7 +156,7 @@ test("una ricerca contestuale senza gruppo ammissibile espone l'infeasibilità p
     hasSolution: false,
     enumerateAllOptima: true,
     allOptimaEnumerationComplete: true
-  }), "Infeasibilità provata · nessuna soluzione ammissibile");
+  }), "Infeasibility proven · no feasible solution");
 });
 
 test("il riepilogo distingue le coppie focali dai testimoni coppia-contesto", () => {
@@ -263,8 +263,8 @@ test("la configurazione Psychology trova il massimo contestuale sul dataset del 
 test("la configurazione richiede liste tipizzate e una semantica non orientata esplicita", () => {
   assert.deepEqual(validateContextualCliqueConfig(contextualCliqueConfig), contextualCliqueConfig);
   assert.throws(() => validateContextualCliqueConfig({ ...contextualCliqueConfig, minimumSize: 1 }), /minimumSize/);
-  assert.throws(() => validateContextualCliqueConfig({ ...contextualCliqueConfig, edgeTypes: ["person-place", "person-place"] }), /duplicati/);
-  assert.throws(() => buildContextualCliqueProgram(contextualCliqueConfig, "directed"), /non orientata/);
+  assert.throws(() => validateContextualCliqueConfig({ ...contextualCliqueConfig, edgeTypes: ["person-place", "person-place"] }), /duplicates/);
+  assert.throws(() => buildContextualCliqueProgram(contextualCliqueConfig, "directed"), /undirected/);
 
   const validConfig = { ...graphConfig, graphAnalysis: { contextualClique: contextualCliqueConfig } };
   const graph = normalizeGraphData({ nodes: [{ id: "p", kind: "person" }, { id: "c", kind: "place" }], edges: [] }, validConfig);

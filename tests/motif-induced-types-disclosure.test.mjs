@@ -9,9 +9,9 @@ const header = headerStart >= 0 && headerEnd > headerStart ? source.slice(header
 
 test("typed-motif induced edge types use a compact summary and progressive disclosure", () => {
   assert.notEqual(header, "", "intestazione del pannello motivi non trovata");
-  assert.match(header, /controlli indotti su \$\{selectedInducedEdgeTypes\.length\}/);
-  assert.match(header, /<details class="induced-edge-types">[\s\S]*?<summary>Tipi di arco controllati/);
-  assert.match(header, /<ProgressiveList items=\{selectedInducedEdgeTypes\} label="tipi di arco"/);
+  assert.match(header, /induced checks on \$\{selectedInducedEdgeTypes\.length\}/);
+  assert.match(header, /<details class="induced-edge-types">[\s\S]*?<summary>Edge types checked/);
+  assert.match(header, /<ProgressiveList items=\{selectedInducedEdgeTypes\} label="edge types"/);
   assert.doesNotMatch(header, /selectedInducedEdgeTypes\.join\(/,
     "il vocabolario arbitrario dei tipi non deve allungare il testo sempre visibile");
 });

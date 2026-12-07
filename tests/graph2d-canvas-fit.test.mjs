@@ -30,8 +30,8 @@ test("il fit 2D ruota solo i layout verticali quando aumenta l'area utile senza 
   assert.ok(scene.nodes.every((node) => node.x > 0 && node.x < scene.width && node.y > 0 && node.y < scene.height));
   assert.equal(countGraph2DNodeLabelOverlaps(scene, { showLabels: true }), 0);
   assert.match(svg, /<svg[^>]*width="1280" height="820"/);
-  assert.match(svg, />NODI<\/text>/);
-  assert.match(svg, />RELAZIONI<\/text>/);
+  assert.match(svg, />NODES<\/text>/);
+  assert.match(svg, />RELATIONS<\/text>/);
   const landscapeDistanceRatio = distance(scene, davisDataset.nodes[0].id, davisDataset.nodes[1].id) /
     distance(scene, davisDataset.nodes[0].id, davisDataset.nodes[2].id);
   const portraitDistanceRatio = distance(portraitScene, davisDataset.nodes[0].id, davisDataset.nodes[1].id) /

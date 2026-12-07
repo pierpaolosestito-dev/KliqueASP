@@ -10,8 +10,8 @@
 {#if history.length > 0 || analysisArchive.length > 0}
   <div class="history-panel">
     <div class="history-head">
-      <strong>{history.length > 0 ? "Cronologia di navigazione" : "Analisi precedenti · stesso grafo"}</strong>
-      <button class="dismiss-btn" type="button" aria-label="Nascondi pannello cronologia" on:click={onDismiss} title="Nascondi pannello">✕</button>
+      <strong>{history.length > 0 ? "Navigation history" : "Previous analyses · same graph"}</strong>
+      <button class="dismiss-btn" type="button" aria-label="Hide history panel" on:click={onDismiss} title="Hide panel">✕</button>
     </div>
 
     {#if history.length > 0}
@@ -28,11 +28,11 @@
     {/if}
 
     {#if analysisArchive.length > 0}
-      <section class="analysis-history" aria-label="Analisi precedenti dello stesso grafo">
+      <section class="analysis-history" aria-label="Previous analyses of the same graph">
         <div class="history-head analysis-head">
-          {#if history.length > 0}<strong>Analisi precedenti · stesso grafo</strong>{/if}
-          <button class="clear-archive" type="button" on:click={onClearAnalysisArchive} title="Svuota archivio delle analisi">
-            Svuota archivio
+          {#if history.length > 0}<strong>Previous analyses · same graph</strong>{/if}
+          <button class="clear-archive" type="button" on:click={onClearAnalysisArchive} title="Clear analysis archive">
+            Clear archive
           </button>
         </div>
         <div class="analysis-list">
@@ -41,10 +41,10 @@
               class="analysis-entry"
               type="button"
               on:click={() => onRestoreAnalysis(analysis.id)}
-              aria-label="Riapri {analysis.label}, salvata il {new Date(analysis.savedAt).toLocaleString('it-IT')}"
+              aria-label="Reopen {analysis.label}, saved on {new Date(analysis.savedAt).toLocaleString('en-US')}"
             >
               <span class="analysis-label">{analysis.label}</span>
-              <time datetime={analysis.savedAt}>{new Date(analysis.savedAt).toLocaleString("it-IT", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>
+              <time datetime={analysis.savedAt}>{new Date(analysis.savedAt).toLocaleString("en-US", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}</time>
             </button>
           {/each}
         </div>

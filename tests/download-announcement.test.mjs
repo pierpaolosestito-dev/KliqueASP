@@ -9,7 +9,7 @@ test("CSV downloads announce their filename through a mounted polite status", as
 
   assert.match(component, /window\.addEventListener\(CSV_DOWNLOAD_REQUESTED_EVENT, announce\)/);
   assert.match(component, /window\.addEventListener\(WORKBENCH_ANNOUNCEMENT_EVENT, announce\)/);
-  assert.match(component, /Richiesta di download inviata al browser: \$\{filename\}/);
+  assert.match(component, /Download request sent to the browser: \$\{filename\}/);
   assert.match(component, /showMessage\(message\)/);
   assert.doesNotMatch(component, /\{#if message\}/);
   assert.match(component, /class:has-message=\{Boolean\(message\.trim\(\)\)\}/);
@@ -24,11 +24,11 @@ test("CSV downloads announce their filename through a mounted polite status", as
   assert.match(app, /<DownloadAnnouncement\s*\/>/);
 });
 
-test("l'import progetto annuncia dopo il rimontaggio keyed e ripristina il focus", async () => {
+test("project import announces after the keyed remount and restores focus", async () => {
   const editor = await readFile(new URL("../src/lib/kliqueasp/components/JsonEditor.svelte", import.meta.url), "utf8");
   const projectBranch = editor.match(/onLoadProject\(parsed\);[\s\S]{0,800}?void restorePanelFocus\(\);/)?.[0] ?? "";
 
-  assert.ok(projectBranch.includes("fileMessage = `Progetto caricato da ${file.name}.`;"));
+  assert.ok(projectBranch.includes("fileMessage = `Project loaded from ${file.name}.`;"));
   assert.match(projectBranch, /await tick\(\)/);
   assert.match(projectBranch, /announceWorkbenchStatus\(fileMessage\)/);
   assert.match(projectBranch, /void restorePanelFocus\(\)/);
@@ -51,9 +51,9 @@ test("workbench announcements trim status messages and ignore empty messages", a
   try {
     target.addEventListener(WORKBENCH_ANNOUNCEMENT_EVENT, (event) => received.push(event.detail.message));
     const { announceWorkbenchStatus } = await import("../src/lib/kliqueasp/workbenchAnnouncement.ts");
-    announceWorkbenchStatus("  Progetto caricato da rete.json.  ");
+    announceWorkbenchStatus("  Project loaded from rete.json.  ");
     announceWorkbenchStatus("   ");
-    assert.deepEqual(received, ["Progetto caricato da rete.json."]);
+    assert.deepEqual(received, ["Project loaded from rete.json."]);
   } finally {
     if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
     else delete globalThis.window;

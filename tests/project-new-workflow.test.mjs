@@ -8,12 +8,12 @@ const sandbox = await readFile(new URL("../src/routes/Sandbox/+page.svelte", imp
 
 test("creating a blank project requires confirmation and announces the replacement scope", () => {
   assert.match(editor, /export let onCreateProject: \(\) => void/);
-  assert.match(editor, /<section class="data-actions" aria-label="Gestisci progetti e dati">[\s\S]*?showNewProjectConfirmation/);
-  assert.match(editor, /on:click=\{requestNewProjectConfirmation\}[\s\S]*?Nuovo progetto/);
+  assert.match(editor, /<section class="data-actions" aria-label="Manage projects and data">[\s\S]*?showNewProjectConfirmation/);
+  assert.match(editor, /on:click=\{requestNewProjectConfirmation\}[\s\S]*?New project/);
   assert.match(editor, /aria-labelledby="new-project-confirmation-title"/);
   assert.match(editor, /aria-describedby="new-project-confirmation-description"/);
-  assert.match(editor, /Nome, dati e configurazione correnti saranno sostituiti\. Esporta il progetto per conservarne una copia\./);
-  assert.match(editor, /Crea progetto vuoto/);
+  assert.match(editor, /The current name, data, and configuration will be replaced\. Export the project to keep a copy\./);
+  assert.match(editor, /Create empty project/);
   assert.match(editor, /async function requestNewProjectConfirmation\(\)[\s\S]*?newProjectCancelButton\?\.focus\(\)/);
   assert.match(editor, /function handleNewProjectConfirmationKeydown\(event: KeyboardEvent\)[\s\S]*?event\.key !== "Escape"[\s\S]*?cancelNewProjectConfirmation/);
   assert.match(editor, /async function confirmNewProject\(\)[\s\S]*?onCreateProject\(\)/);
@@ -27,7 +27,7 @@ test("a blank project starts with a valid empty graph and the workspace default 
   const saveStart = sandbox.indexOf("  function saveProject() {", createStart);
   assert.ok(createStart >= 0 && saveStart > createStart, "the new-project action should remain explicit");
   const createProject = sandbox.slice(createStart, saveStart);
-  assert.match(createProject, /projectName = "Nuovo progetto"/);
+  assert.match(createProject, /projectName = "New project"/);
   assert.match(createProject, /configText = DEFAULT_CONFIG_TEXT/);
   assert.match(createProject, /datasetText = JSON\.stringify\(\{ nodes: \[\], edges: \[\] \}, null, 2\)/);
   assert.match(createProject, /applyJson\(\)/);

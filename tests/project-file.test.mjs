@@ -55,12 +55,12 @@ test("project names are bounded, normalized and safe in portable filenames", () 
   assert.equal(normalizeKliqueAspProjectName("\u0000\u0007"), DEFAULT_KLIQUEASP_PROJECT_NAME);
   assert.equal(normalizeKliqueAspProjectName("x".repeat(120)).length, 100);
   assert.equal(createKliqueAspProjectFilename("Psicologi: Italia / rete?", new Date("2026-11-03T12:00:00Z")), "kliqueasp-psicologi-italia-rete-2026-11-03.json");
-  assert.equal(createKliqueAspProjectFilename("東京", new Date("2026-11-03T12:00:00Z")), "kliqueasp-progetto-2026-11-03.json");
+  assert.equal(createKliqueAspProjectFilename("東京", new Date("2026-11-03T12:00:00Z")), "kliqueasp-project-2026-11-03.json");
 });
 
 test("project and dataset validation report unsupported JSON shapes", () => {
   assert.throws(() => validateGraphDataset({ nodes: [] }), /edges.*links/);
-  assert.throws(() => buildKliqueAspProject([], { nodes: [], edges: [] }), /configurazione/);
-  assert.throws(() => parseKliqueAspProject({ format: "other", version: 1 }), /Formato progetto/);
+  assert.throws(() => buildKliqueAspProject([], { nodes: [], edges: [] }), /configuration/);
+  assert.throws(() => parseKliqueAspProject({ format: "other", version: 1 }), /Project format/);
   assert.throws(() => parseKliqueAspProject({ format: "kliqueasp-project", version: 1, graphConfig: {}, graphData: {} }), /nodes/);
 });

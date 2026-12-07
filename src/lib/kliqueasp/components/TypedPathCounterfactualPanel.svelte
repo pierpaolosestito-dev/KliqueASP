@@ -82,8 +82,8 @@
 
   function temporalSemanticsLabel(semantics: TypedPathTemporalSemantics): string {
     return semantics === "coValid"
-      ? "un unico istante in cui tutti gli archi sono validi"
-      : "l'ordine degli inizi di validità degli archi";
+      ? "a single instant at which all edges are valid"
+      : "the order of the edges' validity start times";
   }
 
   function nodeIdForSourceId(sourceId: string): string {
@@ -171,101 +171,101 @@
 </script>
 
 <section class="typed-path-counterfactual">
-  <strong>Completamento controfattuale del cammino</strong>
-  <p>Trova la combinazione di archi candidati dichiarati a costo minimo che consente il cammino fra i terminali, rispettando sequenza e direzione. I candidati sono ipotetici: il grafo osservato resta invariato.</p>
+  <strong>Counterfactual path completion</strong>
+  <p>Finds the minimum-cost combination of declared candidate edges that enables the path between the terminals, respecting sequence and direction. Candidates are hypothetical: the observed graph is left unchanged.</p>
   {#if requirementReasons.length > 0}
     <div id="typed-path-counterfactual-requirements" class="requirement-reasons" role="status" aria-live="polite">
-      <ProgressiveList items={requirementReasons} label="prerequisiti del cammino" let:item>
+      <ProgressiveList items={requirementReasons} label="path prerequisites" let:item>
         <div>{item}</div>
       </ProgressiveList>
     </div>
-    <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+    <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
   {:else if !enabled}
     <CounterfactualConfigHint
       descriptionId="typed-path-counterfactual-config"
-      description="Aggiungi archi candidati e costi positivi nella configurazione del grafo per abilitare questa ricerca."
+      description="Add candidate edges and positive costs in the graph configuration to enable this search."
       on:openData={() => dispatch("openData")}
     />
   {:else}
-    <small>Candidati configurati: {candidateCount}. {temporalSemantics === "static"
-      ? "In modalità statica i candidati devono omettere validity; costi e tipi sono quelli dichiarati nella configurazione."
-      : "Gli intervalli validity dei candidati sono richiesti e partecipano al vincolo temporale; il costo e il tipo sono quelli dichiarati nella configurazione."}</small>
+    <small>Configured candidates: {candidateCount}. {temporalSemantics === "static"
+      ? "In static mode, candidates must omit validity; costs and types are those declared in the configuration."
+      : "Candidate validity intervals are required and take part in the temporal constraint; cost and type are those declared in the configuration."}</small>
   {/if}
   {#if prerequisiteMessage}
     <small id="typed-path-counterfactual-readiness" class="readiness-message" role="status" aria-live="polite">{prerequisiteMessage}</small>
   {/if}
   <label class="checkbox-label">
-    <span>Proposte</span>
-    <span><input type="checkbox" bind:checked={enumerateAllOptima} on:change={() => dispatch("criteriaChange")} aria-describedby={running ? "typed-path-counterfactual-enumeration-help analysis-in-progress-status" : "typed-path-counterfactual-enumeration-help"} disabled={running} /> Tutte le proposte minime</span>
+    <span>Proposals</span>
+    <span><input type="checkbox" bind:checked={enumerateAllOptima} on:change={() => dispatch("criteriaChange")} aria-describedby={running ? "typed-path-counterfactual-enumeration-help analysis-in-progress-status" : "typed-path-counterfactual-enumeration-help"} disabled={running} />All minimum proposals</span>
   </label>
-  <small id="typed-path-counterfactual-enumeration-help">Per impostazione predefinita è mostrata una proposta minima; attiva l'opzione per elencare tutti i pareggi di costo minimo.</small>
+  <small id="typed-path-counterfactual-enumeration-help">By default a single minimum proposal is shown; turn on the option to list all minimum-cost ties.</small>
   <button type="button" aria-describedby={runBlockerDescriptionId} disabled={running || !enabled || requirementReasons.length > 0 || Boolean(prerequisiteMessage)} on:click={requestRun}>
-    {running && searchPending ? "Ricerca in corso…" : "Calcola le aggiunte minime"}
+    {running && searchPending ? "Search in progress…" : "Compute minimum additions"}
   </button>
 {#if error}<AnalysisErrorMessage message={error} />{/if}
   {#if hasRun}
     <AnalysisCompletionStatus label={completionLabel} />
-    {#if timeMs !== undefined}<small>Tempo di calcolo: {formatItalianNumber(timeMs, 1)} ms.</small>{/if}
-    {#if excludedCandidateCount > 0}<small>{excludedCandidateCount} candidati esclusi perché fuori dalla proiezione/gruppo, irrilevanti per la sequenza o già osservati con lo stesso tipo e verso.</small>{/if}
+    {#if timeMs !== undefined}<small>Computation time: {formatItalianNumber(timeMs, 1)} ms.</small>{/if}
+    {#if excludedCandidateCount > 0}<small>{excludedCandidateCount} candidates excluded because they are outside the projection/group, irrelevant to the sequence, or already observed with the same type and direction.</small>{/if}
     {#if proposals.length === 0}
-      <p>Nessuna combinazione degli archi candidati autorizzati realizza la sequenza richiesta.</p>
+      <p>No combination of the authorized candidate edges realizes the required sequence.</p>
       {#if whyNot}
-        <div class="why-not" aria-label="Diagnosi dei prefissi del cammino tipizzato">
+        <div class="why-not" aria-label="Typed path prefix diagnosis">
           {#if "temporalSemantics" in whyNot}
-            <strong>Diagnosi temporale nel grafo massimo dichiarato</strong>
+            <strong>Temporal diagnosis in the maximal declared graph</strong>
             <p>
-              Esamina {whyNot.candidateEdgeIds.length} archi candidati e quelli osservati. Semantica temporale: {temporalSemanticsLabel(whyNot.temporalSemantics)}.
+              Examines {whyNot.candidateEdgeIds.length} candidate edges and the observed ones. Temporal semantics: {temporalSemanticsLabel(whyNot.temporalSemantics)}.
               {#if whyNot.goalReachableAsWalk}
-                La meta è raggiungibile solo ripetendo nodi; non esiste un cammino semplice ({whyNot.repeatedNodeIds.length} nodi rivisitati).
+                The goal is reachable only by repeating nodes; no simple path exists ({whyNot.repeatedNodeIds.length} nodes revisited).
               {:else if whyNot.firstBlockedStep !== undefined}
-                Si arresta dopo {whyNot.maximumPrefixLength} passi: il tipo {edgeTypeSequence[whyNot.firstBlockedStep - 1] ?? "non disponibile"} al passo {whyNot.firstBlockedStep} non rispetta intervalli e ordine.
+                Stops after {whyNot.maximumPrefixLength} steps: type {edgeTypeSequence[whyNot.firstBlockedStep - 1] ?? "unavailable"} at step {whyNot.firstBlockedStep} does not respect intervals and order.
               {/if}
             </p>
             {#if whyNot.goalReachableAsWalk && whyNot.repeatedNodeIds.length > 0}
               <div class="path-sequence">
-                <strong>Nodi rivisitati nel cammino · {whyNot.repeatedNodeIds.length}</strong>
-                <ProgressiveList items={whyNot.repeatedNodeIds} resetKey={whyNot} label="nodi rivisitati" let:item>
+                <strong>Revisited nodes in the path · {whyNot.repeatedNodeIds.length}</strong>
+                <ProgressiveList items={whyNot.repeatedNodeIds} resetKey={whyNot} label="revisited nodes" let:item>
                   <span>{nodeLabel(item)}</span>
                 </ProgressiveList>
               </div>
             {/if}
-            {#if whyNot.commonTimeValue !== undefined}<small>Istante comune: {whyNot.commonTimeValue}.</small>{/if}
+            {#if whyNot.commonTimeValue !== undefined}<small>Common instant: {whyNot.commonTimeValue}.</small>{/if}
             {#if whyNot.startTimeValuesByStep}
               <div class="path-sequence">
-                <small>Inizi temporali per passo · {whyNot.startTimeValuesByStep.length}</small>
-                <ProgressiveList items={whyNot.startTimeValuesByStep} resetKey={whyNot} label="inizi temporali" let:item let:index>
+                <small>Start times per step · {whyNot.startTimeValuesByStep.length}</small>
+                <ProgressiveList items={whyNot.startTimeValuesByStep} resetKey={whyNot} label="start times" let:item let:index>
                   <span>{index + 1}. {item}</span>
                 </ProgressiveList>
               </div>
             {/if}
             <details class="candidate-records">
-              <summary>Candidati inclusi · {whyNot.candidateEdgeIds.length}</summary>
-              <ProgressiveList items={whyNot.candidateEdgeIds} resetKey={whyNot} label="archi candidati" let:item>
+              <summary>Included candidates · {whyNot.candidateEdgeIds.length}</summary>
+              <ProgressiveList items={whyNot.candidateEdgeIds} resetKey={whyNot} label="candidate edges" let:item>
                 <code>{item}</code>
               </ProgressiveList>
             </details>
             <div class="proposal-heading">
-              <span>Prefisso massimo raggiungibile · {whyNot.maximumPrefixLength} passi · {whyNot.walk.nodeIds.length} nodi</span>
-              <button type="button" on:click={() => dispatch("highlight", whyNot.walk.nodeIds)}>Evidenzia</button>
+              <span>Maximum reachable prefix · {whyNot.maximumPrefixLength} steps · {whyNot.walk.nodeIds.length} nodes</span>
+              <button type="button" on:click={() => dispatch("highlight", whyNot.walk.nodeIds)}>Highlight</button>
             </div>
-            <ProgressiveList items={whyNot.walk.nodeIds} resetKey={whyNot} label="nodi del prefisso" let:item let:index>
+            <ProgressiveList items={whyNot.walk.nodeIds} resetKey={whyNot} label="prefix nodes" let:item let:index>
               <span>{index + 1}. {nodeLabel(item)}</span>
             </ProgressiveList>
           {:else}
-            <strong>Diagnosi nel grafo massimo dichiarato</strong>
+            <strong>Diagnosis in the maximal declared graph</strong>
             <p>
-              Grafo massimo: {whyNot.candidateEdgeIds.length} archi candidati più gli archi osservati.
+              Maximal graph: {whyNot.candidateEdgeIds.length} candidate edges plus the observed edges.
               {#if whyNot.firstEmptyStep !== undefined}
-                Nessun nodo è raggiungibile dopo il passo {whyNot.firstEmptyStep} (tipo {edgeTypeSequence[whyNot.firstEmptyStep - 1] ?? "non disponibile"}).
+                No node is reachable after step {whyNot.firstEmptyStep} (type {edgeTypeSequence[whyNot.firstEmptyStep - 1] ?? "unavailable"}).
               {:else if whyNot.goalReachableAsWalk}
-                La meta è raggiungibile solo ripetendo nodi; non esiste un cammino semplice.
+                The goal is reachable only by repeating nodes; no simple path exists.
               {:else}
-                La sequenza completa non raggiunge la meta, ma alcuni prefissi intermedi sono possibili.
+                The full sequence does not reach the goal, but some intermediate prefixes are possible.
               {/if}
             </p>
             <details class="candidate-records">
-              <summary>Candidati inclusi · {whyNot.candidateEdgeIds.length}</summary>
-              <ProgressiveList items={whyNot.candidateEdgeIds} resetKey={whyNot} label="archi candidati" let:item>
+              <summary>Included candidates · {whyNot.candidateEdgeIds.length}</summary>
+              <ProgressiveList items={whyNot.candidateEdgeIds} resetKey={whyNot} label="candidate edges" let:item>
                 <code>{item}</code>
               </ProgressiveList>
             </details>
@@ -274,74 +274,74 @@
                 {@const visibleLayerNodeIds = layer.nodeIds.slice(0, visibleReachableLimits[layer.step] ?? counterfactualPageSize)}
                 <li>
                   <div class="proposal-heading">
-                    <span>Prefisso {layer.step}{layer.step > 0 ? `: ${edgeTypeSequence[layer.step - 1] ?? ""}` : ": nodo iniziale"}: {layer.nodeIds.length} nodi</span>
-                    <button type="button" aria-describedby={layer.nodeIds.length === 0 ? `typed-path-prefix-nodes-${layer.step}` : undefined} disabled={layer.nodeIds.length === 0} on:click={() => dispatch("highlight", layer.nodeIds)}>Evidenzia</button>
+                    <span>Prefix {layer.step}{layer.step > 0 ? `: ${edgeTypeSequence[layer.step - 1] ?? ""}` : ": initial node"}: {layer.nodeIds.length} nodes</span>
+                    <button type="button" aria-describedby={layer.nodeIds.length === 0 ? `typed-path-prefix-nodes-${layer.step}` : undefined} disabled={layer.nodeIds.length === 0} on:click={() => dispatch("highlight", layer.nodeIds)}>Highlight</button>
                   </div>
-                  <span id={`typed-path-prefix-nodes-${layer.step}`}>{layer.nodeIds.length > 0 ? visibleLayerNodeIds.map(nodeLabel).join(", ") : "Nessun nodo raggiungibile in questo prefisso."}{layer.nodeIds.length > visibleLayerNodeIds.length ? ` · +${layer.nodeIds.length - visibleLayerNodeIds.length} altri nodi` : ""}</span>
+                  <span id={`typed-path-prefix-nodes-${layer.step}`}>{layer.nodeIds.length > 0 ? visibleLayerNodeIds.map(nodeLabel).join(", ") : "No node reachable in this prefix."}{layer.nodeIds.length > visibleLayerNodeIds.length ? ` · +${layer.nodeIds.length - visibleLayerNodeIds.length} more nodes` : ""}</span>
                   <ResultListPager
                     total={layer.nodeIds.length}
                     visible={visibleLayerNodeIds.length}
                     pageSize={counterfactualPageSize}
-                    label="nodi raggiungibili"
+                    label="reachable nodes"
                     showMore={() => showMoreReachableNodes(layer.step)}
                   />
                 </li>
               {/each}
             </ol>
           {/if}
-          <button type="button" on:click={exportWhyNot}>Esporta diagnosi CSV</button>
+          <button type="button" on:click={exportWhyNot}>Export diagnosis CSV</button>
         </div>
       {:else if whyNotError}
         <AnalysisErrorMessage message={whyNotError} />
       {/if}
-      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi archi candidati in Dati</button>
+      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review candidate edges in Data</button>
     {:else}
       <ol class="proposal-list">
         {#each visibleProposals as proposal, index}
           {@const visibleAddedEdges = proposal.addedEdges.slice(0, visibleProposalEdgeLimits[index] ?? counterfactualPageSize)}
           <li>
             <div class="proposal-heading">
-              <strong>Proposta {index + 1} · costo totale {proposal.totalCost}</strong>
+              <strong>Proposal {index + 1} · total cost {proposal.totalCost}</strong>
               <button type="button" on:click={() => {
                 dispatch("highlight", proposal.path.nodeIds);
                 dispatch("highlightCounterfactual", {
                   proposal,
                   nodeIds: proposal.path.nodeIds,
-                  title: "Cammino tipizzato controfattuale",
+                  title: "Counterfactual typed path",
                   completionLabel
                 });
-              }}>Visualizza proposta in 2D</button>
+              }}>View proposal in 2D</button>
             </div>
             <div class="path-sequence">
-              <strong>Cammino · {proposal.path.nodeIds.length} nodi</strong>
-              <ProgressiveList items={proposal.path.nodeIds} resetKey={proposal} label="nodi del cammino" let:item let:index>
+              <strong>Path · {proposal.path.nodeIds.length} nodes</strong>
+              <ProgressiveList items={proposal.path.nodeIds} resetKey={proposal} label="path nodes" let:item let:index>
                 <span>{index + 1}. {nodeLabel(item)}</span>
               </ProgressiveList>
             </div>
             {#if "temporalSemantics" in proposal.path && proposal.path.temporalSemantics === "coValid"}
-              <small>Primo istante comune: {proposal.path.commonTimeValue}</small>
+              <small>First common instant: {proposal.path.commonTimeValue}</small>
             {:else if "temporalSemantics" in proposal.path && proposal.path.temporalSemantics === "orderedByStart"}
               <div class="path-sequence">
-                <small>Inizi di validità per passo · {proposal.path.startTimeValuesByStep?.length ?? 0}{strictTemporalOrder ? " · ordine stretto" : " · ordine non stretto"}</small>
+                <small>Validity start times per step · {proposal.path.startTimeValuesByStep?.length ?? 0}{strictTemporalOrder ? " · strict order" : " · non-strict order"}</small>
                 {#if proposal.path.startTimeValuesByStep}
-                  <ProgressiveList items={proposal.path.startTimeValuesByStep} resetKey={proposal} label="inizi temporali" let:item let:index>
+                  <ProgressiveList items={proposal.path.startTimeValuesByStep} resetKey={proposal} label="start times" let:item let:index>
                     <span>{index + 1}. {item}</span>
                   </ProgressiveList>
                 {:else}
-                  <span>Non disponibili</span>
+                  <span>Unavailable</span>
                 {/if}
               </div>
             {/if}
             <ul>
               {#each visibleAddedEdges as edge}
-                <li><strong>{edge.id}</strong>: {nodeLabel(nodeIdForSourceId(edge.sourceNodeId))} → {nodeLabel(nodeIdForSourceId(edge.targetNodeId))} · {edge.edgeType} · costo {edge.cost}</li>
+                <li><strong>{edge.id}</strong>: {nodeLabel(nodeIdForSourceId(edge.sourceNodeId))} → {nodeLabel(nodeIdForSourceId(edge.targetNodeId))} · {edge.edgeType} · cost {edge.cost}</li>
               {/each}
             </ul>
             <ResultListPager
               total={proposal.addedEdges.length}
               visible={visibleAddedEdges.length}
               pageSize={counterfactualPageSize}
-              label="archi proposti"
+              label="proposed edges"
               showMore={() => showMoreProposalEdges(index)}
             />
           </li>
@@ -350,14 +350,14 @@
           total={proposals.length}
           visible={visibleProposals.length}
           pageSize={counterfactualPageSize}
-          label="proposte minime"
+          label="minimum proposals"
           showMore={() => visibleProposalLimit += counterfactualPageSize}
         />
       </ol>
-      <small>{enumerateAllOptima ? "Sono mostrate tutte le combinazioni ammissibili con costo minimo." : "È mostrata una combinazione minima; possono esistere altre combinazioni dello stesso costo."}</small>
+      <small>{enumerateAllOptima ? "All feasible minimum-cost combinations are shown." : "One minimum combination is shown; other combinations of the same cost may exist."}</small>
     {/if}
     {#if proposals.length > 0}
-      <button type="button" on:click={exportProposals}>Esporta proposte CSV</button>
+      <button type="button" on:click={exportProposals}>Export proposals CSV</button>
     {/if}
   {/if}
 </section>

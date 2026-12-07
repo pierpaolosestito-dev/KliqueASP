@@ -26,7 +26,7 @@ test("motif count partition settings are opt-in, bounded, and default their tota
     enabled: true,
     settings: { partitionSize: 12, maxDurationMs: 900_000 }
   });
-  assert.match(resolveTypedMotifCountPartitionSettings(null).error, /deve essere un oggetto/);
+  assert.match(resolveTypedMotifCountPartitionSettings(null).error, /must be an object/);
   assert.match(resolveTypedMotifCountPartitionSettings({ partitionSize: 0 }).error, /partitionSize/);
   assert.match(resolveTypedMotifCountPartitionSettings({ partitionSize: 17 }).error, /partitionSize/);
   assert.match(resolveTypedMotifCountPartitionSettings({ partitionSize: 8, maxDurationMs: 999 }).error, /maxDurationMs/);

@@ -20,10 +20,10 @@ export function getSolverTaskTimeoutSeconds(config: unknown): number {
 /** Updates the solver limit without replacing the rest of the project config. */
 export function setSolverTaskTimeoutSeconds(configInput: unknown, seconds: number): Record<string, unknown> {
   if (!isRecord(configInput)) {
-    throw new TypeError("La configurazione deve essere un oggetto JSON prima di cambiare il limite di calcolo.");
+    throw new TypeError("The configuration must be a JSON object before changing the compute limit.");
   }
   if (!Number.isFinite(seconds)) {
-    throw new TypeError("Inserisci un limite di calcolo numerico.");
+    throw new TypeError("Enter a numeric compute limit.");
   }
 
   const timeoutMs = Math.round(seconds * 1_000);
@@ -32,7 +32,7 @@ export function setSolverTaskTimeoutSeconds(configInput: unknown, seconds: numbe
     seconds > MAX_SOLVER_TASK_TIMEOUT_MS / 1_000 ||
     !Number.isSafeInteger(timeoutMs)
   ) {
-    throw new RangeError("Il limite deve essere compreso tra 1 e 300 secondi.");
+    throw new RangeError("The limit must be between 1 and 300 seconds.");
   }
 
   const solver = isRecord(configInput.solver) ? configInput.solver : {};

@@ -14,46 +14,46 @@ export function getStructuralTaskQuestion(context: StructuralTaskQuestionContext
   const { task, parameter, directedGraph, kCoreMode } = context;
   switch (task) {
     case "kPlex":
-      return `Qual è il k-plex più grande alla soglia s=${parameter}?`;
+      return `What is the largest k-plex at threshold s=${parameter}?`;
     case "maximalKPlex":
-      return `Quali k-plex alla soglia s=${parameter} non possono essere estesi aggiungendo altri nodi?`;
+      return `Which k-plexes at threshold s=${parameter} cannot be extended by adding other nodes?`;
     case "kCore": {
       const directedDegree = kCoreMode === "in"
-        ? " contando i predecessori"
+        ? " counting predecessors"
         : kCoreMode === "out"
-          ? " contando i successori"
+          ? " counting successors"
           : kCoreMode === "mutual"
-            ? " contando i vicini reciproci"
-            : " secondo la modalità del grado selezionata";
-      return `Quali nodi restano nel k-core alla soglia k=${parameter}${directedGraph ? directedDegree : ""}?`;
+            ? " counting mutual neighbors"
+            : " according to the selected degree mode";
+      return `Which nodes remain in the k-core at threshold k=${parameter}${directedGraph ? directedDegree : ""}?`;
     }
     case "components":
-      return "Quali sono le componenti connesse massimali nella proiezione non orientata?";
+      return "What are the maximal connected components in the undirected projection?";
     case "weakComponents":
-      return "Quali nodi restano connessi ignorando la direzione degli archi?";
+      return "Which nodes remain connected when edge direction is ignored?";
     case "strongComponents":
-      return "Quali nodi sono reciprocamente raggiungibili seguendo la direzione degli archi?";
+      return "Which nodes are mutually reachable following edge direction?";
     case "path":
-      return `Qual è il cammino di lunghezza minima tra i due terminali entro ${parameter} archi?`;
+      return `What is the shortest path between the two terminals within ${parameter} edges?`;
     case "typedPath": {
       const temporalCondition = context.pathTemporalSemantics === "coValid"
-        ? " e con tutti gli archi validi allo stesso istante"
+        ? " and with all edges valid at the same instant"
         : context.pathTemporalSemantics === "orderedByStart"
-          ? ` e con gli inizi di validità ${context.strictTemporalOrder ? "strettamente crescenti" : "non decrescenti"}`
+          ? ` and with validity starts ${context.strictTemporalOrder ? "strictly increasing" : "non-decreasing"}`
           : "";
-      return `Esiste un cammino semplice tra i due terminali che segue la sequenza di tipi selezionata${temporalCondition}?`;
+      return `Is there a simple path between the two terminals that follows the selected type sequence${temporalCondition}?`;
     }
     case "dominatingSet":
-      return "Qual è il più piccolo insieme di candidati che copre tutti i nodi obiettivo?";
+      return "What is the smallest set of candidates that covers all target nodes?";
     case "minimumNodeSeparator":
-      return "Qual è il minor numero di nodi rimovibili che separa i due terminali?";
+      return "What is the smallest number of removable nodes that separates the two terminals?";
     case "minimumCostNodeSeparator":
-      return "Quale insieme di nodi rimovibili separa i terminali al costo totale più basso?";
+      return "Which set of removable nodes separates the terminals at the lowest total cost?";
     case "minimumEdgeSeparator":
-      return "Qual è il taglio con il minor numero di archi che separa i terminali?";
+      return "What is the cut with the fewest edges that separates the terminals?";
     case "minimumCostEdgeSeparator":
-      return "Quale taglio separa i terminali al costo totale più basso?";
+      return "Which cut separates the terminals at the lowest total cost?";
     case "communities":
-      return "Quale partizione massimizza la modularità rispettando i limiti e i vincoli configurati?";
+      return "Which partition maximizes modularity while respecting the configured bounds and constraints?";
   }
 }

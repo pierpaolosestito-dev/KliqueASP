@@ -10,9 +10,9 @@ export function buildGraphWitnessStatus(nodeCount: number, edgeCount: number): s
   const edges = safeCount(edgeCount);
   const parts: string[] = [];
 
-  if (nodes > 0) parts.push(`${formatItalianNumber(nodes, 0)} ${nodes === 1 ? "nodo" : "nodi"}`);
-  if (edges > 0) parts.push(`${formatItalianNumber(edges, 0)} ${edges === 1 ? "arco" : "archi"}`);
-  if (parts.length === 0) return "Nessun risultato evidenziato";
+  if (nodes > 0) parts.push(`${formatItalianNumber(nodes, 0)} ${nodes === 1 ? "node" : "nodes"}`);
+  if (edges > 0) parts.push(`${formatItalianNumber(edges, 0)} ${edges === 1 ? "edge" : "edges"}`);
+  if (parts.length === 0) return "No result highlighted";
 
-  return `Risultato evidenziato · ${parts.join(" · ")}`;
+  return `Result highlighted · ${parts.join(" · ")}`;
 }

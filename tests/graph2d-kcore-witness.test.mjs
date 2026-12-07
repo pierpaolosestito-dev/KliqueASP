@@ -84,7 +84,7 @@ test("a selected ASP k-core exports its supporting source records and excludes e
   assert.deepEqual(scene.nodes.map((node) => node.id), ["a", "b", "c"]);
   assert.deepEqual(scene.links.map((link) => link.id).sort(), ["e-ab-1", "e-ab-2", "e-ac", "e-bc"]);
   assert.ok(scene.links.every((link) => link.selected));
-  assert.match(svg, /k-core · k=2 · 3 nodi evidenziati/);
+  assert.match(svg, /k-core · k=2 · 3 highlighted nodes/);
   for (const id of ["e-ab-1", "e-ab-2", "e-ac", "e-bc"]) assert.ok(svg.includes(id));
   assert.doesNotMatch(svg, /Esterno|e-a-outside|Isolato/);
 
@@ -116,5 +116,5 @@ test("an empty but parsed ASP k-core keeps its proven completion label", async (
     completeModelEnumeration: true,
     hasSolution: results.length > 0,
     enumerateAllOptima: false
-  }), "k-core calcolato · risultato unico alla soglia");
+  }), "k-core computed · unique result at the threshold");
 });

@@ -86,9 +86,9 @@ test("un set dominante ASP ottimo diventa una vista 2D con soli archi sorgente d
     targetGroup: "targets"
   });
   const svg = buildGraph2DSvg(scene, {
-    title: "Insieme dominante minimo",
+    title: "Minimum dominating set",
     resultLabel: label ?? undefined,
-    completionLabel: "Ottimo di cardinalità minima provato",
+    completionLabel: "Minimum-cardinality optimum proven",
     showLabels: true,
     showNodeIds: true,
     showLegend: true
@@ -102,11 +102,11 @@ test("un set dominante ASP ottimo diventa una vista 2D con soli archi sorgente d
     "e-p2-t2",
     "e-p2-t3"
   ]);
-  assert.ok(scene.links.every((link) => link.selected && link.annotation?.label === "Copertura"));
-  assert.match(svg, /Persona 1 è coperto da Psicologo 1/);
+  assert.ok(scene.links.every((link) => link.selected && link.annotation?.label === "Coverage"));
+  assert.match(svg, /Persona 1 is covered by Psicologo 1/);
   assert.match(svg, /e-p1-t2-parallel/);
-  assert.match(svg, /Insieme dominante minimo · 2 nodi selezionati · 5 archi di supporto · obiettivo targets/);
-  assert.match(svg, /Ottimo di cardinalità minima provato/);
+  assert.match(svg, /Minimum dominating set · 2 nodes selected · 5 supporting edges · target targets/);
+  assert.match(svg, /Minimum-cardinality optimum proven/);
   assert.doesNotMatch(svg, /Fuori dal risultato|e-outside/);
 });
 
@@ -143,8 +143,8 @@ test("il testimone dominante include i record sorgente che certificano la copert
 
   assert.deepEqual(overlay.edgeIds, ["source:ac", "source:ac-reverse", "source:bc"]);
   assert.deepEqual(Object.keys(overlay.edgeAnnotations), overlay.edgeIds);
-  assert.equal(overlay.edgeAnnotations["source:ac"].label, "Copertura");
-  assert.match(overlay.edgeAnnotations["source:ac"].description, /Alice Rossi è coperto da Carla Bianchi/);
+  assert.equal(overlay.edgeAnnotations["source:ac"].label, "Coverage");
+  assert.match(overlay.edgeAnnotations["source:ac"].description, /Alice Rossi is covered by Carla Bianchi/);
   assert.equal(overlay.edgeAnnotations["source:ac"].color, "#d97706");
 });
 
@@ -175,8 +175,8 @@ test("l'export isolato del set dominante mantiene nodi obiettivo e archi di supp
     edgeAnnotations: coverage.edgeAnnotations
   });
   const svg = buildGraph2DSvg(scene, {
-    title: "Testimone dell'insieme dominante",
-    resultLabel: "Insieme dominante minimo · 1 nodo selezionato · 2 archi di supporto",
+    title: "Dominating set witness",
+    resultLabel: "Minimum dominating set · 1 node selected · 2 supporting edges",
     showLabels: true,
     showLegend: true
   });
@@ -186,9 +186,9 @@ test("l'export isolato del set dominante mantiene nodi obiettivo e archi di supp
   assert.deepEqual(scene.nodes.map((node) => node.id).sort(), ["a", "b", "c"]);
   assert.deepEqual(scene.links.map((link) => link.id).sort(), ["ac", "bc"]);
   assert.equal(scene.nodes.find((node) => node.id === "c").selected, true);
-  assert.ok(scene.links.every((link) => link.selected && link.annotation?.label === "Copertura"));
-  assert.match(svg, /Alice Rossi è coperto da Carla Bianchi/);
-  assert.match(svg, /Insieme dominante minimo · 1 nodo selezionato · 2 archi di supporto/);
+  assert.ok(scene.links.every((link) => link.selected && link.annotation?.label === "Coverage"));
+  assert.match(svg, /Alice Rossi is covered by Carla Bianchi/);
+  assert.match(svg, /Minimum dominating set · 1 node selected · 2 supporting edges/);
 });
 
 test("il riepilogo mantiene la cardinalità del set separata dagli archi di supporto", () => {
@@ -197,5 +197,5 @@ test("il riepilogo mantiene la cardinalità del set separata dagli archi di supp
     highlightedNodeCount: 1,
     highlightedEdgeCount: 2,
     targetGroup: "studenti"
-  }), "Insieme dominante minimo · 1 nodo selezionato · 2 archi di supporto · obiettivo studenti");
+  }), "Minimum dominating set · 1 node selected · 2 supporting edges · target studenti");
 });

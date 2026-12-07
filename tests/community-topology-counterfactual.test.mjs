@@ -32,30 +32,30 @@ test("la configurazione degli edit topologici è finita, tipizzata e autonoma", 
   }, true), "");
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: [{ ...valid.edgeEdits[0], weight: 0.5 }]
-  }, false), /weight è ammesso solo/);
+  }, false), /weight is allowed only/);
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: [{ ...valid.edgeEdits[0], weight: 0 }]
-  }, true), /weight deve essere un numero positivo/);
+  }, true), /weight must be a positive number/);
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: [
       valid.edgeEdits[1],
       { ...valid.edgeEdits[1], id: "remove-e3-again" }
     ]
-  }, false), /ripete la rimozione/);
+  }, false), /repeats the removal/);
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: Array.from({ length: MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS + 1 }, (_, index) => ({
       id: `e${index}`, action: "remove", edgeId: `edge-${index}`, cost: 1
     }))
-  }, false), /al massimo 8 candidati/);
+  }, false), /at most 8 candidates/);
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: [{ ...valid.edgeEdits[0], cost: 0 }]
-  }, false), /cost deve essere un intero positivo/);
+  }, false), /cost must be a safe positive integer/);
   assert.match(validateCommunityTopologyCounterfactualConfig({
     edgeEdits: [
       { id: "expensive-a", action: "remove", edgeId: "a", cost: Number.MAX_SAFE_INTEGER },
       { id: "expensive-b", action: "remove", edgeId: "b", cost: 1 }
     ]
-  }, false), /somma massima dei costi/);
+  }, false), /maximum sum of the/);
 });
 
 test("clingo enumera ogni insieme di edit in ordine di costo minimo e accetta l'insieme vuoto", async () => {
@@ -88,10 +88,10 @@ test("clingo enumera ogni insieme di edit in ordine di costo minimo e accetta l'
   assert.equal(selectedSets[0].length, 0);
   assert.throws(() => parseCommunityEditSelectionWitnesses([
     { Value: ["community_selected_edit(1)"], Costs: [0] }
-  ], [2]), /non coincide/);
+  ], [2]), /does not match/);
   assert.throws(() => parseCommunityEditSelectionWitnesses([
     { Value: ["community_selected_edit(2)"], Costs: [2] }
-  ], [2]), /fuori dominio/);
+  ], [2]), /out-of-domain/);
 });
 
 test("la classificazione controfattuale richiede score esatti coerenti con la relazione richiesta", () => {
@@ -106,7 +106,7 @@ test("la classificazione controfattuale richiede score esatti coerenti con la re
     classifyCommunityTopologyCounterfactual(["a", "b"], "always", 8, 7),
     "sometimes"
   ), false);
-  assert.throws(() => classifyCommunityTopologyCounterfactual(["a", "b"], "always", null, null), /non ha una partizione/);
+  assert.throws(() => classifyCommunityTopologyCounterfactual(["a", "b"], "always", null, null), /has no feasible community partition/);
 });
 
 test("la ricerca restituisce il primo costo minimo ASP che cambia la relazione negli ottimi", async () => {
@@ -206,7 +206,7 @@ test("la ricerca esaurisce tutti i sottoinsiemi quando nessuno raggiunge la rela
     requestedRelation: "never",
     solveSelection: async () => ({ Result: "UNKNOWN" }),
     evaluateGraph: async () => ({ togetherScaledScore: 10, separateScaledScore: 8, modularityDenominator: "16" })
-  }), /non ha provato il costo minimo/);
+  }), /did not prove the minimum cost/);
 });
 
 test("le aggiunte pesate restano nella stessa modularità esatta del grafo controfattuale", async () => {

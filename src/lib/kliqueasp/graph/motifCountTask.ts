@@ -77,7 +77,7 @@ export function resolveTypedMotifCountPartitionSettings(
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     return {
       enabled: false,
-      error: "graphAnalysis.motifCount deve essere un oggetto con partitionSize intero fra 1 e 16."
+      error: "graphAnalysis.motifCount must be an object with an integer partitionSize between 1 and 16."
     };
   }
 
@@ -87,7 +87,7 @@ export function resolveTypedMotifCountPartitionSettings(
     Number(partitionSize) > MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE) {
     return {
       enabled: false,
-      error: `graphAnalysis.motifCount.partitionSize deve essere un intero fra 1 e ${MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE}.`
+      error: `graphAnalysis.motifCount.partitionSize must be an integer between 1 and ${MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE}.`
     };
   }
 
@@ -98,7 +98,7 @@ export function resolveTypedMotifCountPartitionSettings(
     Number(maxDurationMs) > MAX_TYPED_MOTIF_COUNT_MAX_DURATION_MS) {
     return {
       enabled: false,
-      error: `graphAnalysis.motifCount.maxDurationMs deve essere un intero fra 1000 e ${MAX_TYPED_MOTIF_COUNT_MAX_DURATION_MS}.`
+      error: `graphAnalysis.motifCount.maxDurationMs must be an integer between 1000 and ${MAX_TYPED_MOTIF_COUNT_MAX_DURATION_MS}.`
     };
   }
 
@@ -114,11 +114,11 @@ export function createTypedMotifCountPartitionPlan(
   partitionSize: number
 ): number[][] {
   if (!Number.isSafeInteger(itemCount) || itemCount < 0) {
-    throw new RangeError("itemCount deve essere un intero non negativo.");
+    throw new RangeError("itemCount must be a non-negative integer.");
   }
   if (!Number.isSafeInteger(partitionSize) || partitionSize < MIN_GRAPH_MOTIF_COUNT_PARTITION_SIZE ||
     partitionSize > MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE) {
-    throw new RangeError(`partitionSize deve essere un intero fra 1 e ${MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE}.`);
+    throw new RangeError(`partitionSize must be an integer between 1 and ${MAX_TYPED_MOTIF_COUNT_PARTITION_SIZE}.`);
   }
 
   return Array.from({ length: Math.ceil(itemCount / partitionSize) }, (_, partitionIndex) =>
@@ -142,11 +142,11 @@ export async function runTypedMotifCountPartitions(
   if (!Number.isSafeInteger(options.settings.maxDurationMs) ||
     options.settings.maxDurationMs < MIN_GRAPH_MOTIF_COUNT_DURATION_MS ||
     options.settings.maxDurationMs > MAX_TYPED_MOTIF_COUNT_MAX_DURATION_MS) {
-    throw new RangeError("maxDurationMs non è valido.");
+    throw new RangeError("maxDurationMs is not valid.");
   }
   if (!Number.isSafeInteger(options.perPartitionTimeoutMs) ||
     options.perPartitionTimeoutMs < MIN_GRAPH_MOTIF_COUNT_DURATION_MS) {
-    throw new RangeError("perPartitionTimeoutMs deve essere un intero di almeno 1000 ms.");
+    throw new RangeError("perPartitionTimeoutMs must be an integer of at least 1000 ms.");
   }
 
   const deadline = now() + options.settings.maxDurationMs;
@@ -195,7 +195,7 @@ export async function runTypedMotifCountPartitions(
     if (result === null || typeof result !== "object") {
       return {
         status: "error",
-        message: "clingo non ha restituito una risposta valida per la partizione.",
+        message: "clingo did not return a valid response for the partition.",
         completedPartitions,
         partitionCount: total
       };
@@ -207,7 +207,7 @@ export async function runTypedMotifCountPartitions(
         status: "error",
         message: typeof solverResult.Error === "string" && solverResult.Error
           ? solverResult.Error
-          : "Errore del worker clingo.",
+          : "clingo worker error.",
         completedPartitions,
         partitionCount: total
       };
@@ -215,7 +215,7 @@ export async function runTypedMotifCountPartitions(
     if (solverResult.Result !== "SATISFIABLE" || solverResult.Models?.More !== "no") {
       return {
         status: "error",
-        message: `Il solver non ha provato un conteggio completo per la partizione ${completedPartitions + 1}/${total}.`,
+        message: `The solver did not prove a complete count for partition ${completedPartitions + 1}/${total}.`,
         completedPartitions,
         partitionCount: total
       };
@@ -225,7 +225,7 @@ export async function runTypedMotifCountPartitions(
     if (partialCount === undefined) {
       return {
         status: "error",
-        message: `Il solver non ha restituito un conteggio valido per la partizione ${completedPartitions + 1}/${total}.`,
+        message: `The solver did not return a valid count for partition ${completedPartitions + 1}/${total}.`,
         completedPartitions,
         partitionCount: total
       };

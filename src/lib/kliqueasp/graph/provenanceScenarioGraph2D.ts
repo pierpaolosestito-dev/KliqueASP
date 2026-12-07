@@ -24,25 +24,25 @@ export function buildProvenanceScenarioCliqueMembershipGraph2DOverlay(
   comparison: Pick<ProvenanceScenarioCliqueComparison, "scenarioCount" | "totalOptimalAnswerSetCount">
 ): ProvenanceScenarioCliqueMembershipGraph2DOverlay {
   const optimumParticipation = comparison.totalOptimalAnswerSetCount > 0
-    ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} clique massime`
-    : "nessuna clique massima calcolata";
+    ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximal cliques`
+    : "no maximal clique computed";
   const annotation = [
-    `${membership.scenarioSupportCount}/${comparison.scenarioCount} scenari`,
+    `${membership.scenarioSupportCount}/${comparison.scenarioCount} scenarios`,
     optimumParticipation,
     comparison.totalOptimalAnswerSetCount > 0
       ? membership.stableAcrossEveryOptimalAnswerSet
-        ? "presente in tutti gli ottimi"
+        ? "present in all optima"
         : membership.optimalAnswerSetCount > 0
-          ? "presente solo in alcuni ottimi"
-          : "mai presente negli ottimi"
-      : "nessun ottimo trovato"
+          ? "present in only some optima"
+          : "never present in optima"
+      : "no optimum found"
   ].join(" · ");
 
   return {
     nodeIds: [membership.nodeId],
     nodeAnnotations: { [membership.nodeId]: annotation },
-    resultLabel: "Presenza del nodo nelle clique massime tra scenari",
-    completionLabel: `Enumerazione completa · ${comparison.totalOptimalAnswerSetCount} clique massime in ${comparison.scenarioCount} scenari`
+    resultLabel: "Node presence in maximal cliques across scenarios",
+    completionLabel: `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximal cliques in ${comparison.scenarioCount} scenarios`
   };
 }
 
@@ -77,40 +77,40 @@ export function buildProvenanceScenarioStructuralMembershipGraph2DAnnotation(
   let completionLabel: string;
   if (selection.kind === "kCore") {
     const { membership, comparison } = selection;
-    annotation = `k-core in ${membership.scenarioSupportCount}/${comparison.scenarioCount} scenari · candidato in ${membership.candidateScenarioSupportCount}/${comparison.scenarioCount}`;
-    resultLabel = `Presenza del nodo nel k-core k=${comparison.k} tra scenari`;
-    completionLabel = `Confronto completo · ${comparison.scenarioCount} scenari`;
+    annotation = `k-core in ${membership.scenarioSupportCount}/${comparison.scenarioCount} scenarios · candidate in ${membership.candidateScenarioSupportCount}/${comparison.scenarioCount}`;
+    resultLabel = `Node presence in the k-core k=${comparison.k} across scenarios`;
+    completionLabel = `Complete comparison · ${comparison.scenarioCount} scenarios`;
   } else if (selection.kind === "kPlex") {
     const { membership, comparison } = selection;
     const optima = comparison.totalOptimalAnswerSetCount > 0
-      ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} k-plex massimi`
-      : "nessun k-plex massimo calcolato";
-    annotation = `${optima} · presente in ${membership.scenarioSupportCount}/${comparison.scenarioCount} scenari`;
-    resultLabel = `Presenza del nodo nei k-plex massimi s=${comparison.s} tra scenari`;
-    completionLabel = `Enumerazione completa · ${comparison.totalOptimalAnswerSetCount} k-plex massimi s=${comparison.s} in ${comparison.scenarioCount} scenari`;
+      ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximal k-plexes`
+      : "no maximal k-plex computed";
+    annotation = `${optima} · present in ${membership.scenarioSupportCount}/${comparison.scenarioCount} scenarios`;
+    resultLabel = `Node presence in maximal k-plexes s=${comparison.s} across scenarios`;
+    completionLabel = `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximal k-plexes s=${comparison.s} in ${comparison.scenarioCount} scenarios`;
   } else if (selection.kind === "component") {
     const { membership, comparison } = selection;
     const relation = membership.comparableScenarioCount > 0
-      ? `stessa componente in ${membership.sameComponentScenarioCount}/${membership.comparableScenarioCount} scenari confrontabili`
-      : "nessuno scenario confrontabile";
-    annotation = `${relation} · riferimento ${comparison.targetNodeId} · candidato in ${membership.candidateScenarioCount}/${comparison.scenarioCount}`;
+      ? `same component in ${membership.sameComponentScenarioCount}/${membership.comparableScenarioCount} comparable scenarios`
+      : "no comparable scenario";
+    annotation = `${relation} · reference ${comparison.targetNodeId} · candidate in ${membership.candidateScenarioCount}/${comparison.scenarioCount}`;
     const componentType = comparison.task === "components"
-      ? "connessa non orientata"
+      ? "undirected connected"
       : comparison.task === "weakComponents"
-        ? "debolmente connessa"
-        : "fortemente connessa";
-    resultLabel = `Relazione di componente ${componentType} con il riferimento ${comparison.targetNodeId} tra scenari`;
-    completionLabel = `Confronto completo · ${comparison.scenarioCount} scenari`;
+        ? "weakly connected"
+        : "strongly connected";
+    resultLabel = `${componentType} component relation with reference ${comparison.targetNodeId} across scenarios`;
+    completionLabel = `Complete comparison · ${comparison.scenarioCount} scenarios`;
   } else {
     const { membership, comparison } = selection;
     const coverageCount = membership.totalComparableMinimumSetCount > 0
-      ? `${membership.selectedMinimumSetCount}/${membership.totalComparableMinimumSetCount} coperture minime`
-      : "nessuna copertura minima calcolata";
-    annotation = `${coverageCount} · candidato in ${membership.candidateScenarioCount}/${comparison.scenarioCount} scenari`;
-    const candidateGroup = comparison.candidateGroup.trim() || "tutti i nodi";
-    const targetGroup = comparison.targetGroup.trim() || "tutti i nodi";
-    resultLabel = `Selezione del nodo nelle coperture minime tra scenari · candidati ${candidateGroup} · obiettivi ${targetGroup}`;
-    completionLabel = `Confronto completo · ${comparison.scenarioCount} scenari · ${comparison.totalMinimumSetCount} coperture minime`;
+      ? `${membership.selectedMinimumSetCount}/${membership.totalComparableMinimumSetCount} minimum covers`
+      : "no minimum cover computed";
+    annotation = `${coverageCount} · candidate in ${membership.candidateScenarioCount}/${comparison.scenarioCount} scenarios`;
+    const candidateGroup = comparison.candidateGroup.trim() || "all nodes";
+    const targetGroup = comparison.targetGroup.trim() || "all nodes";
+    resultLabel = `Node selection in minimum covers across scenarios · candidates ${candidateGroup} · targets ${targetGroup}`;
+    completionLabel = `Complete comparison · ${comparison.scenarioCount} scenarios · ${comparison.totalMinimumSetCount} minimum covers`;
   }
 
   return {

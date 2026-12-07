@@ -53,7 +53,7 @@ export function selectGraph2DPanelSummary(candidates: Graph2DPanelSummaryCandida
     };
   }
   return {
-    resultLabel: candidates.hasHighlightedElements ? "Risultato selezionato evidenziato" : "Proiezione corrente",
+    resultLabel: candidates.hasHighlightedElements ? "Selected result highlighted" : "Current projection",
     completionLabel: ""
   };
 }
@@ -95,24 +95,24 @@ export function buildGraph2DIncompleteAnalysisSummary(
 ): Graph2DAnalysisSummary | null {
   if (provedInfeasibility) return null;
   if (typeof errorMessage !== "string" || !errorMessage.trim()) return null;
-  const interrupted = /annullat[oa]|interrott[oa]/i.test(errorMessage);
-  const limitReached = /tempo massimo|timeout|limite complessivo|budget complessivo|budget.*esaurit/i.test(errorMessage);
-  const solverDidNotComplete = /enumeraz|ottim|solver|clingo|worker|certificat|parzial|non ha completat|non conferma/i.test(errorMessage);
-  const engineUnavailable = /motore di calcolo non è disponibile|worker.{0,30}clingo.{0,30}non è disponibile|clingo.{0,30}worker.{0,30}non è disponibile/i.test(errorMessage);
-  const prerequisiteMissing = /richiede|prerequisit|mapping|schemaversion|non contiene nodi|non sono stati generati fatti|seleziona|configura|mappat[oa]|mancant[ei]|assent[ei]|(?:gruppo|dominio|proiezione|insieme).{0,40}vuot[oa]/i.test(errorMessage);
-  const executionError = /\berrore\b|\berror\b|eccezione|exception|failed|failure/i.test(errorMessage);
-  const contextOnlySuffix = ` ${String.fromCodePoint(183)} ${String.fromCodePoint(232)} mostrato solo il grafo di contesto`;
+  const interrupted = /cancell?ed|aborted|interrupted/i.test(errorMessage);
+  const limitReached = /timeout|time limit exceeded|maximum time|overall limit|overall budget|budget.{0,20}exhausted/i.test(errorMessage);
+  const solverDidNotComplete = /enumerat|optim|solver|clingo|worker|certif|partial|did not complete|does not confirm/i.test(errorMessage);
+  const engineUnavailable = /compute engine is not available|worker.{0,30}clingo.{0,30}(?:is )?(?:not available|unavailable)|clingo.{0,30}worker.{0,30}(?:is )?(?:not available|unavailable)/i.test(errorMessage);
+  const prerequisiteMissing = /requires|prerequisit|mapping|schemaversion|contains no nodes|no asp facts were generated|select|configure|mapped|missing|absent|(?:group|domain|projection|set).{0,40}empty/i.test(errorMessage);
+  const executionError = /\berror\b|exception|failed|failure/i.test(errorMessage);
+  const contextOnlySuffix = ` · only the context graph is shown`;
   const summary: Graph2DAnalysisSummary = {
-    resultLabel: "Risultato non disponibile",
-    completionLabel: "Calcolo non completato · è mostrato solo il grafo di contesto"
+    resultLabel: "Result not available",
+    completionLabel: "Computation not completed · only the context graph is shown"
   };
-  if (limitReached) summary.completionLabel = `Limite di calcolo raggiunto${contextOnlySuffix}`;
-  else if (interrupted) summary.completionLabel = `Calcolo interrotto${contextOnlySuffix}`;
-  else if (engineUnavailable) summary.completionLabel = `Motore di calcolo non disponibile${contextOnlySuffix}`;
-  else if (prerequisiteMissing) summary.completionLabel = `Analisi non eseguita${contextOnlySuffix}`;
-  else if (executionError) summary.completionLabel = `Errore durante il calcolo${contextOnlySuffix}`;
-  else if (!solverDidNotComplete) summary.completionLabel = `Errore durante il calcolo${contextOnlySuffix}`;
-  else if (solverDidNotComplete) summary.completionLabel = `Calcolo non completato${contextOnlySuffix}`;
+  if (limitReached) summary.completionLabel = `Compute limit reached${contextOnlySuffix}`;
+  else if (interrupted) summary.completionLabel = `Computation interrupted${contextOnlySuffix}`;
+  else if (engineUnavailable) summary.completionLabel = `Compute engine not available${contextOnlySuffix}`;
+  else if (prerequisiteMissing) summary.completionLabel = `Analysis not run${contextOnlySuffix}`;
+  else if (executionError) summary.completionLabel = `Error during computation${contextOnlySuffix}`;
+  else if (!solverDidNotComplete) summary.completionLabel = `Error during computation${contextOnlySuffix}`;
+  else if (solverDidNotComplete) summary.completionLabel = `Computation not completed${contextOnlySuffix}`;
   return summary;
 }
 
@@ -123,10 +123,10 @@ export function buildGraph2DInfeasibleAnalysisSummary(
 ): Graph2DAnalysisSummary {
   const label = analysisLabel.trim();
   const explanation = reason.trim();
-  if (!label || !explanation) throw new TypeError("L'analisi infeasible deve dichiarare task e motivo.");
+  if (!label || !explanation) throw new TypeError("An infeasible analysis must declare its task and reason.");
   return {
-    resultLabel: `${label} · nessuna soluzione ammissibile · solo grafo di contesto`,
-    completionLabel: `Infeasibilità provata · ${explanation}`
+    resultLabel: `${label} · no feasible solution · context graph only`,
+    completionLabel: `Infeasibility proven · ${explanation}`
   };
 }
 
@@ -135,10 +135,10 @@ export function buildGraph2DTemporalNoRouteDiagnosticSummary(
   goalReachableAsWalk: boolean
 ): Graph2DAnalysisSummary {
   return {
-    resultLabel: "Diagnosi del cammino temporale",
+    resultLabel: "Temporal path diagnosis",
     completionLabel: goalReachableAsWalk
-      ? "Nessun cammino semplice ammissibile · la meta si raggiunge solo ripassando da nodi visitati"
-      : "Nessun cammino semplice ammissibile · il prefisso massimo non raggiunge la meta"
+      ? "No feasible simple path · the goal is reachable only by revisiting visited nodes"
+      : "No feasible simple path · the longest prefix does not reach the goal"
   };
 }
 
@@ -149,12 +149,12 @@ export function buildGraph2DOptimizationCompletionLabel(options: {
   enumerateAllOptima: boolean;
   allOptimaEnumerationComplete?: boolean;
 }): string {
-  if (!options.optimizationProven) return "Prova dell'ottimo non verificata";
-  if (!options.hasSolution) return "Infeasibilità provata · nessuna soluzione ammissibile";
-  if (!options.enumerateAllOptima) return "Ottimo provato · una soluzione ottima mostrata";
+  if (!options.optimizationProven) return "Optimum proof not verified";
+  if (!options.hasSolution) return "Infeasibility proven · no feasible solution";
+  if (!options.enumerateAllOptima) return "Optimum proven · one optimal solution shown";
   return options.allOptimaEnumerationComplete === true
-    ? "Ottimo provato · enumerazione completa degli ottimi"
-    : "Ottimo provato · completezza dell’enumerazione non verificata";
+    ? "Optimum proven · complete enumeration of the optima"
+    : "Optimum proven · completeness of the enumeration not verified";
 }
 
 /** Describes what a structural task proved without confusing one witness with full enumeration. */
@@ -170,24 +170,24 @@ export function buildGraph2DStructuralCompletionLabel(options: {
   if (options.resultStatus !== "SATISFIABLE" && options.resultStatus !== "OPTIMUM FOUND") return undefined;
   if (!options.hasSolution) return undefined;
   if (options.task === "components" || options.task === "weakComponents" || options.task === "strongComponents") {
-    return "Partizione completa · tutte le componenti";
+    return "Complete partition · all components";
   }
   if (options.resultStatus === "SATISFIABLE" && options.task === "path") {
-    return "Cammino minimo provato · un testimone mostrato";
+    return "Shortest path proven · one witness shown";
   }
   if (options.resultStatus === "SATISFIABLE" && options.task === "typedPath") {
-    return "Vincoli tipizzati soddisfatti · un cammino testimone mostrato";
+    return "Typed constraints satisfied · one witness path shown";
   }
   if (options.resultStatus === "SATISFIABLE" && options.task === "maximalKPlex") {
     if (options.enumerateAllMaximalKPlex === true) {
       return options.completeModelEnumeration
-        ? "Enumerazione completa · k-plex massimali"
-        : "Enumerazione incompleta · k-plex massimali";
+        ? "Complete enumeration · maximal k-plexes"
+        : "Incomplete enumeration · maximal k-plexes";
     }
-    return "K-plex massimale certificato · un risultato mostrato";
+    return "Maximal k-plex certified · one result shown";
   }
   if (options.resultStatus === "OPTIMUM FOUND" && options.task === "kCore") {
-    return "k-core calcolato · risultato unico alla soglia";
+    return "k-core computed · unique result at the threshold";
   }
   if (options.task === "kPlex") {
     if (options.maximumKPlexSearchComplete !== true) return undefined;
@@ -206,7 +206,7 @@ export function buildGraph2DStructuralCompletionLabel(options: {
       allOptimaEnumerationComplete: options.completeModelEnumeration
     });
   }
-  return options.completeModelEnumeration ? "Enumerazione completa" : undefined;
+  return options.completeModelEnumeration ? "Complete enumeration" : undefined;
 }
 
 /** Labels a scenario witness only from the completion state of its own comparison. */
@@ -216,9 +216,9 @@ export function buildGraph2DScenarioComparisonCompletionLabel(options: {
   error?: string;
 }): string {
   const label = options.analysisLabel.trim();
-  if (!label) throw new TypeError("Il confronto tra scenari deve dichiarare il tipo di analisi.");
+  if (!label) throw new TypeError("A scenario comparison must declare the analysis type.");
   if (options.error?.trim() || !Number.isInteger(options.scenarioCount) || options.scenarioCount < 1) {
-    return "Completezza del confronto non verificata";
+    return "Completeness of the comparison not verified";
   }
-  return `Confronto completo · ${options.scenarioCount} ${label}`;
+  return `Complete comparison · ${options.scenarioCount} ${label}`;
 }

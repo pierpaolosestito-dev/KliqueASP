@@ -57,7 +57,7 @@ export interface ProvenanceMotifScenarioComparison {
 
 function requireName(value: unknown, path: string): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new TypeError(`${path} deve essere una stringa non vuota`);
+    throw new TypeError(`${path} must be a non-empty string`);
   }
   return value.trim();
 }
@@ -90,33 +90,33 @@ export function summarizeProvenanceScenarioMotifs(
   const normalizedTemplateId = requireName(templateId, "templateId");
   const normalizedTemplateLabel = requireName(templateLabel, "templateLabel");
   if (!Array.isArray(roleNamesInput) || roleNamesInput.length < 2) {
-    throw new TypeError("Il template deve dichiarare almeno due ruoli per confrontare le istanze.");
+    throw new TypeError("The template must declare at least two roles to compare instances.");
   }
   const roleNames = roleNamesInput.map((role, index) => requireName(role, `roleNames[${index}]`));
   if (new Set(roleNames).size !== roleNames.length) {
-    throw new TypeError("I ruoli del template devono essere univoci.");
+    throw new TypeError("Template roles must be unique.");
   }
   if (!Array.isArray(scenarioInputs) || scenarioInputs.length === 0) {
-    throw new RangeError("Serve almeno uno scenario completo per confrontare i motivi.");
+    throw new RangeError("At least one complete scenario is required to compare motifs.");
   }
   if (!queryScopeInput || typeof queryScopeInput !== "object" || Array.isArray(queryScopeInput)) {
-    throw new TypeError("Il confronto deve conservare il contesto di filtri e proiezione della query.");
+    throw new TypeError("The comparison must preserve the query's filter and projection context.");
   }
   if (typeof queryScopeInput.selectedGroup !== "string") {
-    throw new TypeError("selectedGroup deve essere una stringa.");
+    throw new TypeError("selectedGroup must be a string.");
   }
   const selectedGroup = queryScopeInput.selectedGroup;
   const graphDirection = queryScopeInput.graphDirection;
   if (graphDirection !== "directed" && graphDirection !== "undirected") {
-    throw new TypeError("graphDirection deve essere directed oppure undirected.");
+    throw new TypeError("graphDirection must be directed or undirected.");
   }
   if (typeof queryScopeInput.timelineWindow !== "string") {
-    throw new TypeError("timelineWindow deve essere una stringa.");
+    throw new TypeError("timelineWindow must be a string.");
   }
   const timelineWindow = queryScopeInput.timelineWindow;
   const minimumEdgeConfidence = queryScopeInput.minimumEdgeConfidence;
   if (minimumEdgeConfidence !== null && (!Number.isFinite(minimumEdgeConfidence) || minimumEdgeConfidence < 0)) {
-    throw new RangeError("minimumEdgeConfidence deve essere null o un numero finito non negativo.");
+    throw new RangeError("minimumEdgeConfidence must be null or a finite non-negative number.");
   }
   const viewFilters = queryScopeInput.viewFilters;
   const degreeFilters = viewFilters?.degreeFilters ?? {};
@@ -128,7 +128,7 @@ export function summarizeProvenanceScenarioMotifs(
       !["excludeIsolated", "excludeWithoutIncoming", "excludeWithoutOutgoing"].includes(key) ||
       typeof value !== "boolean"
     )) {
-    throw new TypeError("viewFilters deve contenere liste di tipi e gruppi.");
+    throw new TypeError("viewFilters must contain lists of types and groups.");
   }
   const queryScope: ProvenanceMotifQueryScope = {
     selectedGroup,
@@ -156,29 +156,29 @@ export function summarizeProvenanceScenarioMotifs(
 
   for (const [scenarioIndex, scenario] of scenarioInputs.entries()) {
     if (!scenario || typeof scenario !== "object") {
-      throw new TypeError(`Lo scenario ${scenarioIndex + 1} non è valido.`);
+      throw new TypeError(`Scenario ${scenarioIndex + 1} is not valid.`);
     }
     const scenarioId = requireName(scenario.scenarioId, `scenarios[${scenarioIndex}].scenarioId`);
     const scenarioLabel = requireName(scenario.scenarioLabel, `scenarios[${scenarioIndex}].scenarioLabel`);
-    if (seenScenarioIds.has(scenarioId)) throw new RangeError(`ID scenario duplicato: ${scenarioId}`);
+    if (seenScenarioIds.has(scenarioId)) throw new RangeError(`Duplicate scenario ID: ${scenarioId}`);
     seenScenarioIds.add(scenarioId);
     if (![scenario.nodesCount, scenario.linksCount].every((count) => Number.isSafeInteger(count) && count >= 0)) {
-      throw new RangeError(`I conteggi di nodi e archi dello scenario '${scenarioId}' non sono validi.`);
+      throw new RangeError(`The node and edge counts of scenario '${scenarioId}' are not valid.`);
     }
     if (!Number.isFinite(scenario.timeMs) || scenario.timeMs < 0) {
-      throw new RangeError(`Il tempo dello scenario '${scenarioId}' deve essere finito e non negativo.`);
+      throw new RangeError(`The time of scenario '${scenarioId}' must be finite and non-negative.`);
     }
     if (scenario.enumerationComplete !== true) {
-      throw new RangeError(`L'enumerazione dello scenario '${scenarioId}' non è completa; il confronto non può aggregare risultati parziali.`);
+      throw new RangeError(`The enumeration of scenario '${scenarioId}' is not complete; the comparison cannot aggregate partial results.`);
     }
     if (!Array.isArray(scenario.matches)) {
-      throw new TypeError(`L'enumerazione dello scenario '${scenarioId}' non è valida.`);
+      throw new TypeError(`The enumeration of scenario '${scenarioId}' is not valid.`);
     }
 
     const scenarioAssignments = new Map<string, { roleAssignments: Record<string, string>; match: TypedMotifMatch; witnessSignature: string }>();
     for (const [matchIndex, match] of scenario.matches.entries()) {
       if (!match || !match.roles || typeof match.roles !== "object" || Array.isArray(match.roles)) {
-        throw new TypeError(`L'istanza ${matchIndex + 1} dello scenario '${scenarioId}' non contiene i ruoli.`);
+        throw new TypeError(`Instance ${matchIndex + 1} of scenario '${scenarioId}' does not contain the roles.`);
       }
       const assignment = Object.fromEntries(roleNames.map((roleName) => [
         roleName,
@@ -186,10 +186,10 @@ export function summarizeProvenanceScenarioMotifs(
       ])) as Record<string, string>;
       if (Object.keys(match.roles).length !== roleNames.length ||
         Object.keys(match.roles).some((roleName) => !roleNames.includes(roleName))) {
-        throw new TypeError(`L'istanza ${matchIndex + 1} dello scenario '${scenarioId}' non coincide con i ruoli del template.`);
+        throw new TypeError(`Instance ${matchIndex + 1} of scenario '${scenarioId}' does not match the template roles.`);
       }
       if (!Array.isArray(match.supportingEdges)) {
-        throw new TypeError(`L'istanza ${matchIndex + 1} dello scenario '${scenarioId}' non contiene un testimone di archi valido.`);
+        throw new TypeError(`Instance ${matchIndex + 1} of scenario '${scenarioId}' does not contain a valid edge witness.`);
       }
       const signature = JSON.stringify(roleNames.map((roleName) => assignment[roleName]));
       const matchEdges: TypedMotifMatch["supportingEdges"] = match.supportingEdges;

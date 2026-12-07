@@ -290,10 +290,10 @@ test("the counterfactual returns zero-edit membership and rejects unsupported or
     Array.from({ length: MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES + 1 }, (_, index) => ({
       ...candidates[0], id: `candidate-${index}`, recordIndex: 100 + index
     }))
-  ), /al massimo/);
+  ), /at most/);
   assert.throws(() => parseMinimumCostKPlexMembershipSelection([
     { Value: ["cf_kpmc_add_edge(1)"], Costs: [2] }
-  ], candidates), /costo ASP/);
+  ], candidates), /ASP cost/);
   await assert.rejects(() => searchMinimumCostKPlexMaximumMembershipCounterfactual({
     s: 1,
     targetNodeId: "d",
@@ -306,5 +306,5 @@ test("the counterfactual returns zero-edit membership and rejects unsupported or
       candidateNodeIds,
       edgeRecords: []
     })
-  }), /non ha provato l'ottimo/);
+  }), /did not prove the k-plex optimum/);
 });

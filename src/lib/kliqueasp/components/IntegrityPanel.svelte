@@ -101,7 +101,7 @@
   }
 
   function formatRepairValue(value: unknown): string {
-    return value === undefined ? "assente" : JSON.stringify(value);
+    return value === undefined ? "missing" : JSON.stringify(value);
   }
 
   function displayResultNode(nodeId: string): string {
@@ -114,33 +114,33 @@
     const actions: { description: string; highlightEdgeId?: string }[] = [];
     for (const edgeId of proposal.edgeIds) {
       const provenance = edgeProvenance(edgeId);
-      actions.push({ description: `Rimuovere l’arco ${edgeId}${provenance ? ` · fonte dichiarata: ${provenance}` : ""} · costo ${proposal.edgeCosts?.[edgeId] ?? "?"}` });
+      actions.push({ description: `Remove edge ${edgeId}${provenance ? ` · declared source: ${provenance}` : ""} · cost ${proposal.edgeCosts?.[edgeId] ?? "?"}` });
     }
     for (const candidate of proposal.nodeAttributes ?? []) {
-      actions.push({ description: `Assegnare ${candidate.attribute} = ${JSON.stringify(candidate.value)} al nodo ${displayResultNode(candidate.nodeId)} · costo ${candidate.cost}` });
+      actions.push({ description: `Assign ${candidate.attribute} = ${JSON.stringify(candidate.value)} to node ${displayResultNode(candidate.nodeId)} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.edgeAttributes ?? []) {
       const provenance = edgeProvenance(candidate.edgeId);
-      actions.push({ description: `Assegnare ${candidate.attribute} = ${JSON.stringify(candidate.value)} all’arco ${candidate.edgeId}${provenance ? ` · fonte dichiarata: ${provenance}` : ""} · costo ${candidate.cost}` });
+      actions.push({ description: `Assign ${candidate.attribute} = ${JSON.stringify(candidate.value)} to edge ${candidate.edgeId}${provenance ? ` · declared source: ${provenance}` : ""} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.nodeAttributeReplacements ?? []) {
-      actions.push({ description: `Sostituire ${candidate.attribute} del nodo ${displayResultNode(candidate.nodeId)}: ${JSON.stringify(candidate.expectedValue)} → ${JSON.stringify(candidate.value)} · costo ${candidate.cost}` });
+      actions.push({ description: `Replace ${candidate.attribute} of node ${displayResultNode(candidate.nodeId)}: ${JSON.stringify(candidate.expectedValue)} → ${JSON.stringify(candidate.value)} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.edgeAttributeReplacements ?? []) {
       const provenance = edgeProvenance(candidate.edgeId);
-      actions.push({ description: `Sostituire ${candidate.attribute} dell’arco ${candidate.edgeId}${provenance ? ` · fonte dichiarata: ${provenance}` : ""}: ${JSON.stringify(candidate.expectedValue)} → ${JSON.stringify(candidate.value)} · costo ${candidate.cost}` });
+      actions.push({ description: `Replace ${candidate.attribute} of edge ${candidate.edgeId}${provenance ? ` · declared source: ${provenance}` : ""}: ${JSON.stringify(candidate.expectedValue)} → ${JSON.stringify(candidate.value)} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.nodeTypeReplacements ?? []) {
-      actions.push({ description: `Correggere il tipo del nodo ${displayResultNode(candidate.nodeId)}: ${candidate.expectedType} → ${candidate.newType} · costo ${candidate.cost}` });
+      actions.push({ description: `Correct the type of node ${displayResultNode(candidate.nodeId)}: ${candidate.expectedType} → ${candidate.newType} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.edgeTypeReplacements ?? []) {
       const provenance = edgeProvenance(candidate.edgeId);
-      actions.push({ description: `Correggere il tipo dell’arco ${candidate.edgeId}${provenance ? ` · fonte dichiarata: ${provenance}` : ""}: ${candidate.expectedType} → ${candidate.newType} · costo ${candidate.cost}` });
+      actions.push({ description: `Correct the type of edge ${candidate.edgeId}${provenance ? ` · declared source: ${provenance}` : ""}: ${candidate.expectedType} → ${candidate.newType} · cost ${candidate.cost}` });
     }
     for (const candidate of proposal.edgeIntervalReplacements ?? []) {
       const provenance = edgeProvenance(candidate.edgeId);
       actions.push({
-        description: `Sostituire l’intervallo chiuso dell’arco ${candidate.edgeId}${provenance ? ` · fonte dichiarata: ${provenance}` : ""}: [${formatRepairValue(candidate.expectedFrom)}, ${formatRepairValue(candidate.expectedTo)}] → [${JSON.stringify(candidate.from)}, ${JSON.stringify(candidate.to)}] · costo ${candidate.cost}`,
+        description: `Replace the closed interval of edge ${candidate.edgeId}${provenance ? ` · declared source: ${provenance}` : ""}: [${formatRepairValue(candidate.expectedFrom)}, ${formatRepairValue(candidate.expectedTo)}] → [${JSON.stringify(candidate.from)}, ${JSON.stringify(candidate.to)}] · cost ${candidate.cost}`,
         highlightEdgeId: candidate.edgeId
       });
     }
@@ -314,10 +314,10 @@
   >
     <header>
       <div>
-        <h3 id="integrity-panel-title">Integrità del grafo</h3>
-        <p>Verifica i vincoli dichiarati; le proposte di riparazione restano ipotetiche e non modificano il grafo.</p>
+        <h3 id="integrity-panel-title">Graph integrity</h3>
+        <p>Checks the declared constraints; repair proposals remain hypothetical and do not modify the graph.</p>
       </div>
-      <button type="button" class="close" aria-label="Chiudi pannello di integrità" title="Chiudi pannello di integrità" on:click={() => dispatch("close")}>×</button>
+      <button type="button" class="close" aria-label="Close integrity panel" title="Close integrity panel" on:click={() => dispatch("close")}>×</button>
     </header>
 
     <AnalysisProjectionScopeSummary scope={analysisScope} />
@@ -325,23 +325,23 @@
 
     {#if integrityDiagnosisContract && integrityRepairContract}
       <details class="asp-contract">
-        <summary>Dettagli tecnici della verifica</summary>
+        <summary>Technical details of the check</summary>
         <div>
-          <strong>Diagnosi · {integrityDiagnosisContract.aspEncoding} v{integrityDiagnosisContract.encodingVersion}</strong>
+          <strong>Diagnosis · {integrityDiagnosisContract.aspEncoding} v{integrityDiagnosisContract.encodingVersion}</strong>
           <p>{integrityDiagnosisContract.querySemantics}</p>
           <small>
             {getTaskEnumerationDescription("graphIntegrity")} · parser: {integrityDiagnosisContract.parser} ·
-            atomi: {integrityDiagnosisContract.witnessPredicates.join(", ")} ·
-            campi interpretati: {integrityDiagnosisContract.resultFields.join(", ")}.
+            atoms: {integrityDiagnosisContract.witnessPredicates.join(", ")} ·
+            interpreted fields: {integrityDiagnosisContract.resultFields.join(", ")}.
           </small>
         </div>
         <div>
-          <strong>Riparazione · {integrityRepairContract.aspEncoding} v{integrityRepairContract.encodingVersion}</strong>
+          <strong>Repair · {integrityRepairContract.aspEncoding} v{integrityRepairContract.encodingVersion}</strong>
           <p>{integrityRepairContract.querySemantics}</p>
           <small>
             {getTaskEnumerationDescription("minimumIntegrityRepair")} · parser: {integrityRepairContract.parser} ·
-            atomi: {integrityRepairContract.witnessPredicates.join(", ")} ·
-            campi interpretati: {integrityRepairContract.resultFields.join(", ")}.
+            atoms: {integrityRepairContract.witnessPredicates.join(", ")} ·
+            interpreted fields: {integrityRepairContract.resultFields.join(", ")}.
           </small>
         </div>
       </details>
@@ -349,18 +349,18 @@
 
     {#if !requirementsAvailable}
       <div id="integrity-check-readiness" class="requirements" role="status" aria-live="polite">
-        <strong>Controllo non disponibile</strong>
+        <strong>Check unavailable</strong>
         <div class="requirement-reasons">
-          <ProgressiveList items={requirementReasons} label="prerequisiti mancanti" let:item>
+          <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
             <div>{item}</div>
           </ProgressiveList>
         </div>
-        <button type="button" on:click={onOpenData}>Apri Dati e configurazione</button>
+        <button type="button" on:click={onOpenData}>Open Data and configuration</button>
       </div>
     {/if}
 
     <button type="button" class="run" on:click={() => dispatch("run")} aria-describedby={!requirementsAvailable ? "integrity-check-readiness" : undefined} disabled={running || !requirementsAvailable}>
-      {running ? "Verifica in esecuzione…" : "Esegui verifica"}
+      {running ? "Check in progress…" : "Run check"}
     </button>
 
     {#if error}
@@ -373,16 +373,16 @@
 
     {#if repairOutcomeMessage}
       <div class="repair-outcome" role="status" aria-live="polite">
-        <strong>Esito della riparazione</strong>
+        <strong>Repair outcome</strong>
         <p>{repairOutcomeMessage}</p>
-        <small>La ricerca è stata completata: nessuna delle azioni autorizzate risolve tutti i vincoli.</small>
-        <button type="button" on:click={onOpenData}>Rivedi le azioni candidate</button>
+        <small>The search completed: none of the authorized actions resolves all constraints.</small>
+        <button type="button" on:click={onOpenData}>Review candidate actions</button>
       </div>
     {/if}
 
     {#if hasRun && !error}
       <div class="summary" role="status">
-        <strong>{violations.length}</strong> violazioni dichiarate trovate
+        <strong>{violations.length}</strong> declared violations found
         {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
         <SolverDiagnosticsDetails
           {workerWasmMemoryStats}
@@ -391,14 +391,14 @@
           {clingoStats}
           {showClingoStats}
         />
-        {#if violations.length === 0}<p>Nessuna violazione dei vincoli configurati.</p>{/if}
+        {#if violations.length === 0}<p>No violations of the configured constraints.</p>{/if}
       </div>
     {/if}
 
     {#if violations.length > 0}
       <div class="results-heading">
-        <strong>Violazioni trovate</strong>
-        <button type="button" on:click={exportResults}>Esporta CSV</button>
+        <strong>Violations found</strong>
+        <button type="button" on:click={exportResults}>Export CSV</button>
       </div>
       <ul class="results">
         {#each visibleViolations as violation, index}
@@ -411,35 +411,35 @@
             >
               <span class="title">{index + 1}. {getIntegrityViolationLabel(violation.kind)}</span>
               {#if violation.subjectId}<span>ID: {violation.subjectId}</span>{/if}
-              <span>{violation.nodeIds.length} nodi · {violationEdgeIds(violation).length} archi coinvolti</span>
+              <span>{violation.nodeIds.length} nodes · {violationEdgeIds(violation).length} edges involved</span>
             </button>
             <details
               class="violation-evidence"
               open={violationDetailsOpen(index)}
               on:toggle={(event) => setViolationDetailsOpen(index, event.currentTarget.open)}
             >
-              <summary>Dettagli della violazione</summary>
+              <summary>Violation details</summary>
               {#if violationDetailsOpen(index)}
                 <div class="violation-evidence-content">
                   {#if violation.nodeIds.length}
-                    <strong>Nodi coinvolti · {violation.nodeIds.length}</strong>
-                    <ProgressiveList items={violation.nodeIds} resetKey={violation} label="nodi della violazione" let:item>
+                    <strong>Nodes involved · {violation.nodeIds.length}</strong>
+                    <ProgressiveList items={violation.nodeIds} resetKey={violation} label="violation nodes" let:item>
                       <span>{displayResultNode(item)}</span>
                     </ProgressiveList>
                   {/if}
                   {#if violationEdgeIds(violation).length}
-                    <strong>Archi e fonti · {violationEdgeIds(violation).length}</strong>
-                    <ProgressiveList items={violationEdgeIds(violation)} resetKey={violation} label="archi della violazione" let:item>
-                      <span><code>{item}</code>{#if edgeProvenance(item)} · fonte dichiarata: {edgeProvenance(item)}{/if}</span>
+                    <strong>Edges and sources · {violationEdgeIds(violation).length}</strong>
+                    <ProgressiveList items={violationEdgeIds(violation)} resetKey={violation} label="violation edges" let:item>
+                      <span><code>{item}</code>{#if edgeProvenance(item)} · declared source: {edgeProvenance(item)}{/if}</span>
                     </ProgressiveList>
                   {/if}
-                  {#if violation.edgeType}<span>Relazione: {violation.edgeType}</span>{/if}
-                  {#if violation.attribute}<span>Attributo: {violation.attribute}</span>{/if}
-                  {#if violation.value !== undefined}<span>Valore: {violation.value}</span>{/if}
+                  {#if violation.edgeType}<span>Relationship: {violation.edgeType}</span>{/if}
+                  {#if violation.attribute}<span>Attribute: {violation.attribute}</span>{/if}
+                  {#if violation.value !== undefined}<span>Value: {violation.value}</span>{/if}
                   {#if violation.expectedDescription}
-                    <span>Atteso: {violation.expectedDescription}</span>
+                    <span>Expected: {violation.expectedDescription}</span>
                   {:else if violation.expected !== undefined}
-                    <span>Atteso: {violation.expected} · rilevato: {violation.actual}</span>
+                    <span>Expected: {violation.expected} · found: {violation.actual}</span>
                   {/if}
                 </div>
               {/if}
@@ -451,51 +451,51 @@
         total={violations.length}
         visible={visibleViolations.length}
         pageSize={violationPageSize}
-        label="violazioni"
+        label="violations"
         showMore={showMoreViolations}
       />
-      <small>Seleziona una violazione per evidenziare i nodi e gli archi coinvolti nella vista corrente. I risultati descrivono i vincoli configurati, non la verità dei dati.</small>
+      <small>Select a violation to highlight the nodes and edges involved in the current view. Results describe the configured constraints, not the truth of the data.</small>
     {/if}
 
     {#if hasRun && !error && violations.length > 0}
       {#if repairEnabled}
         <button type="button" class="run repair-run" on:click={() => dispatch("repair")} aria-describedby={!repairRequirementsAvailable ? "integrity-repair-readiness" : undefined} disabled={running || repairRunning || !repairRequirementsAvailable}>
-          {repairRunning ? "Ricerca proposta minima…" : "Calcola proposta minima"}
+          {repairRunning ? "Searching for minimum proposal…" : "Compute minimum proposal"}
         </button>
         {#if !repairRequirementsAvailable}
           <div id="integrity-repair-readiness" class="requirements repair-requirements" role="status" aria-live="polite">
-            <strong>Proposta di riparazione non disponibile</strong>
+            <strong>Repair proposal unavailable</strong>
             <div class="requirement-reasons">
-              <ProgressiveList items={repairRequirementReasons} label="prerequisiti della riparazione" let:item>
+              <ProgressiveList items={repairRequirementReasons} label="repair prerequisites" let:item>
                 <div>{item}</div>
               </ProgressiveList>
             </div>
-            <button type="button" on:click={onOpenData}>Apri Dati e configurazione</button>
+            <button type="button" on:click={onOpenData}>Open Data and configuration</button>
           </div>
         {/if}
       {:else}
         <div class="requirements repair-requirements" role="status">
-          <strong>Proposta minima non configurata</strong>
-          <p>Per calcolare il costo minimo della riparazione, aggiungi le azioni candidate nell'editor JSON avanzato.</p>
+          <strong>Minimum proposal not configured</strong>
+          <p>To compute the minimum repair cost, add candidate actions in the advanced JSON editor.</p>
           <details>
-            <summary>Percorso del campo nella configurazione JSON</summary>
+            <summary>Field path in the JSON configuration</summary>
             <code>graphIntegrity.repairSuggestions</code>
           </details>
-          <button type="button" on:click={onOpenData}>Apri Dati e configurazione</button>
+          <button type="button" on:click={onOpenData}>Open Data and configuration</button>
         </div>
       {/if}
     {/if}
 
     {#if repairProposal}
       <details class="repair-proposal" bind:open={repairProposalDetailsOpen}>
-        <summary><strong>Proposta di riparazione · costo {repairProposal.cost} · {repairProposalActionCount} azioni</strong></summary>
+        <summary><strong>Repair proposal · cost {repairProposal.cost} · {repairProposalActionCount} actions</strong></summary>
         {#if repairProposalDetailsOpen}
         <div role="status">
-        <button type="button" class="visualize-repair" on:click={() => dispatch("highlightRepairProposal", repairProposal)}>Visualizza proposta sul grafo 2D</button>
+        <button type="button" class="visualize-repair" on:click={() => dispatch("highlightRepairProposal", repairProposal)}>View proposal on the 2D graph</button>
         {#each visibleRepairActions as action}
           <span>{action.description}
             {#if action.highlightEdgeId}
-              <button type="button" on:click={() => dispatch("highlight", { kind: "invalid_edge_interval", subjectId: action.highlightEdgeId, edgeIds: [action.highlightEdgeId], nodeIds: [] })}>Evidenzia arco</button>
+              <button type="button" on:click={() => dispatch("highlight", { kind: "invalid_edge_interval", subjectId: action.highlightEdgeId, edgeIds: [action.highlightEdgeId], nodeIds: [] })}>Highlight edge</button>
             {/if}
           </span>
         {/each}
@@ -503,11 +503,11 @@
           total={repairActions.length}
           visible={visibleRepairActions.length}
           pageSize={repairActionPageSize}
-          label="azioni di riparazione"
+          label="repair actions"
           showMore={showMoreRepairActions}
         />
-        <button type="button" on:click={exportRepairProposal}>Esporta proposta CSV</button>
-        <small>La proposta usa solo azioni candidate dichiarate nella configurazione e non modifica il grafo. Le sostituzioni temporali usano intervalli chiusi con estremi interi oppure date ISO.</small>
+        <button type="button" on:click={exportRepairProposal}>Export proposal CSV</button>
+        <small>The proposal uses only candidate actions declared in the configuration and does not modify the graph. Temporal replacements use closed intervals with integer endpoints or ISO dates.</small>
         </div>
         {/if}
       </details>

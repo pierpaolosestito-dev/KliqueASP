@@ -7,6 +7,8 @@ import { parse } from "svelte/compiler";
 
 const sourceRoot = fileURLToPath(new URL("../src/", import.meta.url));
 
+const italianCopy = /\b(?:nodo|nodi|arco|archi|grafo|grafi|comunit\u00e0|comunita|cammino|cammini|testimone|testimoni|motivo|motivi|proiezione|controfattuale|controfattuali|risultato|risultati|calcolo|errore|nessun|nessuna|della|delle|degli|dello|nella|nelle|sono|anche|pi\u00f9|apri|chiudi|scarica|cerca|salva|mostra|nascondi|torna|dati|gruppo|gruppi|valore|valori|soglia|tutti|tutte|oppure|senza|quando|dopo|prima|ogni)\b|[\u00e0\u00e8\u00ec\u00f2\u00f9]/i;
+
 async function findSvelteFiles(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const nested = await Promise.all(entries.map(async (entry) => {
@@ -21,16 +23,16 @@ function collectVisibleCopy(node, file, hits, inDetails = false) {
   if (!node || typeof node !== "object") return;
   const insideDetails = inDetails || (node.type === "Element" && node.name === "details");
 
-  const untranslatedUiTerms = /\b(?:mapping|pattern|core\s+number|export|upload|download|search|loading|retry|cancel|settings|source|target|reset|clear|close|previous|next|success|failure|input|output)\b/i;
+  // The interface is English-only: any residual Italian word or accented Italian vowel in visible copy is a regression.
 
-  if (node.type === "Text" && node.data?.trim() && untranslatedUiTerms.test(node.data)) {
+  if (node.type === "Text" && node.data?.trim() && italianCopy.test(node.data)) {
     hits.push(`${file}: ${node.data.trim().replace(/\s+/g, " ")}`);
   }
 
   if (node.type === "Attribute") {
     if (["aria-label", "aria-description", "aria-roledescription", "aria-valuetext", "aria-placeholder", "title", "placeholder", "alt", "data-tooltip"].includes(node.name) && Array.isArray(node.value)) {
       const value = node.value.filter((part) => part.type === "Text").map((part) => part.data).join("").trim();
-      if (value && untranslatedUiTerms.test(value)) hits.push(`${file} [${node.name}]: ${value}`);
+      if (value && italianCopy.test(value)) hits.push(`${file} [${node.name}]: ${value}`);
     }
     return;
   }
@@ -50,7 +52,7 @@ function collectDynamicCopy(node, source, file, hits) {
   const value = node.type === "Literal"
     ? node.value
     : node.type === "TemplateElement" ? node.value?.raw : undefined;
-  if (typeof value === "string" && (value === "unknown" || /\b(?:must-link|cannot-link)\b/i.test(value))) {
+  if (typeof value === "string" && italianCopy.test(value)) {
     const line = source.slice(0, node.start).split("\n").length;
     hits.push(`${file}:${line}: ${value.trim().replace(/\s+/g, " ")}`);
   }
@@ -65,7 +67,7 @@ function collectDynamicCopy(node, source, file, hits) {
   }
 }
 
-test("static interface text and accessible labels avoid untranslated analysis jargon", async () => {
+test("static interface text and accessible labels are English, with no residual Italian copy", async () => {
   const files = await findSvelteFiles(sourceRoot);
   const hits = [];
 
@@ -79,5 +81,5 @@ test("static interface text and accessible labels avoid untranslated analysis ja
     }
   }
 
-  assert.deepEqual(hits, [], `testi visibili non localizzati:\n${hits.join("\n")}`);
+  assert.deepEqual(hits, [], `residual Italian visible text:\n${hits.join("\n")}`);
 });

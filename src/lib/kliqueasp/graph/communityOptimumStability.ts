@@ -56,16 +56,16 @@ export function getCommunityPairObjectiveLosses(
   result: Pick<CommunityPairOptimumMembership, "globalScaledScore" | "togetherScaledScore" | "separateScaledScore">
 ): CommunityPairObjectiveLosses {
   if (!Number.isSafeInteger(result.globalScaledScore)) {
-    throw new RangeError("Lo score globale deve essere un intero sicuro.");
+    throw new RangeError("The global score must be a safe integer.");
   }
   const loss = (score: number | null, name: string): number | null => {
     if (score === null) return null;
     if (!Number.isSafeInteger(score)) {
-      throw new RangeError(`Lo score ${name} deve essere un intero sicuro.`);
+      throw new RangeError(`The ${name} score must be a safe integer.`);
     }
     const difference = result.globalScaledScore - score;
     if (!Number.isSafeInteger(difference) || difference < 0) {
-      throw new RangeError(`Lo scarto ${name} deve essere un intero non negativo sicuro.`);
+      throw new RangeError(`The ${name} gap must be a safe non-negative integer.`);
     }
     return difference;
   };
@@ -88,22 +88,22 @@ export function classifyCommunityPairOptimumMembership(
 ): CommunityPairOptimumMembership {
   if (!Array.isArray(nodeIds) || nodeIds.length !== 2 ||
     nodeIds.some((nodeId) => typeof nodeId !== "string" || nodeId.length === 0) || nodeIds[0] === nodeIds[1]) {
-    throw new TypeError("La coppia deve contenere due ID distinti e non vuoti.");
+    throw new TypeError("The pair must contain two distinct, non-empty IDs.");
   }
   if (![globalScaledScore, togetherScaledScore, separateScaledScore]
     .filter((score): score is number => score !== null)
     .every(Number.isSafeInteger)) {
-    throw new RangeError("I punteggi ASP devono essere interi sicuri.");
+    throw new RangeError("The ASP scores must be safe integers.");
   }
   if ((togetherScaledScore !== null && togetherScaledScore > globalScaledScore) ||
     (separateScaledScore !== null && separateScaledScore > globalScaledScore)) {
-    throw new RangeError("Una query vincolata supera il punteggio dell'ottimo globale di riferimento.");
+    throw new RangeError("A constrained query exceeds the score of the reference global optimum.");
   }
 
   const togetherIsOptimal = togetherScaledScore === globalScaledScore;
   const separateIsOptimal = separateScaledScore === globalScaledScore;
   if (!togetherIsOptimal && !separateIsOptimal) {
-    throw new RangeError("Le query vincolate non concordano con l'ottimo globale provato.");
+    throw new RangeError("The constrained queries do not agree with the proven global optimum.");
   }
   return {
     nodeIds: [...nodeIds],
@@ -192,9 +192,9 @@ export function summarizeCommunityCoassignment(
   partitions: readonly Pick<ModularityPartition, "communities">[],
   selectedNodeId: string
 ): CommunityCoassignmentSummary {
-  if (partitions.length === 0) throw new RangeError("Serve almeno una partizione ottima per calcolare la co-appartenenza.");
+  if (partitions.length === 0) throw new RangeError("At least one optimal partition is needed to compute co-membership.");
   if (typeof selectedNodeId !== "string" || selectedNodeId.length === 0) {
-    throw new TypeError("Il nodo di riferimento deve avere un ID non vuoto.");
+    throw new TypeError("The reference node must have a non-empty ID.");
   }
 
   let domain: string[] | undefined;
@@ -203,7 +203,7 @@ export function summarizeCommunityCoassignment(
 
   for (const [partitionIndex, partition] of partitions.entries()) {
     if (!partition || !Array.isArray(partition.communities) || partition.communities.length === 0) {
-      throw new TypeError(`La partizione ${partitionIndex + 1} non contiene comunità valide.`);
+      throw new TypeError(`Partition ${partitionIndex + 1} does not contain valid communities.`);
     }
     const seenNodeIds = new Set<string>();
     let selectedCommunity: string[] | undefined;
@@ -211,15 +211,15 @@ export function summarizeCommunityCoassignment(
 
     for (const community of partition.communities) {
       if (!Array.isArray(community) || community.length === 0) {
-        throw new TypeError(`La partizione ${partitionIndex + 1} contiene una comunità vuota o non valida.`);
+        throw new TypeError(`Partition ${partitionIndex + 1} contains an empty or invalid community.`);
       }
       if (community.some((nodeId) => typeof nodeId !== "string" || nodeId.length === 0)) {
-        throw new TypeError(`La partizione ${partitionIndex + 1} contiene un ID vuoto o non valido.`);
+        throw new TypeError(`Partition ${partitionIndex + 1} contains an empty or invalid ID.`);
       }
       const normalizedCommunity = [...community].sort(compareIds);
       for (const nodeId of normalizedCommunity) {
         if (seenNodeIds.has(nodeId)) {
-          throw new TypeError(`La partizione ${partitionIndex + 1} contiene un ID vuoto o assegnato più volte.`);
+          throw new TypeError(`Partition ${partitionIndex + 1} contains an empty ID or an ID assigned more than once.`);
         }
         seenNodeIds.add(nodeId);
       }
@@ -228,11 +228,11 @@ export function summarizeCommunityCoassignment(
     }
 
     if (!selectedCommunity) {
-      throw new RangeError(`Il nodo ${selectedNodeId} non compare nella partizione ottima ${partitionIndex + 1}.`);
+      throw new RangeError(`Node ${selectedNodeId} does not appear in optimal partition ${partitionIndex + 1}.`);
     }
     const currentDomain = [...seenNodeIds].sort(compareIds);
     if (domain && (domain.length !== currentDomain.length || domain.some((nodeId, index) => nodeId !== currentDomain[index]))) {
-      throw new RangeError("Le partizioni ottime non coprono lo stesso dominio di nodi.");
+      throw new RangeError("The optimal partitions do not cover the same node domain.");
     }
     domain ??= currentDomain;
 
@@ -242,7 +242,7 @@ export function summarizeCommunityCoassignment(
       return compareIds(leftSignature, rightSignature);
     }));
     if (seenPartitions.has(partitionSignature)) {
-      throw new RangeError("L'enumerazione contiene una partizione ottima duplicata.");
+      throw new RangeError("The enumeration contains a duplicate optimal partition.");
     }
     seenPartitions.add(partitionSignature);
 

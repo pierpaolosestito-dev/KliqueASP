@@ -19,6 +19,6 @@ test("every contextual pair witness exposes all supporting edge IDs progressivel
 });
 
 test("large contextual groups expose their full focal-node membership progressively", () => {
-  assert.match(panel, /Elenco completo dei nodi focali · \{result\.sourceNodeIds\.length\}/);
-  assert.match(panel, /<ProgressiveList items=\{result\.sourceNodeIds\} resetKey=\{result\} label="nodi focali"/);
+  assert.match(panel, /Full list of focal nodes · \{result\.sourceNodeIds\.length\}/);
+  assert.match(panel, /<ProgressiveList items=\{result\.sourceNodeIds\} resetKey=\{result\} label="focal nodes"/);
 });

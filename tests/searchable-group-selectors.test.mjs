@@ -33,7 +33,7 @@ test("projection group checkboxes are searchable and progressively disclosed", a
   assert.match(app, /const groupFilterPageSize = 15/);
   assert.match(app, /group\.toLowerCase\(\)\.includes\(groupFilterSearch\.trim\(\)\.toLowerCase\(\)\)/);
   assert.match(app, /\{#each visibleGroupFilters as group/);
-  assert.match(app, /aria-label="Cerca un gruppo nel filtro della proiezione"/);
+  assert.match(app, /aria-label="Search for a group in the projection filter"/);
   assert.match(app, /checked=\{selectedGroupsFilter\.has\(group\)\}/);
   assert.match(app, /on:change=\{\(e\) => toggleGroupFilter\(group/);
   assert.match(app, /total=\{matchingGroupFilters\.length\}[\s\S]*?visible=\{visibleGroupFilters\.length\}/);

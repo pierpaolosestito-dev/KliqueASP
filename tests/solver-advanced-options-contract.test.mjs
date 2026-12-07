@@ -14,15 +14,15 @@ test("secondary clique-list controls are grouped under closed-by-default advance
 
   const primaryControls = panel.slice(controlsStart, advancedStart);
   const advancedOptions = panel.slice(advancedStart, advancedEnd + "</details>".length);
-  assert.match(primaryControls, /Gruppo da analizzare/);
-  assert.match(primaryControls, /Taglia minima/);
-  assert.match(primaryControls, /Mostra solo le clique massime/);
-  assert.match(advancedOptions, /<summary>Altre opzioni<\/summary>/);
+  assert.match(primaryControls, /Group to analyze/);
+  assert.match(primaryControls, /Minimum size/);
+  assert.match(primaryControls, /Show only maximum cliques/);
+  assert.match(advancedOptions, /<summary>More options<\/summary>/);
   assert.doesNotMatch(advancedOptions, /<details[^>]*\bopen(?:\s|=|>)/);
-  assert.match(advancedOptions, /Numero iniziale per taglia/);
-  assert.match(advancedOptions, /il calcolo non cambia/);
-  assert.match(advancedOptions, /Consenti di sfogliare l'intero elenco/);
-  assert.match(advancedOptions, /dell'elenco corrente senza rilanciare l'analisi/);
+  assert.match(advancedOptions, /Initial number per size/);
+  assert.match(advancedOptions, /the computation does not change/);
+  assert.match(advancedOptions, /Allow browsing the entire list/);
+  assert.match(advancedOptions, /the cliques in the current list without rerunning the analysis/);
 });
 
 test("clique-list exploration remains paginated when full browsing is enabled", () => {

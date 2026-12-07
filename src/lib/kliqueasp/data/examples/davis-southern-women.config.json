@@ -29,7 +29,7 @@
     "motifs": [
       {
         "id": "shared-event",
-        "label": "Due donne partecipano allo stesso evento",
+        "label": "Two women attend the same event",
         "roles": {
           "womanA": { "nodeTypes": ["woman"] },
           "womanB": { "nodeTypes": ["woman"] },

@@ -8,110 +8,114 @@ export function presentAnalysisError(value: unknown): AnalysisErrorPresentation 
   if (typeof value !== "string" || !value.trim()) return { message: "" };
 
   const technicalDetails = value.trim();
-  const normalized = technicalDetails.toLocaleLowerCase("it");
+  const normalized = technicalDetails.toLocaleLowerCase("en-US");
 
-  if (/annullat[oa]|cancelled|canceled/.test(normalized)) {
+  if (/cancell?ed|aborted/.test(normalized)) {
     return {
-      message: "Calcolo interrotto. Avvialo di nuovo per ottenere un risultato completo.",
+      message: "Computation interrupted. Run it again to get a complete result.",
       technicalDetails
     };
   }
 
-  if (/timeout|tempo massimo|limite complessivo|budget complessivo|budget.{0,20}esaurit/.test(normalized)) {
+  if (/timeout|time limit exceeded|maximum time|overall limit|overall budget|budget.{0,20}exhausted/.test(normalized)) {
     return {
-      message: "Il limite di calcolo è stato raggiunto. Riduci il grafo oppure aumentalo in Dati → Opzioni di calcolo.",
+      message: "The compute limit was reached. Reduce the graph or raise the limit in Data and configuration → Compute options.",
       technicalDetails
     };
   }
 
-  if (/programma asp occupa .*supera il limite prudenziale .*solver wasm/.test(normalized)) {
+  if (/asp program (?:takes|occupies) .*exceeds the (?:prudent|safe) limit .*wasm solver/.test(normalized)) {
     return {
-      message: "La rete selezionata supera il limite d'ingresso del motore di calcolo. Riduci la finestra temporale o applica filtri, poi riprova.",
+      message: "The selected network exceeds the input limit of the compute engine. Narrow the time window or apply filters, then try again.",
       technicalDetails
     };
   }
 
   if (/memory access out of bounds|out of memory|wasm.{0,30}memory|memory.{0,30}wasm/.test(normalized)) {
     return {
-      message: "Il motore ha esaurito memoria durante il calcolo. Riduci la finestra temporale o applica filtri; nessun risultato parziale è stato pubblicato.",
+      message: "The engine ran out of memory during the computation. Narrow the time window or apply filters; no partial result was published.",
       technicalDetails
     };
   }
 
-  if (/non sono stati generati fatti asp|proiezione.{0,60}fatti asp/.test(normalized)) {
+  if (/no asp facts were generated|projection.{0,60}asp facts/.test(normalized)) {
     return {
-      message: "La proiezione corrente non fornisce dati utilizzabili per questa analisi. Controlla i filtri e la mappatura.",
+      message: "The current projection provides no usable data for this analysis. Check the filters and the mapping.",
       technicalDetails
     };
   }
 
-  if (/worker.{0,30}clingo.{0,30}non è disponibile|clingo.{0,30}worker.{0,30}non è disponibile/.test(normalized)) {
+  if (/worker.{0,30}clingo.{0,30}(?:is )?(?:not available|unavailable)|clingo.{0,30}worker.{0,30}(?:is )?(?:not available|unavailable)/.test(normalized)) {
     return {
-      message: "Il motore di calcolo non è disponibile. Ricarica la pagina e riprova.",
+      message: "The compute engine is not available. Reload the page and try again.",
       technicalDetails
     };
   }
 
-  if (/la copertura è impossibile, ma (?:la diagnosi dei target non è stata verificata|la verifica dei nodi non coperti)/.test(normalized)) {
+  if (/coverage is impossible, but (?:the target diagnosis was not verified|the verification of the uncovered nodes)/.test(normalized)) {
     return {
-      message: "La copertura è impossibile; l’elenco dei nodi non coperti non è stato verificato. Apri i dettagli tecnici.",
+      message: "Coverage is impossible; the list of uncovered nodes was not verified. Open the technical details.",
       technicalDetails
     };
   }
 
-  if (/il cammino è impossibile, ma la diagnosi non è stata verificata/.test(normalized)) {
+  if (/the path is impossible, but the diagnosis was not verified/.test(normalized)) {
     return {
-      message: "Il cammino non esiste con i vincoli impostati; la spiegazione dettagliata non è stata verificata. Apri i dettagli tecnici.",
+      message: "No path exists with the constraints set; the detailed explanation was not verified. Open the technical details.",
       technicalDetails
     };
   }
 
   if (/graphMapping\.edge\.validity\.numericUnit/.test(technicalDetails)) {
     return {
-      message: "L'unità dei tempi numerici non è impostata. Indicala in Dati → Campi opzionali e attributi.",
+      message: "The unit of numeric times is not set. Specify it in Data and configuration → Optional fields and attributes.",
       technicalDetails
     };
   }
 
   if (/graphMapping\.(node|edge)\.attributes/.test(technicalDetails)) {
-    const element = /graphMapping\.node\.attributes/.test(technicalDetails) ? "nodo" : "arco";
+    const element = /graphMapping\.node\.attributes/.test(technicalDetails) ? "node" : "edge";
     return {
-      message: `Un attributo del grafo (${element}) richiesto dall'analisi non è associato ai dati. Controlla la mappatura in Dati → Campi opzionali e attributi.`,
+      message: `A graph attribute (${element}) required by the analysis is not mapped to the data. Check the mapping in Data and configuration → Optional fields and attributes.`,
       technicalDetails
     };
   }
 
   if (/graphMapping\.edge\.direction/.test(technicalDetails)) {
     return {
-      message: "La direzione degli archi non corrisponde a quella richiesta dall'analisi. Controllala in Dati → Mappatura rapida.",
+      message: "The edge direction does not match the one required by the analysis. Check it in Data and configuration → Quick mapping.",
       technicalDetails
     };
   }
 
   if (/graphMapping\.|graphAnalysis\.|(?:motif|schemaVersion)\.[A-Za-z]|schemaVersion\s*:/.test(technicalDetails)) {
     return {
-      message: "La configurazione richiesta da questa analisi non è valida. Apri Dati → Configurazione e consulta i dettagli tecnici.",
+      message: "The configuration required by this analysis is not valid. Open Data and configuration and see the technical details.",
       technicalDetails
     };
   }
 
+  if (/\b(?:was|were|are|is) not shown\b/.test(normalized) && technicalDetails.length <= 240 && !/[\r\n]/.test(technicalDetails)) {
+    return { message: technicalDetails };
+  }
+
   if (/^\s*(?:Error|TypeError|SyntaxError|RangeError|ReferenceError|NetworkError|AbortError|DOMException|WasmError)\b|failed to|could not|unable to|cannot|uncaught|script error|out of memory/i.test(technicalDetails)) {
     return {
-      message: "L'analisi non è stata completata. Riprova oppure apri i dettagli tecnici.",
+      message: "The analysis was not completed. Try again or open the technical details.",
       technicalDetails
     };
   }
 
   if (/\bclingo\b|\bsolver\b|\basp\b|answer set|satisfiable|unsatisfiable|\bunknown\b|why-not|\bwitness\b|\bwalk\b|\bround\b|\bmembership\b|near-match|\bmapping\b|\bpattern\b|core number|\bsource\b|\btarget\b|\binput\b|\boutput\b|\bfeasible\b|\binfeasible\b/.test(normalized)) {
     return {
-      message: "L’analisi non è stata completata. Riprova oppure apri i dettagli tecnici.",
+      message: "The analysis was not completed. Try again or open the technical details.",
       technicalDetails
     };
   }
 
   if (technicalDetails.length > 240 || /[\r\n]/.test(technicalDetails)) {
     return {
-      message: "L’analisi non è stata completata. Apri i dettagli tecnici per il messaggio completo.",
+      message: "The analysis was not completed. Open the technical details for the full message.",
       technicalDetails
     };
   }

@@ -7,9 +7,9 @@ const codeEditor = await readFile(new URL("../src/lib/kliqueasp/components/JsonC
 
 test("configuration and graph data use the same labeled JSON editor while preserving mapping callbacks", () => {
   assert.equal((jsonEditor.match(/<JsonCodeEditor\s/g) ?? []).length, 2);
-  assert.match(jsonEditor, /<label for="graph-config">Configurazione JSON<\/label>[\s\S]*?<JsonCodeEditor[\s\S]*?id="graph-config"[\s\S]*?onValueChange=\{onConfigTextChange\}/);
-  assert.match(jsonEditor, /<JsonCodeEditor[\s\S]*?id="graph-config"[\s\S]*?ariaLabel="Configurazione JSON"/);
-  assert.match(jsonEditor, /<label for="graph-dataset">Dati del grafo \(JSON\)<\/label>[\s\S]*?<JsonCodeEditor[\s\S]*?id="graph-dataset"[\s\S]*?ariaLabel="Dati del grafo \(JSON\)"[\s\S]*?onValueChange=\{onDatasetTextChange\}/);
+  assert.match(jsonEditor, /<label for="graph-config">JSON configuration<\/label>[\s\S]*?<JsonCodeEditor[\s\S]*?id="graph-config"[\s\S]*?onValueChange=\{onConfigTextChange\}/);
+  assert.match(jsonEditor, /<JsonCodeEditor[\s\S]*?id="graph-config"[\s\S]*?ariaLabel="JSON configuration"/);
+  assert.match(jsonEditor, /<label for="graph-dataset">Graph data \(JSON\)<\/label>[\s\S]*?<JsonCodeEditor[\s\S]*?id="graph-dataset"[\s\S]*?ariaLabel="Graph data \(JSON\)"[\s\S]*?onValueChange=\{onDatasetTextChange\}/);
   assert.doesNotMatch(jsonEditor, /<textarea\s/);
 });
 

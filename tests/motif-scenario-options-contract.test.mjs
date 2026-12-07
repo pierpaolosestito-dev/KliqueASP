@@ -19,10 +19,10 @@ test("typed-motif scenario comparison is secondary until requested", () => {
   const block = disclosureAfter(
     '<details class="scenario-comparison-options" open={scenarioComparison !== null || pendingScenarioComparison === "motif"}>'
   );
-  assert.match(block, /<summary>[\s\S]*?Confronto tra scenari[\s\S]*?scenario-comparison-status/);
-  assert.match(block, /provenanceScenarioCount === 0 \? "non configurato"/);
-  assert.match(block, /Confronta istanze tra scenari/);
-  assert.match(block, /Definisci almeno uno scenario per confrontare le istanze/);
+  assert.match(block, /<summary>[\s\S]*?Scenario comparison[\s\S]*?scenario-comparison-status/);
+  assert.match(block, /provenanceScenarioCount === 0 \? "not configured"/);
+  assert.match(block, /Compare instances across scenarios/);
+  assert.match(block, /Define at least one scenario to compare instances/);
   assert.match(block, /dispatch\("openData"\)/);
 });
 
@@ -30,9 +30,9 @@ test("signed-triad scenario comparison keeps its own requirements inside the dis
   const block = disclosureAfter(
     '<details class="scenario-comparison-options" open={signedTriadScenarioComparison !== null || pendingScenarioComparison === "signedTriads"}>'
   );
-  assert.match(block, /Confronto tra scenari/);
-  assert.match(block, /Confronta le triadi tra scenari/);
-  assert.match(block, /Definisci almeno due scenari per confrontare le triadi/);
+  assert.match(block, /Scenario comparison/);
+  assert.match(block, /Compare triads across scenarios/);
+  assert.match(block, /Define at least two scenarios to compare triads/);
   assert.match(block, /dispatch\("openData"\)/);
 });
 

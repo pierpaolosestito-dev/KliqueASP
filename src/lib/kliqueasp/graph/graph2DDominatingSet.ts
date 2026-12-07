@@ -22,7 +22,7 @@ export function buildGraph2DDominatingSetCoverageOverlay(
 
     const targetLabel = nodeLabels[witness.targetNodeId] || witness.targetNodeId;
     const coveringLabel = nodeLabels[witness.coveringNodeId] || witness.coveringNodeId;
-    const description = `${targetLabel} è coperto da ${coveringLabel} nella proiezione non orientata.`;
+    const description = `${targetLabel} is covered by ${coveringLabel} in the undirected projection.`;
 
     for (const record of Array.isArray(witness.supportingRecords) ? witness.supportingRecords : []) {
       const edgeId = typeof record?.edgeIdentity === "string" ? record.edgeIdentity.trim() : "";
@@ -37,7 +37,7 @@ export function buildGraph2DDominatingSetCoverageOverlay(
   const edgeAnnotations = Object.fromEntries(edgeIds.map((edgeId) => [
     edgeId,
     {
-      label: "Copertura",
+      label: "Coverage",
       description: [...(descriptionsByEdgeId.get(edgeId) ?? [])].sort((left, right) => left.localeCompare(right)).join(" "),
       color: "#d97706"
     }

@@ -15,9 +15,9 @@
   export let edgeAnnotations: Record<string, Graph2DEdgeAnnotation> = {};
   export let communityPartitions: string[][][] = [];
   export let componentPartition: string[][] = [];
-  export let componentGroupLabel = "Componente";
-  export let componentLegendTitle = "COMPONENTI";
-  export let componentPartitionLabel = "Partizione delle componenti";
+  export let componentGroupLabel = "Component";
+  export let componentLegendTitle = "COMPONENTS";
+  export let componentPartitionLabel = "Component partition";
   export let highlightedCommunityPartitionIndex = -1;
   export let coreNumbers: Record<string, number> | null = null;
   export let orderedNodeIds: string[] = [];
@@ -58,8 +58,8 @@
 
   $: resolvedWidth = parseGraph2DDimension(width);
   $: resolvedHeight = parseGraph2DDimension(height);
-  $: widthBlocker = resolvedWidth === null ? "Inserisci una larghezza intera da 240 a 8192 pixel." : "";
-  $: heightBlocker = resolvedHeight === null ? "Inserisci un'altezza intera da 240 a 8192 pixel." : "";
+  $: widthBlocker = resolvedWidth === null ? "Enter an integer width from 240 to 8192 pixels." : "";
+  $: heightBlocker = resolvedHeight === null ? "Enter an integer height from 240 to 8192 pixels." : "";
   $: dimensionBlocker = [widthBlocker, heightBlocker].filter(Boolean).join(" ");
   $: exportBlockerDescriptionIds = [
     exportTooLarge ? "graph2d-export-size-blocker" : "",
@@ -70,7 +70,7 @@
   function choosePartition(value: string, inputElement?: HTMLInputElement) {
     const zeroBasedIndex = parseGraph2DPartitionNumber(value, communityPartitions.length);
     if (zeroBasedIndex === null) {
-      partitionInputError = `Inserisci un intero da 1 a ${communityPartitions.length}.`;
+      partitionInputError = `Enter an integer from 1 to ${communityPartitions.length}.`;
       partitionInputValue = String(selectedPartitionIndex + 1);
       if (inputElement) inputElement.value = partitionInputValue;
       return;
@@ -86,7 +86,7 @@
   }
 
   $: hasWitness = highlightedNodeIds.length > 0 || highlightedEdgeIds.length > 0;
-  $: exportScopeLabel = mode === "witness" ? "Sottoinsieme evidenziato" : scopeLabel || "Grafo corrente";
+  $: exportScopeLabel = mode === "witness" ? "Highlighted subset" : scopeLabel || "Current graph";
   $: if (communityPartitions.length > 0 && selectedPartitionIndex >= communityPartitions.length) {
     selectPartitionIndex(communityPartitions.length - 1);
   }
@@ -102,7 +102,7 @@
   $: nodeGroupLegend = componentPartition.length > 0 ? {
     title: componentLegendTitle,
     items: componentPresentation.legend,
-    overflowLabel: "Altri componenti"
+    overflowLabel: "Other components"
   } : undefined;
   $: effectiveNodeColors = componentPartition.length > 0 ? componentPresentation.nodeColors : nodeColors;
   $: communitySelectionIndex = currentCommunities.findIndex((community) =>
@@ -114,7 +114,7 @@
       ? Object.fromEntries(Object.entries(coreNumbers).map(([nodeId, coreNumber]) => [nodeId, `core ${coreNumber}`]))
       : {}),
     ...(orderedNodeIds.length
-      ? Object.fromEntries(orderedNodeIds.map((nodeId, index) => [nodeId, `passo ${index + 1}`]))
+      ? Object.fromEntries(orderedNodeIds.map((nodeId, index) => [nodeId, `step ${index + 1}`]))
       : {})
   };
   $: annotationAvailable = orderedNodeIds.length > 0 || Object.keys(coreNumbers ?? {}).length > 0 || Object.keys(nodeAnnotations).length > 0;
@@ -136,9 +136,9 @@
     inputHypotheticalCount
   );
   $: exportResultLabel = componentPartition.length
-    ? `${mode === "witness" && componentSelectionIndex >= 0 ? `${componentGroupLabel} ${componentSelectionIndex + 1} evidenziato · ` : ""}${componentPartitionLabel} · ${componentPartition.length} ${componentPartition.length === 1 ? "componente" : "componenti"}`
+    ? `${mode === "witness" && componentSelectionIndex >= 0 ? `${componentGroupLabel} ${componentSelectionIndex + 1} highlighted ·  ` : ""}${componentPartitionLabel} · ${componentPartition.length} ${componentPartition.length === 1 ? "component" : "components"}`
     : communityLegend.length
-    ? `${communitySelectionIndex >= 0 ? `Comunità ${communitySelectionIndex + 1} evidenziata · ` : ""}partizione ottima ${selectedPartitionIndex + 1}`
+    ? `${communitySelectionIndex >= 0 ? `Community ${communitySelectionIndex + 1} highlighted · ` : ""}optimal partition ${selectedPartitionIndex + 1}`
     : resultLabel;
   $: {
     if (open && !wasOpen) {
@@ -216,8 +216,8 @@
   $: svg = scene
     ? buildGraph2DSvg(scene, {
         title: mode === "witness"
-          ? resultKind === "aggregate" ? "Elementi evidenziati" : "Risultato selezionato"
-          : "Proiezione del grafo",
+          ? resultKind === "aggregate" ? "Highlighted elements" : "Selected result"
+          : "Graph projection",
         scopeLabel: exportScopeLabel,
         showLabels: effectiveShowLabels,
         showNodeIds: effectiveShowNodeIds,
@@ -311,10 +311,10 @@
       canvas.width = image.naturalWidth || scene?.width || resolvedWidth || 1280;
       canvas.height = image.naturalHeight || scene?.height || resolvedHeight || 820;
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("Il browser non ha reso disponibile il canvas per creare il PNG.");
+      if (!context) throw new Error("The browser did not make a canvas available to create the PNG.");
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
       const png = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("Il browser non ha creato il file PNG.")), "image/png");
+        canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error("The browser did not create the PNG file.")), "image/png");
       });
       saveBlob(png, "png");
     } catch (error) {
@@ -331,8 +331,8 @@
   }
 
   function reportExportError(format: "SVG" | "PNG", error: unknown) {
-    exportError = `Non è stato possibile creare o avviare il download ${format}. Prova l'altro formato o riduci le dimensioni dell'immagine.`;
-    exportErrorDetail = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+    exportError = `The ${format} download could not be created or started. Try the other format or reduce the image size.`;
+    exportErrorDetail = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
   }
 
   function saveBlob(blob: Blob, extension: string) {
@@ -343,7 +343,7 @@
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    downloadStatus = `Richiesta di download inviata al browser: ${anchor.download}`;
+    downloadStatus = `Download request sent to the browser: ${anchor.download}`;
     scheduleGraph2DObjectUrlRevocation(url, (objectUrl) => URL.revokeObjectURL(objectUrl));
   }
 </script>
@@ -362,20 +362,20 @@
     >
       <header class="dialog-header">
         <div>
-          <p class="eyebrow">Esporta in 2D</p>
-          <h2 id="graph-export-title">Grafo 2D</h2>
+          <p class="eyebrow">Export in 2D</p>
+          <h2 id="graph-export-title">2D graph</h2>
           <p class="scope">{exportScopeLabel}</p>
         </div>
-        <button class="icon-button" type="button" aria-label="Chiudi esportazione 2D" title="Chiudi esportazione 2D" on:click={closeDialog}>×</button>
+        <button class="icon-button" type="button" aria-label="Close 2D export" title="Close 2D export" on:click={closeDialog}>×</button>
       </header>
 
       <div class="body">
-        <aside class="controls" aria-label="Opzioni di esportazione 2D">
+        <aside class="controls" aria-label="2D export options">
           <fieldset>
-            <legend>Elementi inclusi</legend>
+            <legend>Included elements</legend>
             <label class="radio-row">
               <input type="radio" name="graph-2d-mode" value="projection" bind:group={mode} />
-              <span><strong>Proiezione completa</strong><small>{inputProjectionCountSummary}</small></span>
+              <span><strong>Full projection</strong><small>{inputProjectionCountSummary}</small></span>
             </label>
             <label class="radio-row" class:disabled={!hasWitness}>
               <input
@@ -387,19 +387,19 @@
                 disabled={!hasWitness}
               />
               <span>
-                <strong>Solo risultato selezionato</strong>
-                <small id="graph2d-witness-readiness">{hasWitness ? "Elementi evidenziati nell'analisi" : "Seleziona prima un risultato"}</small>
+                <strong>Selected result only</strong>
+                <small id="graph2d-witness-readiness">{hasWitness ? "Elements highlighted in the analysis" : "Select a result first"}</small>
               </span>
             </label>
           </fieldset>
 
           {#if communityPartitions.length > 1}
             <fieldset>
-              <legend>Partizione da mostrare</legend>
-              <label class="partition-index" for="graph-2d-partition">Indice della partizione ottima (1–{communityPartitions.length})
+              <legend>Partition to show</legend>
+              <label class="partition-index" for="graph-2d-partition">Optimal partition index (1–{communityPartitions.length})
                 <input
                   id="graph-2d-partition"
-                  aria-label={`Numero della partizione ottima, da 1 a ${communityPartitions.length}`}
+                  aria-label={`Optimal partition number, from 1 to ${communityPartitions.length}`}
                   type="number"
                   min="1"
                   max={communityPartitions.length}
@@ -409,38 +409,38 @@
                 />
               </label>
               {#if partitionInputError}<small class="partition-error" role="alert">{partitionInputError}</small>{/if}
-              <div class="partition-stepper" role="group" aria-label="Scorri le partizioni ottime">
-                <button type="button" aria-label={selectedPartitionIndex <= 0 ? "Precedente: è già selezionata la prima partizione" : "Partizione ottima precedente"} disabled={selectedPartitionIndex <= 0} on:click={() => selectPartitionIndex(selectedPartitionIndex - 1)}>Precedente</button>
-                <span>Partizione {selectedPartitionIndex + 1} di {communityPartitions.length} · {currentCommunities.length} comunità</span>
-                <button type="button" aria-label={selectedPartitionIndex >= communityPartitions.length - 1 ? "Successiva: è già selezionata l'ultima partizione" : "Partizione ottima successiva"} disabled={selectedPartitionIndex >= communityPartitions.length - 1} on:click={() => selectPartitionIndex(selectedPartitionIndex + 1)}>Successiva</button>
+              <div class="partition-stepper" role="group" aria-label="Browse the optimal partitions">
+                <button type="button" aria-label={selectedPartitionIndex <= 0 ? "Previous: the first partition is already selected" : "Previous optimal partition"} disabled={selectedPartitionIndex <= 0} on:click={() => selectPartitionIndex(selectedPartitionIndex - 1)}>Previous</button>
+                <span>Partition {selectedPartitionIndex + 1} of {communityPartitions.length} · {currentCommunities.length} communities</span>
+                <button type="button" aria-label={selectedPartitionIndex >= communityPartitions.length - 1 ? "Next: the last partition is already selected" : "Next optimal partition"} disabled={selectedPartitionIndex >= communityPartitions.length - 1} on:click={() => selectPartitionIndex(selectedPartitionIndex + 1)}>Next</button>
               </div>
             </fieldset>
           {/if}
 
           <fieldset>
-            <legend>Visualizzazione</legend>
-            <label class="check-row"><input type="checkbox" bind:checked={showLabels} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} /> Nomi dei nodi</label>
-            <label class="check-row"><input type="checkbox" bind:checked={showNodeIds} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} /> Mostra ID dei nodi</label>
-            <label class="check-row"><input type="checkbox" bind:checked={showLegend} /> Legenda</label>
-            <label class="check-row"><input type="checkbox" bind:checked={transparentBackground} /> Sfondo trasparente</label>
+            <legend>Display</legend>
+            <label class="check-row"><input type="checkbox" bind:checked={showLabels} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} />Node names</label>
+            <label class="check-row"><input type="checkbox" bind:checked={showNodeIds} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} />Show node IDs</label>
+            <label class="check-row"><input type="checkbox" bind:checked={showLegend} />Legend</label>
+            <label class="check-row"><input type="checkbox" bind:checked={transparentBackground} />Transparent background</label>
             {#if annotationAvailable && !orderedNodeIds.length}
-              <label class="check-row"><input type="checkbox" bind:checked={showNodeAnnotations} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} /> Annotazioni dei nodi</label>
+              <label class="check-row"><input type="checkbox" bind:checked={showNodeAnnotations} on:change={() => labelDisplayManuallyConfigured = true} aria-describedby={!nodeTextAvailable ? "graph2d-node-text-limit" : undefined} disabled={!nodeTextAvailable} />Node annotations</label>
             {:else if orderedNodeIds.length}
-              <label class="check-row"><input type="checkbox" checked disabled aria-describedby="graph2d-path-order-note" /> Ordine del cammino</label>
-              <small id="graph2d-path-order-note">La sequenza è fissata dal percorso selezionato.</small>
+              <label class="check-row"><input type="checkbox" checked disabled aria-describedby="graph2d-path-order-note" />Path order</label>
+              <small id="graph2d-path-order-note">The sequence is fixed by the selected path.</small>
             {/if}
           </fieldset>
 
-          <label class="preview-zoom">Zoom anteprima <strong>{previewScale}%</strong>
-            <input aria-label="Zoom anteprima del grafo 2D" type="range" min="100" max="300" step="25" bind:value={previewScale} />
+          <label class="preview-zoom">Preview zoom <strong>{previewScale}%</strong>
+            <input aria-label="2D graph preview zoom" type="range" min="100" max="300" step="25" bind:value={previewScale} />
           </label>
 
           <details class="advanced-export-options">
-            <summary>Altre opzioni</summary>
+            <summary>More options</summary>
             <fieldset class="dimensions">
-              <legend>Dimensioni personalizzate</legend>
-              <label>Larghezza <input type="number" min="240" max="8192" step="1" bind:value={width} aria-invalid={widthBlocker ? "true" : undefined} aria-describedby={dimensionBlocker ? "graph2d-export-dimensions-blocker" : undefined} /></label>
-              <label>Altezza <input type="number" min="240" max="8192" step="1" bind:value={height} aria-invalid={heightBlocker ? "true" : undefined} aria-describedby={dimensionBlocker ? "graph2d-export-dimensions-blocker" : undefined} /></label>
+              <legend>Custom dimensions</legend>
+              <label>Width <input type="number" min="240" max="8192" step="1" bind:value={width} aria-invalid={widthBlocker ? "true" : undefined} aria-describedby={dimensionBlocker ? "graph2d-export-dimensions-blocker" : undefined} /></label>
+              <label>Height <input type="number" min="240" max="8192" step="1" bind:value={height} aria-invalid={heightBlocker ? "true" : undefined} aria-describedby={dimensionBlocker ? "graph2d-export-dimensions-blocker" : undefined} /></label>
               <small
                 id="graph2d-export-dimensions-blocker"
                 class="dimension-error"
@@ -463,38 +463,38 @@
                 aria-live="polite"
                 aria-atomic="true"
               >{completionLabel.trim()}</span>
-              {#if svgOutputSizeLabel && !isSampledProjectionPreview}<span>Dimensione finale SVG/PNG: {svgOutputSizeLabel}.</span>{/if}
+              {#if svgOutputSizeLabel && !isSampledProjectionPreview}<span>Final SVG/PNG size: {svgOutputSizeLabel}.</span>{/if}
               {#if isSampledProjectionPreview && sampledProjection}
                 <span class="warning" role="status" aria-live="polite">
-                  Anteprima campionata deterministica: {scene.nodes.length.toLocaleString("it-IT")} di {sampledProjection.totalNodeCount.toLocaleString("it-IT")} nodi e {scene.links.length.toLocaleString("it-IT")} di {sampledProjection.totalEdgeCount.toLocaleString("it-IT")} rating. Non è un'immagine completa; riduci l'intervallo per esportare il grafo esatto.
+                  Deterministic sampled preview: {scene.nodes.length.toLocaleString("en-US")} of {sampledProjection.totalNodeCount.toLocaleString("en-US")} nodes and {scene.links.length.toLocaleString("en-US")} of {sampledProjection.totalEdgeCount.toLocaleString("en-US")} ratings. This is not a complete image; narrow the range to export the exact graph.
                 </span>
               {/if}
-              <span>{graphDirection === "directed" ? "Le frecce indicano la direzione." : "Rete non orientata."}</span>
-              {#if scene.links.some((link) => link.contextOnly)}<span>Linee puntinate: relazioni osservate fra i nodi del risultato, non parte dell'evidenza restituita dall'analisi.</span>{/if}
-              {#if sceneHypotheticalCount}<span>Le linee tratteggiate sono proposte ipotetiche e non archi osservati.</span>{/if}
-              {#if sceneAbsenceCount}<span>Le linee puntinate rosse indicano coppie non adiacenti nella proiezione corrente, non archi osservati o proposti. {describeNonAdjacencyScope()}</span>{/if}
-              {#if componentPartition.length}<span>{componentPartition.length} {componentLegendTitle.toLocaleLowerCase("it")} colorate; il contorno evidenzia il risultato selezionato.</span>
-              {:else if communityLegend.length}<span>{currentCommunities.length} comunità distinte per colore; il contorno evidenzia la selezione.</span>{/if}
-              {#if scene.nodes.length > 700}<span>Layout circolare leggero per questa dimensione.</span>{/if}
-              {#if scene && !nodeTextAvailable}<span id="graph2d-node-text-limit">Nomi, ID e annotazioni sono disattivati oltre {GRAPH2D_NODE_TEXT_LIMIT} nodi per mantenere leggibile la preview.</span>{/if}
-              {#if estimatedLabelOverlaps > 0 && !showLabels && !labelDisplayManuallyConfigured}<span class="label-warning">Nomi nascosti inizialmente: {describeGraph2DLabelOverlaps(estimatedLabelOverlaps)}. Puoi attivarli o selezionare «Solo risultato selezionato».</span>{/if}
-              {#if activeLabelOverlaps > 0}<span class="label-warning">{describeActiveGraph2DLabelOverlaps(activeLabelOverlaps)}; puoi nascondere nomi/ID o restringere il grafo al risultato selezionato.</span>{/if}
+              <span>{graphDirection === "directed" ? "Arrows indicate direction." : "Undirected network."}</span>
+              {#if scene.links.some((link) => link.contextOnly)}<span>Dotted lines: observed relationships between the result's nodes, not part of the evidence returned by the analysis.</span>{/if}
+              {#if sceneHypotheticalCount}<span>Dashed lines are hypothetical proposals, not observed edges.</span>{/if}
+              {#if sceneAbsenceCount}<span>Red dotted lines indicate non-adjacent pairs in the current projection, not observed or proposed edges. {describeNonAdjacencyScope()}</span>{/if}
+              {#if componentPartition.length}<span>{componentPartition.length} {componentLegendTitle.toLocaleLowerCase("en")} colored; the outline highlights the selected result.</span>
+              {:else if communityLegend.length}<span>{currentCommunities.length} communities distinguished by color; the outline highlights the selection.</span>{/if}
+              {#if scene.nodes.length > 700}<span>Lightweight circular layout for this size.</span>{/if}
+              {#if scene && !nodeTextAvailable}<span id="graph2d-node-text-limit">Names, IDs, and annotations are turned off above {GRAPH2D_NODE_TEXT_LIMIT} nodes to keep the preview readable.</span>{/if}
+              {#if estimatedLabelOverlaps > 0 && !showLabels && !labelDisplayManuallyConfigured}<span class="label-warning">Names hidden initially: {describeGraph2DLabelOverlaps(estimatedLabelOverlaps)}. You can turn them on or select “Selected result only”.</span>{/if}
+              {#if activeLabelOverlaps > 0}<span class="label-warning">{describeActiveGraph2DLabelOverlaps(activeLabelOverlaps)}; you can hide names/IDs or narrow the graph to the selected result.</span>{/if}
             </div>
           {/if}
 
           {#if exportTooLarge}
             <div id="graph2d-export-size-blocker" class="warning" role="status" aria-live="polite">
-              {mode === "projection" ? "La proiezione completa" : "Il risultato selezionato"} comprende {exportEstimate.nodeCount} {exportEstimate.nodeCount === 1 ? "nodo" : "nodi"} e {exportEstimate.edgeCount} {exportEstimate.edgeCount === 1 ? "arco" : "archi"}.
-              {#if exportEstimate.nodeCount > MAX_PREVIEW_NODES} Limite nodi: {MAX_PREVIEW_NODES}.{/if}
-              {#if exportEstimate.edgeCount > MAX_PREVIEW_EDGES} Limite archi: {MAX_PREVIEW_EDGES}.{/if}
+              {mode === "projection" ? "The full projection" : "The selected result"} includes {exportEstimate.nodeCount} {exportEstimate.nodeCount === 1 ? "node" : "nodes"} and {exportEstimate.edgeCount} {exportEstimate.edgeCount === 1 ? "edge" : "edges"}.
+              {#if exportEstimate.nodeCount > MAX_PREVIEW_NODES} Node limit: {MAX_PREVIEW_NODES}.{/if}
+              {#if exportEstimate.edgeCount > MAX_PREVIEW_EDGES} Edge limit: {MAX_PREVIEW_EDGES}.{/if}
               {#if mode === "projection"}
                 {#if isSampledProjectionPreview}
-                  L'anteprima usa un campione dichiarato; SVG e PNG completi restano disattivati. Riduci la proiezione per esportare il grafo esatto.
+                  The preview uses a declared sample; full SVG and PNG remain disabled. Reduce the projection to export the exact graph.
                 {:else}
-                  Riduci la proiezione oppure seleziona Solo risultato selezionato; non vengono rimossi elementi in automatico.
+                  Reduce the projection or select Selected result only; no elements are removed automatically.
                 {/if}
               {:else}
-                Restringi il risultato selezionato prima di generare l'immagine; non vengono rimossi elementi in automatico.
+                Narrow the selected result before generating the image; no elements are removed automatically.
               {/if}
             </div>
           {/if}
@@ -510,24 +510,24 @@
 
         <div class="preview-wrap">
           {#if svg}
-            <div class:transparent={transparentBackground} class="preview" style={`--preview-scale: ${previewScale / 100}`} aria-label="Anteprima del grafo 2D">
+            <div class:transparent={transparentBackground} class="preview" style={`--preview-scale: ${previewScale / 100}`} aria-label="2D graph preview">
               {@html svg}
             </div>
           {:else}
             <div class="empty-preview">
               {#if dimensionBlocker}
                 <span aria-hidden="true">!</span>
-                <strong>Correggi le dimensioni dell’immagine</strong>
+                <strong>Fix the image dimensions</strong>
                 <p>{dimensionBlocker}</p>
               {:else}
                 <span aria-hidden="true">↗</span>
-                <strong>Anteprima sospesa per la dimensione del risultato</strong>
+                <strong>Preview suspended because of the result size</strong>
                 {#if mode === "projection" && hasWitness}
-                  <p>Riduci i filtri in Vista oppure passa a «Solo risultato selezionato». La proiezione non viene tagliata automaticamente.</p>
+                  <p>Reduce the filters in View or switch to “Selected result only”. The projection is not trimmed automatically.</p>
                 {:else if mode === "projection"}
-                  <p>Riduci i filtri in Vista e riapri la finestra di esportazione. La proiezione non viene tagliata automaticamente.</p>
+                  <p>Reduce the filters in View and reopen the export window. The projection is not trimmed automatically.</p>
                 {:else}
-                  <p>Restringi il perimetro dell'analisi, ricalcola e riapri la finestra di esportazione. Il risultato non viene tagliato automaticamente.</p>
+                  <p>Narrow the analysis scope, recompute, and reopen the export window. The result is not trimmed automatically.</p>
                 {/if}
               {/if}
             </div>
@@ -536,12 +536,12 @@
       </div>
 
       <footer class="dialog-footer">
-        <span class="format-note">SVG vettoriale · PNG raster</span>
+        <span class="format-note">Vector SVG · Raster PNG</span>
         <div>
-          <button class="secondary" type="button" on:click={closeDialog}>Chiudi</button>
-          <button type="button" aria-describedby={exportBlockerDescriptionIds} disabled={!svg || exportTooLarge || Boolean(dimensionBlocker)} on:click={downloadSvg}>Scarica SVG</button>
+          <button class="secondary" type="button" on:click={closeDialog}>Close</button>
+          <button type="button" aria-describedby={exportBlockerDescriptionIds} disabled={!svg || exportTooLarge || Boolean(dimensionBlocker)} on:click={downloadSvg}>Download SVG</button>
           <button type="button" aria-describedby={exportBlockerDescriptionIds} disabled={!svg || exportTooLarge || Boolean(dimensionBlocker) || downloading} on:click={downloadPng}>
-            {downloading ? "Creo PNG…" : "Scarica PNG"}
+            {downloading ? "Creating PNG…" : "Download PNG"}
           </button>
         </div>
       </footer>

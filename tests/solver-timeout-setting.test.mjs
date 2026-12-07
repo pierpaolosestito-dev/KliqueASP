@@ -43,5 +43,5 @@ test("solver timeout rejects invalid configuration and values outside the range"
   for (const seconds of [0, -1, 300.001, Number.NaN, Number.POSITIVE_INFINITY]) {
     assert.throws(() => setSolverTaskTimeoutSeconds({ solver: { enabled: true } }, seconds));
   }
-  assert.throws(() => setSolverTaskTimeoutSeconds([], 30), /oggetto JSON/);
+  assert.throws(() => setSolverTaskTimeoutSeconds([], 30), /must be a JSON object/);
 });

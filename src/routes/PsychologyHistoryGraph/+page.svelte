@@ -35,7 +35,7 @@
         !("edges" in data) ||
         !Array.isArray(data.edges)
       ) {
-        throw new Error("Formato del grafo non valido");
+        throw new Error("Invalid graph format");
       }
 
       if (attempt === loadAttempt) {
@@ -44,7 +44,7 @@
       }
     } catch {
       if (attempt === loadAttempt) {
-        loadError = "Non è stato possibile preparare il caso studio. Controlla la connessione e riprova.";
+        loadError = "The case study could not be prepared. Check your connection and try again.";
       }
     } finally {
       if (attempt === loadAttempt) isLoading = false;
@@ -57,10 +57,10 @@
 </script>
 
 <svelte:head>
-  <title>KliqueASP | Caso studio psicologi</title>
+  <title>KliqueASP | Psychologists case study</title>
   <meta
     name="description"
-    content="Esplora e analizza la rete del caso studio sulla storia della psicologia con KliqueASP."
+    content="Explore and analyze the case-study network on the history of psychology with KliqueASP."
   />
 </svelte:head>
 
@@ -69,15 +69,15 @@
 {:else if loadError}
   <main class="dataset-state dataset-state--error" role="alert">
     <div class="dataset-state__card">
-      <h1>Il caso studio non è disponibile</h1>
+      <h1>The case study is not available</h1>
       <p>{loadError}</p>
-      <button type="button" onclick={loadGraphData}>Riprova</button>
+      <button type="button" onclick={loadGraphData}>Try again</button>
     </div>
   </main>
 {:else}
   <main class="dataset-state" role="status" aria-live="polite">
     <span class="dataset-state__spinner" aria-hidden="true"></span>
-    <p>Caricamento del grafo del caso psicologi…</p>
+    <p>Loading the psychologists case-study graph…</p>
   </main>
 {/if}
 

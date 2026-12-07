@@ -44,10 +44,10 @@ async function solvePartition(graph, task, programBuilder, parser) {
 const partitionLegend = (presentation, title) => ({
   title,
   items: presentation.legend,
-  overflowLabel: "Altri componenti"
+  overflowLabel: "Other components"
 });
 
-test("la partizione di componenti connesse calcolata da clingo colora tutti i gruppi nell'export", async () => {
+test("the partition into connected components computed da clingo colors all groups in the export", async () => {
   const graph = normalizeGraphData({
     nodes: ["a", "b", "c", "d", "isolated"].map((id) => ({ id, label: `Nodo ${id}` })),
     edges: [
@@ -66,8 +66,8 @@ test("la partizione di componenti connesse calcolata da clingo colora tutti i gr
   });
   const svg = buildGraph2DSvg(scene, {
     showLegend: true,
-    nodeGroupLegend: partitionLegend(presentation, "COMPONENTI CONNESSE"),
-    resultLabel: "Partizione in componenti connesse"
+    nodeGroupLegend: partitionLegend(presentation, "CONNECTED COMPONENTS"),
+    resultLabel: "Partition into connected components"
   });
 
   assert.equal(scene.nodes.length, 5);
@@ -76,13 +76,13 @@ test("la partizione di componenti connesse calcolata da clingo colora tutti i gr
     ["a", "p1"], ["b", "p1"], ["c", "p2"], ["d", "p2"], ["isolated", "p3"]
   ]);
   assert.equal(scene.links.length, 2);
-  assert.match(svg, /COMPONENTI CONNESSE/);
-  assert.match(svg, /Componente 1/);
-  assert.match(svg, /Componente 3/);
-  assert.match(svg, /graph-description[^>]*>[^<]*COMPONENTI CONNESSE: Componente 1, Componente 2, Componente 3/);
+  assert.match(svg, /CONNECTED COMPONENTS/);
+  assert.match(svg, /Component 1/);
+  assert.match(svg, /Component 3/);
+  assert.match(svg, /graph-description[^>]*>[^<]*CONNECTED COMPONENTS: Component 1, Component 2, Component 3/);
 });
 
-test("componenti deboli e forti conservano semantica diretta e restringono la legenda al witness", async () => {
+test("weak and strong components keep directed semantics and restrict the legend to the witness", async () => {
   const graph = normalizeGraphData({
     nodes: ["a", "b", "c", "d", "e"].map((id) => ({ id, label: `Nodo ${id}` })),
     edges: [
@@ -97,7 +97,7 @@ test("componenti deboli e forti conservano semantica diretta e restringono la le
 
   const weakComponents = await solvePartition(graph, "weakComponents", buildWeaklyConnectedComponentsProgram, parseWitnessWeakComponents);
   assert.deepEqual(weakComponents, [["a", "b", "c", "d"], ["e"]]);
-  const weakPresentation = buildGraph2DComponentPresentation(weakComponents, "Componente debole");
+  const weakPresentation = buildGraph2DComponentPresentation(weakComponents, "Weak component");
   const weakWitness = buildGraph2DScene(graph.nodes, graph.links, {
     mode: "witness",
     graphDirection: graph.direction,
@@ -107,19 +107,19 @@ test("componenti deboli e forti conservano semantica diretta e restringono la le
   });
   const weakSvg = buildGraph2DSvg(weakWitness, {
     showLegend: true,
-    nodeGroupLegend: partitionLegend(weakPresentation, "COMPONENTI DEBOLI"),
-    resultLabel: "Componente debole 1 evidenziato"
+    nodeGroupLegend: partitionLegend(weakPresentation, "WEAK COMPONENTS"),
+    resultLabel: "Weak component 1 evidenziato"
   });
   assert.deepEqual(weakWitness.nodes.map((node) => node.id), ["a", "b", "c", "d"]);
   assert.equal(weakWitness.links.length, 5);
   assert.ok(weakWitness.links.every((link) => link.directed));
-  assert.match(weakSvg, /COMPONENTI DEBOLI/);
-  assert.match(weakSvg, /Componente debole 1/);
-  assert.doesNotMatch(weakSvg, /Componente debole 2/);
+  assert.match(weakSvg, /WEAK COMPONENTS/);
+  assert.match(weakSvg, /Weak component 1/);
+  assert.doesNotMatch(weakSvg, /Weak component 2/);
 
   const strongComponents = await solvePartition(graph, "strongComponents", buildStronglyConnectedComponentsProgram, parseWitnessStrongComponents);
   assert.deepEqual(strongComponents, [["a", "b"], ["c", "d"], ["e"]]);
-  const strongPresentation = buildGraph2DComponentPresentation(strongComponents, "Componente forte");
+  const strongPresentation = buildGraph2DComponentPresentation(strongComponents, "Strong component");
   const strongWitness = buildGraph2DScene(graph.nodes, graph.links, {
     mode: "witness",
     graphDirection: graph.direction,
@@ -129,32 +129,32 @@ test("componenti deboli e forti conservano semantica diretta e restringono la le
   });
   const strongSvg = buildGraph2DSvg(strongWitness, {
     showLegend: true,
-    nodeGroupLegend: partitionLegend(strongPresentation, "COMPONENTI FORTI"),
-    resultLabel: "Componente forte 2 evidenziato"
+    nodeGroupLegend: partitionLegend(strongPresentation, "STRONG COMPONENTS"),
+    resultLabel: "Strong component 2 evidenziato"
   });
   assert.deepEqual(strongWitness.nodes.map((node) => node.id), ["c", "d"]);
   assert.deepEqual(strongWitness.links.map((link) => link.id), ["cd", "dc"]);
   assert.ok(strongWitness.links.every((link) => link.directed));
-  assert.match(strongSvg, /COMPONENTI FORTI/);
-  assert.match(strongSvg, /Componente forte 2/);
-  assert.doesNotMatch(strongSvg, /Componente forte 1|Componente forte 3/);
+  assert.match(strongSvg, /STRONG COMPONENTS/);
+  assert.match(strongSvg, /Strong component 2/);
+  assert.doesNotMatch(strongSvg, /Strong component 1|Strong component 3/);
   assert.doesNotMatch(strongSvg, /a &#183;|Nodo a|Nodo e/);
 });
 
-test("GraphApp passa al pannello 2D la partizione completa dei tre task di componenti", async () => {
+test("GraphApp passes the full partition of the three component tasks to the 2D panel", async () => {
   const [graphApp, exportPanel] = await Promise.all([
     readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8"),
     readFile(new URL("../src/lib/kliqueasp/components/Graph2DExportPanel.svelte", import.meta.url), "utf8")
   ]);
   assert.match(graphApp, /componentPartition=\{!graph2DOverlayResultLabel && showStructuralPanel && \["components", "weakComponents", "strongComponents"\]\.includes\(structuralStats\?\.task \?\? ""\) \? structuralResults : \[\]\}/);
-  assert.match(graphApp, /COMPONENTI FORTI/);
-  assert.match(graphApp, /COMPONENTI DEBOLI/);
-  assert.match(graphApp, /COMPONENTI CONNESSE/);
-  assert.match(exportPanel, /\$:\s*exportResultLabel\s*=\s*componentPartition\.length[\s\S]*?\$\{componentPartition\.length\} \$\{componentPartition\.length === 1 \? "componente" : "componenti"\}/);
+  assert.match(graphApp, /STRONG COMPONENTS/);
+  assert.match(graphApp, /WEAK COMPONENTS/);
+  assert.match(graphApp, /CONNECTED COMPONENTS/);
+  assert.match(exportPanel, /\$:\s*exportResultLabel\s*=\s*componentPartition\.length[\s\S]*?\$\{componentPartition\.length\} \$\{componentPartition\.length === 1 \? "component" : "components"\}/);
 });
 
-test("legenda delle componenti e delle relazioni resta entro i limiti dell'SVG stretto", () => {
-  const presentation = buildGraph2DComponentPresentation([["a"], ["b"]], "Componente debole");
+test("the component and relation legend stays within the narrow SVG limits", () => {
+  const presentation = buildGraph2DComponentPresentation([["a"], ["b"]], "Weak component");
   const scene = buildGraph2DScene(
     [{ id: "a" }, { id: "b" }],
     [{ source: "a", target: "b", type: "relazione" }],
@@ -168,7 +168,7 @@ test("legenda delle componenti e delle relazioni resta entro i limiti dell'SVG s
   );
   const svg = buildGraph2DSvg(scene, {
     showLegend: true,
-    nodeGroupLegend: partitionLegend(presentation, "COMPONENTI DEBOLI")
+    nodeGroupLegend: partitionLegend(presentation, "WEAK COMPONENTS")
   });
   const groupLegendY = Number(/<g transform="translate\(22, (\d+)\)"><rect width="250"/.exec(svg)?.[1]);
   const relationLegendY = Number(/<g transform="translate\(76, (\d+)\)"><rect width="202"/.exec(svg)?.[1]);

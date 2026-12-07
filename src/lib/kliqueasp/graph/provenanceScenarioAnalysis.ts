@@ -168,7 +168,7 @@ function validateWorldAssumption(
   worldAssumption: ProvenanceScenarioWorldAssumption
 ): ProvenanceScenarioWorldAssumption {
   if (worldAssumption !== "declared-projections" && worldAssumption !== "finite-exhaustive-worlds") {
-    throw new TypeError("worldAssumption deve identificare proiezioni dichiarate o mondi finiti esaustivi");
+    throw new TypeError("worldAssumption must identify declared projections or exhaustive finite worlds");
   }
   return worldAssumption;
 }
@@ -184,31 +184,31 @@ function summarizeMaximumNodeSetScenarios(
 ): ProvenanceScenarioCliqueComparison {
   validateWorldAssumption(worldAssumption);
   if (scenarioInputs.length === 0) {
-    throw new TypeError("È necessario almeno uno scenario di provenienza");
+    throw new TypeError("At least one provenance scenario is required");
   }
 
   const seenScenarioIds = new Set<string>();
   const candidateDomainDeclared = scenarioInputs.some((scenario) => scenario.candidateNodeIds !== undefined);
   if (candidateDomainDeclared && scenarioInputs.some((scenario) => scenario.candidateNodeIds === undefined)) {
-    throw new TypeError("Il dominio candidato della clique deve essere dichiarato per tutti gli scenari o per nessuno");
+    throw new TypeError("The clique candidate domain must be declared for all scenarios or for none");
   }
   const normalizedScenarios = scenarioInputs.map((scenario) => {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!scenarioId || seenScenarioIds.has(scenarioId)) {
-      throw new TypeError("Gli ID degli scenari devono essere non vuoti e univoci");
+      throw new TypeError("Scenario IDs must be non-empty and unique");
     }
     seenScenarioIds.add(scenarioId);
 
     if (!Number.isSafeInteger(scenario.nodesCount) || scenario.nodesCount < 1 ||
       !Number.isSafeInteger(scenario.linksCount) || scenario.linksCount < 0 ||
       !Number.isFinite(scenario.timeMs) || scenario.timeMs < 0) {
-      throw new TypeError(`Statistiche non valide per lo scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid statistics for scenario '${scenarioId}'`);
     }
 
     let candidateNodeIds: string[] | undefined;
     if (candidateDomainDeclared) {
       if (!Array.isArray(scenario.candidateNodeIds)) {
-        throw new TypeError(`Dominio candidato clique non valido nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid clique candidate domain in scenario '${scenarioId}'`);
       }
       candidateNodeIds = scenario.candidateNodeIds.map((nodeId) =>
         typeof nodeId === "string" ? nodeId.trim() : ""
@@ -216,7 +216,7 @@ function summarizeMaximumNodeSetScenarios(
       if (candidateNodeIds.some((nodeId) => nodeId === "") ||
         new Set(candidateNodeIds).size !== candidateNodeIds.length ||
         candidateNodeIds.length > scenario.nodesCount) {
-        throw new TypeError(`Dominio candidato clique non valido nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid clique candidate domain in scenario '${scenarioId}'`);
       }
     }
 
@@ -224,18 +224,18 @@ function summarizeMaximumNodeSetScenarios(
     for (const rawClique of scenario.maximumCliques) {
       const nodeSet = normalizeNodeSet(rawClique);
       if (!nodeSet) {
-        throw new TypeError(`Witness di ${structureLabel} non valido nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid ${structureLabel} witness in scenario '${scenarioId}'`);
       }
       uniqueCliques.set(nodeSetKey(nodeSet), nodeSet);
     }
 
     if (uniqueCliques.size === 0) {
-      throw new TypeError(`Lo scenario '${scenarioId}' non contiene witness ottimi completi`);
+      throw new TypeError(`Scenario '${scenarioId}' does not contain complete optimal witnesses`);
     }
 
     const allCliques = [...uniqueCliques.values()];
     if (candidateNodeIds && allCliques.some((clique) => clique.some((nodeId) => !candidateNodeIds!.includes(nodeId)))) {
-      throw new TypeError(`Un witness di ${structureLabel} contiene nodi fuori dal dominio candidato dello scenario '${scenarioId}'`);
+      throw new TypeError(`A ${structureLabel} witness contains nodes outside the candidate domain of scenario '${scenarioId}'`);
     }
     const maximumCliqueSize = Math.max(...allCliques.map((clique) => clique.length));
     const maximumCliques = allCliques.filter((clique) => clique.length === maximumCliqueSize);
@@ -411,14 +411,14 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
 ): ProvenanceScenarioKPlexComparison {
   validateWorldAssumption(worldAssumption);
   if (!Number.isSafeInteger(s) || s < 1) {
-    throw new RangeError("s deve essere un intero maggiore o uguale a 1");
+    throw new RangeError("s must be an integer greater than or equal to 1");
   }
 
   const candidatesByScenario = new Map<string, string[]>();
   for (const scenario of scenarioInputs) {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!Array.isArray(scenario.candidateNodeIds)) {
-      throw new TypeError(`Dominio candidato k-plex non valido nello scenario '${scenarioId || "?"}'`);
+      throw new TypeError(`Invalid k-plex candidate domain in scenario '${scenarioId || "?"}'`);
     }
     const candidateNodeIds = scenario.candidateNodeIds.filter((nodeId): nodeId is string =>
       typeof nodeId === "string" && nodeId.trim() !== ""
@@ -426,7 +426,7 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
     if (candidateNodeIds.length !== scenario.candidateNodeIds.length ||
       new Set(candidateNodeIds).size !== candidateNodeIds.length ||
       candidateNodeIds.length > scenario.nodesCount) {
-      throw new TypeError(`Dominio candidato k-plex non valido nello scenario '${scenarioId || "?"}'`);
+      throw new TypeError(`Invalid k-plex candidate domain in scenario '${scenarioId || "?"}'`);
     }
     candidatesByScenario.set(scenarioId, [...candidateNodeIds]);
   }
@@ -454,10 +454,10 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
       .map((nodeIds) => normalizeNodeSet(nodeIds))
       .filter((nodeIds): nodeIds is string[] => nodeIds !== null);
     if (maximumKPlexes.some((nodeIds) => nodeIds.some((nodeId) => !candidateSet.has(nodeId)))) {
-      throw new TypeError(`Un k-plex ottimo contiene nodi fuori dal dominio candidato dello scenario '${scenarioId}'`);
+      throw new TypeError(`An optimal k-plex contains nodes outside the candidate domain of scenario '${scenarioId}'`);
     }
     const summary = maximumSetComparison.scenarios.find((item) => item.scenarioId === scenarioId);
-    if (!summary) throw new TypeError(`Scenario k-plex '${scenarioId}' non valido`);
+    if (!summary) throw new TypeError(`Invalid k-plex scenario '${scenarioId}'`);
     const maxSize = summary.maximumCliqueSize;
     const uniqueMaximumSets = new Map<string, string[]>();
     for (const nodeIds of maximumKPlexes) {
@@ -544,20 +544,20 @@ export function summarizeProvenanceScenarioKCores(
 ): ProvenanceScenarioKCoreComparison {
   validateWorldAssumption(worldAssumption);
   if (!Number.isSafeInteger(k) || k < 0) {
-    throw new RangeError("k deve essere un intero non negativo");
+    throw new RangeError("k must be a non-negative integer");
   }
   if (degreeMode !== "undirected" && degreeMode !== "in" && degreeMode !== "out" && degreeMode !== "mutual") {
-    throw new TypeError("La modalità del k-core non è valida");
+    throw new TypeError("The k-core mode is not valid");
   }
   if (scenarioInputs.length === 0) {
-    throw new TypeError("È necessario almeno uno scenario di provenienza");
+    throw new TypeError("At least one provenance scenario is required");
   }
 
   const seenScenarioIds = new Set<string>();
   const scenarioSummaries = scenarioInputs.map((scenario) => {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!scenarioId || seenScenarioIds.has(scenarioId)) {
-      throw new TypeError("Gli ID degli scenari devono essere non vuoti e univoci");
+      throw new TypeError("Scenario IDs must be non-empty and unique");
     }
     seenScenarioIds.add(scenarioId);
 
@@ -565,28 +565,28 @@ export function summarizeProvenanceScenarioKCores(
       !Number.isSafeInteger(scenario.linksCount) || scenario.linksCount < 0 ||
       !Number.isFinite(scenario.timeMs) || scenario.timeMs < 0 ||
       !Array.isArray(scenario.candidateNodeIds) || !Array.isArray(scenario.coreNodeIds)) {
-      throw new TypeError(`Statistiche non valide per lo scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid statistics for scenario '${scenarioId}'`);
     }
     const candidateNodeIds = scenario.candidateNodeIds.map((nodeId) =>
       typeof nodeId === "string" ? nodeId.trim() : ""
     );
     if (candidateNodeIds.some((nodeId) => nodeId === "") || new Set(candidateNodeIds).size !== candidateNodeIds.length ||
       candidateNodeIds.length > scenario.nodesCount) {
-      throw new TypeError(`Dominio candidato k-core non valido nello scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid k-core candidate domain in scenario '${scenarioId}'`);
     }
     const coreNodeIds = scenario.coreNodeIds.map((nodeId) =>
       typeof nodeId === "string" ? nodeId.trim() : ""
     );
     if (coreNodeIds.length > candidateNodeIds.length) {
-      throw new TypeError(`Il k-core supera il dominio candidato dello scenario '${scenarioId}'`);
+      throw new TypeError(`The k-core exceeds the candidate domain of scenario '${scenarioId}'`);
     }
     const candidateSet = new Set(candidateNodeIds);
     if (coreNodeIds.some((nodeId) => nodeId === "" || !candidateSet.has(nodeId)) ||
       new Set(coreNodeIds).size !== coreNodeIds.length) {
-      throw new TypeError(`Membership k-core non valida nello scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid k-core membership in scenario '${scenarioId}'`);
     }
     if (coreNodeIds.length > scenario.nodesCount) {
-      throw new TypeError(`Il k-core supera il numero di nodi candidati nello scenario '${scenarioId}'`);
+      throw new TypeError(`The k-core exceeds the number of candidate nodes in scenario '${scenarioId}'`);
     }
 
     return {
@@ -840,19 +840,19 @@ export function summarizeProvenanceScenarioComponents(
 ): ProvenanceScenarioComponentComparison {
   validateWorldAssumption(worldAssumption);
   if (task !== "components" && task !== "weakComponents" && task !== "strongComponents") {
-    throw new TypeError("Il task di componenti non è valido");
+    throw new TypeError("The components task is not valid");
   }
   const targetId = typeof targetNodeId === "string" ? targetNodeId.trim() : "";
-  if (!targetId) throw new TypeError("Il nodo di riferimento deve avere un ID non vuoto");
+  if (!targetId) throw new TypeError("The reference node must have a non-empty ID");
   if (scenarioInputs.length === 0) {
-    throw new TypeError("È necessario almeno uno scenario di provenienza");
+    throw new TypeError("At least one provenance scenario is required");
   }
 
   const seenScenarioIds = new Set<string>();
   const normalizedScenarios = scenarioInputs.map((scenario) => {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!scenarioId || seenScenarioIds.has(scenarioId)) {
-      throw new TypeError("Gli ID degli scenari devono essere non vuoti e univoci");
+      throw new TypeError("Scenario IDs must be non-empty and unique");
     }
     seenScenarioIds.add(scenarioId);
 
@@ -860,7 +860,7 @@ export function summarizeProvenanceScenarioComponents(
       !Number.isSafeInteger(scenario.linksCount) || scenario.linksCount < 0 ||
       !Number.isFinite(scenario.timeMs) || scenario.timeMs < 0 ||
       !Array.isArray(scenario.candidateNodeIds) || !Array.isArray(scenario.components)) {
-      throw new TypeError(`Statistiche o partizione non valide per lo scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid statistics or partition for scenario '${scenarioId}'`);
     }
     const candidateNodeIds = scenario.candidateNodeIds.map((nodeId) =>
       typeof nodeId === "string" ? nodeId.trim() : ""
@@ -868,7 +868,7 @@ export function summarizeProvenanceScenarioComponents(
     if (candidateNodeIds.some((nodeId) => nodeId === "") ||
       new Set(candidateNodeIds).size !== candidateNodeIds.length ||
       candidateNodeIds.length > scenario.projectedNodeCount) {
-      throw new TypeError(`Dominio candidato non valido nello scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid candidate domain in scenario '${scenarioId}'`);
     }
 
     const candidateSet = new Set(candidateNodeIds);
@@ -877,14 +877,14 @@ export function summarizeProvenanceScenarioComponents(
       const component = normalizeNodeSet(rawComponent);
       if (!component || component.length !== rawComponent.length || component.length === 0 ||
         component.some((nodeId) => !candidateSet.has(nodeId) || partitionNodeIds.has(nodeId))) {
-        throw new TypeError(`Componente ASP non valida nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid ASP component in scenario '${scenarioId}'`);
       }
       for (const nodeId of component) partitionNodeIds.add(nodeId);
       return component;
     }).sort((left, right) => compareIds(left[0] ?? "", right[0] ?? ""));
     if (partitionNodeIds.size !== candidateSet.size ||
       [...candidateSet].some((nodeId) => !partitionNodeIds.has(nodeId))) {
-      throw new TypeError(`La partizione ASP non copre esattamente il dominio candidato dello scenario '${scenarioId}'`);
+      throw new TypeError(`The ASP partition does not exactly cover the candidate domain of scenario '${scenarioId}'`);
     }
 
     const targetComponentNodeIds = components.find((component) => component.includes(targetId)) ?? [];
@@ -1113,14 +1113,14 @@ export function summarizeProvenanceScenarioDominatingSets(
 ): ProvenanceScenarioDominatingSetComparison {
   validateWorldAssumption(worldAssumption);
   if (scenarioInputs.length === 0) {
-    throw new TypeError("È necessario almeno uno scenario di provenienza");
+    throw new TypeError("At least one provenance scenario is required");
   }
 
   const seenScenarioIds = new Set<string>();
   const normalizedScenarios = scenarioInputs.map((scenario) => {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!scenarioId || seenScenarioIds.has(scenarioId)) {
-      throw new TypeError("Gli ID degli scenari devono essere non vuoti e univoci");
+      throw new TypeError("Scenario IDs must be non-empty and unique");
     }
     seenScenarioIds.add(scenarioId);
     if (!Number.isSafeInteger(scenario.projectedNodeCount) || scenario.projectedNodeCount < 0 ||
@@ -1128,24 +1128,24 @@ export function summarizeProvenanceScenarioDominatingSets(
       !Number.isFinite(scenario.timeMs) || scenario.timeMs < 0 ||
       !Array.isArray(scenario.projectedNodeIds) || !Array.isArray(scenario.candidateNodeIds) || !Array.isArray(scenario.targetNodeIds) ||
       !Array.isArray(scenario.minimumDominatingSets)) {
-      throw new TypeError(`Statistiche o soluzioni non valide per lo scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid statistics or solutions for scenario '${scenarioId}'`);
     }
 
     const normalizeDomain = (nodeIds: string[], description: string) => {
       const normalized = nodeIds.map((nodeId) => typeof nodeId === "string" ? nodeId.trim() : "");
       if (normalized.some((nodeId) => nodeId === "") || new Set(normalized).size !== normalized.length) {
-        throw new TypeError(`${description} non valido nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid ${description} in scenario '${scenarioId}'`);
       }
       return [...normalized].sort(compareIds);
     };
     const projectedNodeIds = normalizeDomain(scenario.projectedNodeIds, "Dominio proiettato");
-    const candidateNodeIds = normalizeDomain(scenario.candidateNodeIds, "Dominio candidato");
+    const candidateNodeIds = normalizeDomain(scenario.candidateNodeIds, "Candidate domain");
     const targetNodeIds = normalizeDomain(scenario.targetNodeIds, "Dominio obiettivo");
     const projectedNodeSet = new Set(projectedNodeIds);
     if (projectedNodeIds.length !== scenario.projectedNodeCount ||
       candidateNodeIds.some((nodeId) => !projectedNodeSet.has(nodeId)) ||
       targetNodeIds.some((nodeId) => !projectedNodeSet.has(nodeId))) {
-      throw new TypeError(`Domini candidati o obiettivo non validi nello scenario '${scenarioId}'`);
+      throw new TypeError(`Invalid candidate or target domains in scenario '${scenarioId}'`);
     }
 
     const candidateSet = new Set(candidateNodeIds);
@@ -1156,18 +1156,18 @@ export function summarizeProvenanceScenarioDominatingSets(
         (nodeSet.length === 0 && targetNodeIds.length > 0) ||
         (nodeSet.length > 0 && targetNodeIds.length === 0) ||
         nodeSet.some((nodeId) => !candidateSet.has(nodeId))) {
-        throw new TypeError(`Insieme dominante ASP non valido nello scenario '${scenarioId}'`);
+        throw new TypeError(`Invalid ASP dominating set in scenario '${scenarioId}'`);
       }
       minimumSetByKey.set(nodeSetKey(nodeSet), nodeSet);
     }
     const minimumDominatingSets = [...minimumSetByKey.values()]
       .sort((left, right) => compareIds(nodeSetKey(left), nodeSetKey(right)));
     if (minimumDominatingSets.length === 0) {
-      throw new TypeError(`Nessun insieme dominante minimo completo nello scenario '${scenarioId}'`);
+      throw new TypeError(`No complete minimum dominating set in scenario '${scenarioId}'`);
     }
     const minimumSetSize = minimumDominatingSets[0].length;
     if (minimumDominatingSets.some((nodeSet) => nodeSet.length !== minimumSetSize)) {
-      throw new TypeError(`Gli insiemi ASP non hanno tutti la stessa cardinalità minima nello scenario '${scenarioId}'`);
+      throw new TypeError(`Not all ASP sets have the same minimum cardinality in scenario '${scenarioId}'`);
     }
 
     return {

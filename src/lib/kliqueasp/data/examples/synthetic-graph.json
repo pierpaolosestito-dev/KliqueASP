@@ -2,7 +2,7 @@
   "nodes": [
     {
       "id": "unit-01",
-      "label": "Unità di ricerca 01",
+      "label": "Research unit 01",
       "type": "unit",
       "roles": [
         "context",
@@ -11,7 +11,7 @@
       "groups": [
         "cohort-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-01",
@@ -19,7 +19,7 @@
     },
     {
       "id": "person-001",
-      "label": "Ricercatore 001",
+      "label": "Researcher 001",
       "type": "person",
       "roles": [
         "researcher",
@@ -30,7 +30,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "unverified",
       "registryCode": "R-001",
@@ -38,7 +38,7 @@
     },
     {
       "id": "person-002",
-      "label": "Ricercatore 002",
+      "label": "Researcher 002",
       "type": "person",
       "roles": [
         "researcher",
@@ -49,7 +49,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-002",
@@ -57,7 +57,7 @@
     },
     {
       "id": "person-003",
-      "label": "Ricercatore 003",
+      "label": "Researcher 003",
       "type": "person",
       "roles": [
         "researcher",
@@ -68,7 +68,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-003",
@@ -76,7 +76,7 @@
     },
     {
       "id": "person-004",
-      "label": "Ricercatore 004",
+      "label": "Researcher 004",
       "type": "person",
       "roles": [
         "researcher",
@@ -86,7 +86,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-004",
@@ -94,7 +94,7 @@
     },
     {
       "id": "person-005",
-      "label": "Ricercatore 005",
+      "label": "Researcher 005",
       "type": "person",
       "roles": [
         "researcher",
@@ -104,7 +104,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-005",
@@ -112,7 +112,7 @@
     },
     {
       "id": "person-006",
-      "label": "Ricercatore 006",
+      "label": "Researcher 006",
       "type": "person",
       "roles": [
         "researcher",
@@ -122,7 +122,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-006",
@@ -130,7 +130,7 @@
     },
     {
       "id": "person-007",
-      "label": "Ricercatore 007",
+      "label": "Researcher 007",
       "type": "person",
       "roles": [
         "researcher",
@@ -140,7 +140,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-007",
@@ -148,7 +148,7 @@
     },
     {
       "id": "person-008",
-      "label": "Ricercatore 008",
+      "label": "Researcher 008",
       "type": "person",
       "roles": [
         "researcher",
@@ -159,7 +159,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-008",
@@ -167,7 +167,7 @@
     },
     {
       "id": "person-009",
-      "label": "Ricercatore 009",
+      "label": "Researcher 009",
       "type": "person",
       "roles": [
         "researcher",
@@ -178,7 +178,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-009",
@@ -186,7 +186,7 @@
     },
     {
       "id": "person-010",
-      "label": "Ricercatore 010",
+      "label": "Researcher 010",
       "type": "person",
       "roles": [
         "researcher",
@@ -197,7 +197,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-010",
@@ -205,7 +205,7 @@
     },
     {
       "id": "person-011",
-      "label": "Ricercatore 011",
+      "label": "Researcher 011",
       "type": "person",
       "roles": [
         "researcher",
@@ -216,7 +216,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-011",
@@ -224,7 +224,7 @@
     },
     {
       "id": "person-012",
-      "label": "Ricercatore 012",
+      "label": "Researcher 012",
       "type": "person",
       "roles": [
         "researcher",
@@ -235,7 +235,7 @@
         "cohort-01",
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-012",
@@ -243,7 +243,7 @@
     },
     {
       "id": "unit-02",
-      "label": "Unità di ricerca 02",
+      "label": "Research unit 02",
       "type": "unit",
       "roles": [
         "context",
@@ -252,7 +252,7 @@
       "groups": [
         "cohort-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-02",
@@ -260,7 +260,7 @@
     },
     {
       "id": "person-013",
-      "label": "Ricercatore 013",
+      "label": "Researcher 013",
       "type": "person",
       "roles": [
         "researcher",
@@ -271,7 +271,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-013",
@@ -279,7 +279,7 @@
     },
     {
       "id": "person-014",
-      "label": "Ricercatore 014",
+      "label": "Researcher 014",
       "type": "person",
       "roles": [
         "researcher",
@@ -290,7 +290,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-014",
@@ -298,7 +298,7 @@
     },
     {
       "id": "person-015",
-      "label": "Ricercatore 015",
+      "label": "Researcher 015",
       "type": "person",
       "roles": [
         "researcher",
@@ -309,7 +309,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-015",
@@ -317,7 +317,7 @@
     },
     {
       "id": "person-016",
-      "label": "Ricercatore 016",
+      "label": "Researcher 016",
       "type": "person",
       "roles": [
         "researcher",
@@ -327,7 +327,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-016",
@@ -335,7 +335,7 @@
     },
     {
       "id": "person-017",
-      "label": "Ricercatore 017",
+      "label": "Researcher 017",
       "type": "person",
       "roles": [
         "researcher",
@@ -345,7 +345,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-017",
@@ -353,7 +353,7 @@
     },
     {
       "id": "person-018",
-      "label": "Ricercatore 018",
+      "label": "Researcher 018",
       "type": "person",
       "roles": [
         "researcher",
@@ -363,7 +363,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-018",
@@ -371,7 +371,7 @@
     },
     {
       "id": "person-019",
-      "label": "Ricercatore 019",
+      "label": "Researcher 019",
       "type": "person",
       "roles": [
         "researcher",
@@ -381,7 +381,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-019",
@@ -389,7 +389,7 @@
     },
     {
       "id": "person-020",
-      "label": "Ricercatore 020",
+      "label": "Researcher 020",
       "type": "person",
       "roles": [
         "researcher",
@@ -400,7 +400,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-020",
@@ -408,7 +408,7 @@
     },
     {
       "id": "person-021",
-      "label": "Ricercatore 021",
+      "label": "Researcher 021",
       "type": "person",
       "roles": [
         "researcher",
@@ -419,7 +419,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-021",
@@ -427,7 +427,7 @@
     },
     {
       "id": "person-022",
-      "label": "Ricercatore 022",
+      "label": "Researcher 022",
       "type": "person",
       "roles": [
         "researcher",
@@ -438,7 +438,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-022",
@@ -446,7 +446,7 @@
     },
     {
       "id": "person-023",
-      "label": "Ricercatore 023",
+      "label": "Researcher 023",
       "type": "person",
       "roles": [
         "researcher",
@@ -457,7 +457,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-023",
@@ -465,7 +465,7 @@
     },
     {
       "id": "person-024",
-      "label": "Ricercatore 024",
+      "label": "Researcher 024",
       "type": "person",
       "roles": [
         "researcher",
@@ -476,7 +476,7 @@
         "cohort-02",
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-024",
@@ -484,7 +484,7 @@
     },
     {
       "id": "unit-03",
-      "label": "Unità di ricerca 03",
+      "label": "Research unit 03",
       "type": "unit",
       "roles": [
         "context",
@@ -493,7 +493,7 @@
       "groups": [
         "cohort-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-03",
@@ -501,7 +501,7 @@
     },
     {
       "id": "person-025",
-      "label": "Ricercatore 025",
+      "label": "Researcher 025",
       "type": "person",
       "roles": [
         "researcher",
@@ -512,7 +512,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-025",
@@ -520,7 +520,7 @@
     },
     {
       "id": "person-026",
-      "label": "Ricercatore 026",
+      "label": "Researcher 026",
       "type": "person",
       "roles": [
         "researcher",
@@ -531,7 +531,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-026",
@@ -539,7 +539,7 @@
     },
     {
       "id": "person-027",
-      "label": "Ricercatore 027",
+      "label": "Researcher 027",
       "type": "person",
       "roles": [
         "researcher",
@@ -550,7 +550,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-027",
@@ -558,7 +558,7 @@
     },
     {
       "id": "person-028",
-      "label": "Ricercatore 028",
+      "label": "Researcher 028",
       "type": "person",
       "roles": [
         "researcher",
@@ -568,7 +568,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-028",
@@ -576,7 +576,7 @@
     },
     {
       "id": "person-029",
-      "label": "Ricercatore 029",
+      "label": "Researcher 029",
       "type": "person",
       "roles": [
         "researcher",
@@ -586,7 +586,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-029",
@@ -594,7 +594,7 @@
     },
     {
       "id": "person-030",
-      "label": "Ricercatore 030",
+      "label": "Researcher 030",
       "type": "person",
       "roles": [
         "researcher",
@@ -604,7 +604,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-030",
@@ -612,7 +612,7 @@
     },
     {
       "id": "person-031",
-      "label": "Ricercatore 031",
+      "label": "Researcher 031",
       "type": "person",
       "roles": [
         "researcher",
@@ -622,7 +622,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-031",
@@ -630,7 +630,7 @@
     },
     {
       "id": "person-032",
-      "label": "Ricercatore 032",
+      "label": "Researcher 032",
       "type": "person",
       "roles": [
         "researcher",
@@ -641,7 +641,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-032",
@@ -649,7 +649,7 @@
     },
     {
       "id": "person-033",
-      "label": "Ricercatore 033",
+      "label": "Researcher 033",
       "type": "person",
       "roles": [
         "researcher",
@@ -660,7 +660,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-033",
@@ -668,7 +668,7 @@
     },
     {
       "id": "person-034",
-      "label": "Ricercatore 034",
+      "label": "Researcher 034",
       "type": "person",
       "roles": [
         "researcher",
@@ -679,7 +679,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-034",
@@ -687,7 +687,7 @@
     },
     {
       "id": "person-035",
-      "label": "Ricercatore 035",
+      "label": "Researcher 035",
       "type": "person",
       "roles": [
         "researcher",
@@ -698,7 +698,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-035",
@@ -706,7 +706,7 @@
     },
     {
       "id": "person-036",
-      "label": "Ricercatore 036",
+      "label": "Researcher 036",
       "type": "person",
       "roles": [
         "researcher",
@@ -717,7 +717,7 @@
         "cohort-03",
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-036",
@@ -725,7 +725,7 @@
     },
     {
       "id": "unit-04",
-      "label": "Unità di ricerca 04",
+      "label": "Research unit 04",
       "type": "unit",
       "roles": [
         "context",
@@ -734,7 +734,7 @@
       "groups": [
         "cohort-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-04",
@@ -742,7 +742,7 @@
     },
     {
       "id": "person-037",
-      "label": "Ricercatore 037",
+      "label": "Researcher 037",
       "type": "person",
       "roles": [
         "researcher",
@@ -753,7 +753,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-037",
@@ -761,7 +761,7 @@
     },
     {
       "id": "person-038",
-      "label": "Ricercatore 038",
+      "label": "Researcher 038",
       "type": "person",
       "roles": [
         "researcher",
@@ -772,7 +772,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-038",
@@ -780,7 +780,7 @@
     },
     {
       "id": "person-039",
-      "label": "Ricercatore 039",
+      "label": "Researcher 039",
       "type": "person",
       "roles": [
         "researcher",
@@ -791,7 +791,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-039",
@@ -799,7 +799,7 @@
     },
     {
       "id": "person-040",
-      "label": "Ricercatore 040",
+      "label": "Researcher 040",
       "type": "person",
       "roles": [
         "researcher",
@@ -809,7 +809,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-040",
@@ -817,7 +817,7 @@
     },
     {
       "id": "person-041",
-      "label": "Ricercatore 041",
+      "label": "Researcher 041",
       "type": "person",
       "roles": [
         "researcher",
@@ -827,7 +827,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-041",
@@ -835,7 +835,7 @@
     },
     {
       "id": "person-042",
-      "label": "Ricercatore 042",
+      "label": "Researcher 042",
       "type": "person",
       "roles": [
         "researcher",
@@ -845,7 +845,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-042",
@@ -853,7 +853,7 @@
     },
     {
       "id": "person-043",
-      "label": "Ricercatore 043",
+      "label": "Researcher 043",
       "type": "person",
       "roles": [
         "researcher",
@@ -863,7 +863,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-043",
@@ -871,7 +871,7 @@
     },
     {
       "id": "person-044",
-      "label": "Ricercatore 044",
+      "label": "Researcher 044",
       "type": "person",
       "roles": [
         "researcher",
@@ -882,7 +882,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-044",
@@ -890,7 +890,7 @@
     },
     {
       "id": "person-045",
-      "label": "Ricercatore 045",
+      "label": "Researcher 045",
       "type": "person",
       "roles": [
         "researcher",
@@ -901,7 +901,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-045",
@@ -909,7 +909,7 @@
     },
     {
       "id": "person-046",
-      "label": "Ricercatore 046",
+      "label": "Researcher 046",
       "type": "person",
       "roles": [
         "researcher",
@@ -920,7 +920,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-046",
@@ -928,7 +928,7 @@
     },
     {
       "id": "person-047",
-      "label": "Ricercatore 047",
+      "label": "Researcher 047",
       "type": "person",
       "roles": [
         "researcher",
@@ -939,7 +939,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-047",
@@ -947,7 +947,7 @@
     },
     {
       "id": "person-048",
-      "label": "Ricercatore 048",
+      "label": "Researcher 048",
       "type": "person",
       "roles": [
         "researcher",
@@ -958,7 +958,7 @@
         "cohort-04",
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-048",
@@ -966,7 +966,7 @@
     },
     {
       "id": "unit-05",
-      "label": "Unità di ricerca 05",
+      "label": "Research unit 05",
       "type": "unit",
       "roles": [
         "context",
@@ -975,7 +975,7 @@
       "groups": [
         "cohort-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-05",
@@ -983,7 +983,7 @@
     },
     {
       "id": "person-049",
-      "label": "Ricercatore 049",
+      "label": "Researcher 049",
       "type": "person",
       "roles": [
         "researcher",
@@ -994,7 +994,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-049",
@@ -1002,7 +1002,7 @@
     },
     {
       "id": "person-050",
-      "label": "Ricercatore 050",
+      "label": "Researcher 050",
       "type": "person",
       "roles": [
         "researcher",
@@ -1013,7 +1013,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-050",
@@ -1021,7 +1021,7 @@
     },
     {
       "id": "person-051",
-      "label": "Ricercatore 051",
+      "label": "Researcher 051",
       "type": "person",
       "roles": [
         "researcher",
@@ -1032,7 +1032,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-051",
@@ -1040,7 +1040,7 @@
     },
     {
       "id": "person-052",
-      "label": "Ricercatore 052",
+      "label": "Researcher 052",
       "type": "person",
       "roles": [
         "researcher",
@@ -1050,7 +1050,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-052",
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "person-053",
-      "label": "Ricercatore 053",
+      "label": "Researcher 053",
       "type": "person",
       "roles": [
         "researcher",
@@ -1068,7 +1068,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-053",
@@ -1076,7 +1076,7 @@
     },
     {
       "id": "person-054",
-      "label": "Ricercatore 054",
+      "label": "Researcher 054",
       "type": "person",
       "roles": [
         "researcher",
@@ -1086,7 +1086,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-054",
@@ -1094,7 +1094,7 @@
     },
     {
       "id": "person-055",
-      "label": "Ricercatore 055",
+      "label": "Researcher 055",
       "type": "person",
       "roles": [
         "researcher",
@@ -1104,7 +1104,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-055",
@@ -1112,7 +1112,7 @@
     },
     {
       "id": "person-056",
-      "label": "Ricercatore 056",
+      "label": "Researcher 056",
       "type": "person",
       "roles": [
         "researcher",
@@ -1123,7 +1123,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-056",
@@ -1131,7 +1131,7 @@
     },
     {
       "id": "person-057",
-      "label": "Ricercatore 057",
+      "label": "Researcher 057",
       "type": "person",
       "roles": [
         "researcher",
@@ -1142,7 +1142,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-057",
@@ -1150,7 +1150,7 @@
     },
     {
       "id": "person-058",
-      "label": "Ricercatore 058",
+      "label": "Researcher 058",
       "type": "person",
       "roles": [
         "researcher",
@@ -1161,7 +1161,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-058",
@@ -1169,7 +1169,7 @@
     },
     {
       "id": "person-059",
-      "label": "Ricercatore 059",
+      "label": "Researcher 059",
       "type": "person",
       "roles": [
         "researcher",
@@ -1180,7 +1180,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-059",
@@ -1188,7 +1188,7 @@
     },
     {
       "id": "person-060",
-      "label": "Ricercatore 060",
+      "label": "Researcher 060",
       "type": "person",
       "roles": [
         "researcher",
@@ -1199,7 +1199,7 @@
         "cohort-05",
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-060",
@@ -1207,7 +1207,7 @@
     },
     {
       "id": "unit-06",
-      "label": "Unità di ricerca 06",
+      "label": "Research unit 06",
       "type": "unit",
       "roles": [
         "context",
@@ -1216,7 +1216,7 @@
       "groups": [
         "cohort-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-06",
@@ -1224,7 +1224,7 @@
     },
     {
       "id": "person-061",
-      "label": "Ricercatore 061",
+      "label": "Researcher 061",
       "type": "person",
       "roles": [
         "researcher",
@@ -1235,7 +1235,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-061",
@@ -1243,7 +1243,7 @@
     },
     {
       "id": "person-062",
-      "label": "Ricercatore 062",
+      "label": "Researcher 062",
       "type": "person",
       "roles": [
         "researcher",
@@ -1254,7 +1254,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-062",
@@ -1262,7 +1262,7 @@
     },
     {
       "id": "person-063",
-      "label": "Ricercatore 063",
+      "label": "Researcher 063",
       "type": "person",
       "roles": [
         "researcher",
@@ -1273,7 +1273,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-063",
@@ -1281,7 +1281,7 @@
     },
     {
       "id": "person-064",
-      "label": "Ricercatore 064",
+      "label": "Researcher 064",
       "type": "person",
       "roles": [
         "researcher",
@@ -1291,7 +1291,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-064",
@@ -1299,7 +1299,7 @@
     },
     {
       "id": "person-065",
-      "label": "Ricercatore 065",
+      "label": "Researcher 065",
       "type": "person",
       "roles": [
         "researcher",
@@ -1309,7 +1309,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-065",
@@ -1317,7 +1317,7 @@
     },
     {
       "id": "person-066",
-      "label": "Ricercatore 066",
+      "label": "Researcher 066",
       "type": "person",
       "roles": [
         "researcher",
@@ -1327,7 +1327,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-066",
@@ -1335,7 +1335,7 @@
     },
     {
       "id": "person-067",
-      "label": "Ricercatore 067",
+      "label": "Researcher 067",
       "type": "person",
       "roles": [
         "researcher",
@@ -1345,7 +1345,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-067",
@@ -1353,7 +1353,7 @@
     },
     {
       "id": "person-068",
-      "label": "Ricercatore 068",
+      "label": "Researcher 068",
       "type": "person",
       "roles": [
         "researcher",
@@ -1364,7 +1364,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-068",
@@ -1372,7 +1372,7 @@
     },
     {
       "id": "person-069",
-      "label": "Ricercatore 069",
+      "label": "Researcher 069",
       "type": "person",
       "roles": [
         "researcher",
@@ -1383,7 +1383,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-069",
@@ -1391,7 +1391,7 @@
     },
     {
       "id": "person-070",
-      "label": "Ricercatore 070",
+      "label": "Researcher 070",
       "type": "person",
       "roles": [
         "researcher",
@@ -1402,7 +1402,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-070",
@@ -1410,7 +1410,7 @@
     },
     {
       "id": "person-071",
-      "label": "Ricercatore 071",
+      "label": "Researcher 071",
       "type": "person",
       "roles": [
         "researcher",
@@ -1421,7 +1421,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-071",
@@ -1429,7 +1429,7 @@
     },
     {
       "id": "person-072",
-      "label": "Ricercatore 072",
+      "label": "Researcher 072",
       "type": "person",
       "roles": [
         "researcher",
@@ -1440,7 +1440,7 @@
         "cohort-06",
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-072",
@@ -1448,7 +1448,7 @@
     },
     {
       "id": "unit-07",
-      "label": "Unità di ricerca 07",
+      "label": "Research unit 07",
       "type": "unit",
       "roles": [
         "context",
@@ -1457,7 +1457,7 @@
       "groups": [
         "cohort-07"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-07",
@@ -1465,7 +1465,7 @@
     },
     {
       "id": "person-073",
-      "label": "Ricercatore 073",
+      "label": "Researcher 073",
       "type": "person",
       "roles": [
         "researcher",
@@ -1476,7 +1476,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-073",
@@ -1484,7 +1484,7 @@
     },
     {
       "id": "person-074",
-      "label": "Ricercatore 074",
+      "label": "Researcher 074",
       "type": "person",
       "roles": [
         "researcher",
@@ -1495,7 +1495,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-074",
@@ -1503,7 +1503,7 @@
     },
     {
       "id": "person-075",
-      "label": "Ricercatore 075",
+      "label": "Researcher 075",
       "type": "person",
       "roles": [
         "researcher",
@@ -1514,7 +1514,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-075",
@@ -1522,7 +1522,7 @@
     },
     {
       "id": "person-076",
-      "label": "Ricercatore 076",
+      "label": "Researcher 076",
       "type": "person",
       "roles": [
         "researcher",
@@ -1532,7 +1532,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-076",
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "person-077",
-      "label": "Ricercatore 077",
+      "label": "Researcher 077",
       "type": "person",
       "roles": [
         "researcher",
@@ -1550,7 +1550,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-077",
@@ -1558,7 +1558,7 @@
     },
     {
       "id": "person-078",
-      "label": "Ricercatore 078",
+      "label": "Researcher 078",
       "type": "person",
       "roles": [
         "researcher",
@@ -1568,7 +1568,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-078",
@@ -1576,7 +1576,7 @@
     },
     {
       "id": "person-079",
-      "label": "Ricercatore 079",
+      "label": "Researcher 079",
       "type": "person",
       "roles": [
         "researcher",
@@ -1586,7 +1586,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-079",
@@ -1594,7 +1594,7 @@
     },
     {
       "id": "person-080",
-      "label": "Ricercatore 080",
+      "label": "Researcher 080",
       "type": "person",
       "roles": [
         "researcher",
@@ -1605,7 +1605,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-080",
@@ -1613,7 +1613,7 @@
     },
     {
       "id": "person-081",
-      "label": "Ricercatore 081",
+      "label": "Researcher 081",
       "type": "person",
       "roles": [
         "researcher",
@@ -1624,7 +1624,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-081",
@@ -1632,7 +1632,7 @@
     },
     {
       "id": "person-082",
-      "label": "Ricercatore 082",
+      "label": "Researcher 082",
       "type": "person",
       "roles": [
         "researcher",
@@ -1643,7 +1643,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-082",
@@ -1651,7 +1651,7 @@
     },
     {
       "id": "person-083",
-      "label": "Ricercatore 083",
+      "label": "Researcher 083",
       "type": "person",
       "roles": [
         "researcher",
@@ -1662,7 +1662,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-083",
@@ -1670,7 +1670,7 @@
     },
     {
       "id": "person-084",
-      "label": "Ricercatore 084",
+      "label": "Researcher 084",
       "type": "person",
       "roles": [
         "researcher",
@@ -1681,7 +1681,7 @@
         "cohort-07",
         "project-01"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-084",
@@ -1689,7 +1689,7 @@
     },
     {
       "id": "unit-08",
-      "label": "Unità di ricerca 08",
+      "label": "Research unit 08",
       "type": "unit",
       "roles": [
         "context",
@@ -1698,7 +1698,7 @@
       "groups": [
         "cohort-08"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-08",
@@ -1706,7 +1706,7 @@
     },
     {
       "id": "person-085",
-      "label": "Ricercatore 085",
+      "label": "Researcher 085",
       "type": "person",
       "roles": [
         "researcher",
@@ -1717,7 +1717,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-085",
@@ -1725,7 +1725,7 @@
     },
     {
       "id": "person-086",
-      "label": "Ricercatore 086",
+      "label": "Researcher 086",
       "type": "person",
       "roles": [
         "researcher",
@@ -1736,7 +1736,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-086",
@@ -1744,7 +1744,7 @@
     },
     {
       "id": "person-087",
-      "label": "Ricercatore 087",
+      "label": "Researcher 087",
       "type": "person",
       "roles": [
         "researcher",
@@ -1755,7 +1755,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-087",
@@ -1763,7 +1763,7 @@
     },
     {
       "id": "person-088",
-      "label": "Ricercatore 088",
+      "label": "Researcher 088",
       "type": "person",
       "roles": [
         "researcher",
@@ -1773,7 +1773,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-088",
@@ -1781,7 +1781,7 @@
     },
     {
       "id": "person-089",
-      "label": "Ricercatore 089",
+      "label": "Researcher 089",
       "type": "person",
       "roles": [
         "researcher",
@@ -1791,7 +1791,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-089",
@@ -1799,7 +1799,7 @@
     },
     {
       "id": "person-090",
-      "label": "Ricercatore 090",
+      "label": "Researcher 090",
       "type": "person",
       "roles": [
         "researcher",
@@ -1809,7 +1809,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-090",
@@ -1817,7 +1817,7 @@
     },
     {
       "id": "person-091",
-      "label": "Ricercatore 091",
+      "label": "Researcher 091",
       "type": "person",
       "roles": [
         "researcher",
@@ -1827,7 +1827,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-091",
@@ -1835,7 +1835,7 @@
     },
     {
       "id": "person-092",
-      "label": "Ricercatore 092",
+      "label": "Researcher 092",
       "type": "person",
       "roles": [
         "researcher",
@@ -1846,7 +1846,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-092",
@@ -1854,7 +1854,7 @@
     },
     {
       "id": "person-093",
-      "label": "Ricercatore 093",
+      "label": "Researcher 093",
       "type": "person",
       "roles": [
         "researcher",
@@ -1865,7 +1865,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-093",
@@ -1873,7 +1873,7 @@
     },
     {
       "id": "person-094",
-      "label": "Ricercatore 094",
+      "label": "Researcher 094",
       "type": "person",
       "roles": [
         "researcher",
@@ -1884,7 +1884,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-094",
@@ -1892,7 +1892,7 @@
     },
     {
       "id": "person-095",
-      "label": "Ricercatore 095",
+      "label": "Researcher 095",
       "type": "person",
       "roles": [
         "researcher",
@@ -1903,7 +1903,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-095",
@@ -1911,7 +1911,7 @@
     },
     {
       "id": "person-096",
-      "label": "Ricercatore 096",
+      "label": "Researcher 096",
       "type": "person",
       "roles": [
         "researcher",
@@ -1922,7 +1922,7 @@
         "cohort-08",
         "project-02"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-096",
@@ -1930,7 +1930,7 @@
     },
     {
       "id": "unit-09",
-      "label": "Unità di ricerca 09",
+      "label": "Research unit 09",
       "type": "unit",
       "roles": [
         "context",
@@ -1939,7 +1939,7 @@
       "groups": [
         "cohort-09"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-09",
@@ -1947,7 +1947,7 @@
     },
     {
       "id": "person-097",
-      "label": "Ricercatore 097",
+      "label": "Researcher 097",
       "type": "person",
       "roles": [
         "researcher",
@@ -1958,7 +1958,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-097",
@@ -1966,7 +1966,7 @@
     },
     {
       "id": "person-098",
-      "label": "Ricercatore 098",
+      "label": "Researcher 098",
       "type": "person",
       "roles": [
         "researcher",
@@ -1977,7 +1977,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-098",
@@ -1985,7 +1985,7 @@
     },
     {
       "id": "person-099",
-      "label": "Ricercatore 099",
+      "label": "Researcher 099",
       "type": "person",
       "roles": [
         "researcher",
@@ -1996,7 +1996,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-099",
@@ -2004,7 +2004,7 @@
     },
     {
       "id": "person-100",
-      "label": "Ricercatore 100",
+      "label": "Researcher 100",
       "type": "person",
       "roles": [
         "researcher",
@@ -2014,7 +2014,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-100",
@@ -2022,7 +2022,7 @@
     },
     {
       "id": "person-101",
-      "label": "Ricercatore 101",
+      "label": "Researcher 101",
       "type": "person",
       "roles": [
         "researcher",
@@ -2032,7 +2032,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-101",
@@ -2040,7 +2040,7 @@
     },
     {
       "id": "person-102",
-      "label": "Ricercatore 102",
+      "label": "Researcher 102",
       "type": "person",
       "roles": [
         "researcher",
@@ -2050,7 +2050,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-102",
@@ -2058,7 +2058,7 @@
     },
     {
       "id": "person-103",
-      "label": "Ricercatore 103",
+      "label": "Researcher 103",
       "type": "person",
       "roles": [
         "researcher",
@@ -2068,7 +2068,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-103",
@@ -2076,7 +2076,7 @@
     },
     {
       "id": "person-104",
-      "label": "Ricercatore 104",
+      "label": "Researcher 104",
       "type": "person",
       "roles": [
         "researcher",
@@ -2087,7 +2087,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-104",
@@ -2095,7 +2095,7 @@
     },
     {
       "id": "person-105",
-      "label": "Ricercatore 105",
+      "label": "Researcher 105",
       "type": "person",
       "roles": [
         "researcher",
@@ -2106,7 +2106,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-105",
@@ -2114,7 +2114,7 @@
     },
     {
       "id": "person-106",
-      "label": "Ricercatore 106",
+      "label": "Researcher 106",
       "type": "person",
       "roles": [
         "researcher",
@@ -2125,7 +2125,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-106",
@@ -2133,7 +2133,7 @@
     },
     {
       "id": "person-107",
-      "label": "Ricercatore 107",
+      "label": "Researcher 107",
       "type": "person",
       "roles": [
         "researcher",
@@ -2144,7 +2144,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-107",
@@ -2152,7 +2152,7 @@
     },
     {
       "id": "person-108",
-      "label": "Ricercatore 108",
+      "label": "Researcher 108",
       "type": "person",
       "roles": [
         "researcher",
@@ -2163,7 +2163,7 @@
         "cohort-09",
         "project-03"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-108",
@@ -2171,7 +2171,7 @@
     },
     {
       "id": "unit-10",
-      "label": "Unità di ricerca 10",
+      "label": "Research unit 10",
       "type": "unit",
       "roles": [
         "context",
@@ -2180,7 +2180,7 @@
       "groups": [
         "cohort-10"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-10",
@@ -2188,7 +2188,7 @@
     },
     {
       "id": "person-109",
-      "label": "Ricercatore 109",
+      "label": "Researcher 109",
       "type": "person",
       "roles": [
         "researcher",
@@ -2199,7 +2199,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-109",
@@ -2207,7 +2207,7 @@
     },
     {
       "id": "person-110",
-      "label": "Ricercatore 110",
+      "label": "Researcher 110",
       "type": "person",
       "roles": [
         "researcher",
@@ -2218,7 +2218,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-110",
@@ -2226,7 +2226,7 @@
     },
     {
       "id": "person-111",
-      "label": "Ricercatore 111",
+      "label": "Researcher 111",
       "type": "person",
       "roles": [
         "researcher",
@@ -2237,7 +2237,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-111",
@@ -2245,7 +2245,7 @@
     },
     {
       "id": "person-112",
-      "label": "Ricercatore 112",
+      "label": "Researcher 112",
       "type": "person",
       "roles": [
         "researcher",
@@ -2255,7 +2255,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-112",
@@ -2263,7 +2263,7 @@
     },
     {
       "id": "person-113",
-      "label": "Ricercatore 113",
+      "label": "Researcher 113",
       "type": "person",
       "roles": [
         "researcher",
@@ -2273,7 +2273,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-113",
@@ -2281,7 +2281,7 @@
     },
     {
       "id": "person-114",
-      "label": "Ricercatore 114",
+      "label": "Researcher 114",
       "type": "person",
       "roles": [
         "researcher",
@@ -2291,7 +2291,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-114",
@@ -2299,7 +2299,7 @@
     },
     {
       "id": "person-115",
-      "label": "Ricercatore 115",
+      "label": "Researcher 115",
       "type": "person",
       "roles": [
         "researcher",
@@ -2309,7 +2309,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-115",
@@ -2317,7 +2317,7 @@
     },
     {
       "id": "person-116",
-      "label": "Ricercatore 116",
+      "label": "Researcher 116",
       "type": "person",
       "roles": [
         "researcher",
@@ -2328,7 +2328,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-116",
@@ -2336,7 +2336,7 @@
     },
     {
       "id": "person-117",
-      "label": "Ricercatore 117",
+      "label": "Researcher 117",
       "type": "person",
       "roles": [
         "researcher",
@@ -2347,7 +2347,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-117",
@@ -2355,7 +2355,7 @@
     },
     {
       "id": "person-118",
-      "label": "Ricercatore 118",
+      "label": "Researcher 118",
       "type": "person",
       "roles": [
         "researcher",
@@ -2366,7 +2366,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-118",
@@ -2374,7 +2374,7 @@
     },
     {
       "id": "person-119",
-      "label": "Ricercatore 119",
+      "label": "Researcher 119",
       "type": "person",
       "roles": [
         "researcher",
@@ -2385,7 +2385,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-119",
@@ -2393,7 +2393,7 @@
     },
     {
       "id": "person-120",
-      "label": "Ricercatore 120",
+      "label": "Researcher 120",
       "type": "person",
       "roles": [
         "researcher",
@@ -2404,7 +2404,7 @@
         "cohort-10",
         "project-04"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-120",
@@ -2412,7 +2412,7 @@
     },
     {
       "id": "unit-11",
-      "label": "Unità di ricerca 11",
+      "label": "Research unit 11",
       "type": "unit",
       "roles": [
         "context",
@@ -2421,7 +2421,7 @@
       "groups": [
         "cohort-11"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-11",
@@ -2429,7 +2429,7 @@
     },
     {
       "id": "person-121",
-      "label": "Ricercatore 121",
+      "label": "Researcher 121",
       "type": "person",
       "roles": [
         "researcher",
@@ -2440,7 +2440,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-121",
@@ -2448,7 +2448,7 @@
     },
     {
       "id": "person-122",
-      "label": "Ricercatore 122",
+      "label": "Researcher 122",
       "type": "person",
       "roles": [
         "researcher",
@@ -2459,7 +2459,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-122",
@@ -2467,7 +2467,7 @@
     },
     {
       "id": "person-123",
-      "label": "Ricercatore 123",
+      "label": "Researcher 123",
       "type": "person",
       "roles": [
         "researcher",
@@ -2478,7 +2478,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-123",
@@ -2486,7 +2486,7 @@
     },
     {
       "id": "person-124",
-      "label": "Ricercatore 124",
+      "label": "Researcher 124",
       "type": "person",
       "roles": [
         "researcher",
@@ -2496,7 +2496,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-124",
@@ -2504,7 +2504,7 @@
     },
     {
       "id": "person-125",
-      "label": "Ricercatore 125",
+      "label": "Researcher 125",
       "type": "person",
       "roles": [
         "researcher",
@@ -2514,7 +2514,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-125",
@@ -2522,7 +2522,7 @@
     },
     {
       "id": "person-126",
-      "label": "Ricercatore 126",
+      "label": "Researcher 126",
       "type": "person",
       "roles": [
         "researcher",
@@ -2532,7 +2532,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-126",
@@ -2540,7 +2540,7 @@
     },
     {
       "id": "person-127",
-      "label": "Ricercatore 127",
+      "label": "Researcher 127",
       "type": "person",
       "roles": [
         "researcher",
@@ -2550,7 +2550,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-127",
@@ -2558,7 +2558,7 @@
     },
     {
       "id": "person-128",
-      "label": "Ricercatore 128",
+      "label": "Researcher 128",
       "type": "person",
       "roles": [
         "researcher",
@@ -2569,7 +2569,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-128",
@@ -2577,7 +2577,7 @@
     },
     {
       "id": "person-129",
-      "label": "Ricercatore 129",
+      "label": "Researcher 129",
       "type": "person",
       "roles": [
         "researcher",
@@ -2588,7 +2588,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-129",
@@ -2596,7 +2596,7 @@
     },
     {
       "id": "person-130",
-      "label": "Ricercatore 130",
+      "label": "Researcher 130",
       "type": "person",
       "roles": [
         "researcher",
@@ -2607,7 +2607,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-130",
@@ -2615,7 +2615,7 @@
     },
     {
       "id": "person-131",
-      "label": "Ricercatore 131",
+      "label": "Researcher 131",
       "type": "person",
       "roles": [
         "researcher",
@@ -2626,7 +2626,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-131",
@@ -2634,7 +2634,7 @@
     },
     {
       "id": "person-132",
-      "label": "Ricercatore 132",
+      "label": "Researcher 132",
       "type": "person",
       "roles": [
         "researcher",
@@ -2645,7 +2645,7 @@
         "cohort-11",
         "project-05"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-132",
@@ -2653,7 +2653,7 @@
     },
     {
       "id": "unit-12",
-      "label": "Unità di ricerca 12",
+      "label": "Research unit 12",
       "type": "unit",
       "roles": [
         "context",
@@ -2662,7 +2662,7 @@
       "groups": [
         "cohort-12"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "U-12",
@@ -2670,7 +2670,7 @@
     },
     {
       "id": "person-133",
-      "label": "Ricercatore 133",
+      "label": "Researcher 133",
       "type": "person",
       "roles": [
         "researcher",
@@ -2681,7 +2681,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-133",
@@ -2689,7 +2689,7 @@
     },
     {
       "id": "person-134",
-      "label": "Ricercatore 134",
+      "label": "Researcher 134",
       "type": "person",
       "roles": [
         "researcher",
@@ -2700,7 +2700,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-134",
@@ -2708,7 +2708,7 @@
     },
     {
       "id": "person-135",
-      "label": "Ricercatore 135",
+      "label": "Researcher 135",
       "type": "person",
       "roles": [
         "researcher",
@@ -2719,7 +2719,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "senior",
       "qualityStatus": "verified",
       "registryCode": "R-135",
@@ -2727,7 +2727,7 @@
     },
     {
       "id": "person-136",
-      "label": "Ricercatore 136",
+      "label": "Researcher 136",
       "type": "person",
       "roles": [
         "researcher",
@@ -2737,7 +2737,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-136",
@@ -2745,7 +2745,7 @@
     },
     {
       "id": "person-137",
-      "label": "Ricercatore 137",
+      "label": "Researcher 137",
       "type": "person",
       "roles": [
         "researcher",
@@ -2755,7 +2755,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-137",
@@ -2763,7 +2763,7 @@
     },
     {
       "id": "person-138",
-      "label": "Ricercatore 138",
+      "label": "Researcher 138",
       "type": "person",
       "roles": [
         "researcher",
@@ -2773,7 +2773,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-138",
@@ -2781,7 +2781,7 @@
     },
     {
       "id": "person-139",
-      "label": "Ricercatore 139",
+      "label": "Researcher 139",
       "type": "person",
       "roles": [
         "researcher",
@@ -2791,7 +2791,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "mid",
       "qualityStatus": "verified",
       "registryCode": "R-139",
@@ -2799,7 +2799,7 @@
     },
     {
       "id": "person-140",
-      "label": "Ricercatore 140",
+      "label": "Researcher 140",
       "type": "person",
       "roles": [
         "researcher",
@@ -2810,7 +2810,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-140",
@@ -2818,7 +2818,7 @@
     },
     {
       "id": "person-141",
-      "label": "Ricercatore 141",
+      "label": "Researcher 141",
       "type": "person",
       "roles": [
         "researcher",
@@ -2829,7 +2829,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-141",
@@ -2837,7 +2837,7 @@
     },
     {
       "id": "person-142",
-      "label": "Ricercatore 142",
+      "label": "Researcher 142",
       "type": "person",
       "roles": [
         "researcher",
@@ -2848,7 +2848,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-142",
@@ -2856,7 +2856,7 @@
     },
     {
       "id": "person-143",
-      "label": "Ricercatore 143",
+      "label": "Researcher 143",
       "type": "person",
       "roles": [
         "researcher",
@@ -2867,7 +2867,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-143",
@@ -2875,7 +2875,7 @@
     },
     {
       "id": "person-144",
-      "label": "Ricercatore 144",
+      "label": "Researcher 144",
       "type": "person",
       "roles": [
         "researcher",
@@ -2886,7 +2886,7 @@
         "cohort-12",
         "project-06"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "early",
       "qualityStatus": "verified",
       "registryCode": "R-144",
@@ -2894,7 +2894,7 @@
     },
     {
       "id": "project-01",
-      "label": "Progetto collaborativo 01",
+      "label": "Collaborative project 01",
       "type": "project",
       "roles": [
         "context",
@@ -2903,7 +2903,7 @@
       "groups": [
         "project-01"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-01",
@@ -2911,7 +2911,7 @@
     },
     {
       "id": "project-02",
-      "label": "Progetto collaborativo 02",
+      "label": "Collaborative project 02",
       "type": "project",
       "roles": [
         "context",
@@ -2920,7 +2920,7 @@
       "groups": [
         "project-02"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-02",
@@ -2928,7 +2928,7 @@
     },
     {
       "id": "project-03",
-      "label": "Progetto collaborativo 03",
+      "label": "Collaborative project 03",
       "type": "project",
       "roles": [
         "context",
@@ -2937,7 +2937,7 @@
       "groups": [
         "project-03"
       ],
-      "discipline": "informatica",
+      "discipline": "computer science",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-03",
@@ -2945,7 +2945,7 @@
     },
     {
       "id": "project-04",
-      "label": "Progetto collaborativo 04",
+      "label": "Collaborative project 04",
       "type": "project",
       "roles": [
         "context",
@@ -2954,7 +2954,7 @@
       "groups": [
         "project-04"
       ],
-      "discipline": "statistica",
+      "discipline": "statistics",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-04",
@@ -2962,7 +2962,7 @@
     },
     {
       "id": "project-05",
-      "label": "Progetto collaborativo 05",
+      "label": "Collaborative project 05",
       "type": "project",
       "roles": [
         "context",
@@ -2971,7 +2971,7 @@
       "groups": [
         "project-05"
       ],
-      "discipline": "logica",
+      "discipline": "logic",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-05",
@@ -2979,7 +2979,7 @@
     },
     {
       "id": "project-06",
-      "label": "Progetto collaborativo 06",
+      "label": "Collaborative project 06",
       "type": "project",
       "roles": [
         "context",
@@ -2988,7 +2988,7 @@
       "groups": [
         "project-06"
       ],
-      "discipline": "sociologia",
+      "discipline": "sociology",
       "careerStage": "not-applicable",
       "qualityStatus": "verified",
       "registryCode": "P-06",

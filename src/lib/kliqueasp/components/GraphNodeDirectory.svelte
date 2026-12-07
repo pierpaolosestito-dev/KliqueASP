@@ -13,12 +13,12 @@
   let query = "";
   let visibleLimit = pageSize;
 
-  $: normalizedQuery = query.trim().toLocaleLowerCase("it");
+  $: normalizedQuery = query.trim().toLocaleLowerCase("en");
   $: matchingNodes = normalizedQuery
     ? nodes.filter((node) =>
-        node.label.toLocaleLowerCase("it").includes(normalizedQuery) ||
-        node.id.toLocaleLowerCase("it").includes(normalizedQuery) ||
-        node.type.toLocaleLowerCase("it").includes(normalizedQuery)
+        node.label.toLocaleLowerCase("en").includes(normalizedQuery) ||
+        node.id.toLocaleLowerCase("en").includes(normalizedQuery) ||
+        node.type.toLocaleLowerCase("en").includes(normalizedQuery)
       )
     : nodes;
   $: visibleNodes = matchingNodes.slice(0, visibleLimit);
@@ -31,19 +31,19 @@
   }
 </script>
 
-<section class="node-directory" aria-label="Elenco dei nodi visibili">
-  <label for={searchInputId}>Cerca per nome, ID o tipo</label>
+<section class="node-directory" aria-label="Visible nodes">
+  <label for={searchInputId}>Search by name, ID, or type</label>
   <input
     id={searchInputId}
     bind:this={searchInputElement}
     type="search"
     bind:value={query}
     on:input={() => visibleLimit = pageSize}
-    placeholder="Cerca nodo…"
+    placeholder="Search nodes…"
     autocomplete="off"
   />
   <p class="node-directory-count" role="status" aria-live="polite">
-    {matchingNodes.length} {matchingNodes.length === 1 ? "nodo" : "nodi"}
+    {matchingNodes.length} {matchingNodes.length === 1 ? "node" : "nodes"}
     {normalizedQuery ? " trovati" : " visibili"}
   </p>
 
@@ -63,17 +63,17 @@
       {/each}
     </ul>
   {:else if normalizedQuery}
-    <p class="node-directory-empty">Nessun nodo corrisponde alla ricerca.</p>
-    <button class="directory-clear-search" type="button" on:click={clearSearch}>Cancella ricerca</button>
+    <p class="node-directory-empty">No nodes match the search.</p>
+    <button class="directory-clear-search" type="button" on:click={clearSearch}>Clear search</button>
   {:else}
-    <p class="node-directory-empty">Nessun nodo visibile nella vista corrente. Reimposta filtri e vista per ripristinare l'elenco.</p>
+    <p class="node-directory-empty">No nodes are visible in the current view. Reset filters and view to restore the list.</p>
   {/if}
 
   <ResultListPager
     total={matchingNodes.length}
     visible={visibleNodes.length}
     pageSize={pageSize}
-    label="nodi"
+    label="nodes"
     showMore={() => visibleLimit += pageSize}
   />
 </section>

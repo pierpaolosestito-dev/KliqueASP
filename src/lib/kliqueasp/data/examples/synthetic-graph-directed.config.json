@@ -220,7 +220,7 @@
     "motifs": [
       {
         "id": "mentoring-pair",
-        "label": "Mentoring tra un ricercatore senior e uno early-career",
+        "label": "Mentoring between a senior and an early-career researcher",
         "roles": {
           "mentor": {
             "nodeTypes": [
@@ -337,21 +337,21 @@
       "scenarios": [
         {
           "id": "fieldwork",
-          "label": "Rilievi sul campo",
+          "label": "Field surveys",
           "sources": [
             "synthetic-fieldwork-2024"
           ]
         },
         {
           "id": "project-log",
-          "label": "Registri di progetto",
+          "label": "Project logs",
           "sources": [
             "synthetic-project-log-2025"
           ]
         },
         {
           "id": "all-sources",
-          "label": "Tutte le fonti sintetiche",
+          "label": "All synthetic sources",
           "sources": [
             "synthetic-fieldwork-2024",
             "synthetic-project-log-2025",

@@ -7,8 +7,8 @@ const panel = await readFile(new URL("../src/lib/kliqueasp/components/InfoPanel.
 test("node metadata and professional roles are progressively disclosed for user supplied graphs", () => {
   assert.match(panel, /import ProgressiveList from "\.\/ProgressiveList\.svelte"/);
   assert.match(panel, /\$: genericDetails = getGenericDetails\(selectedDetails\)/);
-  assert.match(panel, /<ProgressiveList items=\{selectedDetails\.roles\} resetKey=\{selectedDetails\} label="ambiti professionali"/);
-  assert.equal([...panel.matchAll(/<ProgressiveList items=\{genericDetails\} resetKey=\{selectedDetails\} label="campi aggiuntivi"/g)].length, 3,
+  assert.match(panel, /<ProgressiveList items=\{selectedDetails\.roles\} resetKey=\{selectedDetails\} label="professional fields"/);
+  assert.equal([...panel.matchAll(/<ProgressiveList items=\{genericDetails\} resetKey=\{selectedDetails\} label="additional fields"/g)].length, 3,
     "person, place, and generic node records should use the same progressive field list");
   assert.doesNotMatch(panel, /\{#each getGenericDetails\(selectedDetails\)/);
   assert.doesNotMatch(panel, /\{#each selectedDetails\.roles as role\}/);

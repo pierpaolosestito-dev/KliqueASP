@@ -32,7 +32,7 @@ test("node selector options use listbox semantics and keyboard selection", () =>
   assert.doesNotMatch(select, /on:blur=\{handleBlur\}/,
     "the popover should close when focus leaves any control in the selector, not only the input");
   assert.match(select, /function handleBlur\(event: FocusEvent\)[\s\S]*?rootElement\?\.contains\(nextTarget\)[\s\S]*?rootElement\?\.contains\(document\.activeElement\)/);
-  assert.match(select, /role="listbox" aria-label=\{`Risultati per \$\{ariaLabel\}`\}/);
+  assert.match(select, /role="listbox" aria-label=\{`Results for \$\{ariaLabel\}`\}/);
   assert.match(select, /role="option"/);
   assert.match(select, /aria-selected=\{option\.value === value\}/);
   assert.match(select, /aria-disabled=\{option\.disabled \?\? false\}/);
@@ -50,7 +50,7 @@ test("node selector announces result counts and empty searches without duplicate
   assert.doesNotMatch(select, /\{#if open\}\s*<p class="visually-hidden"/,
     "the live region should exist before it receives an announcement");
   assert.match(select, /<p class="empty-options">/);
-  assert.match(select, /Nessun nodo corrisponde alla ricerca/);
+  assert.match(select, /No nodes match the search/);
   assert.doesNotMatch(select, /<p class="empty-options" role="status">/);
 });
 
@@ -60,7 +60,7 @@ test("node selector offers keyboard-reachable pagination", () => {
 });
 
 test("a no-match search offers a keyboard-reachable way to clear the query", () => {
-  assert.match(select, /\{#if query\.trim\(\)\}\s*<button[\s\S]*?class="clear-search"[\s\S]*?type="button"[\s\S]*?on:click=\{clearSearchQuery\}[\s\S]*?Cancella ricerca<\/button>/);
+  assert.match(select, /\{#if query\.trim\(\)\}\s*<button[\s\S]*?class="clear-search"[\s\S]*?type="button"[\s\S]*?on:click=\{clearSearchQuery\}[\s\S]*?Clear search<\/button>/);
   const clearSearch = select.slice(select.indexOf("function clearSearchQuery"), select.indexOf("function choose", select.indexOf("function clearSearchQuery")));
   assert.match(clearSearch, /query = ""/);
   assert.match(clearSearch, /open = true/);

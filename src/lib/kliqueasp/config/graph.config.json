@@ -18,7 +18,7 @@
     "motifs": [
       {
         "id": "shared-place",
-        "label": "Due persone collegate allo stesso luogo",
+        "label": "Two people linked to the same place",
         "roles": {
           "personA": { "nodeTypes": ["person"] },
           "personB": { "nodeTypes": ["person"] },

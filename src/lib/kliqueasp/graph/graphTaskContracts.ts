@@ -53,22 +53,22 @@ export const GRAPH_CAPABILITY_IDS = [
 ] as const;
 export type GraphCapabilityId = (typeof GRAPH_CAPABILITY_IDS)[number];
 export const GRAPH_CAPABILITY_LABELS: Readonly<Record<GraphCapabilityId, string>> = Object.freeze({
-  undirectedAdjacency: "Proiezione non orientata",
-  directedEdges: "Direzione degli archi",
-  nodeTypes: "Tipi di nodo",
-  nodeRoles: "Ruoli dei nodi",
-  nodeGroups: "Gruppi",
-  nodeAttributes: "Attributi dei nodi",
-  nodeRemovalCosts: "Costi di rimozione dei nodi",
-  edgeTypes: "Tipi di arco",
-  edgeAttributes: "Attributi degli archi",
-  edgeIntervals: "Intervalli temporali degli archi",
-  edgeWeights: "Pesi degli archi",
-  modularityWeights: "Pesi validi per la modularità",
-  edgeRemovalCosts: "Costi di rimozione degli archi",
-  edgeConfidence: "Confidenza degli archi",
-  edgeProvenance: "Provenienza degli archi",
-  edgeIdentity: "Identità persistente degli archi"
+  undirectedAdjacency: "Undirected projection",
+  directedEdges: "Edge direction",
+  nodeTypes: "Node types",
+  nodeRoles: "Node roles",
+  nodeGroups: "Groups",
+  nodeAttributes: "Node attributes",
+  nodeRemovalCosts: "Node removal costs",
+  edgeTypes: "Edge types",
+  edgeAttributes: "Edge attributes",
+  edgeIntervals: "Edge time intervals",
+  edgeWeights: "Edge weights",
+  modularityWeights: "Weights valid for modularity",
+  edgeRemovalCosts: "Edge removal costs",
+  edgeConfidence: "Edge confidence",
+  edgeProvenance: "Edge provenance",
+  edgeIdentity: "Persistent edge identity"
 });
 export type GraphTaskEnumerationId =
   | GraphCliqueMode
@@ -322,7 +322,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     id: "contextualClique",
     aspEncoding: "maximum-pairwise-context-supported-group",
     encodingVersion: 1,
-    querySemantics: "Massimizza il numero di nodi focali tipizzati imponendo che ogni coppia condivida almeno un nodo di contesto tramite un tipo d'arco configurato. Coppie diverse possono usare contesti diversi; non è richiesta una singola istituzione comune all'intero gruppo.",
+    querySemantics: "Maximizes the number of typed focal nodes, requiring every pair to share at least one context node through a configured edge type. Different pairs may use different contexts; a single institution common to the whole group is not required.",
     parameters: ["focusNodeTypes", "contextNodeTypes", "edgeTypes", "minimumSize", "group", "enumerateAllOptima"],
     inputPredicates: ["node_type/2", "contextual_focus_type/1", "contextual_context_type/1", "contextual_edge_type/1", "contextual_selected_group/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2"],
     resultKind: "nodeSet",
@@ -330,14 +330,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["in/1", "contextual_pair_context/3"],
     resultFields: ["nodeIds", "sourceNodeIds", "pairWitnesses"],
     supportedEnumeration: ["one-maximum", "all-maximum"],
-    visualization: "Evidenzia i membri, i contesti scelti per ogni coppia e i record che sostengono le incidenze.",
+    visualization: "Highlights the members, the contexts chosen for each pair and the records that support the incidences.",
     requiredCapabilities: ["undirectedAdjacency", "nodeTypes", "edgeTypes"]
   },
   clique: {
     id: "clique",
     aspEncoding: "clique-selection",
     encodingVersion: 1,
-    querySemantics: "Seleziona nodi a coppie adiacenti e, secondo la modalita, enumera clique massimali, tutte le clique sopra una soglia minima o tutte le clique di cardinalita massima.",
+    querySemantics: "Selects pairwise adjacent nodes and, depending on the mode, enumerates maximal cliques, all cliques above a minimum threshold or all maximum-cardinality cliques.",
     parameters: ["mode", "minimumSize", "group"],
     inputPredicates: ["node/1", "edge/2", "group/2", "edge_record/1", "edge_source/2", "edge_target/2"],
     resultKind: "nodeSet",
@@ -345,13 +345,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["in/1", "clique_edge_support/2", "clique_edge_support/3"],
     resultFields: ["nodeIds", "supportingEdges"],
     supportedEnumeration: ["maximal", "all", "maximum"],
-    visualization: "Evidenzia i membri e i record d'arco che sostengono le coppie.",
+    visualization: "Highlights the members and the edge records that support the pairs.",
     requiredCapabilities: ["undirectedAdjacency"],
     supportingQueries: [{
       id: "cliqueMaximumMembershipDiagnosis",
       aspEncoding: "maximum-clique-with-required-node",
       encodingVersion: 1,
-      querySemantics: "Massimizza la clique imponendo l'appartenenza di un nodo scelto; il confronto con la taglia massima globale stabilisce se il nodo può appartenere a un ottimo.",
+      querySemantics: "Maximizes the clique while forcing the membership of a chosen node; comparison with the global maximum size establishes whether the node can belong to an optimum.",
       parameters: ["group", "targetNode", "globalMaximumSize"],
       inputPredicates: ["node/1", "edge/2", "group/2"],
       resultKind: "membershipDiagnosis",
@@ -359,7 +359,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["in/1"],
       resultFields: ["targetNodeId", "globalMaximumSize", "maximumContainingSize", "sizeGap", "outcome", "witnessNodeIds", "supportingEdges"],
       supportedEnumeration: ["one-optimum"],
-      visualization: "Evidenzia la clique ottima più grande che contiene il nodo richiesto e i suoi archi di supporto.",
+      visualization: "Highlights the largest optimal clique that contains the requested node and its supporting edges.",
       requiredCapabilities: ["undirectedAdjacency"]
     }]
   },
@@ -367,7 +367,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     id: "kPlex",
     aspEncoding: "maximum-s-plex-search",
     encodingVersion: 1,
-    querySemantics: "Massimizza la cardinalità di un s-plex: ogni membro ha al massimo s−1 non-vicini distinti nel gruppo.",
+    querySemantics: "Maximizes the cardinality of an s-plex: each member has at most s−1 distinct non-neighbors in the group.",
     parameters: ["s", "group", "enumerateAllOptima"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "nodeSet",
@@ -375,13 +375,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["in/1", "missing_tie/2"],
     resultFields: ["nodeIds", "missingTiePairs"],
     supportedEnumeration: ["one-maximum", "all-maximum"],
-    visualization: "Evidenzia membri, coppie mancanti ammesse e record di supporto.",
+    visualization: "Highlights members, allowed missing pairs and supporting records.",
     requiredCapabilities: ["undirectedAdjacency"],
     supportingQueries: [{
       id: "kPlexMaximumMembershipDiagnosis",
       aspEncoding: "maximum-s-plex-with-required-node",
       encodingVersion: 1,
-      querySemantics: "Massimizza un s-plex imponendo l'appartenenza del nodo scelto; il confronto con la taglia massima globale misura il gap di membership.",
+      querySemantics: "Maximizes an s-plex while forcing the membership of the chosen node; comparison with the global maximum size measures the membership gap.",
       parameters: ["s", "group", "targetNode", "globalMaximumSize"],
       inputPredicates: ["node/1", "edge/2", "group/2"],
       resultKind: "membershipDiagnosis",
@@ -389,13 +389,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["in/1", "missing_tie/2"],
       resultFields: ["targetNodeId", "s", "globalMaximumSize", "maximumContainingSize", "sizeGap", "outcome", "witnessNodeIds", "missingPairs"],
       supportedEnumeration: ["one-maximum"],
-      visualization: "Evidenzia il k-plex di taglia massima che contiene il nodo, comprese le coppie mancanti ammesse.",
+      visualization: "Highlights the maximum-size k-plex that contains the node, including the allowed missing pairs.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kPlexMaximumMembershipCounterfactual",
       aspEncoding: "minimum-cost-s-plex-maximum-membership-counterfactual",
       encodingVersion: 1,
-      querySemantics: "Ordina per costo non decrescente i sottoinsiemi degli archi aggiuntivi esplicitamente dichiarati. Per ogni grafo ipotetico richiede una prova dell'ottimo s-plex globale e una dell'ottimo con il target forzato; accetta il primo sottoinsieme per cui le due cardinalità coincidono. La ricerca è limitata a otto candidati eleggibili e non modifica i dati osservati.",
+      querySemantics: "Orders the subsets of the explicitly declared additional edges by non-decreasing cost. For each hypothetical graph it requires a proof of the global s-plex optimum and one of the optimum with the target forced; it accepts the first subset for which the two cardinalities coincide. The search is limited to eight eligible candidates and does not modify the observed data.",
       parameters: ["s", "group", "targetNode", "edgeAdditions", "candidateLimit"],
       inputPredicates: ["node/1", "edge/2", "group/2", "cf_kpmc_candidate/1", "cf_kpmc_candidate_cost/2"],
       resultKind: "counterfactual",
@@ -403,13 +403,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_kpmc_add_edge/1", "in/1", "missing_tie/2"],
       resultFields: ["targetNodeId", "s", "globalMaximumSize", "maximumContainingSize", "sizeGap", "outcome", "witnessNodeIds", "missingPairs", "selectedEdges", "candidateCount", "totalCost", "testedCandidateSets"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal"],
-      visualization: "Mostra il k-plex massimo con il target sul grafo ipotetico e le sole aggiunte candidate selezionate; dati osservati e archi non selezionati restano invariati.",
+      visualization: "Shows the maximum k-plex with the target on the hypothetical graph and only the selected candidate additions; observed data and unselected edges remain unchanged.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kPlexCompletionCounterfactual",
       aspEncoding: "minimum-cost-s-plex-edge-completion",
       encodingVersion: 1,
-      querySemantics: "Mantiene fisso il cohort scelto e seleziona solo aggiunte di arco esplicitamente candidate, minimizzando il loro costo finché ogni nodo ha al massimo s−1 non-vicini nel cohort. Le aggiunte sono ipotetiche e non cambiano il grafo osservato; il tipo dell'arco è metadato dell'edit, non una condizione di eleggibilità ASP.",
+      querySemantics: "Keeps the chosen cohort fixed and selects only explicitly candidate edge additions, minimizing their cost until every node has at most s−1 non-neighbors in the cohort. The additions are hypothetical and do not change the observed graph; the edge type is edit metadata, not an ASP eligibility condition.",
       parameters: ["s", "cohort", "edgeAdditions", "enumerateAllOptima"],
       inputPredicates: ["edge/2", "cf_plex_cohort/1", "cf_plex_candidate/5"],
       resultKind: "counterfactual",
@@ -417,13 +417,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_add_edge/1"],
       resultFields: ["totalCost", "addedEdges"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal", "all-minimum-cost"],
-      visualization: "Mostra le sole aggiunte candidate selezionate e il costo totale del completamento minimo.",
+      visualization: "Shows only the selected candidate additions and the total cost of the minimum completion.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kPlexCompletionWhyNot",
       aspEncoding: "s-plex-candidate-capacity-certificate",
       encodingVersion: 1,
-      querySemantics: "Per un cohort fisso classifica le coppie mancanti non coperte né dagli archi osservati né da alcun candidato; segnala i nodi con almeno s vicini mancanti non completabili. È una spiegazione relativa all'intero insieme di candidati dichiarato, non una ricerca di un nuovo cohort né una valutazione probabilistica.",
+      querySemantics: "For a fixed cohort, classifies the missing pairs covered neither by the observed edges nor by any candidate; flags the nodes with at least s missing neighbors that cannot be completed. It is an explanation relative to the entire declared candidate set, not a search for a new cohort nor a probabilistic evaluation.",
       parameters: ["s", "cohort", "edgeAdditions"],
       inputPredicates: ["edge/2", "cf_plex_diag_cohort/1", "cf_plex_diag_candidate/3"],
       resultKind: "certificate",
@@ -431,7 +431,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_plex_diag_unfillable_pair/2", "cf_plex_diag_blocker/1"],
       resultFields: ["targetS", "cohortNodeIds", "candidateEdgeIds", "unfillableMissingPairs", "blockers"],
       supportedEnumeration: ["one-complete-blocker-certificate"],
-      visualization: "Evidenzia coppie che nessun candidato può colmare e nodi che superano la soglia di non-vicinanza ammessa.",
+      visualization: "Highlights pairs that no candidate can fill and nodes that exceed the allowed non-neighbor threshold.",
       requiredCapabilities: ["undirectedAdjacency"]
     }]
   },
@@ -439,7 +439,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     id: "maximalKPlex",
     aspEncoding: "maximal-s-plex-certificate",
     encodingVersion: 1,
-    querySemantics: "Restituisce un s-plex massimale per inclusione; massimale non significa di cardinalità massima.",
+    querySemantics: "Returns an inclusion-maximal s-plex; maximal does not mean maximum cardinality.",
     parameters: ["s", "group", "enumerateAllMaximalKPlex"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "nodeSet",
@@ -447,14 +447,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["in/1", "missing_tie/2", "maximal_candidate/1", "maximal_blocked_by_degree/2", "maximal_blocked_by_member/3"],
     resultFields: ["nodeIds", "missingTiePairs", "candidateNodeIds", "blockers"],
     supportedEnumeration: ["certified-one-maximal", "all-maximal"],
-    visualization: "Evidenzia membri, legami mancanti e certificato che impedisce ogni estensione.",
+    visualization: "Highlights members, missing ties and the certificate that prevents any extension.",
     requiredCapabilities: ["undirectedAdjacency"]
   },
   kCore: {
     id: "kCore",
     aspEncoding: "k-core-membership-and-peeling",
     encodingVersion: 1,
-    querySemantics: "Calcola il k-core indotto massimale alla soglia k secondo il grado non orientato o la modalità entrante, uscente o mutuale dichiarata. Il profilo completo dei core number opzionale è calcolato dall'applicazione con peeling a bucket e non è un output ASP.",
+    querySemantics: "Computes the maximal induced k-core at threshold k according to the undirected degree or the declared incoming, outgoing or mutual mode. The optional full core-number profile is computed by the application with bucket peeling and is not an ASP output.",
     parameters: ["k", "directionMode", "group", "includeKCoreNumbers", "explainKCoreExclusions"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "nodeSet",
@@ -463,13 +463,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["nodeIds", "supportPairs", "peeling"],
     applicationDerivedFields: ["coreNumbers"],
     supportedEnumeration: ["unique-core"],
-    visualization: "Evidenzia il core, i vicini che attestano la soglia e, su richiesta, i round di peeling.",
+    visualization: "Highlights the core, the neighbors that attest the threshold and, on request, the peeling rounds.",
     requiredCapabilities: [],
     supportingQueries: [{
       id: "kCoreCompletionCounterfactual",
       aspEncoding: "minimum-cost-fixed-cohort-k-core-completion",
       encodingVersion: 1,
-      querySemantics: "Mantiene fisso il cohort e minimizza il costo delle sole aggiunte candidate necessarie affinché ogni nodo del cohort abbia grado interno almeno k. È un completamento di grado del cohort, non una query di membership con scelta di un sottoinsieme k-core.",
+      querySemantics: "Keeps the cohort fixed and minimizes the cost of only the candidate additions needed for every node of the cohort to have internal degree at least k. It is a degree completion of the cohort, not a membership query that chooses a k-core subset.",
       parameters: ["k", "cohort", "edgeAdditions", "enumerateAllOptima"],
       inputPredicates: ["edge/2", "cf_core_cohort/1", "cf_core_candidate/5"],
       resultKind: "counterfactual",
@@ -477,13 +477,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_core_add_edge/1"],
       resultFields: ["totalCost", "addedEdges"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal", "all-minimum-cost"],
-      visualization: "Evidenzia le aggiunte ipotetiche minime che portano ogni nodo del cohort alla soglia k.",
+      visualization: "Highlights the minimum hypothetical additions that bring every node of the cohort to threshold k.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kCoreMembershipCompletionCounterfactual",
       aspEncoding: "minimum-cost-target-k-core-membership-completion",
       encodingVersion: 1,
-      querySemantics: "Sceglie un sottoinsieme del dominio candidato che contiene il target e minimizza le aggiunte candidate necessarie affinché tale sottoinsieme abbia grado interno almeno k; il witness include il sottoinsieme che certifica la membership. L'enumerazione proietta sui soli insiemi di archi aggiunti per non duplicare lo stesso completamento con core witness differenti.",
+      querySemantics: "Chooses a subset of the candidate domain that contains the target and minimizes the candidate additions needed for that subset to have internal degree at least k; the witness includes the subset that certifies membership. Enumeration projects onto the added edge sets only, so as not to duplicate the same completion with different core witnesses.",
       parameters: ["k", "targetNode", "candidateNodes", "edgeAdditions", "enumerateAllOptima"],
       inputPredicates: ["edge/2", "cf_core_pool/1", "cf_core_membership_candidate/4"],
       resultKind: "counterfactual",
@@ -491,13 +491,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_core_membership_add_edge/1", "cf_core_member/1"],
       resultFields: ["totalCost", "addedEdges", "coreWitnessNodeIds"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal", "all-minimum-cost"],
-      visualization: "Mostra gli archi aggiunti e un sottoinsieme k-core verificato che contiene il target.",
+      visualization: "Shows the added edges and a verified k-core subset that contains the target.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kCoreCompletionWhyNot",
       aspEncoding: "fixed-cohort-k-core-capacity-certificate",
       encodingVersion: 1,
-      querySemantics: "Confronta per ogni nodo del cohort il grado osservato con il grado massimo ottenibile usando tutti i candidati dichiarati; un blocker ha grado massimo inferiore a k. Il certificato riguarda questo cohort e questo universo chiuso di aggiunte.",
+      querySemantics: "Compares, for every node of the cohort, the observed degree with the maximum degree attainable using all the declared candidates; a blocker has a maximum degree below k. The certificate concerns this cohort and this closed universe of additions.",
       parameters: ["k", "cohort", "edgeAdditions"],
       inputPredicates: ["edge/2", "cf_core_diag_cohort/1", "cf_core_diag_candidate/3"],
       resultKind: "certificate",
@@ -505,13 +505,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_core_diag_current_degree/2", "cf_core_diag_maximum_degree/2", "cf_core_diag_blocker/1"],
       resultFields: ["targetK", "cohortNodeIds", "candidateEdgeIds", "blockers"],
       supportedEnumeration: ["one-complete-blocker-certificate"],
-      visualization: "Mostra gradi attuali, gradi massimi raggiungibili e nodi che impediscono il completamento del cohort.",
+      visualization: "Shows current degrees, maximum reachable degrees and the nodes that prevent completion of the cohort.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kCoreMembershipCompletionWhyNot",
       aspEncoding: "target-k-core-membership-peeling-certificate",
       encodingVersion: 1,
-      querySemantics: "Aggiunge tutti i candidati dichiarati al grafo e certifica l'esclusione del target tramite peeling sincrono del dominio candidato. Può restituire il peeling completo o il prefisso esatto fino alla rimozione del target; su domini grandi il runtime suddivide i round in batch ASP.",
+      querySemantics: "Adds all the declared candidates to the graph and certifies the exclusion of the target through synchronous peeling of the candidate domain. It can return the full peeling or the exact prefix up to the removal of the target; on large domains the runtime splits the rounds into ASP batches.",
       parameters: ["k", "targetNode", "candidateNodes", "edgeAdditions", "stopAfterTargetRemoval"],
       inputPredicates: ["edge/2", "cf_kcm_diag_node/1", "cf_kcm_diag_target/1", "cf_kcm_diag_candidate/3"],
       resultKind: "certificate",
@@ -519,7 +519,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_kcm_diag_peeled_at/2", "cf_kcm_diag_peel_support/3"],
       resultFields: ["targetK", "targetNodeId", "candidateNodeIds", "candidateEdgeIds", "peelingScope", "peeling"],
       supportedEnumeration: ["one-complete-peeling-certificate"],
-      visualization: "Mostra il round di eliminazione del target e i vicini ancora attivi che giustificano ciascun passo.",
+      visualization: "Shows the round in which the target is eliminated and the still-active neighbors that justify each step.",
       requiredCapabilities: ["undirectedAdjacency"]
     }]
   },
@@ -527,7 +527,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     id: "components",
     aspEncoding: "connected-components",
     encodingVersion: 1,
-    querySemantics: "Partiziona tutti i nodi eleggibili nelle componenti connesse della proiezione non orientata.",
+    querySemantics: "Partitions all eligible nodes into the connected components of the undirected projection.",
     parameters: ["group"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "componentPartition",
@@ -535,14 +535,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["component/2"],
     resultFields: ["components"],
     supportedEnumeration: ["complete-deterministic-partition"],
-    visualization: "Colora ed evidenzia ogni componente della partizione completa.",
+    visualization: "Colors and highlights each component of the complete partition.",
     requiredCapabilities: ["undirectedAdjacency"]
   },
   connectedComponents: {
     id: "connectedComponents",
     aspEncoding: "connected-components",
     encodingVersion: 1,
-    querySemantics: "Partiziona tutti i nodi eleggibili nelle componenti connesse della proiezione non orientata.",
+    querySemantics: "Partitions all eligible nodes into the connected components of the undirected projection.",
     parameters: ["group"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "componentPartition",
@@ -550,14 +550,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["component/2"],
     resultFields: ["components"],
     supportedEnumeration: ["complete-deterministic-partition"],
-    visualization: "Colora ed evidenzia ogni componente della partizione completa.",
+    visualization: "Colors and highlights each component of the complete partition.",
     requiredCapabilities: ["undirectedAdjacency"]
   },
   weakComponents: {
     id: "weakComponents",
     aspEncoding: "weakly-connected-components",
     encodingVersion: 1,
-    querySemantics: "Partiziona i nodi in componenti deboli ignorando l'orientamento solo per la connettività.",
+    querySemantics: "Partitions the nodes into weak components, ignoring orientation for connectivity only.",
     parameters: ["group"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "componentPartition",
@@ -565,14 +565,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["weak_component/2"],
     resultFields: ["components"],
     supportedEnumeration: ["complete-deterministic-partition"],
-    visualization: "Evidenzia ciascuna componente debole conservando le frecce originali.",
+    visualization: "Highlights each weak component, preserving the original arrows.",
     requiredCapabilities: ["directedEdges"]
   },
   strongComponents: {
     id: "strongComponents",
     aspEncoding: "strongly-connected-components",
     encodingVersion: 1,
-    querySemantics: "Partiziona i nodi secondo la raggiungibilità reciproca rispettando la direzione degli archi.",
+    querySemantics: "Partitions the nodes according to mutual reachability, respecting edge direction.",
     parameters: ["group"],
     inputPredicates: ["node/1", "edge/2", "group/2"],
     resultKind: "componentPartition",
@@ -580,14 +580,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["strong_component/2"],
     resultFields: ["components"],
     supportedEnumeration: ["complete-deterministic-partition"],
-    visualization: "Evidenzia ciascuna componente forte rispettando le frecce originali.",
+    visualization: "Highlights each strong component, respecting the original arrows.",
     requiredCapabilities: ["directedEdges"]
   },
   path: {
     id: "path",
     aspEncoding: "minimum-hop-path-with-bound",
     encodingVersion: 1,
-    querySemantics: "Trova un cammino semplice di numero minimo di archi entro il limite configurato fra due nodi.",
+    querySemantics: "Finds a simple path with the minimum number of edges between two nodes within the configured limit.",
     parameters: ["startNodeId", "goalNodeId", "maximumHops", "group"],
     inputPredicates: ["node/1", "group/2", "path_edge_record/1", "path_edge_source/2", "path_edge_target/2"],
     resultKind: "nodeSequence",
@@ -595,14 +595,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["path_length/1", "at/2", "path_edge_support/2", "path_minimality_certificate/1", "path_shorter_reachable/2"],
     resultFields: ["nodeIds", "edgeIdsByStep", "minimalityCertificate"],
     supportedEnumeration: ["one-shortest-path"],
-    visualization: "Evidenzia la sequenza ordinata e tutti i record d'arco che la sostengono.",
+    visualization: "Highlights the ordered sequence and all the edge records that support it.",
     requiredCapabilities: []
   },
   boundedPath: {
     id: "boundedPath",
     aspEncoding: "bounded-path-no-route-certificate",
     encodingVersion: 1,
-    querySemantics: "Quando non esiste un cammino entro il limite richiesto, restituisce un certificato di raggiungibilità per profondità.",
+    querySemantics: "When no path exists within the requested limit, returns a reachability certificate by depth.",
     parameters: ["startNodeId", "goalNodeId", "maximumHops", "group"],
     inputPredicates: ["node/1", "group/2", "path_edge_record/1", "path_edge_source/2", "path_edge_target/2"],
     resultKind: "certificate",
@@ -610,14 +610,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["path_no_route_certificate/1", "path_no_route_reachable/2"],
     resultFields: ["maximumLength", "reachableByDepth"],
     supportedEnumeration: ["one-complete-no-route-certificate"],
-    visualization: "Evidenzia i nodi raggiungibili a ogni profondità entro il limite.",
+    visualization: "Highlights the nodes reachable at each depth within the limit.",
     requiredCapabilities: []
   },
   typedPath: {
     id: "typedPath",
     aspEncoding: "typed-simple-path",
     encodingVersion: 1,
-    querySemantics: "Trova un cammino semplice che rispetta esattamente la sequenza ordinata di tipi; la modalità temporale è dichiarata separatamente.",
+    querySemantics: "Finds a simple path that exactly follows the ordered sequence of types; the temporal mode is declared separately.",
     parameters: ["startNodeId", "goalNodeId", "edgeTypeSequence", "group", "temporalSemantics", "strictTemporalOrder"],
     inputPredicates: ["node/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2", "edge_valid_from/2", "edge_valid_to/2"],
     resultKind: "nodeSequence",
@@ -625,13 +625,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["typed_path_node/2", "typed_path_edge/2", "typed_path_time/1", "typed_path_ordered_support/3", "typed_path_edge_support/2"],
     resultFields: ["nodeIds", "edgeIdsByStep", "temporalSemantics", "commonTimeValue", "startTimeValuesByStep"],
     supportedEnumeration: ["one-route-witness"],
-    visualization: "Evidenzia il cammino, la sequenza di tipi, i record sorgente e i supporti temporali.",
+    visualization: "Highlights the path, the sequence of types, the source records and the temporal supports.",
     requiredCapabilities: ["edgeTypes"],
     supportingQueries: [{
       id: "typedPathCompletionCounterfactual",
       aspEncoding: "minimum-cost-typed-path-edge-completion",
       encodingVersion: 1,
-      querySemantics: "Mantiene fissi estremi, direzione, dominio e sequenza esatta dei tipi, minimizzando il costo delle sole aggiunte dichiarate. Supporta statico, co-validità e ordine di inizio; per le varianti temporali ogni candidato deve dichiarare intervalli compatibili con la codifica del grafo.",
+      querySemantics: "Keeps endpoints, direction, domain and the exact type sequence fixed, minimizing the cost of only the declared additions. Supports static, co-validity and start-order modes; for the temporal variants every candidate must declare intervals compatible with the graph encoding.",
       parameters: ["startNode", "goalNode", "edgeTypeSequence", "group", "direction", "temporalSemantics", "strictTemporalOrder", "edgeAdditions", "enumerateAllOptima"],
       inputPredicates: ["node/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2", "edge_valid_from/2", "edge_valid_to/2", "cf_typed_path_candidate/5", "cf_typed_path_candidate/7"],
       resultKind: "counterfactual",
@@ -639,13 +639,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["typed_path_node/2", "typed_path_edge/2", "typed_path_time/1", "typed_path_ordered_support/3", "typed_path_edge_support/2", "cf_typed_path_add_edge/1"],
       resultFields: ["totalCost", "path", "addedEdges"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal", "all-minimum-cost"],
-      visualization: "Evidenzia il cammino verificato, i record candidati aggiunti e, quando presente, la prova temporale.",
+      visualization: "Highlights the verified path, the added candidate records and, when present, the temporal proof.",
       requiredCapabilities: ["edgeTypes"]
     }, {
       id: "typedPathCompletionWhyNot",
       aspEncoding: "typed-path-candidate-supergraph-reachability-certificate",
       encodingVersion: 1,
-      querySemantics: "Costruisce la chiusura di raggiungibilità per prefissi della sequenza tipizzata nel supergrafo che contiene tutte le aggiunte candidate; il certificato spiega dove si interrompe il percorso oppure se il target è raggiungibile solo con un cammino che ripete nodi, non con un cammino semplice.",
+      querySemantics: "Builds the reachability closure by prefixes of the typed sequence in the supergraph that contains all the candidate additions; the certificate explains where the route breaks or whether the target is reachable only with a path that repeats nodes, not with a simple path.",
       parameters: ["startNode", "goalNode", "edgeTypeSequence", "group", "direction", "edgeAdditions"],
       inputPredicates: ["node/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2", "cf_typed_path_why_not_candidate/1"],
       resultKind: "certificate",
@@ -653,13 +653,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["typed_path_no_route_step/1", "typed_path_no_route_node/2", "typed_path_no_route_goal_reachable/0", "cf_typed_path_why_not_candidate/1"],
       resultFields: ["edgeTypeSequence", "reachableByStep", "goalReachableAsWalk", "firstEmptyStep", "candidateEdgeIds"],
       supportedEnumeration: ["one-complete-no-route-certificate"],
-      visualization: "Mostra gli strati raggiungibili, il primo prefisso vuoto oppure il cammino completo con nodi ripetuti.",
+      visualization: "Shows the reachable layers, the first empty prefix or the complete path with repeated nodes.",
       requiredCapabilities: ["edgeTypes"]
     }, {
       id: "typedPathTemporalNoRoute",
       aspEncoding: "maximum-temporal-typed-walk-prefix",
       encodingVersion: 1,
-      querySemantics: "Dopo aver provato che non esiste un cammino temporale semplice, massimizza la lunghezza del prefisso di un cammino tipizzato con possibili nodi ripetuti e verifica se raggiunge il target; richiede un unico istante valido per tutti gli archi oppure l'ordine degli inizi di validità, secondo la modalità scelta. Non considera semplice un cammino che rivisita nodi.",
+      querySemantics: "After proving that no simple temporal path exists, maximizes the prefix length of a typed path with possibly repeated nodes and checks whether it reaches the target; requires a single instant valid for all edges or the order of validity starts, depending on the chosen mode. A path that revisits nodes is not considered simple.",
       parameters: ["startNode", "goalNode", "edgeTypeSequence", "group", "direction", "temporalSemantics", "strictTemporalOrder"],
       inputPredicates: ["node/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2", "edge_valid_from/2", "edge_valid_to/2"],
       resultKind: "certificate",
@@ -667,13 +667,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["temporal_typed_path_depth/1", "temporal_typed_path_node/2", "temporal_typed_path_edge/2", "temporal_typed_path_goal_reachable/0", "temporal_typed_path_common_start/1", "temporal_typed_path_ordered_start/3"],
       resultFields: ["edgeTypeSequence", "temporalSemantics", "walk", "maximumPrefixLength", "goalReachableAsWalk", "firstBlockedStep", "repeatedNodeIds", "commonTimeValue", "startTimeValuesByStep"],
       supportedEnumeration: ["one-proven-temporal-prefix-optimum"],
-      visualization: "Evidenzia il prefisso temporale più lungo osservato e il vincolo che impedisce il passo successivo o il completamento di un cammino semplice.",
+      visualization: "Highlights the longest observed temporal prefix and the constraint that prevents the next step or the completion of a simple path.",
       requiredCapabilities: ["edgeTypes", "edgeIntervals"]
     }, {
       id: "typedPathTemporalCompletionWhyNot",
       aspEncoding: "temporal-typed-path-candidate-supergraph-prefix-certificate",
       encodingVersion: 1,
-      querySemantics: "Calcola il prefisso temporale più lungo nel supergrafo formato da tutti gli archi osservati e tutti i candidati dichiarati, usando un istante comune di validità oppure l'ordine degli inizi. Riporta l'eventuale cammino completo con nodi ripetuti e verifica indipendentemente i record, gli intervalli e il dominio; non lo considera un cammino semplice.",
+      querySemantics: "Computes the longest temporal prefix in the supergraph formed by all observed edges and all declared candidates, using a common instant of validity or the order of starts. Reports any complete path with repeated nodes and independently verifies the records, the intervals and the domain; it does not consider it a simple path.",
       parameters: ["startNode", "goalNode", "edgeTypeSequence", "group", "direction", "temporalSemantics", "strictTemporalOrder", "edgeAdditions"],
       inputPredicates: ["node/1", "group/2", "edge_record/1", "edge_source/2", "edge_target/2", "edge_type/2", "edge_valid_from/2", "edge_valid_to/2", "cf_typed_path_temporal_why_not_candidate/1"],
       resultKind: "certificate",
@@ -681,7 +681,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["temporal_typed_path_depth/1", "temporal_typed_path_node/2", "temporal_typed_path_edge/2", "temporal_typed_path_goal_reachable/0", "temporal_typed_path_common_start/1", "temporal_typed_path_ordered_start/3", "cf_typed_path_temporal_why_not_candidate/1"],
       resultFields: ["edgeTypeSequence", "temporalSemantics", "walk", "maximumPrefixLength", "goalReachableAsWalk", "firstBlockedStep", "repeatedNodeIds", "commonTimeValue", "startTimeValuesByStep", "candidateEdgeIds"],
       supportedEnumeration: ["one-proven-temporal-prefix-optimum"],
-      visualization: "Evidenzia il massimo prefisso temporale, i candidati inclusi, i nodi rivisitati e la prova di co-validità o di ordine temporale.",
+      visualization: "Highlights the maximum temporal prefix, the included candidates, the revisited nodes and the proof of co-validity or temporal order.",
       requiredCapabilities: ["edgeTypes", "edgeIntervals"]
     }]
   },
@@ -689,7 +689,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     id: "typedMotif",
     aspEncoding: "configured-typed-motif",
     encodingVersion: 1,
-    querySemantics: "Istanzia ruoli di nodo e relazioni richieste dal template configurato, mantenendo la direzione dichiarata.",
+    querySemantics: "Instantiates node roles and relations required by the configured template, preserving the declared direction.",
     parameters: ["template", "group", "roleFilters", "enumeration", "countPartitionSize"],
     inputPredicates: ["node/1", "group/2", "node_type/2", "node_attribute/3", "edge_source/2", "edge_target/2", "edge_type/2", "edge_attribute/3"],
     resultKind: "roleAssignments",
@@ -698,14 +698,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["roles", "nodeIds", "timeValue", "supportingEdges", "absenceConditions", "inducedEdgeTypes"],
     resultContextFields: ["templateId", "label"],
     supportedEnumeration: ["all-distinct-role-assignments"],
-    visualization: "Evidenzia ogni ruolo e i record che testimoniano ciascun pattern richiesto.",
+    visualization: "Highlights each role and the records that witness each requested pattern.",
     requiredCapabilities: ["nodeTypes", "edgeTypes"]
   },
   temporalMotif: {
     id: "temporalMotif",
     aspEncoding: "configured-temporal-motif",
     encodingVersion: 1,
-    querySemantics: "Istanzia il template tipizzato rispettando co-validità o ordine temporale sugli intervalli degli archi mappati.",
+    querySemantics: "Instantiates the typed template while respecting co-validity or temporal order on the intervals of the mapped edges.",
     parameters: ["template", "group", "roleFilters", "temporalSemantics", "maximumSpan", "countPartitionSize"],
     inputPredicates: ["node/1", "group/2", "node_type/2", "node_attribute/3", "edge_source/2", "edge_target/2", "edge_type/2", "edge_attribute/3", "edge_valid_from/2", "edge_valid_to/2"],
     resultKind: "roleAssignments",
@@ -714,14 +714,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["roles", "nodeIds", "timeValue", "maximumSpan", "supportingEdges"],
     resultContextFields: ["templateId", "label"],
     supportedEnumeration: ["all-distinct-role-assignments"],
-    visualization: "Evidenzia i ruoli e i record/tempi che testimoniano la realizzazione temporale.",
+    visualization: "Highlights the roles and the records/times that witness the temporal realization.",
     requiredCapabilities: ["nodeTypes", "edgeTypes", "edgeIntervals"]
   },
   typedMotifNearMatch: {
     id: "typedMotifNearMatch",
     aspEncoding: "lexicographic-typed-motif-near-match",
     encodingVersion: 1,
-    querySemantics: "Trova un assegnamento parziale ottimo: prima minimizza i ruoli senza candidato, poi relazioni richieste mancanti e relazioni vietate presenti; nella variante temporale minimizza inoltre gli impedimenti temporali secondo la priorità dichiarata nell'encoding. Intervalli assenti o invalidi sono diagnostica del task, non una condizione che lo disabilita; maximumSpan richiede comunque una metrica rappresentabile.",
+    querySemantics: "Finds an optimal partial assignment: first minimizes roles without a candidate, then missing required relations and present forbidden relations; in the temporal variant it also minimizes temporal impediments according to the priority declared in the encoding. Absent or invalid intervals are task diagnostics, not a condition that disables it; maximumSpan still requires a representable metric.",
     parameters: ["template", "group", "roleFilters", "temporalSemantics", "maximumSpan"],
     inputPredicates: [
       "node/1", "group/2", "node_type/2", "node_attribute/3", "edge_source/2", "edge_target/2",
@@ -742,14 +742,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     ],
     resultContextFields: ["templateId", "label"],
     supportedEnumeration: ["one-proven-lexicographic-optimum"],
-    visualization: "Evidenzia ruoli assegnati, relazioni mancanti o vietate e i testimoni temporali disponibili.",
+    visualization: "Highlights assigned roles, missing or forbidden relations and the available temporal witnesses.",
     requiredCapabilities: ["nodeTypes", "edgeTypes"]
   },
   motifCompletionCounterfactual: {
     id: "motifCompletionCounterfactual",
     aspEncoding: "authorized-motif-completion-additions",
     encodingVersion: 1,
-    querySemantics: "Minimizza il costo degli archi ipotetici scelti dal dominio edgeAdditions configurato e richiede che il template completo abbia un witness nel grafo esteso; ruoli, attributi, relazioni vietate e semantica temporale restano vincoli ASP. Nessun arco ipotetico viene inserito nel grafo osservato.",
+    querySemantics: "Minimizes the cost of the hypothetical edges chosen from the configured edgeAdditions domain and requires the complete template to have a witness in the extended graph; roles, attributes, forbidden relations and temporal semantics remain ASP constraints. No hypothetical edge is inserted into the observed graph.",
     parameters: ["template", "group", "edgeAdditions", "candidateCosts", "temporalSemantics", "maximumSpan"],
     inputPredicates: [
       "node/1", "group/2", "node_type/2", "node_attribute/3", "edge_source/2", "edge_target/2",
@@ -762,14 +762,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["totalCost", "match", "addedEdges"],
     resultContextFields: ["templateId", "label"],
     supportedEnumeration: ["one-proven-minimum-cost-completion"],
-    visualization: "Mostra separatamente archi osservati e aggiunte candidate, con costo e pattern supportati.",
+    visualization: "Shows observed edges and candidate additions separately, with cost and supported patterns.",
     requiredCapabilities: ["nodeTypes", "edgeTypes"]
   },
   motifCount: {
     id: "motifCount",
     aspEncoding: "configured-motif-count",
     encodingVersion: 1,
-    querySemantics: "Conta esattamente gli assegnamenti distinti dei ruoli nei template statici/co-validi; con orderedByStart conta sequenze temporali distinte, includendo record di arco e istanti di inizio. Non emette un answer set per istanza; somma partizioni disgiunte solo se tutte complete.",
+    querySemantics: "Exactly counts the distinct role assignments in static/co-valid templates; with orderedByStart it counts distinct temporal sequences, including edge records and start instants. It does not emit an answer set per instance; it sums disjoint partitions only if all are complete.",
     parameters: ["template", "group", "temporalSemantics", "maximumSpan", "partitionSize", "maxDurationMs"],
     inputPredicates: ["node/1", "group/2", "node_type/2", "node_attribute/3", "edge_source/2", "edge_target/2", "edge_type/2", "edge_attribute/3", "edge_valid_from/2", "edge_valid_to/2", "asp_time_metric/3"],
     resultKind: "exactCount",
@@ -778,14 +778,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["count"],
     applicationDerivedFields: ["partitionCount"],
     supportedEnumeration: ["single-query-aggregate", "complete-disjoint-partition-sum"],
-    visualization: "Mostra il totale esatto e, per il piano partizionato, il numero di partizioni completate.",
+    visualization: "Shows the exact total and, for the partitioned plan, the number of completed partitions.",
     requiredCapabilities: ["nodeTypes", "edgeTypes"]
   },
   graphIntegrity: {
     id: "graphIntegrity",
     aspEncoding: "configured-graph-integrity-diagnosis",
     encodingVersion: 1,
-    querySemantics: "Enumera tutte le violazioni dei vincoli dichiarati sul grafo schema v2 completo, dopo l'eventuale proiezione di provenienza scelta; i filtri visivi e temporali non restringono la diagnosi.",
+    querySemantics: "Enumerates all violations of the declared constraints on the complete schema v2 graph, after the chosen provenance projection, if any; visual and temporal filters do not restrict the diagnosis.",
     parameters: ["schemaVersion", "direction", "graphIntegrity", "provenanceScenario"],
     inputPredicates: [
       "node/1", "edge_record/1", "edge_source/2", "edge_target/2", "node_type/2", "edge_type/2",
@@ -803,14 +803,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["violation/5"],
     resultFields: ["kind", "subjectId", "nodeIds", "edgeIds", "edgeType", "attribute", "value", "expected", "expectedDescription", "actual"],
     supportedEnumeration: ["all-violations-complete"],
-    visualization: "Raggruppa ogni violazione per gli ID sorgente dei nodi e degli archi coinvolti, senza modificare i dati.",
+    visualization: "Groups each violation by the source IDs of the nodes and edges involved, without modifying the data.",
     requiredCapabilities: []
   },
   minimumIntegrityRepair: {
     id: "minimumIntegrityRepair",
     aspEncoding: "authorized-minimum-cost-integrity-repair",
     encodingVersion: 1,
-    querySemantics: "Minimizza il costo totale tra le sole azioni di riparazione esplicitamente candidate e restituisce una proposta che elimina tutte le violazioni configurate; la proposta non viene applicata ai dati.",
+    querySemantics: "Minimizes the total cost among only the explicitly candidate repair actions and returns a proposal that eliminates all configured violations; the proposal is not applied to the data.",
     parameters: ["schemaVersion", "direction", "graphIntegrity", "repairSuggestions", "provenanceScenario"],
     inputPredicates: [
       "node/1", "edge_record/1", "edge_source/2", "edge_target/2", "node_type/2", "edge_type/2",
@@ -841,14 +841,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       "edgeAttributeReplacements", "nodeTypeReplacements", "edgeTypeReplacements", "edgeIntervalReplacements", "cost"
     ],
     supportedEnumeration: ["one-proven-minimum-cost-proposal"],
-    visualization: "Mostra azioni candidate, valori attesi e proposti e costo; il grafo originale rimane invariato.",
+    visualization: "Shows candidate actions, expected and proposed values and cost; the original graph remains unchanged.",
     requiredCapabilities: []
   },
   signedTriads: {
     id: "signedTriads",
     aspEncoding: "structural-balance-signed-triads",
     encodingVersion: 1,
-    querySemantics: "Classifica ogni triangolo completo della coorte come bilanciato se ha un numero pari di dyadi negative; richiede polarità univoche per dyade, una configurazione positiva/negativa disgiunta e un grafo non orientato schema v2. Un sottoinsieme di edgeTypes opzionale limita la relazione firmata; se omesso, tutti i tipi di arco restano nel dominio.",
+    querySemantics: "Classifies each complete triangle of the cohort as balanced if it has an even number of negative dyads; requires unambiguous polarities per dyad, a disjoint positive/negative configuration and an undirected schema v2 graph. An optional subset of edgeTypes limits the signed relation; if omitted, all edge types remain in the domain.",
     parameters: ["attribute", "positiveValues", "negativeValues", "edgeTypes", "group"],
     inputPredicates: ["signed_candidate/1", "signed_pair/4"],
     resultKind: "triadClassification",
@@ -856,14 +856,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["signed_triad/7"],
     resultFields: ["nodeIds", "balanced", "negativeDyadCount", "dyads"],
     supportedEnumeration: ["all-complete-signed-triads"],
-    visualization: "Evidenzia i tre nodi e i record sorgente che sostengono ciascuna delle tre dyadi.",
+    visualization: "Highlights the three nodes and the source records that support each of the three dyads.",
     requiredCapabilities: []
   },
   dominatingSet: {
     id: "dominatingSet",
     aspEncoding: "minimum-dominating-set",
     encodingVersion: 1,
-    querySemantics: "Sceglie un insieme minimo dal dominio candidato che copre ogni nodo obiettivo con sé stesso o un arco adiacente.",
+    querySemantics: "Chooses a minimum set from the candidate domain that covers every target node with itself or an adjacent edge.",
     parameters: ["candidateGroup", "targetGroup", "enumerateAllOptima"],
     inputPredicates: ["node/1", "group/2", "edge/2"],
     resultKind: "nodeSet",
@@ -871,14 +871,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["in/1", "dominated_by/2"],
     resultFields: ["nodeIds", "coveragePairs"],
     supportedEnumeration: ["one-minimum", "all-minimum"],
-    visualization: "Evidenzia i candidati selezionati, i nodi coperti e il relativo supporto.",
+    visualization: "Highlights the selected candidates, the covered nodes and their support.",
     requiredCapabilities: ["undirectedAdjacency"]
   },
   minimumNodeSeparator: {
     id: "minimumNodeSeparator",
     aspEncoding: "minimum-node-separator",
     encodingVersion: 1,
-    querySemantics: "Rimuove il minor numero di nodi ammessi, proteggendo i terminali e separando la sorgente dalla meta.",
+    querySemantics: "Removes the fewest allowed nodes, protecting the terminals and separating the source from the destination.",
     parameters: ["startNodeId", "goalNodeId", "removableGroup", "enumerateAllOptima"],
     inputPredicates: ["node/1", "group/2", "edge/2"],
     resultKind: "separator",
@@ -886,14 +886,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["removed/1", "reachable/1"],
     resultFields: ["removedIds", "reachableNodeIds"],
     supportedEnumeration: ["one-minimum", "all-minimum"],
-    visualization: "Evidenzia nodi rimossi, lato raggiungibile e certificato di separazione.",
+    visualization: "Highlights removed nodes, the reachable side and the separation certificate.",
     requiredCapabilities: []
   },
   minimumCostNodeSeparator: {
     id: "minimumCostNodeSeparator",
     aspEncoding: "minimum-cost-node-separator",
     encodingVersion: 1,
-    querySemantics: "Minimizza il costo intero positivo configurato dei nodi rimovibili, proteggendo i terminali.",
+    querySemantics: "Minimizes the configured positive integer cost of the removable nodes, protecting the terminals.",
     parameters: ["startNodeId", "goalNodeId", "removableGroup", "removalCost", "enumerateAllOptima"],
     inputPredicates: ["node/1", "group/2", "edge/2", "node_removal_cost/2"],
     resultKind: "separator",
@@ -902,14 +902,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["removedIds", "reachableNodeIds"],
     applicationDerivedFields: ["minimumNodeRemovalCost"],
     supportedEnumeration: ["one-minimum-cost", "all-minimum-cost"],
-    visualization: "Evidenzia nodi rimossi, costi, totale e lato raggiungibile.",
+    visualization: "Highlights removed nodes, costs, total and the reachable side.",
     requiredCapabilities: ["nodeRemovalCosts"]
   },
   minimumEdgeSeparator: {
     id: "minimumEdgeSeparator",
     aspEncoding: "minimum-edge-separator",
     encodingVersion: 1,
-    querySemantics: "Rimuove il minor numero di record d'arco, mantenendo distinti gli archi paralleli, per separare due terminali.",
+    querySemantics: "Removes the fewest edge records, keeping parallel edges distinct, to separate two terminals.",
     parameters: ["startNodeId", "goalNodeId", "group", "enumerateAllOptima"],
     inputPredicates: ["cut_edge_record/1", "cut_edge_source/2", "cut_edge_target/2"],
     resultKind: "separator",
@@ -917,14 +917,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     witnessPredicates: ["removed_edge/1", "reachable/1"],
     resultFields: ["removedIds", "reachableNodeIds"],
     supportedEnumeration: ["one-minimum", "all-minimum"],
-    visualization: "Evidenzia i record rimossi e il lato sorgente dopo la rimozione.",
+    visualization: "Highlights the removed records and the source side after removal.",
     requiredCapabilities: []
   },
   minimumCostEdgeSeparator: {
     id: "minimumCostEdgeSeparator",
     aspEncoding: "minimum-cost-edge-separator",
     encodingVersion: 1,
-    querySemantics: "Minimizza il costo intero positivo configurato dei record d'arco rimossi per separare due terminali.",
+    querySemantics: "Minimizes the configured positive integer cost of the edge records removed to separate two terminals.",
     parameters: ["startNodeId", "goalNodeId", "group", "removalCost", "enumerateAllOptima"],
     inputPredicates: ["cut_edge_record/1", "cut_edge_source/2", "cut_edge_target/2", "cut_edge_removal_cost/2"],
     resultKind: "separator",
@@ -933,14 +933,14 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["removedIds", "reachableNodeIds"],
     applicationDerivedFields: ["minimumCutCost"],
     supportedEnumeration: ["one-minimum-cost", "all-minimum-cost"],
-    visualization: "Evidenzia i record rimossi, i costi, il totale e il lato sorgente.",
+    visualization: "Highlights the removed records, the costs, the total and the source side.",
     requiredCapabilities: ["edgeRemovalCosts"]
   },
   communities: {
     id: "communities",
     aspEncoding: "exact-modularity-partition",
     encodingVersion: 1,
-    querySemantics: "Partiziona il dominio selezionato massimizzando la modularità esatta con risoluzione e vincoli dichiarati.",
+    querySemantics: "Partitions the selected domain by maximizing exact modularity with the declared resolution and constraints.",
     parameters: ["group", "resolution", "communityConstraints", "useEdgeWeights", "enumerateAllOptima"],
     inputPredicates: ["modularity_candidate/1", "modularity_edge/3", "modularity_degree/2", "modularity_m/1", "modularity_resolution/2", "modularity_edge_weight/2", "must_link/2", "cannot_link/2", "minimum_community_count/1", "maximum_community_count/1", "community_attribute_min/2", "community_attribute_max/2", "community_attribute_member/2", "modularity_component/2", "modularity_pair_score/3", "modularity_pairwise_offset/1"],
     resultKind: "communityPartition",
@@ -949,13 +949,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
     resultFields: ["communities", "scaledScore", "communityContributions"],
     applicationDerivedFields: ["attributeBoundCounts"],
     supportedEnumeration: ["one-optimum", "all-optima"],
-    visualization: "Colora ogni comunità ed evidenzia i nodi e gli archi di supporto.",
+    visualization: "Colors each community and highlights the supporting nodes and edges.",
     requiredCapabilities: ["undirectedAdjacency"],
     supportingQueries: [{
       id: "communityConstraintDiagnosis",
       aspEncoding: "minimum-community-constraint-relaxation",
       encodingVersion: 1,
-      querySemantics: "Trova il sottoinsieme a costo minimo di vincoli dichiarati da sospendere affinché esista una partizione valida; fatti e topologia del grafo restano fissi.",
+      querySemantics: "Finds the minimum-cost subset of declared constraints to suspend so that a valid partition exists; graph facts and topology remain fixed.",
       parameters: ["communityConstraints", "relaxationCosts", "enumerateAllOptima"],
       inputPredicates: [
         "modularity_candidate/1", "community_constraint/1", "community_constraint_relaxation_cost/2",
@@ -968,13 +968,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["community/2", "relax_constraint/1", "relaxation_cost/1", "partition_score/1"],
       resultFields: ["relaxationCost", "relaxedConstraintCount", "relaxedConstraints", "partition"],
       supportedEnumeration: ["one-optimum", "all-optima"],
-      visualization: "Mostra i vincoli sospesi, i relativi costi e una partizione che soddisfa i vincoli residui.",
+      visualization: "Shows the suspended constraints, their costs and a partition that satisfies the remaining constraints.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "communityPairOptimalMembership",
       aspEncoding: "pairwise-constrained-modularity-optima",
       encodingVersion: 1,
-      querySemantics: "Confronta due ottimi ASP: uno vincolato a tenere insieme la coppia e uno a separarla. I punteggi interi sono confrontati con l'ottimo globale già provato per classificare la relazione come always, sometimes o never senza enumerare tutti i pareggi.",
+      querySemantics: "Compares two ASP optima: one constrained to keep the pair together and one to separate it. The integer scores are compared with the already proven global optimum to classify the relation as always, sometimes or never without enumerating all ties.",
       parameters: ["nodePair", "globalOptimum", "resolution", "communityConstraints", "useEdgeWeights"],
       inputPredicates: [
         "modularity_candidate/1", "modularity_edge/3", "modularity_degree/2", "modularity_m/1",
@@ -988,13 +988,13 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["community/2"],
       resultFields: ["nodeIds", "relation", "globalScaledScore", "togetherScaledScore", "separateScaledScore"],
       supportedEnumeration: ["one-optimum"],
-      visualization: "Classifica la co-appartenenza ottima della coppia e permette di evidenziare entrambi i nodi nella partizione corrente.",
+      visualization: "Classifies the optimal co-membership of the pair and allows both nodes to be highlighted in the current partition.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "communityTopologyEditSelection",
       aspEncoding: "minimum-cost-community-topology-edit-selector",
       encodingVersion: 1,
-      querySemantics: "Seleziona in ordine di costo non decrescente un sottoinsieme dei soli edit topologici dichiarati, escludendo quelli già verificati. Ogni grafo modificato deve poi superare le query ASP separate per i punteggi di co-appartenenza; il selettore da solo non prova la relazione comunitaria né la causalità dell'edit.",
+      querySemantics: "Selects, in order of non-decreasing cost, a subset of only the declared topological edits, excluding those already verified. Each modified graph must then pass the separate ASP queries for the co-membership scores; the selector alone proves neither the community relation nor the causality of the edit.",
       parameters: ["edgeEdits", "excludedEditSets"],
       inputPredicates: ["community_edit_candidate/1", "community_edit_cost/2"],
       resultKind: "counterfactual",
@@ -1002,7 +1002,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["community_selected_edit/1"],
       resultFields: ["indexes", "totalCost"],
       supportedEnumeration: ["one-minimum-cost"],
-      visualization: "Gli indici selezionati vengono mappati agli edit candidati; il risultato complessivo è accettato solo dopo aver provato gli ottimi di modularità del grafo modificato.",
+      visualization: "The selected indices are mapped to the candidate edits; the overall result is accepted only after the modularity optima of the modified graph have been proven.",
       requiredCapabilities: ["undirectedAdjacency"]
     }]
   }
@@ -1104,54 +1104,54 @@ export function getTaskEnumerationDescription(
   context: GraphTaskEnumerationContext = {}
 ): string {
   const enumeration = resolveTaskEnumeration(task, context);
-  if (!enumeration) return "Modalità di calcolo non dichiarata per questa analisi.";
+  if (!enumeration) return "Calculation mode not declared for this analysis.";
 
   if (enumeration === "maximal") {
     const minimumSize = Number.isSafeInteger(context.minimumCliqueSize) && context.minimumCliqueSize! >= 0
-      ? `di cardinalit\u00e0 almeno ${context.minimumCliqueSize}`
-      : "rispettando la soglia minima selezionata";
-    return `tutte le clique massimali per inclusione ${minimumSize}`;
+      ? `of cardinality at least ${context.minimumCliqueSize}`
+      : "respecting the selected minimum threshold";
+    return `all inclusion-maximal cliques ${minimumSize}`;
   }
   if (enumeration === "all") {
     const minimumSize = Number.isSafeInteger(context.minimumCliqueSize) && context.minimumCliqueSize! >= 0
-      ? `di cardinalit\u00e0 almeno ${context.minimumCliqueSize}`
-      : "rispettando la soglia minima selezionata";
-    return `tutte le clique ${minimumSize}, incluse le sotto-clique`;
+      ? `of cardinality at least ${context.minimumCliqueSize}`
+      : "respecting the selected minimum threshold";
+    return `all cliques ${minimumSize}, including sub-cliques`;
   }
   if (enumeration === "maximum") {
     const minimumSize = Number.isSafeInteger(context.minimumCliqueSize) && context.minimumCliqueSize! >= 0
-      ? `di cardinalit\u00e0 almeno ${context.minimumCliqueSize}`
-      : "rispettando la soglia minima selezionata";
-    return `tutte le clique di cardinalit\u00e0 massima ${minimumSize}`;
+      ? `of cardinality at least ${context.minimumCliqueSize}`
+      : "respecting the selected minimum threshold";
+    return `all maximum-cardinality cliques ${minimumSize}`;
   }
 
   const descriptions: Readonly<Record<Exclude<GraphTaskEnumerationId, GraphCliqueMode>, string>> = {
-    "one-maximum": "un solo ottimo",
-    "all-maximum": "enumerazione di tutti gli ottimi",
-    "certified-one-maximal": "un k-plex massimale certificato",
-    "all-maximal": "enumerazione di tutti i k-plex massimali",
-    "unique-core": "unico k-core alla soglia scelta",
-    "complete-deterministic-partition": "partizione completa deterministica",
-    "one-shortest-path": "un cammino semplice di lunghezza minima entro il limite configurato",
-    "one-complete-no-route-certificate": "un certificato completo di mancato raggiungimento entro il limite",
-    "one-complete-blocker-certificate": "un certificato completo con coppie non completabili e nodi bloccanti",
-    "one-complete-peeling-certificate": "un certificato completo o limitato al prefisso di peeling fino al nodo obiettivo",
-    "one-proven-temporal-prefix-optimum": "un prefisso temporale ottimo con obiettivo provato",
-    "one-route-witness": "un cammino testimone per la sequenza tipizzata richiesta",
-    "all-distinct-role-assignments": "enumerazione completa degli assegnamenti distinti del template",
-    "one-proven-lexicographic-optimum": "un risultato parziale ottimo secondo l’ordine delle priorità dichiarate",
-    "one-proven-minimum-cost-completion": "una proposta di costo minimo provata sui candidati configurati",
-    "single-query-aggregate": "conteggio aggregato esatto con calcolo completo",
-    "complete-disjoint-partition-sum": "somma esatta solo dopo il completamento di tutte le partizioni disgiunte",
-    "all-violations-complete": "enumerazione completa di tutte le violazioni dichiarate",
-    "one-proven-minimum-cost-proposal": "una proposta minima con ottimalit\u00e0 provata",
-    "all-complete-signed-triads": "enumerazione completa dei triangoli con tre dyadi firmate coerenti",
-    "one-minimum": "un solo ottimo",
-    "all-minimum": "enumerazione di tutti gli ottimi",
-    "one-minimum-cost": "un solo ottimo",
-    "all-minimum-cost": "enumerazione di tutti gli ottimi",
-    "one-optimum": "un solo ottimo",
-    "all-optima": "enumerazione di tutti gli ottimi"
+    "one-maximum": "a single optimum",
+    "all-maximum": "enumeration of all optima",
+    "certified-one-maximal": "a certified maximal k-plex",
+    "all-maximal": "enumeration of all maximal k-plexes",
+    "unique-core": "unique k-core at the chosen threshold",
+    "complete-deterministic-partition": "complete deterministic partition",
+    "one-shortest-path": "a simple path of minimum length within the configured limit",
+    "one-complete-no-route-certificate": "a complete certificate of non-reachability within the limit",
+    "one-complete-blocker-certificate": "a complete certificate with non-completable pairs and blocking nodes",
+    "one-complete-peeling-certificate": "a complete certificate, or one limited to the peeling prefix up to the target node",
+    "one-proven-temporal-prefix-optimum": "an optimal temporal prefix with a proven objective",
+    "one-route-witness": "a witness path for the requested typed sequence",
+    "all-distinct-role-assignments": "complete enumeration of the distinct template assignments",
+    "one-proven-lexicographic-optimum": "an optimal partial result according to the declared priority order",
+    "one-proven-minimum-cost-completion": "a minimum-cost proposal proven over the configured candidates",
+    "single-query-aggregate": "exact aggregate count with complete computation",
+    "complete-disjoint-partition-sum": "exact sum only after all disjoint partitions have completed",
+    "all-violations-complete": "complete enumeration of all declared violations",
+    "one-proven-minimum-cost-proposal": "a minimum proposal with proven optimality",
+    "all-complete-signed-triads": "complete enumeration of the triangles with three consistent signed dyads",
+    "one-minimum": "a single optimum",
+    "all-minimum": "enumeration of all optima",
+    "one-minimum-cost": "a single optimum",
+    "all-minimum-cost": "enumeration of all optima",
+    "one-optimum": "a single optimum",
+    "all-optima": "enumeration of all optima"
   };
   return descriptions[enumeration];
 }
@@ -1161,7 +1161,7 @@ export function resolveCliqueMode(configuredMode: unknown): GraphCliqueMode {
   const supportedModes = GRAPH_TASK_CONTRACTS.clique.supportedEnumeration;
   const fallback: GraphCliqueMode = "maximal";
   if (!supportedModes.includes(fallback)) {
-    throw new Error("Il contratto ASP della clique deve dichiarare la modalit\u00e0 maximal.");
+    throw new Error("The clique ASP contract must declare the maximal mode.");
   }
   return typeof configuredMode === "string" && (supportedModes as readonly string[]).includes(configuredMode)
     ? configuredMode as GraphCliqueMode

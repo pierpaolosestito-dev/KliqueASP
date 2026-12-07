@@ -72,7 +72,7 @@ test("a selected provenance-motif scenario witness reaches SVG with only its dir
 
   const template = {
     id: "directed-knows-pair",
-    label: "Relazione diretta",
+    label: "Directed relation",
     roles: {
       source: { nodeTypes: ["person"] },
       target: { nodeTypes: ["person"] }
@@ -139,13 +139,13 @@ test("a selected provenance-motif scenario witness reaches SVG with only its dir
     highlightedEdgeIds: edgeIdentities,
     nodeAnnotations: Object.fromEntries(Object.entries(witness.roles).map(([role, assignment]) => [
       assignment.nodeId,
-      `Ruolo ${role}`
+      `Role ${role}`
     ]))
   });
   const svg = buildGraph2DSvg(scene, {
-    resultLabel: "Motivo tipizzato · ruoli sui nodi",
+    resultLabel: "Typed motif · roles on nodes",
     completionLabel: buildGraph2DScenarioComparisonCompletionLabel({
-      analysisLabel: "scenari",
+      analysisLabel: "scenarios",
       scenarioCount: comparison.scenarios.length
     }),
     showAnnotations: true,
@@ -157,9 +157,9 @@ test("a selected provenance-motif scenario witness reaches SVG with only its dir
   assert.deepEqual(scene.nodes.map(({ id }) => id).sort(), ["a", "b"]);
   assert.deepEqual(scene.links.map(({ id }) => id), ["ab-b"]);
   assert.ok(scene.links.every(({ directed, selected }) => directed && selected));
-  assert.match(svg, /Ruolo source/);
-  assert.match(svg, /Ruolo target/);
-  assert.match(svg, /Confronto completo · 2 scenari/);
+  assert.match(svg, /Role source/);
+  assert.match(svg, /Role target/);
+  assert.match(svg, /Complete comparison · 2 scenarios/);
   assert.doesNotMatch(svg, /ab-a1|ab-a2|ba-b|outside-b|outside/);
 
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
@@ -247,8 +247,8 @@ test("a selected signed-triad scenario witness reaches SVG with only its three s
   const edgeAnnotations = Object.fromEntries(triad.dyads.flatMap((dyad) => dyad.edgeRecords.map((record) => [
     `source:${record.id}`,
     dyad.polarity === "positive"
-      ? { label: "Positiva", description: "Polarità positiva della dyade", color: "#16834a" }
-      : { label: "Negativa", description: "Polarità negativa della dyade", color: "#b4233c", dashPattern: "dashed" }
+      ? { label: "Positive", description: "Positive polarity of the dyad", color: "#16834a" }
+      : { label: "Negative", description: "Negative polarity of the dyad", color: "#b4233c", dashPattern: "dashed" }
   ])));
   const scene = buildGraph2DScene(scenarioGraph.nodes, scenarioGraph.links, {
     mode: "witness",
@@ -257,14 +257,14 @@ test("a selected signed-triad scenario witness reaches SVG with only its three s
     highlightedEdgeIds: edgeIdentities,
     nodeAnnotations: Object.fromEntries(triad.nodeIds.map((nodeId, index) => [
       nodeId,
-      `Nodo ${index + 1} · triade ${triad.balanced ? "bilanciata" : "non bilanciata"}`
+      `Node ${index + 1} · ${triad.balanced ? "balanced" : "unbalanced"} triad`
     ])),
     edgeAnnotations
   });
   const svg = buildGraph2DSvg(scene, {
-    resultLabel: "Triade firmata non bilanciata · nodi e polarità evidenziati",
+    resultLabel: "Unbalanced signed triad · nodes and polarity highlighted",
     completionLabel: buildGraph2DScenarioComparisonCompletionLabel({
-      analysisLabel: "scenari",
+      analysisLabel: "scenarios",
       scenarioCount: comparison.scenarios.length
     }),
     showAnnotations: true,
@@ -275,11 +275,11 @@ test("a selected signed-triad scenario witness reaches SVG with only its three s
   assert.deepEqual(scene.nodes.map(({ id }) => id).sort(), ["a", "b", "c"]);
   assert.equal(scene.links.length, 3);
   assert.ok(scene.links.every(({ selected, contextOnly }) => selected && !contextOnly));
-  assert.equal(scene.links.filter(({ annotation }) => annotation?.label === "Positiva").length, 2);
-  assert.equal(scene.links.filter(({ annotation }) => annotation?.label === "Negativa").length, 1);
-  assert.match(svg, /Triade firmata non bilanciata/);
-  assert.match(svg, /Confronto completo · 2 scenari/);
-  assert.match(svg, /Polarità negativa della dyade/);
+  assert.equal(scene.links.filter(({ annotation }) => annotation?.label === "Positive").length, 2);
+  assert.equal(scene.links.filter(({ annotation }) => annotation?.label === "Negative").length, 1);
+  assert.match(svg, /Unbalanced signed triad/);
+  assert.match(svg, /Complete comparison · 2 scenarios/);
+  assert.match(svg, /Negative polarity of the dyad/);
   assert.doesNotMatch(svg, /ab-a|ac-a|bc-a|xy-b/);
 
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");

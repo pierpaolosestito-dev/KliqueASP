@@ -32,5 +32,5 @@ test("the range slider presents date-only labels while retaining precise UTC val
   const timeline = await readFile(new URL("../src/lib/kliqueasp/components/TimelineSlider.svelte", import.meta.url), "utf8");
   assert.match(timeline, /displayMappedTimelineValue\(localStart\)/);
   assert.match(timeline, /title=\{displayMappedGraphTime\(localStart\)\}/);
-  assert.match(timeline, /date in UTC/);
+  assert.match(timeline, /dates in UTC/);
 });

@@ -9,11 +9,11 @@ test("user-configured motif attribute constraints are summarized and progressive
   assert.match(panel, /const templateConstraintPageSize = 20/);
   assert.match(panel, /selectedTemplateEdgeAttributeSummaries = selectedTemplate\?\.edges[\s\S]*?\.map\(\(edge\) =>/);
   assert.match(panel, /selectedTemplateNodeAttributeSummaries = selectedTemplate[\s\S]*?Object\.entries\(selectedTemplate\.roles\)/);
-  assert.match(panel, /items=\{selectedTemplateEdgeAttributeSummaries\}[\s\S]*?resetKey=\{selectedTemplate\}[\s\S]*?label="vincoli sugli archi"/);
-  assert.match(panel, /items=\{selectedTemplateNodeAttributeSummaries\}[\s\S]*?resetKey=\{selectedTemplate\}[\s\S]*?label="vincoli sui nodi"/);
-  assert.match(panel, /Filtri esatti sugli attributi mappati degli archi · \{selectedTemplateEdgeAttributeSummaries\.length\}/);
-  assert.match(panel, /Filtri esatti sugli attributi mappati dei nodi · \{selectedTemplateNodeAttributeSummaries\.length\}/);
-  assert.match(panel, /<summary>Assegnazione dei ruoli · \{scenarioComparison\.roleNames\.length\}<\/summary>[\s\S]*?items=\{scenarioComparison\.roleNames\} resetKey=\{membership\} label="ruoli assegnati"/);
+  assert.match(panel, /items=\{selectedTemplateEdgeAttributeSummaries\}[\s\S]*?resetKey=\{selectedTemplate\}[\s\S]*?label="edge constraints"/);
+  assert.match(panel, /items=\{selectedTemplateNodeAttributeSummaries\}[\s\S]*?resetKey=\{selectedTemplate\}[\s\S]*?label="node constraints"/);
+  assert.match(panel, /Exact filters on mapped edge attributes ·  \{selectedTemplateEdgeAttributeSummaries\.length\}/);
+  assert.match(panel, /Exact filters on mapped node attributes ·  \{selectedTemplateNodeAttributeSummaries\.length\}/);
+  assert.match(panel, /<summary>Role assignment ·  \{scenarioComparison\.roleNames\.length\}<\/summary>[\s\S]*?items=\{scenarioComparison\.roleNames\} resetKey=\{membership\} label="assigned roles"/);
   assert.doesNotMatch(panel, /#each selectedTemplate\.edges\.filter|#each Object\.entries\(selectedTemplate\.roles\)/,
     "large user-provided motif configurations should not mount every attribute constraint at once");
   assert.doesNotMatch(panel, /#each scenarioComparison\.roleNames as/,

@@ -47,7 +47,7 @@
     "motifs": [
       {
         "id": "invs-temporal-contact-chain",
-        "label": "Catena di quattro partecipanti con contatti in ordine temporale",
+        "label": "Chain of four participants with contacts in temporal order",
         "temporal": {
           "semantics": "orderedByStart",
           "strict": true
@@ -94,7 +94,7 @@
       },
       {
         "id": "invs-selected-participant-gap",
-        "label": "Why-not nella finestra: 80–95–118–15",
+        "label": "Why-not in the window: 80–95–118–15",
         "temporal": {
           "semantics": "orderedByStart",
           "strict": true

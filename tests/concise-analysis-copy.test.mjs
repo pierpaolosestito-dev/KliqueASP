@@ -17,52 +17,52 @@ const typedPathPanel = await readFile(
 const contextualSemantics = contextualPanel.match(/<p class="semantics">([\s\S]*?)<\/p>/)?.[1] ?? "";
 
 test("contextual-group copy keeps the definition brief and moves interpretation details to disclosures", () => {
-  assert.match(contextualSemantics, /Ogni coppia deve condividere un contesto; coppie diverse possono condividerne uno diverso\. La misura è strutturale\./);
-  assert.doesNotMatch(contextualSemantics, /significato sociale/);
-  assert.match(contextualPanel, /<details class="semantics-detail">\s*<summary>Come interpretare questa misura<\/summary>/);
-  assert.match(contextualPanel, /Non richiede un unico contesto condiviso da tutto il gruppo e non attribuisce di per sé significato sociale ai legami\./);
-  assert.match(contextualPanel, /<details class="contextual-config">\s*<summary>Tipi e relazioni inclusi<\/summary>/);
-  assert.match(contextualPanel, /<dt>Nodi focali<\/dt><dd><code>\{JSON\.stringify\(config\.focusNodeTypes\)\}<\/code><\/dd>/);
-  assert.match(contextualPanel, /<dt>Nodi di contesto<\/dt><dd><code>\{JSON\.stringify\(config\.contextNodeTypes\)\}<\/code><\/dd>/);
-  assert.match(contextualPanel, /<dt>Relazioni<\/dt><dd><code>\{JSON\.stringify\(config\.edgeTypes\)\}<\/code><\/dd>/);
+  assert.match(contextualSemantics, /Every pair must share a context; different pairs may share different ones\. The measure is structural\./);
+  assert.doesNotMatch(contextualSemantics, /social meaning/);
+  assert.match(contextualPanel, /<details class="semantics-detail">\s*<summary>How to interpret this measure<\/summary>/);
+  assert.match(contextualPanel, /It does not require a single context shared by the whole group and does not by itself attribute social meaning to the ties\./);
+  assert.match(contextualPanel, /<details class="contextual-config">\s*<summary>Included types and relationships<\/summary>/);
+  assert.match(contextualPanel, /<dt>Focal nodes<\/dt><dd><code>\{JSON\.stringify\(config\.focusNodeTypes\)\}<\/code><\/dd>/);
+  assert.match(contextualPanel, /<dt>Context nodes<\/dt><dd><code>\{JSON\.stringify\(config\.contextNodeTypes\)\}<\/code><\/dd>/);
+  assert.match(contextualPanel, /<dt>Relationships<\/dt><dd><code>\{JSON\.stringify\(config\.edgeTypes\)\}<\/code><\/dd>/);
   assert.doesNotMatch(contextualPanel, /<details class="(?:semantics-detail|contextual-config)" open/);
-  assert.doesNotMatch(contextualSemantics, /coesione è pairwise/);
+  assert.doesNotMatch(contextualSemantics, /cohesion is pairwise/);
 });
 
 test("community-topology copy separates edit cost from modularity score and preserves the source graph", () => {
-  assert.match(structuralPanel, /Valuta le modifiche agli archi candidate nel progetto/);
-  assert.match(structuralPanel, /Il loro costo è distinto dal punteggio di modularità; il grafo originale resta invariato\./);
+  assert.match(structuralPanel, /Evaluates the candidate edge changes in the project/);
+  assert.match(structuralPanel, /Their cost is distinct from the modularity score; the original graph remains unchanged\./);
 });
 
 test("separator evidence keeps a short summary and opens the exact cut semantics on request", () => {
-  assert.match(structuralPanel, /<small>Il certificato verifica che le rimozioni separino i terminali e rispettino l'obiettivo minimo selezionato\.<\/small>/);
-  assert.match(structuralPanel, /<details class="field-note separator-certificate-details">\s*<summary>Come viene verificata la separazione<\/summary>/);
-  assert.match(structuralPanel, /Il lato raggiungibile è ricalcolato sul grafo dopo le rimozioni\./);
-  assert.match(structuralPanel, /ogni record che attraversa i due lati deve essere rimosso/);
-  assert.match(structuralPanel, /ogni arco attraversante deve toccare un nodo rimosso/);
-  assert.match(structuralPanel, /L'obiettivo selezionato minimizza il numero o il costo delle rimozioni\./);
+  assert.match(structuralPanel, /<small>The certificate verifies that the removals separate the terminals and respect the selected minimum objective\.<\/small>/);
+  assert.match(structuralPanel, /<details class="field-note separator-certificate-details">\s*<summary>How the separation is verified<\/summary>/);
+  assert.match(structuralPanel, /The reachable side is recomputed on the graph after the removals\./);
+  assert.match(structuralPanel, /every record crossing the two sides must be removed/);
+  assert.match(structuralPanel, /every crossing edge must touch a removed node/);
+  assert.match(structuralPanel, /The selected objective minimizes the number or cost of the removals\./);
   assert.doesNotMatch(structuralPanel, /<details class="field-note separator-certificate-details" open/);
   assert.match(structuralPanel, /\.separator-certificate-details summary:focus-visible/);
 });
 
 test("weighted node-separator setup keeps the required mapping visible and numeric limits optional", () => {
-  assert.match(structuralPanel, /Assegna in Dati → Mappatura avanzata un costo intero positivo a ogni nodo rimovibile; i terminali restano protetti\./);
-  assert.match(structuralPanel, /<details class="field-note separator-configuration-details">\s*<summary>Dettagli sui costi<\/summary>/);
-  assert.match(structuralPanel, /Il risultato minimizza la somma dei costi, entro il limite numerico sicuro\./);
-  assert.match(structuralPanel, /Il costo non sostituisce gli attributi descrittivi\./);
-  assert.match(structuralPanel, /I cammini seguono gli archi nel verso dichiarato\./);
-  assert.match(structuralPanel, /I legami sono non orientati\./);
+  assert.match(structuralPanel, /In Data → Advanced mapping, assign a positive integer cost to each removable node; the terminals stay protected\./);
+  assert.match(structuralPanel, /<details class="field-note separator-configuration-details">\s*<summary>Cost details<\/summary>/);
+  assert.match(structuralPanel, /The result minimizes the sum of the costs, within the safe numeric limit\./);
+  assert.match(structuralPanel, /The cost does not replace descriptive attributes\./);
+  assert.match(structuralPanel, /Paths follow edges in the declared direction\./);
+  assert.match(structuralPanel, /Ties are undirected\./);
   assert.doesNotMatch(structuralPanel, /<details class="field-note separator-configuration-details" open/);
   assert.match(structuralPanel, /\.separator-configuration-details summary:focus-visible/);
 });
 
 test("typed-path diagnostics preserve scope, temporal semantics, and simple-path distinctions concisely", () => {
-  assert.match(typedPathPanel, /Esamina \{whyNot\.candidateEdgeIds\.length\} archi candidati e quelli osservati\./);
-  assert.match(typedPathPanel, /Grafo massimo: \{whyNot\.candidateEdgeIds\.length\} archi candidati più gli archi osservati\./);
-  assert.match(typedPathPanel, /Semantica temporale: \{temporalSemanticsLabel\(whyNot\.temporalSemantics\)\}/);
-  assert.match(typedPathPanel, /La meta è raggiungibile solo ripetendo nodi; non esiste un cammino semplice \(\{whyNot\.repeatedNodeIds\.length\} nodi rivisitati\)\./);
-  assert.match(typedPathPanel, /Si arresta dopo \{whyNot\.maximumPrefixLength\} passi/);
-  assert.match(typedPathPanel, /Nessun nodo è raggiungibile dopo il passo \{whyNot\.firstEmptyStep\}/);
-  assert.match(typedPathPanel, /La sequenza completa non raggiunge la meta, ma alcuni prefissi intermedi sono possibili\./);
-  assert.doesNotMatch(typedPathPanel, /La verifica include tutti gli archi osservati e tutti i/);
+  assert.match(typedPathPanel, /Examines \{whyNot\.candidateEdgeIds\.length\} candidate edges and the observed ones\./);
+  assert.match(typedPathPanel, /Maximal graph: \{whyNot\.candidateEdgeIds\.length\} candidate edges plus the observed edges\./);
+  assert.match(typedPathPanel, /Temporal semantics: \{temporalSemanticsLabel\(whyNot\.temporalSemantics\)\}/);
+  assert.match(typedPathPanel, /The goal is reachable only by repeating nodes; no simple path exists \(\{whyNot\.repeatedNodeIds\.length\} nodes revisited\)\./);
+  assert.match(typedPathPanel, /Stops after \{whyNot\.maximumPrefixLength\} steps/);
+  assert.match(typedPathPanel, /No node is reachable after step \{whyNot\.firstEmptyStep\}/);
+  assert.match(typedPathPanel, /The full sequence does not reach the goal, but some intermediate prefixes are possible\./);
+  assert.doesNotMatch(typedPathPanel, /The check includes all observed edges and all/);
 });

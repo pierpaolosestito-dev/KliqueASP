@@ -10,7 +10,7 @@ function count(value: number): number {
 }
 
 function groupLabel(group: string | undefined): string {
-  return group ? ` · gruppo ${group}` : "";
+  return group ? ` · group ${group}` : "";
 }
 
 /** Describes the clique query and the highlighted witness in a 2D export. */
@@ -21,11 +21,11 @@ export function buildGraph2DCliqueResultLabel(input: Graph2DCliqueSummaryInput):
 
   switch (input.mode) {
     case "maximum":
-      return `Clique di taglia massima · ${nodeCount} nodi evidenziati · ${resultCount} ${resultCount === 1 ? "soluzione ottima" : "soluzioni ottime"}${group}`;
+      return `Maximum-size clique · ${nodeCount} highlighted nodes · ${resultCount} ${resultCount === 1 ? "optimal solution" : "optimal solutions"}${group}`;
     case "maximal":
-      return `Clique massimali · ${resultCount} ${resultCount === 1 ? "risultato" : "risultati"} · ${nodeCount} nodi evidenziati${group}`;
+      return `Maximal cliques · ${resultCount} ${resultCount === 1 ? "result" : "results"} · ${nodeCount} highlighted nodes${group}`;
     case "all":
-      return `Tutte le clique · ${resultCount} ${resultCount === 1 ? "risultato" : "risultati"} · ${nodeCount} nodi evidenziati${group}`;
+      return `All cliques · ${resultCount} ${resultCount === 1 ? "result" : "results"} · ${nodeCount} highlighted nodes${group}`;
     default:
       return null;
   }

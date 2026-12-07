@@ -118,7 +118,7 @@ export interface TypedMotifCounterfactual {
 function parseCounterfactualTime(value: unknown, path: string): number {
   const normalized = parseGraphTimeValue(value);
   if (normalized !== null) return normalized;
-  throw new TypeError(`${path} deve essere un intero sicuro oppure una data ISO valida`);
+  throw new TypeError(`${path} must be a safe integer or a valid ISO date`);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -127,24 +127,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function requireName(value: unknown, path: string): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new TypeError(`${path} deve essere una stringa non vuota`);
+    throw new TypeError(`${path} must be a non-empty string`);
   }
   return value.trim();
 }
 
 function requireNames(value: unknown, path: string): string[] {
   if (!Array.isArray(value) || value.length === 0) {
-    throw new TypeError(`${path} deve essere un array non vuoto`);
+    throw new TypeError(`${path} must be a non-empty array`);
   }
   const names = value.map((name, index) => requireName(name, `${path}[${index}]`));
-  if (new Set(names).size !== names.length) throw new TypeError(`${path} non deve contenere duplicati`);
+  if (new Set(names).size !== names.length) throw new TypeError(`${path} must not contain duplicates`);
   return names;
 }
 
 function requireScalarAttributes(value: unknown, path: string): Record<string, GraphJsonScalar> | undefined {
   if (value === undefined) return undefined;
   if (!isRecord(value) || Object.keys(value).length === 0) {
-    throw new TypeError(`${path} deve essere un oggetto non vuoto di alias e valori scalari`);
+    throw new TypeError(`${path} must be a non-empty object of aliases and scalar values`);
   }
   const attributes: Array<[string, GraphJsonScalar]> = [];
   for (const alias of Object.keys(value).sort()) {
@@ -152,7 +152,7 @@ function requireScalarAttributes(value: unknown, path: string): Record<string, G
     const attributeValue = value[alias];
     if (!(typeof attributeValue === "string" || typeof attributeValue === "boolean" ||
       (typeof attributeValue === "number" && Number.isFinite(attributeValue)))) {
-      throw new TypeError(`${path}.${alias} deve essere una stringa, un numero finito o un booleano`);
+      throw new TypeError(`${path}.${alias} must be a string, a finite number, or a boolean`);
     }
     attributes.push([alias, attributeValue]);
   }
@@ -195,12 +195,12 @@ export function buildTypedMotifProgram(
   temporalEncoding?: AspTemporalEncoding
 ): CompiledMotifTemplate {
   if (nearMatchTemporal && !nearMatch) {
-    throw new TypeError("Il why-not temporale richiede la modalità near-match");
+    throw new TypeError("The temporal why-not requires near-match mode");
   }
   if (direction !== "directed" && direction !== "undirected") {
-    throw new TypeError("La direzione del grafo deve essere 'directed' oppure 'undirected'");
+    throw new TypeError("The graph direction must be 'directed' or 'undirected'");
   }
-  if (!isRecord(templateInput)) throw new TypeError("Il template del motivo deve essere un oggetto JSON");
+  if (!isRecord(templateInput)) throw new TypeError("The motif template must be a JSON object");
   const id = requireName(templateInput.id, "motif.id");
   const label = templateInput.label === undefined
     ? id
@@ -212,36 +212,36 @@ export function buildTypedMotifProgram(
   let maximumSpan: CompiledMotifTemplate["maximumSpan"];
   if (temporalInput !== undefined) {
     if (!isRecord(temporalInput)) {
-      throw new TypeError("motif.temporal deve essere un oggetto JSON");
+      throw new TypeError("motif.temporal must be a JSON object");
     }
     if (temporalInput.semantics === "coValid") {
       if (Object.hasOwn(temporalInput, "strict")) {
-        throw new TypeError("motif.temporal.strict è ammesso solo con semantics: 'orderedByStart'");
+        throw new TypeError("motif.temporal.strict is allowed only with semantics: 'orderedByStart'");
       }
       temporalSemantics = "coValid";
     } else if (temporalInput.semantics === "orderedByStart") {
       if (temporalInput.strict !== undefined && typeof temporalInput.strict !== "boolean") {
-        throw new TypeError("motif.temporal.strict deve essere un booleano");
+        throw new TypeError("motif.temporal.strict must be a boolean");
       }
       if (temporalInput.maximumSpan !== undefined) {
         if (!isRecord(temporalInput.maximumSpan)) {
-          throw new TypeError("motif.temporal.maximumSpan deve essere un oggetto con value e unit");
+          throw new TypeError("motif.temporal.maximumSpan must be an object with value and unit");
         }
         const value = temporalInput.maximumSpan.value;
         const unit = temporalInput.maximumSpan.unit;
         if (typeof value !== "number" || !Number.isSafeInteger(value) || value < 0 || value > 2_147_483_647 ||
           !["milliseconds", "seconds", "minutes", "hours", "days"].includes(String(unit))) {
-          throw new TypeError("motif.temporal.maximumSpan richiede value intero non negativo e unit tra milliseconds/seconds/minutes/hours/days");
+          throw new TypeError("motif.temporal.maximumSpan requires a non-negative integer value and a unit among milliseconds/seconds/minutes/hours/days");
         }
         maximumSpan = { value, unit: unit as GraphTemporalMetricUnit };
       }
       temporalSemantics = "orderedByStart";
       strictTemporalOrder = temporalInput.strict === true;
     } else {
-      throw new TypeError("motif.temporal.semantics deve essere 'coValid' oppure 'orderedByStart'");
+      throw new TypeError("motif.temporal.semantics must be 'coValid' or 'orderedByStart'");
     }
     if (temporalInput.maximumSpan !== undefined && temporalInput.semantics !== "orderedByStart") {
-      throw new TypeError("motif.temporal.maximumSpan si applica soltanto a semantics: 'orderedByStart'");
+      throw new TypeError("motif.temporal.maximumSpan applies only to semantics: 'orderedByStart'");
     }
     temporal = true;
   }
@@ -249,21 +249,21 @@ export function buildTypedMotifProgram(
     const numericUnitHint = temporalEncoding?.domain === "integer" && !temporalEncoding.numericUnit
       ? "; dichiarare graphMapping.edge.validity.numericUnit per i timestamp numerici"
       : "";
-    throw new RangeError(`motif.temporal.maximumSpan non è applicabile: i tempi del grafo non sono rappresentabili esattamente in ${maximumSpan.unit}${numericUnitHint}`);
+    throw new RangeError(`motif.temporal.maximumSpan is not applicable: the graph times cannot be represented exactly in ${maximumSpan.unit}${numericUnitHint}`);
   }
   if (maximumSpan && nearMatch && !nearMatchTemporal) {
-    throw new TypeError("Un motivo con maximumSpan richiede la diagnosi why-not temporale");
+    throw new TypeError("A motif with maximumSpan requires the temporal why-not diagnosis");
   }
   if (nearMatchTemporal && !temporal) {
-    throw new TypeError("Il why-not temporale richiede un template con semantica temporale");
+    throw new TypeError("The temporal why-not requires a template with temporal semantics");
   }
   if (!isRecord(templateInput.roles) || Object.keys(templateInput.roles).length < 2) {
-    throw new TypeError("motif.roles deve dichiarare almeno due ruoli");
+    throw new TypeError("motif.roles must declare at least two roles");
   }
 
   const roles = Object.entries(templateInput.roles).map(([name, roleInput]) => {
     const roleName = requireName(name, "motif.roles.<role>");
-    if (!isRecord(roleInput)) throw new TypeError(`motif.roles.${roleName} deve essere un oggetto`);
+    if (!isRecord(roleInput)) throw new TypeError(`motif.roles.${roleName} must be an object`);
     const attributes = requireScalarAttributes(roleInput.attributes, `motif.roles.${roleName}.attributes`);
     return {
       name: roleName,
@@ -272,20 +272,20 @@ export function buildTypedMotifProgram(
     };
   });
   if (new Set(roles.map((role) => role.name)).size !== roles.length) {
-    throw new TypeError("motif.roles non deve contenere nomi duplicati dopo la normalizzazione");
+    throw new TypeError("motif.roles must not contain duplicate names after normalization");
   }
   const roleIndex = new Map(roles.map((role, index) => [role.name, index + 1]));
 
   if (!Array.isArray(templateInput.edges) || templateInput.edges.length === 0) {
-    throw new TypeError("motif.edges deve contenere almeno una relazione");
+    throw new TypeError("motif.edges must contain at least one relation");
   }
   const edges = templateInput.edges.map((edgeInput, index) => {
-    if (!isRecord(edgeInput)) throw new TypeError(`motif.edges[${index}] deve essere un oggetto`);
+    if (!isRecord(edgeInput)) throw new TypeError(`motif.edges[${index}] must be an object`);
     const sourceRole = requireName(edgeInput.sourceRole, `motif.edges[${index}].sourceRole`);
     const targetRole = requireName(edgeInput.targetRole, `motif.edges[${index}].targetRole`);
     const edgeType = requireName(edgeInput.edgeType, `motif.edges[${index}].edgeType`);
     if (!roleIndex.has(sourceRole) || !roleIndex.has(targetRole)) {
-      throw new TypeError(`motif.edges[${index}] riferisce un ruolo non dichiarato`);
+      throw new TypeError(`motif.edges[${index}] references an undeclared role`);
     }
     const attributes = requireScalarAttributes(edgeInput.attributes, `motif.edges[${index}].attributes`);
     return {
@@ -296,27 +296,27 @@ export function buildTypedMotifProgram(
     };
   });
   if (templateInput.closedWorld !== undefined && typeof templateInput.closedWorld !== "boolean") {
-    throw new TypeError("motif.closedWorld deve essere un booleano");
+    throw new TypeError("motif.closedWorld must be a boolean");
   }
   const absentEdgesInput = templateInput.absentEdges;
   let absentEdges: Array<{ sourceRole: string; targetRole: string; edgeType: string }> = [];
   if (absentEdgesInput !== undefined) {
     if (!Array.isArray(absentEdgesInput) || absentEdgesInput.length === 0) {
-      throw new TypeError("motif.absentEdges deve contenere almeno una relazione da verificare come assente");
+      throw new TypeError("motif.absentEdges must contain at least one relation to verify as absent");
     }
     if (templateInput.closedWorld !== true) {
-      throw new TypeError("motif.absentEdges richiede closedWorld: true per dichiarare che i dati visibili sono completi");
+      throw new TypeError("motif.absentEdges requires closedWorld: true to declare that the visible data is complete");
     }
     if (temporal) {
-      throw new TypeError("motif.absentEdges non è ammesso nei template temporali: l'assenza richiede una semantica temporale esplicita");
+      throw new TypeError("motif.absentEdges is not allowed in temporal templates: absence requires explicit temporal semantics");
     }
     absentEdges = absentEdgesInput.map((edgeInput, index) => {
-      if (!isRecord(edgeInput)) throw new TypeError(`motif.absentEdges[${index}] deve essere un oggetto`);
+      if (!isRecord(edgeInput)) throw new TypeError(`motif.absentEdges[${index}] must be an object`);
       const sourceRole = requireName(edgeInput.sourceRole, `motif.absentEdges[${index}].sourceRole`);
       const targetRole = requireName(edgeInput.targetRole, `motif.absentEdges[${index}].targetRole`);
       const edgeType = requireName(edgeInput.edgeType, `motif.absentEdges[${index}].edgeType`);
       if (!roleIndex.has(sourceRole) || !roleIndex.has(targetRole)) {
-        throw new TypeError(`motif.absentEdges[${index}] riferisce un ruolo non dichiarato`);
+        throw new TypeError(`motif.absentEdges[${index}] references an undeclared role`);
       }
       return { sourceRole, targetRole, edgeType };
     });
@@ -327,13 +327,13 @@ export function buildTypedMotifProgram(
     : requireNames(templateInput.inducedEdgeTypes, "motif.inducedEdgeTypes");
   const hasNegativeSemantics = absentEdges.length > 0 || inducedEdgeTypes.length > 0;
   if (hasNegativeSemantics && templateInput.closedWorld !== true) {
-    throw new TypeError("motif.absentEdges e motif.inducedEdgeTypes richiedono closedWorld: true per dichiarare che i dati visibili sono completi");
+    throw new TypeError("motif.absentEdges and motif.inducedEdgeTypes require closedWorld: true to declare that the visible data is complete");
   }
   if (hasNegativeSemantics && temporal) {
-    throw new TypeError("motif.absentEdges e motif.inducedEdgeTypes non sono ammessi nei template temporali: l'assenza richiede una semantica temporale esplicita");
+    throw new TypeError("motif.absentEdges and motif.inducedEdgeTypes are not allowed in temporal templates: absence requires explicit temporal semantics");
   }
   if (templateInput.closedWorld === true && !hasNegativeSemantics) {
-    throw new TypeError("motif.closedWorld: true richiede almeno una relazione in motif.absentEdges oppure un tipo in motif.inducedEdgeTypes");
+    throw new TypeError("motif.closedWorld: true requires at least one relation in motif.absentEdges or a type in motif.inducedEdgeTypes");
   }
 
   const edgeSignature = (sourceRole: string, targetRole: string, edgeType: string) => {
@@ -346,14 +346,14 @@ export function buildTypedMotifProgram(
     JSON.stringify([edgeSignature(sourceRole, targetRole, edgeType), attributes ?? {}]);
   const edgeSignatures = edges.map((edge) => edgeSignature(edge.sourceRole, edge.targetRole, edge.edgeType));
   if (new Set(edgeSignatures).size !== edgeSignatures.length) {
-    throw new TypeError("motif.edges contiene relazioni duplicate; dichiarare esplicitamente una semantica di molteplicità");
+    throw new TypeError("motif.edges contains duplicate relations; explicitly declare a multiplicity semantics");
   }
   const absentEdgeSignatures = absentEdges.map((edge) => edgeSignature(edge.sourceRole, edge.targetRole, edge.edgeType));
   if (new Set(absentEdgeSignatures).size !== absentEdgeSignatures.length) {
-    throw new TypeError("motif.absentEdges contiene relazioni duplicate");
+    throw new TypeError("motif.absentEdges contains duplicate relations");
   }
   if (absentEdgeSignatures.some((signature) => edgeSignatures.includes(signature))) {
-    throw new TypeError("La stessa relazione tipizzata non può essere richiesta presente e assente nello stesso template");
+    throw new TypeError("The same typed relation cannot be required both present and absent in the same template");
   }
 
   if (inducedEdgeTypes.length > 0) {
@@ -375,27 +375,27 @@ export function buildTypedMotifProgram(
   }
 
   const symmetricRolesInput = templateInput.symmetricRoles ?? [];
-  if (!Array.isArray(symmetricRolesInput)) throw new TypeError("motif.symmetricRoles deve essere un array");
+  if (!Array.isArray(symmetricRolesInput)) throw new TypeError("motif.symmetricRoles must be an array");
   const usedSymmetryRoles = new Set<string>();
   const symmetricRolePairs: Array<[string, string]> = [];
   for (const [groupIndex, roleGroupInput] of symmetricRolesInput.entries()) {
     const roleGroup = requireNames(roleGroupInput, `motif.symmetricRoles[${groupIndex}]`);
-    if (roleGroup.length < 2) throw new TypeError(`motif.symmetricRoles[${groupIndex}] richiede almeno due ruoli`);
+    if (roleGroup.length < 2) throw new TypeError(`motif.symmetricRoles[${groupIndex}] requires at least two roles`);
     const firstRole = roles.find((role) => role.name === roleGroup[0]);
-    if (!firstRole) throw new TypeError(`Ruolo simmetrico non dichiarato: ${roleGroup[0]}`);
+    if (!firstRole) throw new TypeError(`Undeclared symmetric role: ${roleGroup[0]}`);
     const firstTypes = [...firstRole.nodeTypes].sort().join("\u0000");
     const firstAttributes = JSON.stringify(firstRole.attributes ?? {});
     for (const roleName of roleGroup) {
       const role = roles.find((candidate) => candidate.name === roleName);
-      if (!role) throw new TypeError(`Ruolo simmetrico non dichiarato: ${roleName}`);
+      if (!role) throw new TypeError(`Undeclared symmetric role: ${roleName}`);
       if ([...role.nodeTypes].sort().join("\u0000") !== firstTypes) {
-        throw new TypeError(`I ruoli simmetrici devono consentire gli stessi tipi di nodo (${roleName})`);
+        throw new TypeError(`Symmetric roles must allow the same node types (${roleName})`);
       }
       if (JSON.stringify(role.attributes ?? {}) !== firstAttributes) {
-        throw new TypeError(`I ruoli simmetrici devono richiedere gli stessi attributi di nodo (${roleName})`);
+        throw new TypeError(`Symmetric roles must require the same node attributes (${roleName})`);
       }
       if (usedSymmetryRoles.has(roleName)) {
-        throw new TypeError(`Il ruolo '${roleName}' compare in più gruppi di simmetria`);
+        throw new TypeError(`The role '${roleName}' appears in more than one symmetry group`);
       }
       usedSymmetryRoles.add(roleName);
     }
@@ -427,7 +427,7 @@ export function buildTypedMotifProgram(
             ...absentEdgeSignatures.map((signature) => `absent:${signature}`)
           ].sort();
       if (JSON.stringify(actualSignatures) !== JSON.stringify(swappedSignatures)) {
-        throw new TypeError(`I ruoli '${firstRole}' e '${secondRole}' non sono simmetrici nella struttura del template`);
+        throw new TypeError(`The roles '${firstRole}' and '${secondRole}' are not symmetric in the template structure`);
       }
       symmetricRolePairs.push([firstRole, secondRole]);
     }
@@ -635,28 +635,28 @@ export function buildTypedMotifCountProgram(
     : [...new Set(options.firstRoleNodeIndexes)];
   if (firstPatternStartValues !== undefined) {
     if (template.temporalSemantics !== "orderedByStart") {
-      throw new TypeError("Il partizionamento del conteggio richiede temporal.semantics: 'orderedByStart'");
+      throw new TypeError("Count partitioning requires temporal.semantics: 'orderedByStart'");
     }
     if (firstPatternStartValues.length === 0 || firstPatternStartValues.some((value) =>
       !Number.isSafeInteger(value) || value < -2_147_483_648 || value > 2_147_483_647
     )) {
-      throw new TypeError("firstPatternStartValues deve contenere valori ASP interi validi e non vuoti");
+      throw new TypeError("firstPatternStartValues must contain valid, non-empty integer ASP values");
     }
   }
   if (firstPatternEdgeIndexes !== undefined) {
     if (template.temporalSemantics !== "orderedByStart") {
-      throw new TypeError("Il partizionamento per record del conteggio richiede temporal.semantics: 'orderedByStart'");
+      throw new TypeError("Per-record count partitioning requires temporal.semantics: 'orderedByStart'");
     }
     if (firstPatternEdgeIndexes.length === 0 || firstPatternEdgeIndexes.some((value) =>
       !Number.isSafeInteger(value) || value < 1 || value > 2_147_483_647
     )) {
-      throw new TypeError("firstPatternEdgeIndexes deve contenere indici ASP di arco validi e non vuoti");
+      throw new TypeError("firstPatternEdgeIndexes must contain valid, non-empty ASP edge indexes");
     }
   }
   if (firstRoleNodeIndexes !== undefined && (firstRoleNodeIndexes.length === 0 || firstRoleNodeIndexes.some((value) =>
     !Number.isSafeInteger(value) || value < 1 || value > 2_147_483_647
   ))) {
-    throw new TypeError("firstRoleNodeIndexes deve contenere indici ASP di nodo validi e non vuoti");
+    throw new TypeError("firstRoleNodeIndexes must contain valid, non-empty ASP node indexes");
   }
   const roleIndex = new Map(template.roles.map((role, index) => [role.name, index + 1]));
   const roleVariables = template.roles.map((_, index) => `N${index + 1}`);
@@ -826,7 +826,7 @@ export function buildTypedMotifCompletionCounterfactualProgram(
 ): { template: CompiledMotifTemplate; candidates: TypedMotifEdgeAdditionCandidate[]; program: string } {
   const template = buildTypedMotifProgram(templateInput, direction, group, false, false, temporalEncoding);
   if (!Array.isArray(candidatesInput) || candidatesInput.length === 0) {
-    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions deve elencare almeno un arco candidato");
+    throw new TypeError("graphAnalysis.counterfactuals.edgeAdditions must list at least one candidate edge");
   }
   const seenIds = new Set<string>();
   const seenRecordIndexes = new Set<number>();
@@ -834,7 +834,7 @@ export function buildTypedMotifCompletionCounterfactualProgram(
   let maximumPossibleCost = 0;
   const candidates = candidatesInput.map((input, index): TypedMotifEdgeAdditionCandidate => {
     if (!isRecord(input)) {
-      throw new TypeError(`edgeAdditions[${index}] deve essere un oggetto`);
+      throw new TypeError(`edgeAdditions[${index}] must be an object`);
     }
     const id = requireName(input.id, `edgeAdditions[${index}].id`);
     const sourceNodeId = requireName(input.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
@@ -847,39 +847,39 @@ export function buildTypedMotifCompletionCounterfactualProgram(
     const recordIndex = input.recordIndex;
     if (typeof sourceNode !== "number" || !Number.isSafeInteger(sourceNode) || sourceNode < 1 ||
       typeof targetNode !== "number" || !Number.isSafeInteger(targetNode) || targetNode < 1) {
-      throw new TypeError(`edgeAdditions[${index}] deve riferirsi a due nodi ASP validi`);
+      throw new TypeError(`edgeAdditions[${index}] must refer to two valid ASP nodes`);
     }
-    if (sourceNode === targetNode) throw new TypeError(`edgeAdditions[${index}] non può essere un cappio`);
+    if (sourceNode === targetNode) throw new TypeError(`edgeAdditions[${index}] cannot be a self-loop`);
     if (typeof cost !== "number" || !Number.isSafeInteger(cost) || cost < 1) {
-      throw new TypeError(`edgeAdditions[${index}].cost deve essere un intero positivo sicuro`);
+      throw new TypeError(`edgeAdditions[${index}].cost must be a positive safe integer`);
     }
     if (typeof recordIndex !== "number" || !Number.isSafeInteger(recordIndex) || recordIndex < 1 || seenRecordIndexes.has(recordIndex)) {
-      throw new TypeError(`edgeAdditions[${index}].recordIndex deve essere un indice ASP positivo e univoco`);
+      throw new TypeError(`edgeAdditions[${index}].recordIndex must be a unique positive ASP index`);
     }
-    if (seenIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'`);
+    if (seenIds.has(id)) throw new TypeError(`edgeAdditions contains the duplicate ID '${id}'`);
     seenIds.add(id);
     seenRecordIndexes.add(recordIndex);
     maximumPossibleCost += cost;
     if (!Number.isSafeInteger(maximumPossibleCost)) {
-      throw new TypeError("La somma dei costi dei candidati supera l'intero sicuro JavaScript");
+      throw new TypeError("The sum of candidate costs exceeds the JavaScript safe integer");
     }
 
     let validity: TypedMotifEdgeAdditionCandidate["validity"];
     if (template.temporal) {
       if (!isRecord(input.validity) || input.validity.from === undefined || input.validity.to === undefined) {
-        throw new TypeError(`edgeAdditions[${index}].validity deve dichiarare from e to per un motivo temporale`);
+        throw new TypeError(`edgeAdditions[${index}].validity must declare from and to for a temporal motif`);
       }
       validity = {
         from: parseCounterfactualTime(input.validity.from, `edgeAdditions[${index}].validity.from`),
         to: parseCounterfactualTime(input.validity.to, `edgeAdditions[${index}].validity.to`)
       };
       if (validity.from > validity.to) {
-        throw new TypeError(`edgeAdditions[${index}].validity.from deve essere minore o uguale a to`);
+        throw new TypeError(`edgeAdditions[${index}].validity.from must be less than or equal to to`);
       }
       const aspFrom = temporalEncoding ? temporalEncoding.encode(input.validity.from) : validity.from;
       const aspTo = temporalEncoding ? temporalEncoding.encode(input.validity.to) : validity.to;
       if (aspFrom === null || aspTo === null) {
-        throw new RangeError(`edgeAdditions[${index}].validity non è inclusa nella codifica temporale ASP del grafo`);
+        throw new RangeError(`edgeAdditions[${index}].validity is not included in the graph's ASP temporal encoding`);
       }
       aspValidityByRecord.set(recordIndex, { from: aspFrom, to: aspTo });
     }
@@ -906,7 +906,7 @@ export function buildTypedMotifCompletionCounterfactualProgram(
     ...(candidate.validity
       ? (() => {
         const encoded = aspValidityByRecord.get(candidate.recordIndex);
-        if (!encoded) throw new RangeError(`edgeAdditions.${candidate.id}.validity non è stata codificata per ASP`);
+        if (!encoded) throw new RangeError(`edgeAdditions.${candidate.id}.validity was not encoded for ASP`);
         return [`cf_candidate_interval(${candidate.recordIndex},${encoded.from},${encoded.to}).`];
       })()
       : [])

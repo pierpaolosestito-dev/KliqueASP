@@ -46,10 +46,10 @@ test("nested motif evidence uses reusable progressive lists, including edge reco
     "parallel edge IDs and their per-record provenance should be disclosed progressively");
   assert.ok([...panel.matchAll(/<ProvenanceReferences/g)].length >= 5,
     "multiple declared references should stay out of a concatenated inline string");
-  assert.match(provenanceReferences, /<ProgressiveList items=\{references\}[^>]*label="riferimenti di provenienza"/);
+  assert.match(provenanceReferences, /<ProgressiveList items=\{references\}[^>]*label="provenance references"/);
   assert.doesNotMatch(panel, /fonte dichiarata: \{provenanceForEdge\(edgeId\)\}/);
   assert.match(panel, /<ProgressiveList items=\{proposal\.addedEdges\}/);
-  assert.match(panel, /<ProgressiveList items=\{item\.patternIndexes\}[^>]*label="relazioni del motivo"/);
+  assert.match(panel, /<ProgressiveList items=\{item\.patternIndexes\}[^>]*label="motif relationships"/);
   assert.doesNotMatch(panel, /item\.patternIndexes\.join\(/);
   assert.match(panel, /<ProgressiveList items=\{nearMatch\.missingPatterns\}/);
   assert.match(panel, /<ProgressiveList items=\{nearMatch\.temporalEvidence\.orderViolations\}/);

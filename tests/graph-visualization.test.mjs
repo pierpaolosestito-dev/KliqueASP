@@ -134,9 +134,9 @@ test("la legenda dei nodi usa solo tipi presenti, eredita il colore predefinito 
   assert.deepEqual(getGraphDisplayNodeTypeLegend(nodes, styles), [
     { type: "__proto__", label: "__proto__", color: "#334155" },
     { type: "constructor", label: "constructor", color: "#f59e0b" },
+    { type: "default", label: "No type", color: "#334155" },
     { type: "person", label: "person", color: "#334155" },
-    { type: "place", label: "place", color: "#334155" },
-    { type: "default", label: "Senza tipo", color: "#334155" }
+    { type: "place", label: "place", color: "#334155" }
   ]);
   assert.deepEqual(getGraphDisplayNodeTypeLegend(nodes, null), []);
   assert.deepEqual(getGraphDisplayNodeTypeLegend([{ type: "person" }], { person: {} }), []);
@@ -181,7 +181,7 @@ test("tooltip degli archi espone etichetta, direzione e identità come testo sem
       sourceId: "edge-1",
       analysis: { type: "collaboration", direction: "directed" }
     }),
-    "Tipo: collaboration; a → b; ID: edge-1"
+    "Type: collaboration; a → b; ID: edge-1"
   );
   assert.equal(
     formatGraphDisplayEdgeTypeTooltip({
@@ -189,9 +189,9 @@ test("tooltip degli archi espone etichetta, direzione e identità come testo sem
       target: "a",
       analysis: { type: "mentorship" }
     }, "directed"),
-    "Tipo: mentorship; b → a"
+    "Type: mentorship; b → a"
   );
-  assert.equal(formatGraphDisplayEdgeTypeTooltip({ source: "a", target: "b" }), "Arco; a — b");
+  assert.equal(formatGraphDisplayEdgeTypeTooltip({ source: "a", target: "b" }), "Edge; a — b");
 });
 
 test("display neighborhood focus respects hop radius and weak/outgoing/incoming direction", () => {
@@ -238,10 +238,10 @@ test("display neighborhood focus validates its visible domain and traversal para
   const links = [{ source: "a", target: "b" }];
   const base = { maxHops: 1, direction: "weak" };
 
-  assert.throws(() => getGraphNeighborhoodNodeIds(nodes, links, "missing", base), /dominio visibile/);
+  assert.throws(() => getGraphNeighborhoodNodeIds(nodes, links, "missing", base), /visible domain/);
   assert.throws(() => getGraphNeighborhoodNodeIds(nodes, links, "a", { ...base, maxHops: -1 }), /maxHops/);
-  assert.throws(() => getGraphNeighborhoodNodeIds(nodes, links, "a", { ...base, direction: "sideways" }), /direzione/);
-  assert.throws(() => getGraphNeighborhoodNodeIds(["a", "a"], links, "a", base), /ID stringa univoci/);
+  assert.throws(() => getGraphNeighborhoodNodeIds(nodes, links, "a", { ...base, direction: "sideways" }), /direction/);
+  assert.throws(() => getGraphNeighborhoodNodeIds(["a", "a"], links, "a", base), /unique, non-empty string IDs/);
 });
 
 test("aggregazione visuale undirected unisce record equivalenti e conserva identità e sorgenti", () => {
@@ -259,7 +259,7 @@ test("aggregazione visuale undirected unisce record equivalenti e conserva ident
   assert.equal(displayLinks[0].visualRecordCount, 2);
   assert.deepEqual(displayLinks[0].visualSourceIds, ["contact-1", "contact-2"]);
   assert.deepEqual(displayLinks[0].visualSourceEdgeIdentities, ["source:contact-1", "source:contact-2"]);
-  assert.equal(formatGraphDisplayLinkTooltip(displayLinks[0]), "2 record di contatto aggregati solo nella vista; ID: contact-1, contact-2.");
+  assert.equal(formatGraphDisplayLinkTooltip(displayLinks[0]), "2 contact records aggregated in the view only; ID: contact-1, contact-2.");
   assert.equal(graphDisplayLinkMatchesIdentities(displayLinks[0], new Set(["source:contact-2"]), identity), true);
   assert.deepEqual(links[0].source, "a");
   assert.deepEqual(links[0].analysis.validity, { from: 10, to: 20 });
@@ -297,7 +297,7 @@ test("tooltip limita gli ID mostrati ma conserva nel conteggio quelli omessi", (
   });
 
   assert.equal(displayLink.visualRecordCount, 7);
-  assert.equal(formatGraphDisplayLinkTooltip(displayLink), "7 record di contatto aggregati solo nella vista; ID: record-1, record-2, record-3, record-4, record-5, altri 2.");
+  assert.equal(formatGraphDisplayLinkTooltip(displayLink), "7 contact records aggregated in the view only; ID: record-1, record-2, record-3, record-4, record-5, 2 more.");
   assert.equal(displayLink.visualSourceIds.length, 7);
 });
 
@@ -309,7 +309,7 @@ test("tooltip mostra l'ID anche quando la linea visuale rappresenta un solo reco
     getIdentity: identity
   });
 
-  assert.equal(formatGraphDisplayLinkTooltip(displayLink), "1 record di contatto; ID: single-contact.");
+  assert.equal(formatGraphDisplayLinkTooltip(displayLink), "1 contact record; ID: single-contact.");
 });
 
 test("aggregazione disattivata lascia invariati array e oggetti del renderer", () => {

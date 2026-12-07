@@ -133,7 +133,7 @@ test("pesi configurati cambiano la diagnosi minima senza confondere costo e nume
   );
   assert.throws(
     () => parseCommunityConstraintDiagnosisResult(forged, reverseIndex, built.constraints),
-    /somma indipendente/
+    /independent sum/
   );
 });
 
@@ -314,22 +314,22 @@ test("parser rifiuta risposte non ottime e CSV conserva vincoli, nodi e partizio
     getStructuralSolverOptions("communities", true)
   );
   const diagnoses = parseCommunityConstraintDiagnosisResult(result, reverseIndex, built.constraints);
-  assert.throws(() => parseCommunityConstraintDiagnosisResult({ ...result, Result: "SATISFIABLE" }, reverseIndex, built.constraints), /non ha provato/);
-  assert.throws(() => parseCommunityConstraintDiagnosisResult({ ...result, Result: "TIMEOUT" }, reverseIndex, built.constraints), /non ha provato/);
+  assert.throws(() => parseCommunityConstraintDiagnosisResult({ ...result, Result: "SATISFIABLE" }, reverseIndex, built.constraints), /did not prove/);
+  assert.throws(() => parseCommunityConstraintDiagnosisResult({ ...result, Result: "TIMEOUT" }, reverseIndex, built.constraints), /did not prove/);
   assert.throws(() => parseCommunityConstraintDiagnosisResult({
     ...result,
     Models: { ...result.Models, More: "yes" }
-  }, reverseIndex, built.constraints, { requireAllOptima: true }), /non è completa/);
+  }, reverseIndex, built.constraints, { requireAllOptima: true }), /is not complete/);
 
   const csv = buildCommunityConstraintDiagnosisCsv({
     diagnoses,
     sourceIdByNodeId: { a: "=source-a", b: "source-b", c: "source-c" },
     nodeLabels: { a: "Alpha", b: "Beta", c: "Gamma" },
-    selectedGroup: "Tutti i nodi"
+    selectedGroup: "All nodes"
   });
   assert.match(csv, /=source-a/);
   assert.match(csv, /mustLink|cannotLink/);
-  assert.match(csv, /"Tutti i nodi"/);
+  assert.match(csv, /"All nodes"/);
   assert.match(csv, /"feasible_partition_json"/);
   assert.match(csv, /"minimum_relaxation_cost"/);
   assert.match(csv, /relaxed_constraint_count/);
@@ -337,8 +337,8 @@ test("parser rifiuta risposte non ottime e CSV conserva vincoli, nodi e partizio
 });
 
 test("il builder rifiuta costi di diagnosi non positivi, non sicuri e totali non rappresentabili", () => {
-  assert.throws(() => buildCommunityConstraintRelaxationProgram({ diagnosisCosts: { mustLink: 0 } }), /intero positivo sicuro/);
-  assert.throws(() => buildCommunityConstraintRelaxationProgram({ diagnosisCosts: { cannotLink: Number.MAX_SAFE_INTEGER + 1 } }), /intero positivo sicuro/);
+  assert.throws(() => buildCommunityConstraintRelaxationProgram({ diagnosisCosts: { mustLink: 0 } }), /safe positive integer/);
+  assert.throws(() => buildCommunityConstraintRelaxationProgram({ diagnosisCosts: { cannotLink: Number.MAX_SAFE_INTEGER + 1 } }), /safe positive integer/);
   assert.throws(() => buildCommunityConstraintRelaxationProgram({
     minCount: 1,
     maxCount: 2,
@@ -346,5 +346,5 @@ test("il builder rifiuta costi di diagnosi non positivi, non sicuri e totali non
       minimumCommunityCount: Number.MAX_SAFE_INTEGER,
       maximumCommunityCount: Number.MAX_SAFE_INTEGER
     }
-  }), /dominio intero sicuro/);
+  }), /safe integer domain/);
 });

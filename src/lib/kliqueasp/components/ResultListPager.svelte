@@ -2,7 +2,7 @@
   export let total = 0;
   export let visible = 0;
   export let pageSize = 50;
-  export let label = "risultati";
+  export let label = "results";
   export let showMore: () => void = () => {};
 
   $: remaining = Math.max(0, total - visible);
@@ -11,8 +11,8 @@
 
 {#if remaining > 0}
   <div class="result-list-pager" role="group" aria-label={`Paginazione ${label}`}>
-    <span aria-live="polite">Visualizzati {visible} di {total} {label}</span>
-    <button type="button" on:click={showMore}>Mostra altri {nextCount}</button>
+    <span aria-live="polite">Showing {visible} of {total} {label}</span>
+    <button type="button" on:click={showMore}>Show {nextCount} more</button>
   </div>
 {/if}
 

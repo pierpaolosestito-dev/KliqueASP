@@ -17,9 +17,9 @@
   export let running = false;
   let searchPending = false;
   $: if (!running && searchPending) searchPending = false;
-  export let title = "Completamento controfattuale";
+  export let title = "Counterfactual completion";
   export let contextText = "";
-  export let targetLabel = "Valore richiesto";
+  export let targetLabel = "Required value";
   export let target = 1;
   export let minimumTarget = 1;
   export let maximumTarget: number | undefined;
@@ -43,7 +43,7 @@
   export let nodeLabelById: Record<string, string> = {};
   export let targetNodeSelection = false;
   export let targetNodeId = "";
-  export let targetNodeFieldLabel = "Nodo obiettivo";
+  export let targetNodeFieldLabel = "Target node";
   export let targetNodeOptions: Array<{ id: string; label: string }> = [];
   export let enumerateAllOptima = false;
   export let showEnumeration = false;
@@ -249,22 +249,22 @@
     <strong>{title}</strong>
     <small role="status" aria-live="polite">
       {#if error}
-        Verifica non disponibile
+        Check unavailable
       {:else if hasRun && proposals.length === 0}
-        Nessun completamento possibile
+        No completion possible
       {:else if hasRun}
-        {proposals.length} {proposals.length === 1 ? "proposta a costo minimo" : "proposte a costo minimo"}
+        {proposals.length} {proposals.length === 1 ? "minimum-cost proposal" : "minimum-cost proposals"}
       {:else if unavailableReason}
-        Non applicabile al grafo
+        Not applicable to the graph
       {:else if candidateEnabled}
-        {candidateCount} {candidateCount === 1 ? "arco candidato" : "archi candidati"}
+        {candidateCount} {candidateCount === 1 ? "candidate edge" : "candidate edges"}
       {:else}
-        Richiede archi candidati
+        Requires candidate edges
       {/if}
     </small>
   </summary>
   <div class="counterfactual-content">
-  <p>{contextText} Le proposte restano ipotetiche: non cambiano i dati del grafo.</p>
+  <p>{contextText} Proposals remain hypothetical: they do not change the graph data.</p>
   {#if targetNodeSelection}
     {#if targetNodeOptions.length > 0}
       <label class="counterfactual-field">
@@ -274,7 +274,7 @@
           bind:value={targetNodeId}
           options={searchableTargetNodeOptions}
           ariaLabel={targetNodeFieldLabel}
-          placeholder="Cerca nodo…"
+          placeholder="Search nodes…"
           disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
           disabled={running}
           on:change={criteriaChanged}
@@ -297,24 +297,24 @@
   {:else if !candidateEnabled}
     <CounterfactualConfigHint
       descriptionId="structural-counterfactual-config"
-      description="Aggiungi archi candidati e costi positivi per attivare il completamento ipotetico."
+      description="Add candidate edges and positive costs to enable the hypothetical completion."
       on:openData={() => dispatch("openData")}
     />
   {:else}
-    <small>Candidati configurati: {candidateCount}. Il tipo d'arco resta informazione descrittiva; i vincoli usano adiacenza non orientata.{showEnumeration ? ` ${enumerateAllOptima ? "Saranno mostrate tutte le proposte con costo minimo." : "Sarà mostrata una proposta minima."}` : ""}</small>
+    <small>Configured candidates: {candidateCount}. The edge type remains descriptive information; constraints use undirected adjacency.{showEnumeration ? ` ${enumerateAllOptima ? "All minimum-cost proposals will be shown." : "One minimum proposal will be shown."}` : ""}</small>
   {/if}
   {#if !unavailableReason && candidateEnabled && prerequisiteMessage && !invalidTarget}
     <small id="structural-counterfactual-readiness" class="readiness-message" role="status" aria-live="polite">{prerequisiteMessage}</small>
   {/if}
   {#if showEnumeration && !unavailableReason && candidateEnabled}
     <label class="checkbox-label">
-      <span>Proposte</span>
-        <span><input type="checkbox" bind:checked={enumerateAllOptima} on:change={criteriaChanged} aria-describedby={running ? "analysis-in-progress-status" : undefined} disabled={running} /> Tutte le proposte minime</span>
+      <span>Proposals</span>
+        <span><input type="checkbox" bind:checked={enumerateAllOptima} on:change={criteriaChanged} aria-describedby={running ? "analysis-in-progress-status" : undefined} disabled={running} />All minimum proposals</span>
     </label>
   {/if}
   <button type="button" aria-describedby={runBlockerDescriptionIds} disabled={running || !candidateEnabled || Boolean(unavailableReason) || invalidTarget || cohortNodeIds.length === 0 ||
     (targetNodeSelection && !targetNodeOptions.some((option) => option.id === targetNodeId))} on:click={run}>
-    {running && searchPending ? "Ricerca in corso…" : "Calcola completamento minimo"}
+    {running && searchPending ? "Search in progress…" : "Compute minimum completion"}
   </button>
   {#if error}
       <AnalysisErrorMessage message={error} />
@@ -322,21 +322,21 @@
   {#if hasRun}
     <AnalysisCompletionStatus label={completionLabel} />
     {#if excludedCandidateCount > 0}
-      <p>{excludedCandidateCount} candidati esclusi perché fuori dal testimone, dalla proiezione visibile o già adiacenti.</p>
+      <p>{excludedCandidateCount} candidates excluded because they are outside the witness, outside the visible projection, or already adjacent.</p>
     {/if}
     <div class="counterfactual-result">
       {#if proposals.length === 0}
-        <strong>Nessun completamento possibile</strong>
+        <strong>No completion possible</strong>
         {#if whyNot}
-          <p>La verifica mostra perché non è possibile ottenere un k-plex di valore {whyNot.targetS} con i candidati autorizzati. Ogni nodo può avere al massimo {Math.max(0, whyNot.targetS - 1)} coppie mancanti; i nodi seguenti superano questo limite anche aggiungendo tutti gli archi candidati disponibili:</p>
+          <p>The check shows why a k-plex of value {whyNot.targetS} cannot be obtained with the authorized candidates. Each node can have at most {Math.max(0, whyNot.targetS - 1)} missing pairs; the following nodes exceed this limit even after adding all available candidate edges:</p>
           <ul>
             {#each visibleWhyNotBlockers as blocker}
               <li>
-                <strong>{resultNodeLabel(blocker.nodeId)}</strong>: {blocker.unfillableMissingNeighborIds.length} coppie mancanti senza candidato.
+                <strong>{resultNodeLabel(blocker.nodeId)}</strong>: {blocker.unfillableMissingNeighborIds.length} missing pairs with no candidate.
                 {#if blocker.unfillableMissingNeighborIds.length > 0}
                   <div class="counterfactual-evidence-list">
-                    <strong>Nodi senza arco candidato</strong>
-                    <ProgressiveList items={blocker.unfillableMissingNeighborIds} resetKey={blocker} label="nodi senza arco candidato" let:item>
+                    <strong>Nodes without a candidate edge</strong>
+                    <ProgressiveList items={blocker.unfillableMissingNeighborIds} resetKey={blocker} label="nodes without a candidate edge" let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
                   </div>
@@ -348,29 +348,29 @@
             total={whyNot.blockers.length}
             visible={visibleWhyNotBlockers.length}
             pageSize={counterfactualPageSize}
-            label="nodi bloccanti"
+            label="blocking nodes"
             showMore={() => visibleWhyNotBlockerLimit += counterfactualPageSize}
           />
-          <small>Coppie mancanti impossibili da colmare: {whyNot.unfillableMissingPairs.length}.</small>
+          <small>Missing pairs that cannot be filled: {whyNot.unfillableMissingPairs.length}.</small>
           <div class="why-not-actions">
-            <button type="button" on:click={highlightWhyNot}>Evidenzia nodi e vicini bloccanti</button>
-            <button type="button" on:click={exportWhyNot}>Esporta certificato CSV</button>
+            <button type="button" on:click={highlightWhyNot}>Highlight blocking nodes and neighbors</button>
+            <button type="button" on:click={exportWhyNot}>Export certificate CSV</button>
           </div>
         {:else if kCoreWhyNot}
-          <p>La verifica mostra perché non è possibile ottenere un k-core con soglia {kCoreWhyNot.targetK} usando i candidati autorizzati. Per questi nodi, anche aggiungendo tutti i candidati pertinenti, il grado interno massimo resta sotto k:</p>
+          <p>The check shows why a k-core with threshold {kCoreWhyNot.targetK} cannot be obtained using the authorized candidates. For these nodes, even after adding all relevant candidates, the maximum internal degree stays below k:</p>
           <ul>
             {#each visibleKCoreWhyNotBlockers as blocker}
               <li>
-                <strong>{resultNodeLabel(blocker.nodeId)}</strong>: grado attuale {blocker.currentNeighborIds.length}; massimo raggiungibile {blocker.maximumAchievableDegree} &lt; {kCoreWhyNot.targetK}.
+                <strong>{resultNodeLabel(blocker.nodeId)}</strong>: current degree {blocker.currentNeighborIds.length}; maximum achievable {blocker.maximumAchievableDegree} &lt; {kCoreWhyNot.targetK}.
                 {#if blocker.additionalCandidateNeighborIds.length > 0}
                   <div class="counterfactual-evidence-list">
-                    <strong>Vicini aggiungibili · {blocker.additionalCandidateNeighborIds.length}</strong>
-                    <ProgressiveList items={blocker.additionalCandidateNeighborIds} resetKey={blocker} label="vicini aggiungibili" let:item>
+                    <strong>Addable neighbors ·  {blocker.additionalCandidateNeighborIds.length}</strong>
+                    <ProgressiveList items={blocker.additionalCandidateNeighborIds} resetKey={blocker} label="addable neighbors" let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
                   </div>
                 {:else}
-                  Nessun vicino aggiuntivo autorizzato.
+                  No additional authorized neighbors.
                 {/if}
               </li>
             {/each}
@@ -379,24 +379,24 @@
             total={kCoreWhyNot.blockers.length}
             visible={visibleKCoreWhyNotBlockers.length}
             pageSize={counterfactualPageSize}
-            label="nodi bloccanti"
+            label="blocking nodes"
             showMore={() => visibleKCoreWhyNotBlockerLimit += counterfactualPageSize}
           />
           <div class="why-not-actions">
-            <button type="button" on:click={highlightKCoreWhyNot}>Evidenzia nodi e vicini bloccanti</button>
-            <button type="button" on:click={exportKCoreWhyNot}>Esporta certificato CSV</button>
+            <button type="button" on:click={highlightKCoreWhyNot}>Highlight blocking nodes and neighbors</button>
+            <button type="button" on:click={exportKCoreWhyNot}>Export certificate CSV</button>
           </div>
         {:else if kCoreMembershipWhyNot}
           {@const targetStep = kCoreMembershipWhyNot.peeling.find((step) => step.nodeId === kCoreMembershipWhyNot.targetNodeId)}
-          <p>Anche aggiungendo tutti gli archi candidati autorizzati nel dominio selezionato, {resultNodeLabel(kCoreMembershipWhyNot.targetNodeId)} viene eliminato dal {kCoreMembershipWhyNot.targetK}-core al turno {targetStep?.round}. I turni mostrati bastano a spiegare l'esclusione del nodo: ogni sottoinsieme di queste aggiunte produce un grafo contenuto nel grafo massimo esaminato, quindi il nodo non può appartenere al core nei completamenti ammessi.</p>
+          <p>Even after adding all authorized candidate edges in the selected domain, {resultNodeLabel(kCoreMembershipWhyNot.targetNodeId)} is removed from the {kCoreMembershipWhyNot.targetK}-core in round {targetStep?.round}. The rounds shown are enough to explain the node's exclusion: every subset of these additions produces a graph contained in the maximal graph examined, so the node cannot belong to the core in the permitted completions.</p>
           <ol>
             {#each visibleKCoreMembershipPeeling as step}
               <li>
-                Turno {step.round}: <strong>{resultNodeLabel(step.nodeId)}</strong> ha {step.survivingNeighborIds.length} vicini ancora attivi, meno della soglia {kCoreMembershipWhyNot.targetK}.
+                Round {step.round}: <strong>{resultNodeLabel(step.nodeId)}</strong> has {step.survivingNeighborIds.length} neighbors still active, fewer than the threshold {kCoreMembershipWhyNot.targetK}.
                 {#if step.survivingNeighborIds.length > 0}
                   <div class="counterfactual-evidence-list">
-                    <strong>Vicini ancora attivi · {step.survivingNeighborIds.length}</strong>
-                    <ProgressiveList items={step.survivingNeighborIds} resetKey={step} label="vicini ancora attivi" let:item>
+                    <strong>Neighbors still active ·  {step.survivingNeighborIds.length}</strong>
+                    <ProgressiveList items={step.survivingNeighborIds} resetKey={step} label="neighbors still active" let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
                   </div>
@@ -408,30 +408,30 @@
             total={kCoreMembershipWhyNot.peeling.length}
             visible={visibleKCoreMembershipPeeling.length}
             pageSize={counterfactualPageSize}
-            label="turni del peeling"
+            label="peeling rounds"
             showMore={() => visibleKCoreMembershipPeelingLimit += counterfactualPageSize}
           />
           <div class="why-not-actions">
-          <button type="button" on:click={highlightKCoreMembershipWhyNot}>Evidenzia i turni che eliminano il nodo obiettivo</button>
-            <button type="button" on:click={exportKCoreMembershipWhyNot}>Esporta certificato CSV</button>
+          <button type="button" on:click={highlightKCoreMembershipWhyNot}>Highlight the rounds that remove the target node</button>
+            <button type="button" on:click={exportKCoreMembershipWhyNot}>Export certificate CSV</button>
           </div>
         {:else}
-          <p>I candidati autorizzati non bastano a raggiungere il valore richiesto.</p>
+          <p>The authorized candidates are not enough to reach the required value.</p>
           {#if whyNotMessage}<small role="status" aria-live="polite">{whyNotMessage}</small>{/if}
           {#if kCoreWhyNotMessage}<small role="status" aria-live="polite">{kCoreWhyNotMessage}</small>{/if}
           {#if kCoreMembershipWhyNotMessage}<small role="status" aria-live="polite">{kCoreMembershipWhyNotMessage}</small>{/if}
         {/if}
-        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi archi candidati</button>
+        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review candidate edges</button>
       {:else}
-        <strong>{proposals.length}</strong> proposta{proposals.length === 1 ? " minima" : " minime"} a costo minimo {#if timeMs !== undefined}<span>· {formatItalianNumber(timeMs, 1)} ms</span>{/if}
+        <strong>{proposals.length}</strong> minimum-cost proposal{proposals.length === 1 ? "" : "s"} {#if timeMs !== undefined}<span>· {formatItalianNumber(timeMs, 1)} ms</span>{/if}
         {#each visibleProposals as proposal, proposalIndex}
           {@const visibleAddedEdges = proposal.addedEdges.slice(0, visibleProposalEdgeLimits[proposalIndex] ?? counterfactualPageSize)}
           <div class="counterfactual-proposal" class:selected={selectedProposalIndex === proposalIndex}>
-            <strong>Proposta {proposalIndex + 1} · costo totale {proposal.totalCost}</strong>
+            <strong>Proposal {proposalIndex + 1} · total cost {proposal.totalCost}</strong>
             {#if proposal.coreWitnessNodeIds && proposal.coreWitnessNodeIds.length > 0}
               <div class="counterfactual-evidence-list">
-                <strong>Testimone di appartenenza al k-core · {proposal.coreWitnessNodeIds.length} nodi</strong>
-                <ProgressiveList items={proposal.coreWitnessNodeIds} resetKey={proposal} label="nodi del testimone k-core" let:item>
+                <strong>k-core membership witness · {proposal.coreWitnessNodeIds.length} nodes</strong>
+                <ProgressiveList items={proposal.coreWitnessNodeIds} resetKey={proposal} label="k-core witness nodes" let:item>
                   <span>{resultNodeLabel(item)}</span>
                 </ProgressiveList>
               </div>
@@ -439,20 +439,20 @@
             {#if proposal.addedEdges.length > 0}
               <ul>
                 {#each visibleAddedEdges as edge}
-                  <li>{resultNodeLabel(edge.sourceNodeId)} — {resultNodeLabel(edge.targetNodeId)} · {edge.edgeType} · costo {edge.cost} · ID {edge.id}</li>
+                  <li>{resultNodeLabel(edge.sourceNodeId)} — {resultNodeLabel(edge.targetNodeId)} · {edge.edgeType} · cost {edge.cost} · ID {edge.id}</li>
                 {/each}
               </ul>
               <ResultListPager
                 total={proposal.addedEdges.length}
                 visible={visibleAddedEdges.length}
                 pageSize={counterfactualPageSize}
-                label="archi proposti"
+                label="proposed edges"
                 showMore={() => showMoreProposalEdges(proposalIndex)}
               />
-              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>Evidenzia gli estremi proposti</button>
+              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>Highlight the proposed endpoints</button>
             {:else}
-              <p>{targetNodeSelection ? "Il nodo obiettivo appartiene già a un k-core con questa soglia; non serve aggiungere archi." : "I nodi selezionati soddisfano già il valore richiesto; non serve aggiungere archi."}</p>
-              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>Visualizza risultato in 2D</button>
+              <p>{targetNodeSelection ? "The target node already belongs to a k-core with this threshold; no edges need to be added." : "The selected nodes already satisfy the required value; no edges need to be added."}</p>
+              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>View result in 2D</button>
             {/if}
           </div>
         {/each}
@@ -460,10 +460,10 @@
           total={proposals.length}
           visible={visibleProposals.length}
           pageSize={counterfactualPageSize}
-          label="proposte minime"
+          label="minimum proposals"
           showMore={() => visibleProposalLimit += counterfactualPageSize}
         />
-        <button type="button" on:click={exportProposals}>Esporta proposte CSV</button>
+        <button type="button" on:click={exportProposals}>Export proposals CSV</button>
       {/if}
     </div>
   {/if}

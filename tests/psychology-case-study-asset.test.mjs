@@ -27,10 +27,10 @@ test("case study validates the fetched graph and passes it unchanged to GraphApp
 test("case study exposes accessible loading, error, and retry states", () => {
   assert.match(route, /role="status" aria-live="polite"/);
   assert.match(route, /role="alert"/);
-  assert.match(route, /onclick=\{loadGraphData\}>Riprova<\/button>/);
+  assert.match(route, /onclick=\{loadGraphData\}>Try again<\/button>/);
   assert.doesNotMatch(route, /onclick=\{loadGraphData\} disabled=/,
     "the retry action leaves the error branch while loading is announced in the status branch");
   assert.match(route, /loadError = "";[\s\S]*?\{:else\}[\s\S]*?<main class="dataset-state" role="status" aria-live="polite">/);
-  assert.match(route, /Caricamento del grafo del caso psicologi/);
-  assert.match(route, /Non è stato possibile preparare il caso studio/);
+  assert.match(route, /Loading the psychologists case-study graph/);
+  assert.match(route, /The case study could not be prepared/);
 });

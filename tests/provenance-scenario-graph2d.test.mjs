@@ -67,16 +67,16 @@ test("scenario membership 2D export explains one selected node as an aggregate",
   const svg = buildGraph2DSvg(scene, {
     resultLabel: overlay.resultLabel,
     completionLabel: overlay.completionLabel,
-    scopeLabel: "Nodo selezionato nel confronto tra scenari",
+    scopeLabel: "Node selected in the scenario comparison",
     showAnnotations: true
   });
 
   assert.deepEqual(overlay.nodeIds, ["psychologist-1"]);
-  assert.equal(scene.nodes.length, 1, "la membership aggregata seleziona soltanto il nodo scelto");
-  assert.equal(scene.links.length, 0, "non vengono attribuiti archi al risultato aggregato");
-  assert.match(svg, /2\/3 scenari · 4\/7 clique massime · presente solo in alcuni ottimi/);
-  assert.match(svg, /Presenza del nodo nelle clique massime tra scenari/);
-  assert.match(svg, /Enumerazione completa · 7 clique massime in 3 scenari/);
+  assert.equal(scene.nodes.length, 1, "the aggregate membership selects only the chosen node");
+  assert.equal(scene.links.length, 0, "no edges are attributed to the aggregate result");
+  assert.match(svg, /2\/3 scenarios · 4\/7 maximal cliques · present in only some optima/);
+  assert.match(svg, /Node presence in maximal cliques across scenarios/);
+  assert.match(svg, /Complete enumeration · 7 maximal cliques in 3 scenarios/);
 });
 
 test("scenario membership annotation handles a comparison with no optimal cliques", () => {
@@ -92,8 +92,8 @@ test("scenario membership annotation handles a comparison with no optimal clique
     totalOptimalAnswerSetCount: 0
   });
 
-  assert.equal(overlay.nodeAnnotations.candidate, "0/2 scenari · nessuna clique massima calcolata · nessun ottimo trovato");
-  assert.match(overlay.completionLabel, /Enumerazione completa · 0 clique massime in 2 scenari/);
+  assert.equal(overlay.nodeAnnotations.candidate, "0/2 scenarios · no maximal clique computed · no optimum found");
+  assert.match(overlay.completionLabel, /Complete enumeration · 0 maximal cliques in 2 scenarios/);
 });
 
 test("the scenario membership row wires its selected node into the annotated 2D overlay", () => {
@@ -104,7 +104,7 @@ test("the scenario membership row wires its selected node into the annotated 2D 
   assert.match(panel, /provenanceScenarioComparison\?\.memberships\.find/);
   assert.match(panel, /buildProvenanceScenarioCliqueMembershipGraph2DOverlay/);
   assert.match(panel, /graph2DNodeAnnotations\s*=\s*membershipOverlay\.nodeAnnotations/);
-  assert.match(graphApp, /graph2DOverlayResultLabel\.startsWith\("Presenza del nodo "\)[\s\S]{0,250}kind:\s*"aggregate" as const/);
+  assert.match(graphApp, /graph2DOverlayResultLabel\.startsWith\("Node presence "\)[\s\S]{0,250}kind:\s*"aggregate" as const/);
 });
 
 test("structural scenario memberships keep family-specific counts in the selected-node SVG", () => {
@@ -117,8 +117,8 @@ test("structural scenario memberships keep family-specific counts in the selecte
         stableAcrossEveryEligibleScenario: true
       },
       comparison: { scenarioCount: 3, k: 2, degreeMode: "undirected", stableNodeIds: [], nonUniversalNodeIds: [], scenarios: [], memberships: [] },
-      expectedAnnotation: "k-core in 2/3 scenari · candidato in 3/3",
-      expectedLabel: "Presenza del nodo nel k-core k=2 tra scenari"
+      expectedAnnotation: "k-core in 2/3 scenarios · candidate in 3/3",
+      expectedLabel: "Node presence in the k-core k=2 across scenarios"
     },
     {
       kind: "kPlex",
@@ -128,8 +128,8 @@ test("structural scenario memberships keep family-specific counts in the selecte
         totalOptimalAnswerSetCount: 7, stableAcrossEveryOptimalAnswerSet: false
       },
       comparison: { scenarioCount: 3, s: 2, totalOptimalAnswerSetCount: 7, stableNodeIds: [], nonUniversalNodeIds: [], scenarios: [], memberships: [] },
-      expectedAnnotation: "4/7 k-plex massimi · presente in 2/3 scenari",
-      expectedLabel: "Presenza del nodo nei k-plex massimi s=2 tra scenari"
+      expectedAnnotation: "4/7 maximal k-plexes · present in 2/3 scenarios",
+      expectedLabel: "Node presence in maximal k-plexes s=2 across scenarios"
     },
     {
       kind: "component",
@@ -140,8 +140,8 @@ test("structural scenario memberships keep family-specific counts in the selecte
         sameComponentInEveryComparableScenario: false, sameComponentInEveryDeclaredScenario: false
       },
       comparison: { scenarioCount: 3, task: "weakComponents", targetNodeId: "reference", targetEligibleScenarioCount: 3, universallySameComponentNodeIds: [], conditionallySameComponentNodeIds: [], memberships: [], scenarios: [] },
-      expectedAnnotation: "stessa componente in 1/2 scenari confrontabili · riferimento reference · candidato in 3/3",
-      expectedLabel: "Relazione di componente debolmente connessa con il riferimento reference tra scenari"
+      expectedAnnotation: "same component in 1/2 comparable scenarios · reference reference · candidate in 3/3",
+      expectedLabel: "weakly connected component relation with reference reference across scenarios"
     },
     {
       kind: "dominatingSet",
@@ -151,8 +151,8 @@ test("structural scenario memberships keep family-specific counts in the selecte
         selectedInEveryComparableMinimumSet: false, selectedInEveryScenarioMinimumSet: false
       },
       comparison: { scenarioCount: 3, candidateGroup: "clinici", targetGroup: "pazienti", totalMinimumSetCount: 8, universallySelectedNodeIds: [], conditionallySelectedNodeIds: [], memberships: [], scenarios: [] },
-      expectedAnnotation: "3/5 coperture minime · candidato in 2/3 scenari",
-      expectedLabel: "Selezione del nodo nelle coperture minime tra scenari · candidati clinici · obiettivi pazienti"
+      expectedAnnotation: "3/5 minimum covers · candidate in 2/3 scenarios",
+      expectedLabel: "Node selection in minimum covers across scenarios · candidates clinici · targets pazienti"
     }
   ];
 
@@ -268,7 +268,7 @@ test("clingo scenario clique membership flows from two projections to its annota
   const svg = buildGraph2DSvg(scene, {
     resultLabel: overlay.resultLabel,
     completionLabel: overlay.completionLabel,
-    scopeLabel: "Membership aggregata tra scenari",
+    scopeLabel: "Aggregate membership across scenarios",
     showAnnotations: true
   });
 
@@ -277,9 +277,9 @@ test("clingo scenario clique membership flows from two projections to its annota
   assert.equal(membership.optimalAnswerSetCount, 1);
   assert.deepEqual(scene.nodes.map(({ id }) => id), ["c"]);
   assert.equal(scene.links.length, 0);
-  assert.ok(svg.includes("1/2 scenari"));
-  assert.ok(svg.includes("1/4 clique massime"));
-  assert.ok(svg.includes("Enumerazione completa · 4 clique massime in 2 scenari"));
+  assert.ok(svg.includes("1/2 scenarios"));
+  assert.ok(svg.includes("1/4 maximal cliques"));
+  assert.ok(svg.includes("Complete enumeration · 4 maximal cliques in 2 scenarios"));
   assert.ok(!svg.includes('data-link-id="ab"'));
 });
 
@@ -424,29 +424,29 @@ test("clingo structural scenario comparisons flow into aggregate SVG without inv
     {
       kind: "kCore",
       comparison: summarizeProvenanceScenarioKCores(coreInputs, 2),
-      expectedSupport: "k-core in 1/2 scenari",
-      completionLabel: "Confronto completo",
+      expectedSupport: "k-core in 1/2 scenarios",
+      completionLabel: "Complete comparison",
       findMembership: (comparison) => comparison.memberships.find(({ nodeId }) => nodeId === "b")
     },
     {
       kind: "kPlex",
       comparison: summarizeProvenanceScenarioMaximumKPlexes(kPlexInputs, 2),
-      expectedSupport: "presente in 2/2 scenari",
-      completionLabel: "Enumerazione completa",
+      expectedSupport: "present in 2/2 scenarios",
+      completionLabel: "Complete enumeration",
       findMembership: (comparison) => comparison.memberships.find(({ nodeId }) => nodeId === "b")
     },
     {
       kind: "component",
       comparison: summarizeProvenanceScenarioComponents(componentInputs, "components", "a"),
-      expectedSupport: "stessa componente in 1/2 scenari confrontabili",
-      completionLabel: "Confronto completo",
+      expectedSupport: "same component in 1/2 comparable scenarios",
+      completionLabel: "Complete comparison",
       findMembership: (comparison) => comparison.memberships.find(({ nodeId }) => nodeId === "b")
     },
     {
       kind: "dominatingSet",
       comparison: summarizeProvenanceScenarioDominatingSets(dominatingInputs, "candidates", "targets"),
-      expectedSupport: "1/3 coperture minime",
-      completionLabel: "Confronto completo",
+      expectedSupport: "1/3 minimum covers",
+      completionLabel: "Complete comparison",
       findMembership: (comparison) => comparison.memberships.find(({ nodeId }) => nodeId === "b")
     }
   ];
@@ -463,7 +463,7 @@ test("clingo structural scenario comparisons flow into aggregate SVG without inv
     const svg = buildGraph2DSvg(scene, {
       resultLabel: overlay.resultLabel,
       completionLabel: overlay.completionLabel,
-      scopeLabel: "Presenza del nodo tra scenari",
+      scopeLabel: "Node presence across scenarios",
       showAnnotations: true
     });
 

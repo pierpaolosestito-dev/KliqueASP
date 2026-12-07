@@ -26,7 +26,7 @@ const config = {
   }
 };
 
-test("una triade firmata ASP esporta solo le sue dyadi con polarità e ID sorgente", async () => {
+test("an ASP signed triad exports only its dyads with polarity and source ID", async () => {
   const graph = normalizeGraphData({
     nodes: ["a", "b", "c", "x", "y"].map((id) => ({ id, label: id.toUpperCase() })),
     edges: [
@@ -65,13 +65,13 @@ test("una triade firmata ASP esporta solo le sue dyadi con polarità e ID sorgen
   const edgeIdentities = new Set(graph.links
     .filter((link) => sourceEdgeIds.has(String(link.sourceId)))
     .map((link) => getStructuralEdgeIdentity(link)));
-  assert.equal(edgeIdentities.size, 3, "tutte e sole le tre dyadi ASP del witness devono avere identità sorgente");
+  assert.equal(edgeIdentities.size, 3, "all and only the three ASP dyads of the witness must have source identities");
 
   const edgeAnnotations = Object.fromEntries(triad.dyads.flatMap((dyad) => dyad.edgeRecords.map((record) => [
     `source:${record.id}`,
     dyad.polarity === "positive"
-      ? { label: "Positiva", description: "Polarità positiva della dyade", color: "#16834a" }
-      : { label: "Negativa", description: "Polarità negativa della dyade", color: "#b4233c", dashPattern: "dashed" }
+      ? { label: "Positive", description: "Positive polarity of the dyad", color: "#16834a" }
+      : { label: "Negative", description: "Negative polarity of the dyad", color: "#b4233c", dashPattern: "dashed" }
   ])));
   const scene = buildGraph2DScene(graph.nodes, graph.links, {
     mode: "witness",
@@ -80,15 +80,15 @@ test("una triade firmata ASP esporta solo le sue dyadi con polarità e ID sorgen
     highlightedEdgeIds: edgeIdentities,
     nodeAnnotations: Object.fromEntries(triad.nodeIds.map((nodeId, index) => [
       nodeId,
-      `Nodo ${index + 1} · triade non bilanciata`
+      `Node ${index + 1} · unbalanced triad`
     ])),
     edgeAnnotations
   });
   const svg = buildGraph2DSvg(scene, {
-    title: "Triade firmata",
-    scope: "Proiezione corrente",
-    resultLabel: "Triade firmata non bilanciata · nodi e polarità evidenziati",
-    completionLabel: "Enumerazione completa · 1 triade classificata",
+    title: "Signed triad",
+    scope: "Current projection",
+    resultLabel: "Unbalanced signed triad · nodes and polarity highlighted",
+    completionLabel: "Complete enumeration · 1 triad classified",
     showLegend: true,
     showAnnotations: true
   });
@@ -96,22 +96,22 @@ test("una triade firmata ASP esporta solo le sue dyadi con polarità e ID sorgen
   assert.deepEqual(scene.nodes.map((node) => node.id), ["a", "b", "c"]);
   assert.equal(scene.links.length, 3);
   assert.ok(scene.links.every((link) => link.selected && !link.contextOnly && !link.directed));
-  assert.equal(scene.links.filter((link) => link.annotation?.label === "Positiva").length, 2);
-  assert.equal(scene.links.filter((link) => link.annotation?.label === "Negativa").length, 1);
-  assert.equal(scene.links.find((link) => link.annotation?.label === "Negativa")?.annotation?.dashPattern, "dashed");
-  assert.match(svg, /Triade firmata non bilanciata/);
-  assert.match(svg, /Enumerazione completa · 1 triade classificata/);
-  assert.match(svg, /Positiva/);
-  assert.match(svg, /Negativa/);
+  assert.equal(scene.links.filter((link) => link.annotation?.label === "Positive").length, 2);
+  assert.equal(scene.links.filter((link) => link.annotation?.label === "Negative").length, 1);
+  assert.equal(scene.links.find((link) => link.annotation?.label === "Negative")?.annotation?.dashPattern, "dashed");
+  assert.match(svg, /Unbalanced signed triad/);
+  assert.match(svg, /Complete enumeration · 1 triad classified/);
+  assert.match(svg, /Positive/);
+  assert.match(svg, /Negative/);
   assert.match(svg, /bc-negative/);
   assert.doesNotMatch(svg, /xy-unrelated/);
-  assert.match(svg, /triade non bilanciata/);
+  assert.match(svg, /unbalanced triad/);
   const accessibleDescription = svg.match(/<desc[^>]*>(.*?)<\/desc>/)?.[1] ?? "";
-  assert.match(accessibleDescription, /Polarità positiva della dyade/);
-  assert.match(accessibleDescription, /Polarità negativa della dyade/);
+  assert.match(accessibleDescription, /Positive polarity of the dyad/);
+  assert.match(accessibleDescription, /Negative polarity of the dyad/);
 });
 
-test("il click di triade usa le identità dei record e allega annotazioni di polarità al grafo 2D", async () => {
+test("a triad click uses record identities and attaches polarity annotations to the 2D graph", async () => {
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
   const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
 
@@ -123,8 +123,8 @@ test("il click di triade usa le identità dei record e allega annotazioni di pol
   const handler = graphApp.slice(handlerStart, handlerEnd);
   assert.match(handler, /dyad\.edgeRecords\.map\(\(record\) => getStructuralEdgeIdentity/);
   assert.match(handler, /highlightedEdgeIds = edgeIdentities/);
-  assert.match(handler, /dyad\.polarity === "positive"[\s\S]*?label: "Positiva"[\s\S]*?label: "Negativa"/);
-  assert.match(handler, /Polarità positiva della dyade/);
-  assert.match(handler, /Polarità negativa della dyade/);
+  assert.match(handler, /dyad\.polarity === "positive"[\s\S]*?label: "Positive"[\s\S]*?label: "Negative"/);
+  assert.match(handler, /Positive polarity of the dyad/);
+  assert.match(handler, /Negative polarity of the dyad/);
   assert.match(handler, /graph2DHypotheticalLinks = \[\]/);
 });

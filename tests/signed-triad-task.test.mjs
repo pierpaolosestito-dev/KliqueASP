@@ -157,7 +157,7 @@ test("blocca polarità mancanti, non dichiarate o discordanti sulla stessa coppi
       new Set(["polarity"])
     );
     assert.equal(preparation.available, false);
-    assert.match(preparation.reasons.join(" "), /polarità/);
+    assert.match(preparation.reasons.join(" "), /polarity/);
   }
 
   const graph = normalizeGraphData({
@@ -173,7 +173,7 @@ test("blocca polarità mancanti, non dichiarate o discordanti sulla stessa coppi
     new Set(["polarity"])
   );
   assert.equal(preparation.available, false);
-  assert.match(preparation.reasons.join(" "), /paralleli con polarità discordanti/);
+  assert.match(preparation.reasons.join(" "), /parallel edges with conflicting polarities/);
   assert.match(preparation.reasons.join(" "), /ab-conflict/);
 });
 
@@ -191,7 +191,7 @@ test("il mapping di triadi firmate richiede schema v2, alias dichiarato e direzi
     graphMapping: { ...signedConfig.graphMapping, edge: { ...signedConfig.graphMapping.edge, attributes: {} } }
   });
   assert.equal(unmappedAlias.valid, false);
-  assert.match(unmappedAlias.diagnostics.map((item) => item.message).join(" "), /deve essere mappato/);
+  assert.match(unmappedAlias.diagnostics.map((item) => item.message).join(" "), /must be mapped/);
 
   const wrongVersion = normalizeGraphData(graph, { ...signedConfig, schemaVersion: 1, graphMapping: {} });
   assert.equal(wrongVersion.valid, false);
@@ -255,15 +255,15 @@ test("il filtro opzionale per edge type restringe la rete firmata e mantiene il 
     [{
       ...typedConfig,
       graphMapping: { ...typedConfig.graphMapping, edge: { ...typedConfig.graphMapping.edge, typeField: undefined } }
-    }, /richiede graphMapping\.edge\.typeField/],
+    }, /requires graphMapping\.edge\.typeField/],
     [{
       ...typedConfig,
       graphAnalysis: { signedTriads: { ...typedConfig.graphAnalysis.signedTriads, edgeTypes: [] } }
-    }, /edgeTypes deve contenere stringhe non vuote/],
+    }, /edgeTypes must contain non-empty strings/],
     [{
       ...typedConfig,
       graphAnalysis: { signedTriads: { ...typedConfig.graphAnalysis.signedTriads, edgeTypes: ["friendship", "friendship"] } }
-    }, /edgeTypes non deve contenere duplicati/]
+    }, /edgeTypes must not contain duplicates/]
   ];
   for (const [invalidConfig, expectedMessage] of invalidTypeScopes) {
     const invalidGraph = normalizeGraphData({ nodes: [{ id: "a" }], edges: [] }, invalidConfig);
@@ -299,7 +299,7 @@ test("il filtro opzionale per edge type restringe la rete firmata e mantiene il 
     true
   );
   assert.equal(unfilteredPreparation.available, false);
-  assert.match(unfilteredPreparation.reasons.join(" "), /polarità positiva o negativa riconosciuta/);
+  assert.match(unfilteredPreparation.reasons.join(" "), /recognized positive or negative polarity/);
 
   const noMappedType = prepareSignedTriads(
     typedConfig.graphAnalysis.signedTriads,
@@ -310,7 +310,7 @@ test("il filtro opzionale per edge type restringe la rete firmata e mantiene il 
     new Set(["polarity"])
   );
   assert.equal(noMappedType.available, false);
-  assert.match(noMappedType.reasons.join(" "), /In Dati.*Mappatura rapida.*tipo di ogni arco/);
+  assert.match(noMappedType.reasons.join(" "), /In Data.*Quick mapping.*type of each edge/);
   assert.doesNotMatch(noMappedType.reasons.join(" "), /graphMapping\.|graphAnalysis\./,
     "i prerequisiti mostrati nel pannello non devono esporre chiavi della configurazione JSON");
 
@@ -371,7 +371,7 @@ test("il parser respinge una classificazione che non coincide con il witness dei
     [{ Value: ["signed_triad(1,2,3,1,2,3,unbalanced)"] }],
     { 1: "a", 2: "b", 3: "c" },
     preparation.dyads
-  ), /Classificazione ASP non coerente/);
+  ), /ASP classification inconsistent/);
 });
 
 test("il riepilogo usa i triangoli completi come denominatore e lascia indefinita la quota sul vuoto", () => {

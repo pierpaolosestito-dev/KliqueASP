@@ -9,10 +9,10 @@
 </script>
 
 <svelte:head>
-  <title>KliqueASP · Analisi di reti</title>
+  <title>KliqueASP · Network analysis</title>
   <meta
     name="description"
-    content="Esplora la struttura dei tuoi grafi, analizza le relazioni e porta con te i risultati."
+    content="Explore the structure of your graphs, analyze relationships, and take your results with you."
   />
 </svelte:head>
 
@@ -42,16 +42,16 @@
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-copy">
-      <p class="eyebrow"><span></span> Analisi di rete</p>
-      <h1 id="hero-title">Dai dati alla struttura della rete.</h1>
-      <p class="intro">Esplora connessioni, gruppi e percorsi. Parti da un tuo grafo o da un esempio.</p>
+      <p class="eyebrow"><span></span> Network analysis</p>
+      <h1 id="hero-title">From data to network structure.</h1>
+      <p class="intro">Explore connections, groups, and paths. Start from your own graph or from an example.</p>
 
-      <nav class="start-actions" aria-label="Inizia un'analisi">
+      <nav class="start-actions" aria-label="Start an analysis">
         <a class="start-action start-action--primary" href={`${workspaceHref}?start=data`}>
           <span class="action-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5h14v-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </span>
-          <span class="action-copy"><strong>Carica i miei dati</strong><small>Importa un dataset JSON</small></span>
+          <span class="action-copy"><strong>Load my data</strong><small>Import a JSON dataset</small></span>
           <svg class="action-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
 
@@ -59,7 +59,7 @@
           <span class="action-icon action-icon--project" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" /><path d="M9 13h6m-3-3v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" /></svg>
           </span>
-          <span class="action-copy"><strong>Apri un progetto</strong><small>Riprendi un file KliqueASP</small></span>
+          <span class="action-copy"><strong>Open a project</strong><small>Resume a KliqueASP file</small></span>
           <svg class="action-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
 
@@ -67,14 +67,14 @@
           <span class="action-icon action-icon--example" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none"><path d="m12 3 2.2 5.3L20 10l-4.5 3.5.2 5.8-4.7-3.1-4.7 3.1.2-5.8L2 10l5.8-1.7z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
           </span>
-          <span class="action-copy"><strong>Prova un esempio</strong><small>Esplora il Karate Club · 34 nodi</small></span>
+          <span class="action-copy"><strong>Try an example</strong><small>Explore the Karate Club · 34 nodes</small></span>
           <svg class="action-arrow" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
         </a>
       </nav>
     </div>
 
     <div class="hero-art" aria-hidden="true">
-      <div class="art-caption"><span class="live-dot"></span> Rete e relazioni</div>
+      <div class="art-caption"><span class="live-dot"></span> Networks and relationships</div>
       <svg class="network-art" viewBox="0 0 520 440" fill="none">
         <g class="network-edges">
           <path d="M69 207 145 107 205 159 261 67 327 131 403 91 456 190 391 263 443 344 335 357 276 293 182 355 113 291 69 207Z" />
@@ -97,23 +97,23 @@
           <circle cx="260" cy="191" r="16" /><circle cx="328" cy="225" r="15" />
         </g>
       </svg>
-      <div class="art-note"><span class="note-marker"></span><span>Relazioni osservate</span><span class="note-divider"></span><span class="note-marker note-marker--focus"></span><span>Struttura selezionata</span></div>
+      <div class="art-note"><span class="note-marker"></span><span>Observed relationships</span><span class="note-divider"></span><span class="note-marker note-marker--focus"></span><span>Selected structure</span></div>
       <div class="art-orbit art-orbit--one"></div>
       <div class="art-orbit art-orbit--two"></div>
     </div>
   </section>
 
-  <aside class="case-study-card" aria-label="Caso studio in evidenza">
+  <aside class="case-study-card" aria-label="Featured case study">
     <div class="case-study-mark" aria-hidden="true">
       <svg viewBox="0 0 28 28" fill="none"><path d="M5 7h18M5 14h18M5 21h18M9 4v20m10-20v20" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" /><circle cx="9" cy="7" r="2.3" fill="#F4B860" /><circle cx="19" cy="14" r="2.3" fill="#44C4AF" /><circle cx="9" cy="21" r="2.3" fill="#44C4AF" /></svg>
     </div>
     <div class="case-study-copy">
-      <p class="case-study-eyebrow">Caso di studio</p>
-      <h2>La rete degli psicologi italiani</h2>
-      <p>Esplora il grafo storico usato nel progetto.</p>
+      <p class="case-study-eyebrow">Case study</p>
+      <h2>The network of Italian psychologists</h2>
+      <p>Explore the historical graph used in the project.</p>
     </div>
     <a class="case-study-button" href={caseStudyHref}>
-      Apri il caso studio
+      Open the case study
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
     </a>
   </aside>
@@ -121,24 +121,24 @@
   <section class="examples-section" id="examples" aria-labelledby="examples-title">
     <div class="examples-heading">
       <div>
-        <p class="case-study-eyebrow">Esempi</p>
-        <h2 id="examples-title">Esplora gli esempi</h2>
+        <p class="case-study-eyebrow">Examples</p>
+        <h2 id="examples-title">Explore the examples</h2>
       </div>
-      <p>Ogni esempio si apre in una nuova scheda, così il lavoro già aperto resta intatto.</p>
+      <p>Each example opens in a new tab, so the work you already have open stays intact.</p>
     </div>
     <div class="examples-grid">
       {#each graphExamples as example (example.id)}
         <a class="example-card" href={example.href} target="_blank" rel="noopener">
           <span class="example-card-title">{example.title}</span>
           <span class="example-card-description">{example.description}</span>
-          <span class="example-card-open">Apri in una nuova scheda <span aria-hidden="true">↗</span></span>
+          <span class="example-card-open">Open in a new tab <span aria-hidden="true">↗</span></span>
         </a>
       {/each}
     </div>
   </section>
 
   <footer class="page-footer">
-    <span>Grafo, analisi e risultati in un unico spazio.</span>
+    <span>Graph, analysis, and results in one place.</span>
     <span class="footer-version">KLIQUEASP</span>
   </footer>
 </main>

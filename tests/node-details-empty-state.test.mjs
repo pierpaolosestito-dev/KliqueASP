@@ -31,10 +31,10 @@ test("detects visible detail content for custom nodes, psychology nodes, and ima
 test("empty node details explain the missing content and link to data mapping", () => {
   assert.match(infoPanel, /hasNodeDetailContent\(\{/);
   assert.match(infoPanel, /\{#if !hasVisibleNodeDetails\}/);
-  assert.match(infoPanel, /Questo nodo non ha attributi di dettaglio valorizzati/);
-  assert.match(infoPanel, /I dati di dettaglio per questo nodo non sono presenti nel progetto/);
-  assert.match(infoPanel, /Puoi associare altri campi del nodo in Dati e configurazione/);
-  assert.match(infoPanel, />Configura campi in Dati<\/button>/);
+  assert.match(infoPanel, /This node has no populated detail attributes/);
+  assert.match(infoPanel, /Detail data for this node is not present in the project/);
+  assert.match(infoPanel, /You can map other node fields in Data and configuration/);
+  assert.match(infoPanel, />Configure fields in Data<\/button>/);
   assert.doesNotMatch(infoPanel, /Nessun dettaglio disponibile\./);
   assert.match(graphApp, /<InfoPanel[\s\S]*?onOpenData=\{openDataPanel\}/);
 });

@@ -64,8 +64,8 @@ test("the desktop graph legend clears the reserved timeline area", () => {
 test("the mobile 2D export keeps download actions outside its scrollable preview body", () => {
   const style = graph2DExportPanel.slice(graph2DExportPanel.indexOf("<style>"));
   assert.match(graph2DExportPanel, /<div class="body">[\s\S]*?<div class="preview-wrap">[\s\S]*?<\/div>\s*<\/div>\s*<footer class="dialog-footer">/);
-  assert.match(graph2DExportPanel, /<button[^>]*>Scarica SVG<\/button>/);
-  assert.match(graph2DExportPanel, /<button[^>]*>\s*\{downloading \? "Creo PNG/);
+  assert.match(graph2DExportPanel, /<button[^>]*>Download SVG<\/button>/);
+  assert.match(graph2DExportPanel, /<button[^>]*>\s*\{downloading \? "Creating PNG/);
   assert.match(style, /\.dialog\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;[^}]*overflow:\s*hidden;/s);
   assert.match(style, /\.body\s*\{[^}]*min-height:\s*0;[^}]*flex:\s*1;/);
   assert.match(style, /@media \(max-width: 800px\)\s*\{[\s\S]*?\.body\s*\{[^}]*grid-template-rows:\s*minmax\(220px, 34dvh\) minmax\(0, 1fr\);[^}]*overflow:\s*hidden;[\s\S]*?\.controls\s*\{[^}]*grid-row:\s*2;[^}]*overflow-y:\s*auto;[\s\S]*?\.preview-wrap\s*\{[^}]*grid-row:\s*1;/);
@@ -98,8 +98,8 @@ test("the tablet navigation hint clears the graph legend above the timeline", ()
 });
 
 test("the case-study return action lives in the responsive toolbar", () => {
-  assert.match(graphApp, /<a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href=\{workspaceNavigationHref\}[^>]*>I miei dati<\/a>/);
-  assert.match(graphApp, /<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analizza i tuoi dati<\/a>/);
+  assert.match(graphApp, /<a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href=\{workspaceNavigationHref\}[^>]*>My data<\/a>/);
+  assert.match(graphApp, /<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analyze your data<\/a>/);
   assert.match(graphApp, /\.toolbar > \.desktop-toolbar-control \{ display: none; \}/);
   assert.match(graphApp, /\.toolbar \.mobile-toolbar-more \.workspace-route-action \{ display: block; \}/);
   assert.doesNotMatch(graphApp, /class="workspace-navigation"/);

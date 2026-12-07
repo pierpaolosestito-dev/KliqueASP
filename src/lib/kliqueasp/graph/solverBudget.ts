@@ -12,7 +12,7 @@ export function resolveSolverTaskTimeoutMs(rawTimeout: unknown): number {
 /** Returns the remaining part of a monotonic deadline, floored for setTimeout. */
 export function getRemainingSolverBudgetMs(deadline: number, now: number): number {
   if (!Number.isFinite(deadline) || !Number.isFinite(now)) {
-    throw new RangeError("deadline e now devono essere valori monotoni finiti");
+    throw new RangeError("deadline and now must be finite monotonic values");
   }
   return Math.max(0, Math.floor(deadline - now));
 }

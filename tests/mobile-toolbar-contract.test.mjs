@@ -8,8 +8,8 @@ const nodeDirectory = await readFile(new URL("../src/lib/kliqueasp/components/Gr
 test("the compact mobile toolbar keeps analysis and search directly reachable", () => {
   const toolbar = graphApp.slice(graphApp.indexOf("<!-- TOOLBAR -->"), graphApp.indexOf("<div class=\"graph-status-bar\""));
   assert.match(toolbar, /<details class="toolbar-menu" bind:this=\{analysisMenuElement\}>/);
-  assert.match(toolbar, /aria-label="Cerca un nodo per nome o ID"/);
-  assert.match(toolbar, /class="toolbar-button search-action"[^>]*aria-label="Cerca"/);
+  assert.match(toolbar, /aria-label="Search for a node by name or ID"/);
+  assert.match(toolbar, /class="toolbar-button search-action"[^>]*aria-label="Search"/);
   assert.match(toolbar, /class="toolbar-menu mobile-toolbar-more"/);
 });
 
@@ -36,7 +36,7 @@ test("the mobile overflow retains data, projection, view, result, and 2D export 
   const mobileMenu = graphApp.slice(mobileMenuStart, mobileMenuEnd);
   assert.notEqual(mobileMenuStart, -1);
   assert.notEqual(mobileMenuEnd, -1);
-  for (const label of ["Dati e mappatura", "Esempi disponibili", "Nodi ·", "Proiezione", "Vista", "Cancella risultati correnti", "Esporta 2D"]) {
+  for (const label of ["Data and mapping", "Available examples", "Nodes ·", "Projection", "View", "Clear current results", "Export 2D"]) {
     assert.ok(mobileMenu.includes(label), `mobile menu should include ${label}`);
   }
   assert.match(mobileMenu, /on:click=\{openDataPanelFromMobileMenu\}/);
@@ -52,17 +52,17 @@ test("desktop and mobile node directories use separate accessible search input I
 });
 
 test("mobile toolbar actions return focus to a visible toolbar control", () => {
-  assert.match(graphApp, /function closeToolbarMenusAndRestoreFocus\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Cerca un nodo per nome o ID"\]'\)\?[\s\S]*?focus\(\)/);
-  assert.match(graphApp, /function toggleProjectionControlsFromToolbar\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Cerca un nodo per nome o ID"\]'\)\?\.focus\(\)/);
-  assert.match(graphApp, /function clearAnalysisResultsFromToolbar\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Cerca un nodo per nome o ID"\]'\)/);
+  assert.match(graphApp, /function closeToolbarMenusAndRestoreFocus\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Search for a node by name or ID"\]'\)\?[\s\S]*?focus\(\)/);
+  assert.match(graphApp, /function toggleProjectionControlsFromToolbar\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Search for a node by name or ID"\]'\)\?\.focus\(\)/);
+  assert.match(graphApp, /function clearAnalysisResultsFromToolbar\(\)[\s\S]*?document\.querySelector<HTMLElement>\('\.toolbar input\[aria-label="Search for a node by name or ID"\]'\)/);
   assert.match(graphApp, /function openDataPanel\(\)[\s\S]*?closeToolbarMenus\(\)/);
   assert.match(graphApp, /function openDataPanelFromMobileMenu\(\)[\s\S]*?mobileMoreMenuElement\?\.querySelector\("summary"\)/);
   const mobileViewStart = graphApp.indexOf('<details class="toolbar-menu mobile-view-menu"');
   const mobileViewEnd = graphApp.indexOf('</details>', mobileViewStart);
-  assert.doesNotMatch(graphApp.slice(mobileViewStart, mobileViewEnd), /GraphNodeDirectory|Nodi ·/);
+  assert.doesNotMatch(graphApp.slice(mobileViewStart, mobileViewEnd), /GraphNodeDirectory|Nodes ·/);
   assert.match(graphApp, /<details class="toolbar-menu examples-toolbar-menu desktop-toolbar-control">/);
   assert.match(graphApp, /class="toolbar-example-link" href=\{example\.href\} target="_blank" rel="noopener"/);
   assert.match(graphApp, /\.menu-chevron\s*\{\s*display:\s*inline-block;[^}]*border-right:[^}]*border-bottom:/);
   assert.doesNotMatch(graphApp, /class="menu-chevron"[^>]*>⌄/);
-  assert.doesNotMatch(graphApp, /I nomi vicini si alternano/);
+  assert.doesNotMatch(graphApp, /Nearby names alternate/);
 });

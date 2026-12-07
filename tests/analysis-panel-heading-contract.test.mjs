@@ -12,24 +12,24 @@ const components = {
 
 test("il pannello clique è una regione nominata dal titolo visibile", () => {
   assert.match(components.solver, /<section\s+class="solver-panel"[\s\S]*?aria-labelledby="solver-panel-title"/);
-  assert.match(components.solver, /<h3 id="solver-panel-title">Risultati clique<\/h3>/);
+  assert.match(components.solver, /<h3 id="solver-panel-title">Clique results<\/h3>/);
 });
 
 test("analisi strutturale e integrità collegano il nome della regione al titolo", () => {
   assert.match(components.structural, /<section\s+class="structural-panel"[\s\S]*?aria-labelledby="structural-panel-title"/);
-  assert.match(components.structural, /<h3 id="structural-panel-title">Analisi strutturale<\/h3>/);
+  assert.match(components.structural, /<h3 id="structural-panel-title">Structural analysis<\/h3>/);
   assert.match(components.integrity, /<section\s+class="integrity-panel"[\s\S]*?aria-labelledby="integrity-panel-title"/);
-  assert.match(components.integrity, /<h3 id="integrity-panel-title">Integrità del grafo<\/h3>/);
+  assert.match(components.integrity, /<h3 id="integrity-panel-title">Graph integrity<\/h3>/);
 });
 
 test("il confronto di scenario espone come nome la variante di titolo realmente visualizzata", () => {
   assert.match(components.provenance, /aria-labelledby="scenario-comparison-title"/);
   assert.equal((components.provenance.match(/id="scenario-comparison-title"/g) ?? []).length, 2);
-  assert.match(components.provenance, /<h3 id="scenario-comparison-title">Presenza dei nodi nelle clique massime<\/h3>/);
-  assert.match(components.provenance, /<h3 id="scenario-comparison-title">Stabilità delle clique massime tra scenari<\/h3>/);
+  assert.match(components.provenance, /<h3 id="scenario-comparison-title">Node presence in maximum cliques<\/h3>/);
+  assert.match(components.provenance, /<h3 id="scenario-comparison-title">Stability of maximum cliques across scenarios<\/h3>/);
 });
 
 test("il gruppo contestuale collega la regione al suo titolo interno", () => {
   assert.match(components.contextual, /<section class="contextual-clique" aria-labelledby="contextual-clique-title">/);
-  assert.match(components.contextual, /<h4 id="contextual-clique-title">Gruppo coeso contestuale<\/h4>/);
+  assert.match(components.contextual, /<h4 id="contextual-clique-title">Contextual cohesive group<\/h4>/);
 });

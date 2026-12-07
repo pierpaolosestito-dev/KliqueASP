@@ -6,8 +6,8 @@
   export let id = "searchable-field-select";
   export let value = "";
   export let options: SearchableNodeOption[] = [];
-  export let ariaLabel = "Cerca un campo JSON";
-  export let emptyOptionLabel = "Nessun campo";
+  export let ariaLabel = "Search for a JSON field";
+  export let emptyOptionLabel = "No field";
   export let required = false;
 
   const dispatch = createEventDispatcher();
@@ -22,9 +22,9 @@
   placeholder={emptyOptionLabel}
   includeEmptyOption
   {emptyOptionLabel}
-  emptyMessage="Nessun campo JSON disponibile."
-  noResultsMessage="Nessun campo JSON corrisponde alla ricerca."
-  singularResultLabel="campo trovato"
-  pluralResultLabel="campi trovati"
+  emptyMessage="No JSON fields available."
+  noResultsMessage="No JSON fields match the search."
+  singularResultLabel="field found"
+  pluralResultLabel="fields found"
   on:change={(event) => dispatch("change", event.detail)}
 />

@@ -27,19 +27,19 @@ function luminance(hex) {
 }
 
 test("distinguishes verified success, incomplete outcomes, and execution errors", () => {
-  assert.equal(getAnalysisStatusTone("Ottimo provato · una soluzione ottima mostrata"), "success");
-  assert.equal(getAnalysisStatusTone("Ottimo di costo provato · proposta non applicata"), "success");
-  assert.equal(getAnalysisStatusTone("Conteggio completo"), "success");
-  assert.equal(getAnalysisStatusTone("Partizione completa · tutte le componenti"), "success");
-  assert.equal(getAnalysisStatusTone("K-plex massimale certificato · un risultato mostrato"), "success");
-  assert.equal(getAnalysisStatusTone("Confronto completo · 2 scenari"), "success");
-  assert.equal(getAnalysisStatusTone("Relazione già verificata · nessuna modifica necessaria"), "success");
-  assert.equal(getAnalysisStatusTone("Costo minimo provato · una proposta tra eventuali pareggi"), "success");
-  assert.equal(getAnalysisStatusTone("Costo minimo verificato · una proposta tra eventuali pari merito"), "success");
-  assert.equal(getAnalysisStatusTone("Infeasibilità provata · nessuna soluzione ammissibile"), "caution");
-  assert.equal(getAnalysisStatusTone("Limite di calcolo raggiunto · è mostrato solo il grafo di contesto"), "caution");
-  assert.equal(getAnalysisStatusTone("Calcolo non completato · è mostrato solo il grafo di contesto"), "caution");
-  assert.equal(getAnalysisStatusTone("Errore durante il calcolo · è mostrato solo il grafo di contesto"), "error");
+  assert.equal(getAnalysisStatusTone("Optimum proven · one optimal solution shown"), "success");
+  assert.equal(getAnalysisStatusTone("Cost optimum proven · proposal not applied"), "success");
+  assert.equal(getAnalysisStatusTone("Complete count"), "success");
+  assert.equal(getAnalysisStatusTone("Complete partition · all components"), "success");
+  assert.equal(getAnalysisStatusTone("Maximal k-plex certified · one result shown"), "success");
+  assert.equal(getAnalysisStatusTone("Complete comparison · 2 scenarios"), "success");
+  assert.equal(getAnalysisStatusTone("Relationship already satisfied · no change needed"), "success");
+  assert.equal(getAnalysisStatusTone("Minimum cost proven · one proposal among any ties"), "success");
+  assert.equal(getAnalysisStatusTone("Minimum cost verified · one proposal among any ties"), "success");
+  assert.equal(getAnalysisStatusTone("Infeasibility proven · no feasible solution"), "caution");
+  assert.equal(getAnalysisStatusTone("Compute limit reached · only the context graph is shown"), "caution");
+  assert.equal(getAnalysisStatusTone("Computation not completed · only the context graph is shown"), "caution");
+  assert.equal(getAnalysisStatusTone("Error during computation · only the context graph is shown"), "error");
 });
 
 test("generated 2D completion labels receive a status tone for every structural task", () => {
@@ -71,13 +71,13 @@ test("generated 2D completion labels receive a status tone for every structural 
 });
 
 test("generated incomplete, infeasible, and comparison outcomes use caution or error tones", () => {
-  const timeout = buildGraph2DIncompleteAnalysisSummary("Timeout: limite di calcolo raggiunto");
-  const error = buildGraph2DIncompleteAnalysisSummary("Errore durante il calcolo");
-  const infeasible = buildGraph2DInfeasibleAnalysisSummary("Cammino", "nessun cammino ammissibile");
+  const timeout = buildGraph2DIncompleteAnalysisSummary("Timeout: compute limit reached");
+  const error = buildGraph2DIncompleteAnalysisSummary("Error during computation");
+  const infeasible = buildGraph2DInfeasibleAnalysisSummary("Path", "no feasible path");
   const incompleteComparison = buildGraph2DScenarioComparisonCompletionLabel({
-    analysisLabel: "triadi",
+    analysisLabel: "triads",
     scenarioCount: 2,
-    error: "interrotto"
+    error: "interrupted"
   });
 
   assert.equal(getAnalysisStatusTone(timeout?.completionLabel ?? ""), "caution");
@@ -118,7 +118,7 @@ test("2D export uses the shared result tone and keeps each tone readable", () =>
 });
 
 test("keeps unknown labels neutral and does not assign meaning by color alone", async () => {
-  assert.equal(getAnalysisStatusTone("Diagnosi del cammino temporale"), "neutral");
+  assert.equal(getAnalysisStatusTone("Temporal path diagnosis"), "neutral");
   assert.equal(getAnalysisStatusTone("  "), "neutral");
   assert.match(component, /data-tone=\{tone\}/);
   assert.match(component, /role="status"\s+aria-live="polite"\s+aria-atomic="true"/);
@@ -140,7 +140,7 @@ test("the production community-topology witness status is styled as a verified o
     modularityDenominator: "1"
   }, [{ id: "a" }, { id: "b" }], []);
 
-  assert.match(overlay.completionLabel, /^Costo minimo verificato/);
+  assert.match(overlay.completionLabel, /^Minimum cost verified/);
   assert.equal(getAnalysisStatusTone(overlay.completionLabel), "success");
 });
 

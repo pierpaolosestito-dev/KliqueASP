@@ -30,8 +30,8 @@ test("il fit 2D riempie l'asse limitante e conserva i margini su Davis, Karate e
     const availableHeight = scene.height - marginTop - marginX;
     const axisUtilization = Math.max((maxX - minX) / availableWidth, (maxY - minY) / availableHeight);
 
-    assert.equal(scene.nodes.length, value.nodes.length, `${name}: cardinalità nodi`);
-    assert.equal(scene.links.length, edges.length, `${name}: cardinalità archi`);
+    assert.equal(scene.nodes.length, value.nodes.length, `${name}: node cardinality`);
+    assert.equal(scene.links.length, edges.length, `${name}: edge cardinality`);
     assert.ok(axisUtilization > 0.99 && axisUtilization <= 1.000001, `${name}: riempie l'asse limitante senza deformazione`);
     assert.ok(scene.nodes.every((node) => node.x > 0 && node.x < scene.width && node.y > 0 && node.y < scene.height), `${name}: tutti i nodi sono nei margini SVG`);
   }

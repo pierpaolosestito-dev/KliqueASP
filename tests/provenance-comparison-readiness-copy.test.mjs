@@ -15,5 +15,5 @@ test("projection scenario comparison uses the shared readiness blocker and expla
   assert.match(graphApp.slice(blocker, graphApp.indexOf("</small>", blocker)),
     /role="status" aria-live="polite">\s*\{provenanceCliqueComparisonBlocker\}/);
   assert.match(graphApp, /provenanceCliqueComparisonBlocker = provenanceScenarios\.length < 2/);
-  assert.match(graphApp, /graphDirection === "directed"\s*\?\s*"Il confronto delle clique richiede un grafo non orientato/);
+  assert.match(graphApp, /graphDirection === "directed"\s*\?\s*"The clique comparison requires an undirected graph/);
 });

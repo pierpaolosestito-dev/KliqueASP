@@ -20,7 +20,7 @@ test("resetting filters and view preserves node navigation history", () => {
   assert.match(resetViewSource, /selectedGroupsFilter = new Set\(\)/);
   assert.match(resetViewSource, /graph3D\.cameraPosition\(/);
   assert.doesNotMatch(resetViewSource, /\bclearHistory\s*\(/);
-  assert.match(graphAppSource, /resetView\(\); closeToolbarMenus\(\); \}\}>Reimposta filtri e vista/);
+  assert.match(graphAppSource, /resetView\(\); closeToolbarMenus\(\); \}\}>Reset filters and view/);
 });
 
 test("resetting the view saves its cleared focus for the next session restore", () => {
@@ -34,5 +34,5 @@ test("removing a graph highlight persists only the cleared visual selection", ()
   assert.match(clearHighlightSource, /cliqueNodes = new Set\(\)/);
   assert.match(clearHighlightSource, /highlightedEdgeIds = new Set\(\)/);
   assert.match(clearHighlightSource, /persistCurrentAnalysisSession\(true\)/);
-  assert.match(graphAppSource, /clearClique\(\); closeToolbarMenus\(\); \}\}>Rimuovi evidenziazione/);
+  assert.match(graphAppSource, /clearClique\(\); closeToolbarMenus\(\); \}\}>Remove highlighting/);
 });

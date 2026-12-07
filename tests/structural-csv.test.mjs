@@ -199,7 +199,7 @@ test("typed-path counterfactual CSV rifiuta witness di percorso incompleti", () 
     selectedGroup: "",
     sourceIdByNodeId: {},
     sourceIdByEdgeId: {}
-  }), /witness completo/);
+  }), /complete witness/);
 });
 
 test("CSV del controfattuale temporale esporta la semantica e il tempo testimone per ogni passo", () => {
@@ -238,7 +238,7 @@ test("CSV del controfattuale temporale esporta la semantica e il tempo testimone
   assert.throws(() => buildTypedPathTemporalCounterfactualCsv({
     proposals: [{ totalCost: 0, path: { nodeIds: ["a", "b"], edgeIdsByStep: [["edge"]] }, addedEdges: [] }],
     edgeTypeSequence: ["x"], selectedGroup: "", sourceIdByNodeId: {}, sourceIdByEdgeId: {}
-  }), /cammino temporale/);
+  }), /temporal path/);
 });
 
 test("CSV why-not temporale esporta la walk ASP massima e i tempi testimone", () => {
@@ -275,7 +275,7 @@ test("CSV why-not temporale esporta la walk ASP massima e i tempi testimone", ()
       goalReachableAsWalk: false, repeatedNodeIds: [], startTimeValuesByStep: [2000]
     },
     startNodeId: "s", goalNodeId: "g", selectedGroup: "", sourceIdByNodeId: {}, sourceIdByEdgeId: {}
-  }), /certificato completo/);
+  }), /complete and consistent certificate/);
 });
 
 test("CSV why-not temporale opzionale registra tutti i candidati del supergrafo", () => {
@@ -335,10 +335,10 @@ test("typed-path why-not CSV esporta i prefissi certificati e neutralizza i camp
   assert.equal(rows[2][3], '["B","C"]');
   assert.equal(rows[3][2], "publication");
   assert.equal(rows[3][3], "[]");
-  assert.match(rows[3][10], /nessun nodo raggiungibile dopo il passo 2/);
+  assert.match(rows[3][10], /no node reachable after step 2/);
 });
 
-test("typed-path why-not CSV descrive in italiano un cammino con nodi ripetuti", () => {
+test("typed-path why-not CSV describes in English a path con nodi ripetuti", () => {
   const rows = parseCsv(buildTypedPathCounterfactualWhyNotCsv({
     certificate: {
       edgeTypeSequence: ["x"],
@@ -352,7 +352,7 @@ test("typed-path why-not CSV descrive in italiano un cammino con nodi ripetuti",
     sourceIdByNodeId: {}
   }));
 
-  assert.equal(rows[1][10], "meta raggiunta con un cammino che ripete nodi; la query principale ha provato che non esiste un cammino semplice");
+  assert.equal(rows[1][10], "goal reached with a path that repeats nodes; the main query proved that no simple path exists");
 });
 
 test("k-plex massimo CSV conserva schema e righe per le coppie non adiacenti", () => {
@@ -426,7 +426,7 @@ test("k-plex massimale CSV rifiuta witness privi del certificato di maximalita",
     semantics: "inclusion_maximal",
     explanation: { nodeIds: ["a"], missingTiePairs: [] },
     sourceIdByNodeId: {}
-  }), /richiede il certificato ASP/);
+  }), /requires the ASP maximality certificate/);
 });
 
 test("k-core CSV preserves source IDs, parallel record evidence, legacy pairs, and neighborhood counts", () => {
@@ -762,7 +762,7 @@ test("scenario dominating-set why-not CSV preserves scenario and projection cont
   assert.equal(rows[1][10], '["person","place"]');
   assert.equal(rows[1][11], '["north"]');
   assert.equal(rows[1][12], '{"excludeIsolated":false,"excludeWithoutIncoming":false,"excludeWithoutOutgoing":false}');
-  assert.equal(rows[1][13], "nessun candidato eleggibile coincide con il target o gli è adiacente nella proiezione dello scenario");
+  assert.equal(rows[1][13], "no eligible candidate coincides with the target or is adjacent to it in the scenario projection");
 });
 
 test("separator certificate CSV varies its evidence columns by removed element type", () => {

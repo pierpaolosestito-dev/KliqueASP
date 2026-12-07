@@ -5,11 +5,11 @@ export class GraphJsonTextParseError extends Error {
   readonly technicalDetails: string;
 
   constructor(input: GraphJsonTextInput, error: unknown) {
-    const label = input === "configurazione" ? "della configurazione" : "del dataset";
-    super(`Il JSON ${label} non è valido. Correggi la sintassi e riprova.`);
+    const label = input === "configurazione" ? "configuration" : "dataset";
+    super(`The ${label} JSON is not valid. Fix the syntax and try again.`);
     this.name = "GraphJsonTextParseError";
     this.input = input;
-    this.technicalDetails = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+    this.technicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
   }
 }
 

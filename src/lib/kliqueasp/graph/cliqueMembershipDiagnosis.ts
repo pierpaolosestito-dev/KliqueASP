@@ -32,7 +32,7 @@ function unorderedPairKey(source: string, target: string): string {
 /** Forces one ASP node into the maximum-clique query used for a membership diagnosis. */
 export function buildCliqueRequiredNodeConstraint(nodeIndex: number): string {
   if (!Number.isSafeInteger(nodeIndex) || nodeIndex < 1) {
-    throw new Error("L'indice ASP del nodo richiesto deve essere un intero positivo.");
+    throw new Error("The ASP index of the requested node must be a positive integer.");
   }
   return `:- not in(${nodeIndex}).`;
 }
@@ -54,15 +54,15 @@ export function parseCliqueMaximumMembershipDiagnosis(
 ): CliqueMaximumMembershipDiagnosis {
   const result = record(resultInput);
   if (result.Result !== "OPTIMUM FOUND") {
-    throw new Error("Clingo non ha provato l'ottimo della clique contenente il nodo selezionato.");
+    throw new Error("Clingo did not prove the optimum of the clique containing the selected node.");
   }
   if (!Number.isSafeInteger(options.globalMaximumSize) || options.globalMaximumSize < 1) {
-    throw new Error("La cardinalità massima globale non è valida.");
+    throw new Error("The global maximum cardinality is not valid.");
   }
 
   const candidateNodeIds = new Set(options.candidateNodeIds);
   if (!options.targetNodeId || !candidateNodeIds.has(options.targetNodeId)) {
-    throw new Error("Il nodo selezionato non appartiene al dominio della query.");
+    throw new Error("The selected node does not belong to the query domain.");
   }
 
   const calls = Array.isArray(result.Call) ? result.Call : [];
@@ -71,31 +71,31 @@ export function parseCliqueMaximumMembershipDiagnosis(
     return Array.isArray(values) ? values : [];
   });
   if (witnesses.length === 0) {
-    throw new Error("Clingo non ha restituito un witness per la clique vincolata.");
+    throw new Error("Clingo did not return a witness for the constrained clique.");
   }
 
   const parsedCliques = witnesses.map((witness) => {
     const values = record(witness).Value;
     if (!Array.isArray(values) || values.some((atom) => typeof atom !== "string")) {
-      throw new Error("Il witness ASP della clique ha un formato non valido.");
+      throw new Error("The ASP clique witness has an invalid format.");
     }
 
     const nodeIndices: number[] = [];
     for (const atom of values as string[]) {
       const match = /^in\((\d+)\)$/.exec(atom);
-      if (!match) throw new Error("Il witness ASP contiene un atomo inatteso.");
+      if (!match) throw new Error("The ASP witness contains an unexpected atom.");
       nodeIndices.push(Number(match[1]));
     }
     if (nodeIndices.length === 0 || new Set(nodeIndices).size !== nodeIndices.length) {
-      throw new Error("Il witness ASP non contiene una clique valida.");
+      throw new Error("The ASP witness does not contain a valid clique.");
     }
 
     const nodeIds = nodeIndices.map((index) => options.reverseIndex[index]);
     if (nodeIds.some((nodeId) => typeof nodeId !== "string" || !candidateNodeIds.has(nodeId))) {
-      throw new Error("Il witness ASP contiene nodi fuori dal dominio candidato.");
+      throw new Error("The ASP witness contains nodes outside the candidate domain.");
     }
     if (new Set(nodeIds).size !== nodeIds.length || !nodeIds.includes(options.targetNodeId)) {
-      throw new Error("Il witness ASP non include esattamente il nodo selezionato.");
+      throw new Error("The ASP witness does not include exactly the selected node.");
     }
     return [...nodeIds].sort((left, right) => left.localeCompare(right));
   });
@@ -113,13 +113,13 @@ export function parseCliqueMaximumMembershipDiagnosis(
       const targetNodeId = witnessNodeIds[right];
       const pairKey = unorderedPairKey(sourceNodeId, targetNodeId);
       if (!adjacentPairs.has(pairKey)) {
-        throw new Error("Il witness ASP contiene una coppia non adiacente nel grafo corrente.");
+        throw new Error("The ASP witness contains a non-adjacent pair in the current graph.");
       }
       const pairEdges = options.edgeRecords
         .filter((edge) => unorderedPairKey(edge.sourceNodeId, edge.targetNodeId) === pairKey)
         .sort((leftEdge, rightEdge) => (leftEdge.edgeId ?? "").localeCompare(rightEdge.edgeId ?? ""));
       const support = pairEdges[0];
-      if (!support) throw new Error("Manca il record che supporta una coppia della clique.");
+      if (!support) throw new Error("The record supporting a clique pair is missing.");
       supportingEdges.push({
         sourceNodeId,
         targetNodeId,
@@ -130,7 +130,7 @@ export function parseCliqueMaximumMembershipDiagnosis(
   }
 
   if (maximumContainingSize > options.globalMaximumSize) {
-    throw new Error("La query vincolata supera la cardinalità massima globale; i risultati di riferimento non sono coerenti.");
+    throw new Error("The constrained query exceeds the global maximum cardinality; the reference results are inconsistent.");
   }
 
   return {

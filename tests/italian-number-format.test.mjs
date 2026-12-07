@@ -3,20 +3,20 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { formatItalianNumber } from "../src/lib/kliqueasp/graph/formatItalianNumber.ts";
 
-test("formats decimals and grouped values for the Italian interface", () => {
-  assert.equal(formatItalianNumber(86.8, 1), "86,8");
-  assert.equal(formatItalianNumber(12345.5, 1), "12.345,5");
-  assert.equal(formatItalianNumber(12345.5, 2), "12.345,50");
-  assert.equal(formatItalianNumber(0.868 * 100, 1), "86,8");
+test("formats decimals and grouped values for the English interface", () => {
+  assert.equal(formatItalianNumber(86.8, 1), "86.8");
+  assert.equal(formatItalianNumber(12345.5, 1), "12,345.5");
+  assert.equal(formatItalianNumber(12345.5, 2), "12,345.50");
+  assert.equal(formatItalianNumber(0.868 * 100, 1), "86.8");
 });
 
 test("clamps requested precision and formats non-finite values safely", () => {
   assert.equal(formatItalianNumber(1.234, -2), "1");
-  assert.equal(formatItalianNumber(1.25, 24), "1,25000000000000000000");
-  assert.equal(formatItalianNumber(Number.NaN), "n/d");
-  assert.equal(formatItalianNumber(Number.POSITIVE_INFINITY), "n/d");
-  assert.equal(formatItalianNumber(null), "n/d");
-  assert.equal(formatItalianNumber(undefined), "n/d");
+  assert.equal(formatItalianNumber(1.25, 24), "1.25000000000000000000");
+  assert.equal(formatItalianNumber(Number.NaN), "n/a");
+  assert.equal(formatItalianNumber(Number.POSITIVE_INFINITY), "n/a");
+  assert.equal(formatItalianNumber(null), "n/a");
+  assert.equal(formatItalianNumber(undefined), "n/a");
 });
 
 test("UI result panels use localized display formatting while CSV precision stays machine-readable", async () => {

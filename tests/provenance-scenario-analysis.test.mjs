@@ -146,7 +146,7 @@ test("il confronto della clique distingue i nodi proiettati, i candidati e i can
   assert.throws(() => summarizeProvenanceScenarioMaximumCliques([
     { scenarioId: "a", nodesCount: 2, linksCount: 1, timeMs: 1, candidateNodeIds: ["a"], maximumCliques: [["a"]] },
     { scenarioId: "b", nodesCount: 2, linksCount: 1, timeMs: 1, maximumCliques: [["a"]] }
-  ]), /per tutti gli scenari o per nessuno/);
+  ]), /for all scenarios or for none/);
 });
 
 test("CSV clique multi-scenario registra tutti i filtri della proiezione", () => {
@@ -311,14 +311,14 @@ test("il riepilogo k-plex rifiuta parametri, domini e witness fuori dominio inva
     candidateNodeIds: ["a", "b"],
     maximumKPlexes: [["a", "b"]]
   };
-  assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([scenario], 0), /s deve/);
-  assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([], 1), /almeno uno scenario/);
+  assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([scenario], 0), /s must be/);
+  assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([], 1), /At least one provenance scenario/);
   assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([
     { ...scenario, candidateNodeIds: ["a"] }
-  ], 1), /fuori dal dominio candidato/);
+  ], 1), /outside the candidate domain/);
   assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes([
     { ...scenario, candidateNodeIds: ["a", "a"] }
-  ], 1), /Dominio candidato/);
+  ], 1), /candidate domain/);
 });
 
 test("CSV k-plex contiene cardinalità, membership dei witness e neutralizza le etichette formula", () => {
@@ -380,20 +380,20 @@ test("rifiuta scenari senza ID univoco, statistiche coerenti o answer set ottimi
     maximumCliques: [["a"]]
   };
 
-  assert.throws(() => summarizeProvenanceScenarioMaximumCliques([]), /almeno uno scenario/);
-  assert.throws(() => summarizeProvenanceScenarioMaximumCliques([validScenario, validScenario]), /univoci/);
+  assert.throws(() => summarizeProvenanceScenarioMaximumCliques([]), /At least one provenance scenario/);
+  assert.throws(() => summarizeProvenanceScenarioMaximumCliques([validScenario, validScenario]), /unique/);
   assert.throws(() => summarizeProvenanceScenarioMaximumCliques([{
     ...validScenario,
     nodesCount: 0
-  }]), /Statistiche non valide/);
+  }]), /Invalid statistics/);
   assert.throws(() => summarizeProvenanceScenarioMaximumCliques([{
     ...validScenario,
     maximumCliques: []
-  }]), /witness ottimi completi/);
+  }]), /complete optimal witnesses/);
   assert.throws(() => summarizeProvenanceScenarioMaximumCliques([{
     ...validScenario,
     maximumCliques: [["a", null]]
-  }]), /Witness di clique non valido/);
+  }]), /Invalid clique witness/);
 });
 
 test("la stabilità del k-core aggrega membership uniche sui soli scenari dichiarati", () => {
@@ -493,14 +493,14 @@ test("la stabilità k-core ammette un core vuoto e rifiuta risultati/configurazi
   assert.deepEqual(summary.nonUniversalNodeIds, ["a", "b"]);
 
   const valid = { scenarioId: "s", nodesCount: 1, linksCount: 0, timeMs: 0, candidateNodeIds: ["a"], coreNodeIds: ["a"] };
-  assert.throws(() => summarizeProvenanceScenarioKCores([], 1), /almeno uno scenario/);
-  assert.throws(() => summarizeProvenanceScenarioKCores([valid, valid], 1), /univoci/);
-  assert.throws(() => summarizeProvenanceScenarioKCores([valid], -1), /k deve/);
-  assert.throws(() => summarizeProvenanceScenarioKCores([valid], 1, "invalid"), /modalità/);
+  assert.throws(() => summarizeProvenanceScenarioKCores([], 1), /At least one provenance scenario/);
+  assert.throws(() => summarizeProvenanceScenarioKCores([valid, valid], 1), /unique/);
+  assert.throws(() => summarizeProvenanceScenarioKCores([valid], -1), /k must be/);
+  assert.throws(() => summarizeProvenanceScenarioKCores([valid], 1, "invalid"), /mode/);
   assert.throws(() => summarizeProvenanceScenarioKCores([
     { ...valid, nodesCount: 2, candidateNodeIds: ["a", "b"], coreNodeIds: ["a", "a"] }
-  ], 1), /Membership/);
-  assert.throws(() => summarizeProvenanceScenarioKCores([{ ...valid, coreNodeIds: ["a", "b"] }], 1), /supera/);
+  ], 1), /membership/);
+  assert.throws(() => summarizeProvenanceScenarioKCores([{ ...valid, coreNodeIds: ["a", "b"] }], 1), /exceeds/);
   assert.doesNotThrow(() => summarizeProvenanceScenarioKCores([
     { ...valid, nodesCount: 0, candidateNodeIds: [], coreNodeIds: [] }
   ], 1));
@@ -1096,13 +1096,13 @@ test("il riepilogo rifiuta partizioni ASP parziali o sovrapposte", () => {
   };
   assert.throws(() => summarizeProvenanceScenarioComponents([
     { ...input, components: [["a"]] }
-  ], "components", "a"), /non copre esattamente/);
+  ], "components", "a"), /does not exactly cover/);
   assert.throws(() => summarizeProvenanceScenarioComponents([
     { ...input, components: [["a", "b"], ["b"]] }
-  ], "components", "a"), /Componente ASP non valida/);
+  ], "components", "a"), /Invalid ASP component/);
   assert.throws(() => summarizeProvenanceScenarioComponents([
     { ...input, components: [["a", "a"], ["b"]] }
-  ], "components", "a"), /Componente ASP non valida/);
+  ], "components", "a"), /Invalid ASP component/);
 });
 
 test("le partizioni ASP per scenari rispettano il tipo di connettività e la coorte graph-aware", async () => {
@@ -1387,13 +1387,13 @@ test("il riepilogo delle coperture rifiuta domini e insiemi ASP inconsistenti", 
   };
   assert.throws(() => summarizeProvenanceScenarioDominatingSets([
     { ...base, minimumDominatingSets: [["a", "ghost"]] }
-  ]), /Insieme dominante ASP non valido/);
+  ]), /Invalid ASP dominating set/);
   assert.throws(() => summarizeProvenanceScenarioDominatingSets([
     { ...base, minimumDominatingSets: [["a"], ["a", "b"]] }
-  ]), /stessa cardinalità minima/);
+  ]), /same minimum cardinality/);
   assert.throws(() => summarizeProvenanceScenarioDominatingSets([
     { ...base, candidateNodeIds: ["a", "ghost"], minimumDominatingSets: [["a"]] }
-  ]), /Domini candidati o obiettivo non validi/);
+  ]), /Invalid candidate or target domains/);
   const vacuous = summarizeProvenanceScenarioDominatingSets([
     { ...base, targetNodeIds: [], minimumDominatingSets: [[]] }
   ]);
@@ -1402,10 +1402,10 @@ test("il riepilogo delle coperture rifiuta domini e insiemi ASP inconsistenti", 
   assert.deepEqual(vacuous.universallySelectedNodeIds, []);
   assert.throws(() => summarizeProvenanceScenarioDominatingSets([
     { ...base, targetNodeIds: [], minimumDominatingSets: [["a"]] }
-  ]), /Insieme dominante ASP non valido/);
+  ]), /Invalid ASP dominating set/);
   assert.throws(() => summarizeProvenanceScenarioDominatingSets([
     { ...base, minimumDominatingSets: [] }
-  ]), /Nessun insieme dominante minimo completo/);
+  ]), /No complete minimum dominating set/);
 });
 
 test("ASP enumera tutti gli insiemi dominanti minimi e il confronto verifica membership per scenario", async () => {

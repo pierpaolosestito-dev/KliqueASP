@@ -53,7 +53,7 @@ export function buildCommunityTopologyGraph2DOverlay(
   };
   const nodeIds = [...new Set(result.nodeIds.map(String).filter((nodeId) => knownNodeIds.has(nodeId)))];
   for (const [index, nodeId] of result.nodeIds.entries()) {
-    annotateNode(String(nodeId), index === 0 ? "Primo nodo della coppia valutata" : "Secondo nodo della coppia valutata");
+    annotateNode(String(nodeId), index === 0 ? "First node of the evaluated pair" : "Second node of the evaluated pair");
   }
 
   const edgeIds = new Set<string>();
@@ -65,8 +65,8 @@ export function buildCommunityTopologyGraph2DOverlay(
       const targetNodeId = sourceNodeIds.get(normalizeGraphId(edit.targetNodeId));
       if (!sourceNodeId || !targetNodeId) continue;
       additions.push({ id: edit.id, sourceNodeId, targetNodeId, edgeType: "", cost: edit.cost });
-      annotateNode(sourceNodeId, "Estremo di una relazione da aggiungere");
-      annotateNode(targetNodeId, "Estremo di una relazione da aggiungere");
+      annotateNode(sourceNodeId, "Endpoint of a relation to add");
+      annotateNode(targetNodeId, "Endpoint of a relation to add");
       continue;
     }
 
@@ -76,14 +76,14 @@ export function buildCommunityTopologyGraph2DOverlay(
       const identity = getStructuralEdgeIdentity(link);
       edgeIds.add(identity);
       edgeAnnotations[identity] = {
-        label: "Arco da rimuovere nell'ipotesi",
-        description: `ID arco sorgente: ${String(sourceId)} \u00b7 costo di rimozione ${edit.cost}`,
+        label: "Edge to remove in the hypothesis",
+        description: `Source edge ID: ${String(sourceId)} \u00b7 removal cost ${edit.cost}`,
         color: "#b4233c",
         dashPattern: "dotted"
       };
       for (const endpoint of [link.source, link.target]) {
         const nodeId = String(getGraphEndpointId(endpoint) ?? "");
-        annotateNode(nodeId, "Estremo di una relazione da rimuovere");
+        annotateNode(nodeId, "Endpoint of a relation to remove");
       }
     }
   }
@@ -91,17 +91,17 @@ export function buildCommunityTopologyGraph2DOverlay(
   const hypotheticalLinks = buildGraph2DHypotheticalLinks("community-topology", additions, "undirected");
   Object.assign(edgeAnnotations, buildGraph2DHypotheticalEdgeAnnotations("community-topology", additions));
   const relationLabel = result.relation === "always"
-    ? "sempre insieme"
+    ? "always together"
     : result.relation === "sometimes"
-      ? "insieme in alcuni ottimi"
-      : "sempre separati";
+      ? "together in some optima"
+      : "always separated";
   return {
     nodeIds,
     edgeIds,
     nodeAnnotations: Object.fromEntries([...nodeAnnotations].map(([nodeId, labels]) => [nodeId, [...labels].join(" \u00b7 ")])),
     edgeAnnotations,
     hypotheticalLinks,
-    resultLabel: `Scenario di modularit\u00e0 \u00b7 ${relationLabel} \u00b7 ${result.selectedEdits.length} modifiche`,
-    completionLabel: `Costo minimo verificato \u00b7 una proposta tra eventuali pari merito \u00b7 ${result.testedEditSets} ipotesi esaminate`
+    resultLabel: `Modularity scenario \u00b7 ${relationLabel} \u00b7 ${result.selectedEdits.length} edits`,
+    completionLabel: `Minimum cost verified \u00b7 one proposal among any tied ones \u00b7 ${result.testedEditSets} hypotheses examined`
   };
 }

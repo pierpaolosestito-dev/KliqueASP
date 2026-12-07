@@ -10,7 +10,7 @@ export type KliqueAspProject = {
   };
 };
 
-export const DEFAULT_KLIQUEASP_PROJECT_NAME = "Progetto senza nome";
+export const DEFAULT_KLIQUEASP_PROJECT_NAME = "Untitled project";
 export const MAX_KLIQUEASP_PROJECT_NAME_LENGTH = 100;
 
 export function normalizeKliqueAspProjectName(value: unknown): string {
@@ -29,7 +29,7 @@ export function createKliqueAspProjectFilename(name: unknown, date = new Date())
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 64)
-    .replace(/-+$/g, "") || "progetto";
+    .replace(/-+$/g, "") || "project";
   const datePart = date.toISOString().slice(0, 10);
   return `kliqueasp-${slug}-${datePart}.json`;
 }
@@ -43,14 +43,14 @@ export function validateGraphDataset(value: unknown): asserts value is Record<st
   edges?: unknown[];
   links?: unknown[];
 } {
-  if (!isRecord(value)) throw new TypeError("Il dataset deve contenere un oggetto JSON.");
+  if (!isRecord(value)) throw new TypeError("The dataset must contain a JSON object.");
   if (!Array.isArray(value.nodes) || (!Array.isArray(value.edges) && !Array.isArray(value.links))) {
-    throw new TypeError("Il dataset deve contenere un array 'nodes' e un array 'edges' o 'links'.");
+    throw new TypeError("The dataset must contain a 'nodes' array and an 'edges' or 'links' array.");
   }
 }
 
 export function buildKliqueAspProject(graphConfig: unknown, graphData: unknown, name?: unknown): KliqueAspProject {
-  if (!isRecord(graphConfig)) throw new TypeError("La configurazione deve contenere un oggetto JSON.");
+  if (!isRecord(graphConfig)) throw new TypeError("The configuration must contain a JSON object.");
   validateGraphDataset(graphData);
   return {
     format: "kliqueasp-project",
@@ -62,11 +62,11 @@ export function buildKliqueAspProject(graphConfig: unknown, graphData: unknown, 
 }
 
 export function parseKliqueAspProject(value: unknown): KliqueAspProject {
-  if (!isRecord(value)) throw new TypeError("Il file progetto deve contenere un oggetto JSON.");
+  if (!isRecord(value)) throw new TypeError("The project file must contain a JSON object.");
   if (value.format !== "kliqueasp-project" || value.version !== 1) {
-    throw new TypeError("Formato progetto non riconosciuto. Usa un file esportato da KliqueASP.");
+    throw new TypeError("Project format not recognized. Use a file exported from KliqueASP.");
   }
-  if (!isRecord(value.graphConfig)) throw new TypeError("Nel progetto manca 'graphConfig'.");
+  if (!isRecord(value.graphConfig)) throw new TypeError("The project is missing 'graphConfig'.");
   validateGraphDataset(value.graphData);
   return {
     ...value,

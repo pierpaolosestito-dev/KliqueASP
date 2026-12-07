@@ -71,9 +71,9 @@ test("draft inspection points to the invalid node record before apply", () => {
   assert.ok(inspection.errorCount > 0);
   assert.deepEqual(inspection.previewNodes, []);
   assert.deepEqual(inspection.previewLinks, []);
-  assert.ok(inspection.diagnostics.some((diagnostic) => diagnostic.recordIndex === 1 && /nodo 2/.test(diagnostic.message)));
-  const indexedConflict = { code: "conflicting-edge-id", severity: "error", message: "ID arco riutilizzato", recordIndex: 3 };
-  assert.equal(formatGraphDiagnostic(indexedConflict), "arco 4: ID arco riutilizzato");
+  assert.ok(inspection.diagnostics.some((diagnostic) => diagnostic.recordIndex === 1 && /node 2/.test(diagnostic.message)));
+  const indexedConflict = { code: "conflicting-edge-id", severity: "error", message: "edge ID reused", recordIndex: 3 };
+  assert.equal(formatGraphDiagnostic(indexedConflict), "edge 4: edge ID reused");
 });
 
 test("draft inspection retains one actionable diagnostic per invalid node in a larger dataset", () => {
@@ -102,7 +102,7 @@ test("draft inspection retains one actionable diagnostic per invalid node in a l
 test("draft inspection explains malformed JSON and a missing edge collection", () => {
   const malformed = inspectGraphInput(config, "{\"nodes\":[");
   assert.equal(malformed.status, "error");
-  assert.match(malformed.diagnostics[0].message, /Dataset JSON non valido/);
+  assert.match(malformed.diagnostics[0].message, /Invalid dataset JSON/);
   assert.equal(malformed.nodeCount, null);
   assert.equal(malformed.edgeCount, null);
 

@@ -16,9 +16,9 @@ test("the default highlighted maximum clique is also selected in the result list
 test("supporting edge evidence is available in a collapsed disclosure", () => {
   const detailsStart = solverPanel.indexOf('<details class="selected-analysis clique-explanation">');
   const detailsEnd = solverPanel.indexOf('<div class="solver-cliques">', detailsStart);
-  assert.ok(detailsStart >= 0 && detailsEnd > detailsStart, "evidenza clique non racchiusa in un disclosure");
+  assert.ok(detailsStart >= 0 && detailsEnd > detailsStart, "clique evidence is not enclosed in a disclosure");
   const evidence = solverPanel.slice(detailsStart, detailsEnd);
-  assert.match(evidence, /<summary>\s*Evidenza della clique\s*· \{selectedCliqueNodes\.length\} nodi\s*\{#if selectedCliqueSupportingEdges\.length > 0\}\s*· \{formatItalianNumber\(selectedCliqueSupportingEdges\.length\)\} record di supporto\s*\{\/if\}\s*<\/summary>/);
+  assert.match(evidence, /<summary>\s*Clique evidence\s*· \{selectedCliqueNodes\.length\} nodes\s*\{#if selectedCliqueSupportingEdges\.length > 0\}\s*· \{formatItalianNumber\(selectedCliqueSupportingEdges\.length\)\} supporting records\s*\{\/if\}\s*<\/summary>/);
   assert.doesNotMatch(evidence.slice(0, evidence.indexOf(">")), /\sopen(?:\s|=|>)/);
   assert.match(evidence, /items=\{selectedCliqueNodes\} resetKey=\{selectedCliqueSignature\}/);
   assert.match(evidence, /<ul>/);

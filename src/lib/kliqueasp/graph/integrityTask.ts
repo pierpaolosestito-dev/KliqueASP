@@ -96,14 +96,14 @@ export type EdgeRemovalRepair = IntegrityRepairProposal;
 
 function requireName(value: unknown, path: string): string {
   if (typeof value !== "string" || value.trim() === "") {
-    throw new TypeError(`${path} deve essere una stringa non vuota`);
+    throw new TypeError(`${path} must be a non-empty string`);
   }
   return value.trim();
 }
 
 function requireNames(values: unknown, path: string): string[] {
   if (!Array.isArray(values) || values.length === 0) {
-    throw new TypeError(`${path} deve essere un array non vuoto`);
+    throw new TypeError(`${path} must be a non-empty array`);
   }
   return values.map((value, index) => requireName(value, `${path}[${index}]`));
 }
@@ -121,7 +121,7 @@ export function validateGraphIntegrityAttributeMappings(
   mappedEdgeAttributes: ReadonlySet<string>
 ): void {
   if (constraintsInput === null || typeof constraintsInput !== "object" || Array.isArray(constraintsInput)) {
-    throw new TypeError("graphIntegrity deve essere un oggetto JSON");
+    throw new TypeError("graphIntegrity must be a JSON object");
   }
   const constraints = constraintsInput as GraphIntegrityConstraints;
   const validateRules = (
@@ -131,12 +131,12 @@ export function validateGraphIntegrityAttributeMappings(
     getAttributes: (rule: any, path: string) => string[]
   ) => {
     if (rules === undefined) return;
-    if (!Array.isArray(rules)) throw new TypeError(`${name} deve essere un array`);
+    if (!Array.isArray(rules)) throw new TypeError(`${name} must be an array`);
     for (const [index, rule] of rules.entries()) {
       const path = `${name}[${index}]`;
       for (const attribute of getAttributes(rule, path)) {
         if (!mappedAttributes.has(attribute)) {
-          throw new TypeError(`${path}.attribute '${attribute}' non è mappato nel rispettivo graphMapping.*.attributes`);
+          throw new TypeError(`${path}.attribute '${attribute}' is not mapped in the corresponding graphMapping.*.attributes`);
         }
       }
     }
@@ -167,7 +167,7 @@ export function buildGraphIntegrityProgram(
   } = {}
 ): string {
   if (constraintsInput === null || typeof constraintsInput !== "object" || Array.isArray(constraintsInput)) {
-    throw new TypeError("graphIntegrity deve essere un oggetto JSON");
+    throw new TypeError("graphIntegrity must be a JSON object");
   }
   const constraints = constraintsInput as GraphIntegrityConstraints;
   const facts: string[] = [];
@@ -193,7 +193,7 @@ export function buildGraphIntegrityProgram(
     ["requireEdgeTypes", constraints.requireEdgeTypes]
   ] as Array<[string, unknown]>) {
     if (value !== undefined && typeof value !== "boolean") {
-      throw new TypeError(`${name} deve essere booleano`);
+      throw new TypeError(`${name} must be a boolean`);
     }
   }
 
@@ -210,7 +210,7 @@ export function buildGraphIntegrityProgram(
     ["uniqueEdgeAttributes", uniqueEdgeAttributes],
     ["cardinalities", cardinalities]
   ] as Array<[string, unknown]>) {
-    if (!Array.isArray(value)) throw new TypeError(`${name} deve essere un array`);
+    if (!Array.isArray(value)) throw new TypeError(`${name} must be an array`);
   }
 
   const needsNodeTypes = constraints.requireNodeTypes === true ||
@@ -227,14 +227,14 @@ export function buildGraphIntegrityProgram(
     requiredEdgeIntervals.length === 0 &&
     uniqueNodeAttributes.length === 0 && uniqueEdgeAttributes.length === 0 && cardinalities.length === 0
   ) {
-    throw new TypeError("graphIntegrity deve dichiarare almeno un vincolo");
+    throw new TypeError("graphIntegrity must declare at least one constraint");
   }
   if (needsNodeTypes) facts.push("require_node_types.");
   if (needsEdgeTypes) facts.push("require_edge_types.");
   if (allowedNodeTypes.length > 0) {
     const uniqueTypes = new Set<string>();
     for (const [index, type] of allowedNodeTypes.entries()) {
-      if (uniqueTypes.has(type)) throw new TypeError(`allowedNodeTypes[${index}] duplica il tipo '${type}'`);
+      if (uniqueTypes.has(type)) throw new TypeError(`allowedNodeTypes[${index}] duplicates the type '${type}'`);
       uniqueTypes.add(type);
       addUnique(facts, seenFacts, `allowed_node_type(${escapeAspString(type)}).`);
     }
@@ -243,7 +243,7 @@ export function buildGraphIntegrityProgram(
   if (allowedEdgeTypes.length > 0) {
     const uniqueTypes = new Set<string>();
     for (const [index, type] of allowedEdgeTypes.entries()) {
-      if (uniqueTypes.has(type)) throw new TypeError(`allowedEdgeTypes[${index}] duplica il tipo '${type}'`);
+      if (uniqueTypes.has(type)) throw new TypeError(`allowedEdgeTypes[${index}] duplicates the type '${type}'`);
       uniqueTypes.add(type);
       addUnique(facts, seenFacts, `allowed_edge_type(${escapeAspString(type)}).`);
     }
@@ -297,17 +297,17 @@ export function buildGraphIntegrityProgram(
     const attribute = requireName(rule?.attribute, `nodeAttributeDomains[${index}].attribute`);
     const key = JSON.stringify([nodeType, attribute]);
     if (seenNodeAttributeDomains.has(key)) {
-      throw new TypeError(`nodeAttributeDomains[${index}] duplica il dominio per tipo/attributo; combina allowedValues in una sola regola`);
+      throw new TypeError(`nodeAttributeDomains[${index}] duplicates the domain for type/attribute; combine allowedValues into a single rule`);
     }
     seenNodeAttributeDomains.add(key);
     if (!Array.isArray(rule?.allowedValues) || rule.allowedValues.length === 0) {
-      throw new TypeError(`nodeAttributeDomains[${index}].allowedValues deve essere un array non vuoto`);
+      throw new TypeError(`nodeAttributeDomains[${index}].allowedValues must be a non-empty array`);
     }
     addUnique(facts, seenFacts, `node_attribute_domain(${escapeAspString(nodeType)},${escapeAspString(attribute)}).`);
     const seenValues = new Set<string>();
     for (const [valueIndex, value] of rule.allowedValues.entries()) {
       const valueTerm = serializeAspRepairValue(value);
-      if (seenValues.has(valueTerm)) throw new TypeError(`nodeAttributeDomains[${index}].allowedValues contiene un valore duplicato`);
+      if (seenValues.has(valueTerm)) throw new TypeError(`nodeAttributeDomains[${index}].allowedValues contains a duplicate value`);
       seenValues.add(valueTerm);
       addUnique(facts, seenFacts, `allowed_node_attribute(${escapeAspString(nodeType)},${escapeAspString(attribute)},${valueTerm}).`);
     }
@@ -319,17 +319,17 @@ export function buildGraphIntegrityProgram(
     const attribute = requireName(rule?.attribute, `edgeAttributeDomains[${index}].attribute`);
     const key = JSON.stringify([edgeType, attribute]);
     if (seenEdgeAttributeDomains.has(key)) {
-      throw new TypeError(`edgeAttributeDomains[${index}] duplica il dominio per tipo/attributo; combina allowedValues in una sola regola`);
+      throw new TypeError(`edgeAttributeDomains[${index}] duplicates the domain for type/attribute; combine allowedValues into a single rule`);
     }
     seenEdgeAttributeDomains.add(key);
     if (!Array.isArray(rule?.allowedValues) || rule.allowedValues.length === 0) {
-      throw new TypeError(`edgeAttributeDomains[${index}].allowedValues deve essere un array non vuoto`);
+      throw new TypeError(`edgeAttributeDomains[${index}].allowedValues must be a non-empty array`);
     }
     addUnique(facts, seenFacts, `edge_attribute_domain(${escapeAspString(edgeType)},${escapeAspString(attribute)}).`);
     const seenValues = new Set<string>();
     for (const value of rule.allowedValues) {
       const valueTerm = serializeAspRepairValue(value);
-      if (seenValues.has(valueTerm)) throw new TypeError(`edgeAttributeDomains[${index}].allowedValues contiene un valore duplicato`);
+      if (seenValues.has(valueTerm)) throw new TypeError(`edgeAttributeDomains[${index}].allowedValues contains a duplicate value`);
       seenValues.add(valueTerm);
       addUnique(facts, seenFacts, `allowed_edge_attribute(${escapeAspString(edgeType)},${escapeAspString(attribute)},${valueTerm}).`);
     }
@@ -358,29 +358,29 @@ export function buildGraphIntegrityProgram(
     const edgeType = requireName(rule?.edgeType, `cardinalities[${index}].edgeType`);
     const incidence = rule.incidence ?? "any";
     if (!["any", "source", "target"].includes(incidence)) {
-      throw new TypeError(`cardinalities[${index}].incidence deve essere any, source o target`);
+      throw new TypeError(`cardinalities[${index}].incidence must be any, source, or target`);
     }
     if (direction === "undirected" && incidence !== "any") {
-      throw new TypeError(`cardinalities[${index}].incidence source/target richiede un grafo diretto`);
+      throw new TypeError(`cardinalities[${index}].incidence source/target requires a directed graph`);
     }
     const cardinalityKey = JSON.stringify([nodeType, edgeType, incidence]);
     if (seenCardinalityKeys.has(cardinalityKey)) {
-      throw new TypeError(`cardinalities[${index}] duplica nodeType/edgeType/incidence; combina min e max in una sola regola`);
+      throw new TypeError(`cardinalities[${index}] duplicates nodeType/edgeType/incidence; combine min and max into a single rule`);
     }
     seenCardinalityKeys.add(cardinalityKey);
     const hasMin = rule.min !== undefined;
     const hasMax = rule.max !== undefined;
     if (!hasMin && !hasMax) {
-      throw new TypeError(`cardinalities[${index}] deve indicare min e/o max`);
+      throw new TypeError(`cardinalities[${index}] must specify min and/or max`);
     }
     for (const [boundName, bound] of [["min", rule.min], ["max", rule.max]] as Array<[string, number | undefined]>) {
       if (bound === undefined) continue;
       if (!Number.isInteger(bound) || bound < 0) {
-        throw new TypeError(`cardinalities[${index}].${boundName} deve essere un intero non negativo`);
+        throw new TypeError(`cardinalities[${index}].${boundName} must be a non-negative integer`);
       }
     }
     if (hasMin && hasMax && rule.min! > rule.max!) {
-      throw new TypeError(`cardinalities[${index}].min non può essere maggiore di max`);
+      throw new TypeError(`cardinalities[${index}].min cannot be greater than max`);
     }
     if (hasMin) {
       addUnique(facts, seenFacts, `min_cardinality(${escapeAspString(nodeType)},${escapeAspString(edgeType)},${incidence},${rule.min}).`);
@@ -526,12 +526,12 @@ export function buildMinimumIntegrityRepairProgram(
   edgeIntervalReplacementById: Record<number, EdgeIntervalReplacement>;
 } {
   if (constraintsInput === null || typeof constraintsInput !== "object" || Array.isArray(constraintsInput)) {
-    throw new TypeError("graphIntegrity deve essere un oggetto JSON");
+    throw new TypeError("graphIntegrity must be a JSON object");
   }
   const constraints = constraintsInput as GraphIntegrityConstraints;
   const repair = constraints.repairSuggestions;
   if (repair === null || typeof repair !== "object" || Array.isArray(repair)) {
-    throw new TypeError("graphIntegrity.repairSuggestions deve essere un oggetto");
+    throw new TypeError("graphIntegrity.repairSuggestions must be an object");
   }
   const removableEdges = repair.removableEdges ?? [];
   const nodeAttributeValues = repair.nodeAttributeValues ?? [];
@@ -542,39 +542,39 @@ export function buildMinimumIntegrityRepairProgram(
   const edgeTypeReplacements = repair.edgeTypeReplacements ?? [];
   const edgeIntervalReplacements = repair.edgeIntervalReplacements ?? [];
   if (!Array.isArray(removableEdges)) {
-    throw new TypeError("repairSuggestions.removableEdges deve essere un array");
+    throw new TypeError("repairSuggestions.removableEdges must be an array");
   }
   if (!Array.isArray(nodeAttributeValues)) {
-    throw new TypeError("repairSuggestions.nodeAttributeValues deve essere un array");
+    throw new TypeError("repairSuggestions.nodeAttributeValues must be an array");
   }
   if (!Array.isArray(edgeAttributeValues)) {
-    throw new TypeError("repairSuggestions.edgeAttributeValues deve essere un array");
+    throw new TypeError("repairSuggestions.edgeAttributeValues must be an array");
   }
   if (!Array.isArray(nodeAttributeReplacements)) {
-    throw new TypeError("repairSuggestions.nodeAttributeReplacements deve essere un array");
+    throw new TypeError("repairSuggestions.nodeAttributeReplacements must be an array");
   }
   if (!Array.isArray(edgeAttributeReplacements)) {
-    throw new TypeError("repairSuggestions.edgeAttributeReplacements deve essere un array");
+    throw new TypeError("repairSuggestions.edgeAttributeReplacements must be an array");
   }
   if (!Array.isArray(nodeTypeReplacements)) {
-    throw new TypeError("repairSuggestions.nodeTypeReplacements deve essere un array");
+    throw new TypeError("repairSuggestions.nodeTypeReplacements must be an array");
   }
   if (!Array.isArray(edgeTypeReplacements)) {
-    throw new TypeError("repairSuggestions.edgeTypeReplacements deve essere un array");
+    throw new TypeError("repairSuggestions.edgeTypeReplacements must be an array");
   }
   if (!Array.isArray(edgeIntervalReplacements)) {
-    throw new TypeError("repairSuggestions.edgeIntervalReplacements deve essere un array");
+    throw new TypeError("repairSuggestions.edgeIntervalReplacements must be an array");
   }
   if (removableEdges.length === 0 && nodeAttributeValues.length === 0 && edgeAttributeValues.length === 0 &&
     nodeAttributeReplacements.length === 0 && edgeAttributeReplacements.length === 0 &&
     nodeTypeReplacements.length === 0 && edgeTypeReplacements.length === 0 && edgeIntervalReplacements.length === 0) {
-    throw new TypeError("repairSuggestions deve elencare almeno un'azione candidata");
+    throw new TypeError("repairSuggestions must list at least one candidate action");
   }
   if ((nodeAttributeValues.length > 0 || nodeAttributeReplacements.length > 0) && !mappedNodeAttributes) {
-    throw new TypeError("Le riparazioni di attributi richiedono i nomi mappati in graphMapping.node.attributes");
+    throw new TypeError("Attribute repairs require the names mapped in graphMapping.node.attributes");
   }
   if ((edgeAttributeValues.length > 0 || edgeAttributeReplacements.length > 0) && !mappedEdgeAttributes) {
-    throw new TypeError("Le riparazioni di attributi richiedono i nomi mappati in graphMapping.edge.attributes");
+    throw new TypeError("Attribute repairs require the names mapped in graphMapping.edge.attributes");
   }
   const allowedNodeTypeValues = nodeTypeReplacements.length > 0
     ? requireNames(constraints.allowedNodeTypes, "allowedNodeTypes")
@@ -599,19 +599,19 @@ export function buildMinimumIntegrityRepairProgram(
   for (const [index, candidate] of removableEdges.entries()) {
     const edgeId = requireName(candidate?.edgeId, `repairSuggestions.removableEdges[${index}].edgeId`);
     if (seenCandidates.has(edgeId)) {
-      throw new TypeError(`repairSuggestions.removableEdges contiene l'ID duplicato '${edgeId}'`);
+      throw new TypeError(`repairSuggestions.removableEdges contains the duplicate ID '${edgeId}'`);
     }
     seenCandidates.add(edgeId);
     const cost = candidate?.cost ?? 1;
     if (!Number.isSafeInteger(cost) || cost < 1) {
-      throw new TypeError(`repairSuggestions.removableEdges[${index}].cost deve essere un intero positivo`);
+      throw new TypeError(`repairSuggestions.removableEdges[${index}].cost must be a positive integer`);
     }
     removalCostUpperBound += BigInt(cost);
     const matches = Object.entries(reverseEdgeIndex)
       .filter(([, sourceId]) => sourceId === edgeId)
       .map(([record]) => Number(record));
     if (matches.length !== 1) {
-      throw new TypeError(`L'ID arco autorizzato '${edgeId}' deve corrispondere a un solo record presente nel grafo`);
+      throw new TypeError(`The authorized edge ID '${edgeId}' must match exactly one record present in the graph`);
     }
     const record = matches[0];
     facts.push(`repair_candidate(${record},${cost}).`);
@@ -625,21 +625,21 @@ export function buildMinimumIntegrityRepairProgram(
     const rawNodeId = candidate?.nodeId;
     if ((typeof rawNodeId !== "string" && typeof rawNodeId !== "number") ||
       (typeof rawNodeId === "number" && !Number.isFinite(rawNodeId))) {
-      throw new TypeError(`${path}.nodeId deve essere una stringa o un numero finito`);
+      throw new TypeError(`${path}.nodeId must be a string or a finite number`);
     }
     const nodeId = String(rawNodeId);
     const sourceNodeMatch = Object.entries(reverseSourceIndex).find(([, sourceId]) => sourceId === nodeId);
     const nodeIndex = sourceNodeMatch ? Number(sourceNodeMatch[0]) : indexByNodeId.get(nodeId);
-    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' non identifica un nodo presente`);
+    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' does not identify an existing node`);
     const attribute = requireName(candidate?.attribute, `${path}.attribute`);
     if (!mappedNodeAttributes?.has(attribute)) {
-      throw new TypeError(`${path}.attribute '${attribute}' non è mappato in graphMapping.node.attributes`);
+      throw new TypeError(`${path}.attribute '${attribute}' is not mapped in graphMapping.node.attributes`);
     }
     const value = candidate?.value;
     const valueTerm = serializeAspRepairValue(value);
     const cost = candidate?.cost ?? 1;
     if (!Number.isSafeInteger(cost) || cost < 1) {
-      throw new TypeError(`${path}.cost deve essere un intero positivo`);
+      throw new TypeError(`${path}.cost must be a positive integer`);
     }
     const targetKey = `${nodeIndex}\u0000${attribute}`;
     const candidateCost = BigInt(cost);
@@ -648,7 +648,7 @@ export function buildMinimumIntegrityRepairProgram(
     }
     const candidateKey = JSON.stringify([nodeIndex, attribute, valueTerm]);
     if (seenAttributeCandidates.has(candidateKey)) {
-      throw new TypeError(`${path} duplica un valore candidato già dichiarato per il nodo e attributo`);
+      throw new TypeError(`${path} duplicates a candidate value already declared for the node and attribute`);
     }
     seenAttributeCandidates.add(candidateKey);
     const candidateId = Object.keys(attributeCandidateById).length + 1;
@@ -669,18 +669,18 @@ export function buildMinimumIntegrityRepairProgram(
       .filter(([, sourceId]) => sourceId === edgeId)
       .map(([record]) => Number(record));
     if (matchingRecords.length !== 1) {
-      throw new TypeError(`${path}.edgeId '${edgeId}' deve corrispondere a un solo record presente nel grafo`);
+      throw new TypeError(`${path}.edgeId '${edgeId}' must match exactly one record present in the graph`);
     }
     const record = matchingRecords[0];
     const attribute = requireName(candidate?.attribute, `${path}.attribute`);
     if (!mappedEdgeAttributes?.has(attribute)) {
-      throw new TypeError(`${path}.attribute '${attribute}' non è mappato in graphMapping.edge.attributes`);
+      throw new TypeError(`${path}.attribute '${attribute}' is not mapped in graphMapping.edge.attributes`);
     }
     const value = candidate?.value;
     const valueTerm = serializeAspRepairValue(value);
     const cost = candidate?.cost ?? 1;
     if (!Number.isSafeInteger(cost) || cost < 1) {
-      throw new TypeError(`${path}.cost deve essere un intero positivo`);
+      throw new TypeError(`${path}.cost must be a positive integer`);
     }
     const targetKey = `${record}\u0000${attribute}`;
     const candidateCost = BigInt(cost);
@@ -689,7 +689,7 @@ export function buildMinimumIntegrityRepairProgram(
     }
     const candidateKey = JSON.stringify([record, attribute, valueTerm]);
     if (seenEdgeAttributeCandidates.has(candidateKey)) {
-      throw new TypeError(`${path} duplica un valore candidato già dichiarato per l'arco e attributo`);
+      throw new TypeError(`${path} duplicates a candidate value already declared for the edge and attribute`);
     }
     seenEdgeAttributeCandidates.add(candidateKey);
     const candidateId = Object.keys(edgeAttributeCandidateById).length + 1;
@@ -704,27 +704,27 @@ export function buildMinimumIntegrityRepairProgram(
     const rawNodeId = candidate?.nodeId;
     if ((typeof rawNodeId !== "string" && typeof rawNodeId !== "number") ||
       (typeof rawNodeId === "number" && !Number.isFinite(rawNodeId))) {
-      throw new TypeError(`${path}.nodeId deve essere una stringa o un numero finito`);
+      throw new TypeError(`${path}.nodeId must be a string or a finite number`);
     }
     const nodeId = String(rawNodeId);
     const sourceNodeMatch = Object.entries(reverseSourceIndex).find(([, sourceId]) => sourceId === nodeId);
     const nodeIndex = sourceNodeMatch ? Number(sourceNodeMatch[0]) : indexByNodeId.get(nodeId);
-    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' non identifica un nodo presente`);
+    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' does not identify an existing node`);
     const expectedType = requireName(candidate?.expectedType, `${path}.expectedType`);
     const newType = requireName(candidate?.newType, `${path}.newType`);
-    if (expectedType === newType) throw new TypeError(`${path}.newType deve differire da expectedType`);
+    if (expectedType === newType) throw new TypeError(`${path}.newType must differ from expectedType`);
     if (!allowedNodeTypeSet.has(newType)) {
-      throw new TypeError(`${path}.newType '${newType}' deve appartenere a allowedNodeTypes`);
+      throw new TypeError(`${path}.newType '${newType}' must belong to allowedNodeTypes`);
     }
     const cost = candidate?.cost ?? 1;
-    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost deve essere un intero positivo`);
+    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost must be a positive integer`);
     const targetKey = String(nodeIndex);
     const candidateCost = BigInt(cost);
     if (candidateCost > (maximumNodeTypeCostByTarget.get(targetKey) ?? 0n)) {
       maximumNodeTypeCostByTarget.set(targetKey, candidateCost);
     }
     const candidateKey = JSON.stringify([nodeIndex, expectedType, newType]);
-    if (seenNodeTypeReplacements.has(candidateKey)) throw new TypeError(`${path} duplica una sostituzione già dichiarata per il nodo`);
+    if (seenNodeTypeReplacements.has(candidateKey)) throw new TypeError(`${path} duplicates a replacement already declared for the node`);
     seenNodeTypeReplacements.add(candidateKey);
     const candidateId = Object.keys(nodeTypeReplacementById).length + 1;
     facts.push(`repair_node_type_replacement(${candidateId},${nodeIndex},${escapeAspString(expectedType)},${escapeAspString(newType)},${cost}).`);
@@ -735,30 +735,30 @@ export function buildMinimumIntegrityRepairProgram(
     const rawNodeId = candidate?.nodeId;
     if ((typeof rawNodeId !== "string" && typeof rawNodeId !== "number") ||
       (typeof rawNodeId === "number" && !Number.isFinite(rawNodeId))) {
-      throw new TypeError(`${path}.nodeId deve essere una stringa o un numero finito`);
+      throw new TypeError(`${path}.nodeId must be a string or a finite number`);
     }
     const nodeId = String(rawNodeId);
     const sourceNodeMatch = Object.entries(reverseSourceIndex).find(([, sourceId]) => sourceId === nodeId);
     const nodeIndex = sourceNodeMatch ? Number(sourceNodeMatch[0]) : indexByNodeId.get(nodeId);
-    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' non identifica un nodo presente`);
+    if (!nodeIndex) throw new TypeError(`${path}.nodeId '${nodeId}' does not identify an existing node`);
     const attribute = requireName(candidate?.attribute, `${path}.attribute`);
     if (!mappedNodeAttributes?.has(attribute)) {
-      throw new TypeError(`${path}.attribute '${attribute}' non è mappato in graphMapping.node.attributes`);
+      throw new TypeError(`${path}.attribute '${attribute}' is not mapped in graphMapping.node.attributes`);
     }
     const expectedValue = candidate?.expectedValue;
     const expectedTerm = serializeAspRepairValue(expectedValue);
     const value = candidate?.value;
     const valueTerm = serializeAspRepairValue(value);
-    if (expectedTerm === valueTerm) throw new TypeError(`${path}.value deve differire da expectedValue`);
+    if (expectedTerm === valueTerm) throw new TypeError(`${path}.value must differ from expectedValue`);
     const cost = candidate?.cost ?? 1;
-    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost deve essere un intero positivo`);
+    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost must be a positive integer`);
     const targetKey = `${nodeIndex}\u0000${attribute}`;
     const candidateCost = BigInt(cost);
     if (candidateCost > (maximumAttributeCostByTarget.get(targetKey) ?? 0n)) {
       maximumAttributeCostByTarget.set(targetKey, candidateCost);
     }
     const candidateKey = JSON.stringify([nodeIndex, attribute, expectedTerm, valueTerm]);
-    if (seenNodeReplacements.has(candidateKey)) throw new TypeError(`${path} duplica una sostituzione già dichiarata per il nodo e attributo`);
+    if (seenNodeReplacements.has(candidateKey)) throw new TypeError(`${path} duplicates a replacement already declared for the node and attribute`);
     seenNodeReplacements.add(candidateKey);
     const candidateId = Object.keys(nodeAttributeReplacementById).length + 1;
     facts.push(`repair_node_attribute_replacement(${candidateId},${nodeIndex},${escapeAspString(attribute)},${expectedTerm},${valueTerm},${cost}).`);
@@ -780,24 +780,24 @@ export function buildMinimumIntegrityRepairProgram(
       .filter(([, sourceId]) => sourceId === edgeId)
       .map(([record]) => Number(record));
     if (matchingRecords.length !== 1) {
-      throw new TypeError(`${path}.edgeId '${edgeId}' deve corrispondere a un solo record presente nel grafo`);
+      throw new TypeError(`${path}.edgeId '${edgeId}' must match exactly one record present in the graph`);
     }
     const record = matchingRecords[0];
     const expectedType = requireName(candidate?.expectedType, `${path}.expectedType`);
     const newType = requireName(candidate?.newType, `${path}.newType`);
-    if (expectedType === newType) throw new TypeError(`${path}.newType deve differire da expectedType`);
+    if (expectedType === newType) throw new TypeError(`${path}.newType must differ from expectedType`);
     if (!allowedEdgeTypeSet.has(newType)) {
-      throw new TypeError(`${path}.newType '${newType}' deve appartenere a allowedEdgeTypes`);
+      throw new TypeError(`${path}.newType '${newType}' must belong to allowedEdgeTypes`);
     }
     const cost = candidate?.cost ?? 1;
-    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost deve essere un intero positivo`);
+    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost must be a positive integer`);
     const targetKey = String(record);
     const candidateCost = BigInt(cost);
     if (candidateCost > (maximumEdgeTypeCostByTarget.get(targetKey) ?? 0n)) {
       maximumEdgeTypeCostByTarget.set(targetKey, candidateCost);
     }
     const candidateKey = JSON.stringify([record, expectedType, newType]);
-    if (seenEdgeTypeReplacements.has(candidateKey)) throw new TypeError(`${path} duplica una sostituzione già dichiarata per l'arco`);
+    if (seenEdgeTypeReplacements.has(candidateKey)) throw new TypeError(`${path} duplicates a replacement already declared for the edge`);
     seenEdgeTypeReplacements.add(candidateKey);
     const candidateId = Object.keys(edgeTypeReplacementById).length + 1;
     facts.push(`repair_edge_type_replacement(${candidateId},${record},${escapeAspString(expectedType)},${escapeAspString(newType)},${cost}).`);
@@ -810,27 +810,27 @@ export function buildMinimumIntegrityRepairProgram(
       .filter(([, sourceId]) => sourceId === edgeId)
       .map(([record]) => Number(record));
     if (matchingRecords.length !== 1) {
-      throw new TypeError(`${path}.edgeId '${edgeId}' deve corrispondere a un solo record presente nel grafo`);
+      throw new TypeError(`${path}.edgeId '${edgeId}' must match exactly one record present in the graph`);
     }
     const record = matchingRecords[0];
     const attribute = requireName(candidate?.attribute, `${path}.attribute`);
     if (!mappedEdgeAttributes?.has(attribute)) {
-      throw new TypeError(`${path}.attribute '${attribute}' non è mappato in graphMapping.edge.attributes`);
+      throw new TypeError(`${path}.attribute '${attribute}' is not mapped in graphMapping.edge.attributes`);
     }
     const expectedValue = candidate?.expectedValue;
     const expectedTerm = serializeAspRepairValue(expectedValue);
     const value = candidate?.value;
     const valueTerm = serializeAspRepairValue(value);
-    if (expectedTerm === valueTerm) throw new TypeError(`${path}.value deve differire da expectedValue`);
+    if (expectedTerm === valueTerm) throw new TypeError(`${path}.value must differ from expectedValue`);
     const cost = candidate?.cost ?? 1;
-    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost deve essere un intero positivo`);
+    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost must be a positive integer`);
     const targetKey = `${record}\u0000${attribute}`;
     const candidateCost = BigInt(cost);
     if (candidateCost > (maximumEdgeAttributeCostByTarget.get(targetKey) ?? 0n)) {
       maximumEdgeAttributeCostByTarget.set(targetKey, candidateCost);
     }
     const candidateKey = JSON.stringify([record, attribute, expectedTerm, valueTerm]);
-    if (seenEdgeReplacements.has(candidateKey)) throw new TypeError(`${path} duplica una sostituzione già dichiarata per l'arco e attributo`);
+    if (seenEdgeReplacements.has(candidateKey)) throw new TypeError(`${path} duplicates a replacement already declared for the edge and attribute`);
     seenEdgeReplacements.add(candidateKey);
     const candidateId = Object.keys(edgeAttributeReplacementById).length + 1;
     facts.push(`repair_edge_attribute_replacement(${candidateId},${record},${escapeAspString(attribute)},${expectedTerm},${valueTerm},${cost}).`);
@@ -851,7 +851,7 @@ export function buildMinimumIntegrityRepairProgram(
       .filter(([, sourceId]) => sourceId === edgeId)
       .map(([record]) => Number(record));
     if (matchingRecords.length !== 1) {
-      throw new TypeError(`${path}.edgeId '${edgeId}' deve corrispondere a un solo record presente nel grafo`);
+      throw new TypeError(`${path}.edgeId '${edgeId}' must match exactly one record present in the graph`);
     }
     const record = matchingRecords[0];
     const expectedFromIsPresent = Object.prototype.hasOwnProperty.call(candidate ?? {}, "expectedFrom");
@@ -863,32 +863,32 @@ export function buildMinimumIntegrityRepairProgram(
     const isExpectedScalar = (value: unknown): value is string | number | boolean =>
       typeof value === "string" || typeof value === "boolean" || (typeof value === "number" && Number.isFinite(value));
     if (expectedFromIsPresent && expectedFrom !== null && !isExpectedScalar(expectedFrom)) {
-      throw new TypeError(`${path}.expectedFrom deve essere null o un valore scalare JSON`);
+      throw new TypeError(`${path}.expectedFrom must be null or a JSON scalar value`);
     }
     if (expectedToIsPresent && expectedTo !== null && !isExpectedScalar(expectedTo)) {
-      throw new TypeError(`${path}.expectedTo deve essere null o un valore scalare JSON`);
+      throw new TypeError(`${path}.expectedTo must be null or a JSON scalar value`);
     }
     if ((typeof from !== "string" && typeof from !== "number") ||
       (typeof to !== "string" && typeof to !== "number")) {
-      throw new TypeError(`${path}.from e .to devono essere stringhe o numeri`);
+      throw new TypeError(`${path}.from and .to must be strings or numbers`);
     }
     const parsedFrom = parseRepairIntervalEndpoint(from);
     const parsedTo = parseRepairIntervalEndpoint(to);
     if (!parsedFrom || !parsedTo) {
-      throw new TypeError(`${path}.from e .to devono essere interi sicuri o date ISO valide (data senza ora o timestamp con fuso)`);
+      throw new TypeError(`${path}.from and .to must be safe integers or valid ISO dates (date without time or timestamp with time zone)`);
     }
     const normalizedFrom = parsedFrom.value;
     const normalizedTo = parsedTo.value;
     if (normalizedFrom > normalizedTo) {
-      throw new TypeError(`${path}.from non può essere successivo a .to nell'intervallo chiuso`);
+      throw new TypeError(`${path}.from cannot be later than .to in the closed interval`);
     }
     if (parsedFrom.domain !== parsedTo.domain) {
-      throw new TypeError(`${path}.from e .to non possono mescolare anni interi e date ISO`);
+      throw new TypeError(`${path}.from and .to cannot mix whole years and ISO dates`);
     }
     const aspFrom = temporalEncoding ? temporalEncoding.encode(from) : normalizedFrom;
     const aspTo = temporalEncoding ? temporalEncoding.encode(to) : normalizedTo;
     if (aspFrom === null || aspTo === null) {
-      throw new RangeError(`${path}.from e .to non sono inclusi nella codifica temporale ASP del grafo`);
+      throw new RangeError(`${path}.from and .to are not included in the graph's ASP temporal encoding`);
     }
     const expectedFromKey = !expectedFromIsPresent || expectedFrom === null
       ? ["missing"]
@@ -902,11 +902,11 @@ export function buildMinimumIntegrityRepairProgram(
         : ["invalid", JSON.stringify(expectedTo)];
     const candidateKey = JSON.stringify([record, expectedFromKey, expectedToKey, normalizedFrom, normalizedTo]);
     if (seenEdgeIntervalReplacements.has(candidateKey)) {
-      throw new TypeError(`${path} duplica una sostituzione d'intervallo già dichiarata per l'arco`);
+      throw new TypeError(`${path} duplicates an interval replacement already declared for the edge`);
     }
     seenEdgeIntervalReplacements.add(candidateKey);
     const cost = candidate?.cost ?? 1;
-    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost deve essere un intero positivo`);
+    if (!Number.isSafeInteger(cost) || cost < 1) throw new TypeError(`${path}.cost must be a positive integer`);
     const candidateId = Object.keys(edgeIntervalReplacementById).length + 1;
     facts.push(`repair_edge_interval_replacement(${candidateId},${record},${aspFrom},${aspTo},${cost}).`);
     const expectedEndpointFact = (
@@ -919,7 +919,7 @@ export function buildMinimumIntegrityRepairProgram(
       if (parsed !== null) {
         const normalized = temporalEncoding ? temporalEncoding.encode(value) : parsed.value;
         if (normalized === null) {
-          throw new RangeError(`${path}.expected${side === "from" ? "From" : "To"} non è incluso nella codifica temporale ASP del grafo`);
+          throw new RangeError(`${path}.expected${side === "from" ? "From" : "To"} is not included in the graph's ASP temporal encoding`);
         }
         return `repair_edge_interval_expected_${side}_valid(${candidateId},${normalized}).`;
       }
@@ -948,7 +948,7 @@ export function buildMinimumIntegrityRepairProgram(
     [...maximumEdgeTypeCostByTarget.values()].reduce((total, cost) => total + cost, 0n) +
     [...maximumEdgeIntervalCostByTarget.values()].reduce((total, cost) => total + cost, 0n);
   if (maximumAuthorizedCost > BigInt(Number.MAX_SAFE_INTEGER)) {
-    throw new RangeError("La somma massima dei costi candidati deve restare un intero sicuro");
+    throw new RangeError("The maximum sum of candidate costs must remain a safe integer");
   }
 
   const program = [
@@ -1231,7 +1231,7 @@ export function parseIntegrityViolations(
           subjectId: nodeId(a),
           nodeIds: [nodeId(a)].filter((id): id is string => Boolean(id)),
           value: String(b),
-          expectedDescription: "tipo presente nel vocabolario allowedNodeTypes"
+          expectedDescription: "type present in the allowedNodeTypes vocabulary"
         };
       } else if (kind === "edge_type_out_of_domain") {
         violation = {
@@ -1240,7 +1240,7 @@ export function parseIntegrityViolations(
           nodeIds: [],
           edgeIds: [edgeId(a)].filter((id): id is string => Boolean(id)),
           value: String(b),
-          expectedDescription: "tipo presente nel vocabolario allowedEdgeTypes"
+          expectedDescription: "type present in the allowedEdgeTypes vocabulary"
         };
       } else if (kind === "missing_node_type") {
         violation = { kind, subjectId: nodeId(a), nodeIds: [nodeId(a)].filter((id): id is string => Boolean(id)) };
@@ -1257,7 +1257,7 @@ export function parseIntegrityViolations(
           nodeIds: [nodeId(a)].filter((id): id is string => Boolean(id)),
           attribute: String(b),
           value: String(c),
-          expectedDescription: `valore nel dominio configurato per il tipo ${String(d)}`
+          expectedDescription: `value in the domain configured for type ${String(d)}`
         };
       } else if (kind === "edge_attribute_out_of_domain") {
         violation = {
@@ -1268,7 +1268,7 @@ export function parseIntegrityViolations(
           attribute: String(b),
           value: String(c),
           edgeType: String(d),
-          expectedDescription: `valore nel dominio configurato per il tipo ${String(d)}`
+          expectedDescription: `value in the domain configured for type ${String(d)}`
         };
       } else if (kind === "missing_edge_interval") {
         violation = { kind, subjectId: edgeId(a), nodeIds: [], attribute: String(b), edgeType: String(d) };

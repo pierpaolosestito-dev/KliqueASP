@@ -14,7 +14,7 @@ import {
 } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
 
-test("un cammino tipizzato osservato conserva sequenza, direzione e record sorgente nell'SVG", async () => {
+test("an observed typed path preserves sequence, direction, and source record in the SVG", async () => {
   const config = {
     schemaVersion: 2,
     graphMapping: {
@@ -81,17 +81,17 @@ test("un cammino tipizzato osservato conserva sequenza, direzione e record sorge
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: "Cammino tipizzato",
-    completionLabel: "Testimone trovato"
+    resultLabel: "Typed path",
+    completionLabel: "Witness found"
   });
 
   assert.deepEqual(scene.nodes.map((node) => node.id), ["goal", "middle", "start"]);
   assert.deepEqual(new Set(scene.links.map((link) => link.id)), new Set(["collab-1", "collab-2", "mentor-1"]));
   assert.equal(scene.links.length, 3);
   assert.ok(scene.links.every((link) => link.directed && link.selected));
-  assert.match(svg, /Start \u00b7 passo 1 del cammino/);
-  assert.match(svg, /Middle \u00b7 passo 2 del cammino/);
-  assert.match(svg, /Goal \u00b7 passo 3 del cammino/);
+  assert.match(svg, /Start \u00b7 step 1 of the path/);
+  assert.match(svg, /Middle \u00b7 step 2 of the path/);
+  assert.match(svg, /Goal \u00b7 step 3 of the path/);
   assert.match(svg, /collab-1/);
   assert.match(svg, /collab-2/);
   assert.match(svg, /mentor-1/);

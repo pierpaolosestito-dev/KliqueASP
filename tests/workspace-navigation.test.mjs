@@ -35,9 +35,9 @@ function contrastRatio(foreground, background) {
 }
 
 test("the landing page offers direct data, project, and example entry points", () => {
-  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=data`\}>[\s\S]*?Carica i miei dati/);
-  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=project`\}>[\s\S]*?Apri un progetto/);
-  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=example&example=karate-club`\} target="_blank" rel="noopener">[\s\S]*?Prova un esempio/);
+  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=data`\}>[\s\S]*?Load my data/);
+  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=project`\}>[\s\S]*?Open a project/);
+  assert.match(homePage, /href=\{`\$\{workspaceHref\}\?start=example&example=karate-club`\} target="_blank" rel="noopener">[\s\S]*?Try an example/);
   assert.match(homePage, /class="examples-grid"[\s\S]*?each graphExamples as example/);
   assert.match(homePage, /target="_blank" rel="noopener"/);
   assert.match(homePage, /const workspaceHref = `\$\{base\}\/Sandbox\/`/);
@@ -47,7 +47,7 @@ test("the landing page offers direct data, project, and example entry points", (
 
 test("the narrow mobile landing page prioritizes entry actions over its decorative graph", () => {
   assert.match(homePage, /@media \(max-width: 340px\)[\s\S]*?\.hero-art\s*\{\s*display: none;/);
-  assert.match(homePage, /<nav class="start-actions" aria-label="Inizia un'analisi">/);
+  assert.match(homePage, /<nav class="start-actions" aria-label="Start an analysis">/);
   assert.match(homePage, /:global\(html\) \{ min-width: 280px/);
   assert.match(homePage, /overflow-x: hidden;\s*overflow-y: auto;/);
   assert.match(homePage, /\.examples-grid \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\); \}/);
@@ -96,12 +96,12 @@ test("the psychology case study remains reachable and returns to the workspace f
   assert.match(caseStudyPage, /const workspaceHref = `\$\{base\}\/Sandbox\//);
   assert.match(caseStudyPage, /workspaceNavigationHref=\{workspaceHref\}/);
   assert.match(graphApp, /export let workspaceNavigationHref = ""/);
-  assert.match(graphApp, /<a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href=\{workspaceNavigationHref\}[^>]*>I miei dati<\/a>/);
-  assert.match(graphApp, /<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analizza i tuoi dati<\/a>/);
+  assert.match(graphApp, /<a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href=\{workspaceNavigationHref\}[^>]*>My data<\/a>/);
+  assert.match(graphApp, /<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analyze your data<\/a>/);
 });
 
 test("the case-study toolbar route stays reachable on mobile and does not use a floating CTA", () => {
-  assert.match(graphApp, /<details class="toolbar-menu mobile-toolbar-more"[\s\S]*?<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analizza i tuoi dati<\/a>/);
+  assert.match(graphApp, /<details class="toolbar-menu mobile-toolbar-more"[\s\S]*?<a class="workspace-route-action" href=\{workspaceNavigationHref\}>Analyze your data<\/a>/);
   assert.match(graphApp, /\.toolbar-menu \.menu-content > a \{\s*display: none;/);
   assert.match(graphApp, /\.toolbar \.mobile-toolbar-more \.workspace-route-action \{ display: block; \}/);
   assert.doesNotMatch(caseStudyPage, /<nav class="workspace-navigation"/);

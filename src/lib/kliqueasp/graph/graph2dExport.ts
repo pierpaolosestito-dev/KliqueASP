@@ -73,7 +73,7 @@ export function buildGraph2DPathAnnotations(
   });
 
   const stepLabel = (steps: readonly number[]) =>
-    `${steps.length === 1 ? "passo" : "passi"} ${steps.join(", ")} del cammino`;
+    `${steps.length === 1 ? "step" : "steps"} ${steps.join(", ")} of the path`;
   const nodeAnnotations = Object.fromEntries([...nodeSteps].map(([id, steps]) => [id, stepLabel(steps)]));
   const edgeSteps = new Map<string, number[]>();
   edgeIdsByStep.forEach((edgeIds, index) => {
@@ -86,7 +86,7 @@ export function buildGraph2DPathAnnotations(
     }
   });
   const edgeAnnotations = Object.fromEntries([...edgeSteps].map(([id, steps]) => [id, {
-    label: "Arco del cammino",
+    label: "Path edge",
     description: stepLabel(steps),
     color: "#2563eb"
   }]));
@@ -230,7 +230,7 @@ export function buildGraph2DNodeGroupPresentation(
 export function buildGraph2DCommunityPresentation(
   communities: readonly (readonly string[])[]
 ): Graph2DCommunityPresentation {
-  const presentation = buildGraph2DNodeGroupPresentation(communities, "Comunità", "c");
+  const presentation = buildGraph2DNodeGroupPresentation(communities, "Community", "c");
   return {
     communityByNodeId: presentation.groupByNodeId,
     nodeColors: presentation.nodeColors,
@@ -241,7 +241,7 @@ export function buildGraph2DCommunityPresentation(
 /** Maps a connected-component partition to colors shared by preview and SVG. */
 export function buildGraph2DComponentPresentation(
   components: readonly (readonly string[])[],
-  componentLabel = "Componente"
+  componentLabel = "Component"
 ): Graph2DNodeGroupPresentation {
   return buildGraph2DNodeGroupPresentation(components, componentLabel, "p");
 }
@@ -257,16 +257,16 @@ export function formatGraph2DSceneCountSummary(
   const observedEdges = Number.isFinite(observedEdgeCount) ? Math.max(0, Math.trunc(observedEdgeCount)) : 0;
   const proposedEdges = Number.isFinite(proposedEdgeCount) ? Math.max(0, Math.trunc(proposedEdgeCount)) : 0;
   const absentPairs = Number.isFinite(absentPairCount) ? Math.max(0, Math.trunc(absentPairCount)) : 0;
-  const nodeSummary = `${nodes} ${nodes === 1 ? "nodo" : "nodi"}`;
-  const observedEdgeSummary = `${observedEdges} ${observedEdges === 1 ? "arco osservato" : "archi osservati"}`;
-  const proposedEdgeSummary = `${proposedEdges} ${proposedEdges === 1 ? "arco proposto" : "archi proposti"}`;
+  const nodeSummary = `${nodes} ${nodes === 1 ? "node" : "nodes"}`;
+  const observedEdgeSummary = `${observedEdges} ${observedEdges === 1 ? "observed edge" : "observed edges"}`;
+  const proposedEdgeSummary = `${proposedEdges} ${proposedEdges === 1 ? "proposed edge" : "proposed edges"}`;
   const edgeSummary = proposedEdges > 0 || absentPairs > 0
     ? `${observedEdgeSummary}${proposedEdges > 0
       ? ` · ${proposedEdgeSummary}`
       : ""}`
-    : `${observedEdges} ${observedEdges === 1 ? "arco" : "archi"}`;
+    : `${observedEdges} ${observedEdges === 1 ? "edge" : "edges"}`;
   const absentSummary = absentPairs > 0
-    ? `${absentPairs} ${absentPairs === 1 ? "coppia non adiacente" : "coppie non adiacenti"}`
+    ? `${absentPairs} ${absentPairs === 1 ? "non-adjacent pair" : "non-adjacent pairs"}`
     : "";
   return [nodeSummary, edgeSummary, absentSummary].filter(Boolean).join(" · ");
 }
@@ -326,10 +326,10 @@ export function buildGraph2DAnalysisSummary(options: {
 }): Graph2DAnalysisSummary {
   const analysisLabel = options.analysisLabel.trim();
   const resultSummary = options.resultSummary.trim();
-  if (!analysisLabel || !resultSummary) throw new TypeError("L'analisi 2D deve avere un nome e un riepilogo.");
+  if (!analysisLabel || !resultSummary) throw new TypeError("The 2D analysis must have a name and a summary.");
   const witnessStatus = options.kind === "aggregate"
-    ? "Conteggio aggregato · nessun testimone singolo"
-    : "Nessun testimone selezionato";
+    ? "Aggregate count · no single witness"
+    : "No witness selected";
   return {
     resultLabel: `${analysisLabel} · ${resultSummary} · ${witnessStatus}`,
     completionLabel: options.completionLabel.trim(),
@@ -366,13 +366,13 @@ export function buildGraph2DHypotheticalEdgeAnnotations(
   return Object.fromEntries(edges.map((edge) => {
     const id = `hypothetical:${scope}:${String(edge.id)}`;
     const details = [
-      Number.isFinite(edge.cost) ? `Costo candidato ${edge.cost}` : "Costo candidato non specificato",
+      Number.isFinite(edge.cost) ? `Candidate cost ${edge.cost}` : "Candidate cost not specified",
       edge.description?.trim()
     ].filter(Boolean).join(" · ");
     return [`source:${id}`, {
       // Keep the legend compact even when a proposal has many different costs.
       // The per-edge cost and any additional evidence remain in the SVG title.
-      label: "Costo candidato",
+      label: "Candidate cost",
       description: details,
       color: "#7c3aed",
       dashPattern: "dashed"
@@ -475,7 +475,7 @@ function describeSvgDescriptionList(label: string, values: readonly string[]): s
   if (items.length === 0) return "";
   const shown = items.slice(0, 8).map((item) => item.length > 80 ? item.slice(0, 79) + "…" : item);
   const omitted = items.length - shown.length;
-  return `${label}: ${shown.join(", ")}${omitted > 0 ? `; altri ${omitted}` : ""}`;
+  return `${label}: ${shown.join(", ")}${omitted > 0 ? `; ${omitted} more` : ""}`;
 }
 
 function escapeXml(value: unknown): string {
@@ -598,14 +598,14 @@ export function countGraph2DNodeLabelOverlaps(
 
 export function describeGraph2DLabelOverlaps(count: number): string {
   const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-  if (safeCount === 1) return "una coppia di etichette si sovrapporrebbe";
-  return `${safeCount} coppie di etichette si sovrapporrebbero`;
+  if (safeCount === 1) return "one pair of labels would overlap";
+  return `${safeCount} pairs of labels would overlap`;
 }
 
 export function describeActiveGraph2DLabelOverlaps(count: number): string {
   const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
-  if (safeCount === 1) return "Le etichette attive si sovrappongono in una coppia";
-  return `Le etichette attive si sovrappongono in ${safeCount} coppie`;
+  if (safeCount === 1) return "The active labels overlap in one pair";
+  return `The active labels overlap in ${safeCount} pairs`;
 }
 
 function renderGraph2DNodeLabel(
@@ -774,7 +774,7 @@ export function sampleGraph2DProjectionPreview(
 function validateDimension(value: number, fallback: number, name: string): number {
   const resolved = Number.isFinite(value) ? Math.round(value) : fallback;
   if (resolved < 240 || resolved > 8192) {
-    throw new RangeError(name + " deve essere compreso fra 240 e 8192 pixel.");
+    throw new RangeError(name + " must be between 240 and 8192 pixels.");
   }
   return resolved;
 }
@@ -794,8 +794,8 @@ export function buildGraph2DScene(
   linkInputs: readonly Graph2DLinkInput[],
   options: Graph2DSceneOptions = {}
 ): Graph2DScene {
-  const width = validateDimension(options.width ?? 1280, 1280, "La larghezza");
-  const height = validateDimension(options.height ?? 820, 820, "L'altezza");
+  const width = validateDimension(options.width ?? 1280, 1280, "The width");
+  const height = validateDimension(options.height ?? 820, 820, "The height");
   const nodeById = new Map<string, Graph2DNodeInput>();
   for (const node of nodeInputs) {
     const id = stableId(node.id);
@@ -810,7 +810,7 @@ export function buildGraph2DScene(
     return [{ link, index, source, target }];
   });
   const compareRelationTypes = (left: string, right: string) =>
-    left.localeCompare(right, "it") || (left < right ? -1 : left > right ? 1 : 0);
+    left.localeCompare(right, "en") || (left < right ? -1 : left > right ? 1 : 0);
   const relationTypes = [...new Set(visibleLinks
     .filter((item) => item.link.absence !== true && item.link.analysis?.absence !== true)
     .map((item) => getLinkType(item.link))
@@ -1007,7 +1007,7 @@ export function buildGraph2DScene(
 export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions = {}): string {
   const showLabels = options.showLabels ?? scene.nodes.length <= 120;
   const showNodeIds = options.showNodeIds ?? false;
-  const title = options.title?.trim() || "Vista 2D del grafo";
+  const title = options.title?.trim() || "2D graph view";
   const scope = options.scopeLabel?.trim() ?? "";
   const titleY = 34;
   const scopeY = 57;
@@ -1027,7 +1027,7 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
     if (link.type && !link.absence) relationCounts.set(link.type, (relationCounts.get(link.type) ?? 0) + 1);
   }
   const compareRelationTypes = (left: string, right: string) =>
-    left.localeCompare(right, "it") || (left < right ? -1 : left > right ? 1 : 0);
+    left.localeCompare(right, "en") || (left < right ? -1 : left > right ? 1 : 0);
   const legendTypes = [...relationCounts.keys()].sort(compareRelationTypes);
   const relationDashByType = new Map(legendTypes.map((type, index) => [
     type,
@@ -1066,8 +1066,8 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
         ? "M " + sx + " " + sy + " L " + tx + " " + ty
         : "M " + sx + " " + sy + " Q " + cx + " " + cy + " " + tx + " " + ty;
     const edgeTitle = link.absence
-      ? [`Coppia non adiacente: ${source.label} — ${target.label}`, link.absenceDescription].filter(Boolean).join(" · ")
-      : [link.annotation?.label, link.annotation?.description, link.type, link.id].filter(Boolean).join(" · ") || "Arco";
+      ? [`Non-adjacent pair: ${source.label} — ${target.label}`, link.absenceDescription].filter(Boolean).join(" · ")
+      : [link.annotation?.label, link.annotation?.description, link.type, link.id].filter(Boolean).join(" · ") || "Edge";
     const dashPattern = link.absence ? "1 5"
       : link.hypothetical ? "7 5"
       : link.contextOnly ? "2 4"
@@ -1076,9 +1076,9 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
         : link.annotation?.dashPattern === "solid" ? ""
           : link.type ? relationDashByType.get(link.type) ?? "" : "";
     const contextPrefix = link.contextOnly
-      ? "Arco osservato nel sottografo; non parte dell'evidenza restituita dall'analisi · "
+      ? "Observed edge in the subgraph; not part of the evidence returned by the analysis · "
       : "";
-    return '<path d="' + path + '" fill="none" stroke="' + escapeXml(link.color) + '" stroke-width="' + (link.selected ? 3.2 : 1.45) + '" stroke-opacity="' + (link.selected ? 0.96 : 0.66) + '"' + (dashPattern ? ' stroke-dasharray="' + dashPattern + '"' : "") + (link.directed ? ' marker-end="url(#graph-arrow)"' : "") + '><title>' + escapeXml((link.hypothetical ? "Proposta ipotetica · " : "") + contextPrefix + edgeTitle) + "</title></path>";
+    return '<path d="' + path + '" fill="none" stroke="' + escapeXml(link.color) + '" stroke-width="' + (link.selected ? 3.2 : 1.45) + '" stroke-opacity="' + (link.selected ? 0.96 : 0.66) + '"' + (dashPattern ? ' stroke-dasharray="' + dashPattern + '"' : "") + (link.directed ? ' marker-end="url(#graph-arrow)"' : "") + '><title>' + escapeXml((link.hypothetical ? "Hypothetical proposal · " : "") + contextPrefix + edgeTitle) + "</title></path>";
   }).join("");
   const nodes = scene.nodes.map((node) => {
     const radius = node.selected ? 9 : 6.5;
@@ -1095,8 +1095,8 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
     return '<g><circle cx="' + node.x + '" cy="' + node.y + '" r="' + radius + '" fill="' + escapeXml(node.color) + '" stroke="' + (node.selected ? "#b45309" : "#ffffff") + '" stroke-width="' + (node.selected ? 3 : 1.8) + '"><title>' + escapeXml(node.label + typeText + annotationText + " · ID " + node.id) + "</title></circle>" + label + "</g>";
   }).join("");
   const nodeTypeLegend = [...new Map(scene.nodes.flatMap((node) => node.nodeTypeColor
-    ? [[node.type || "Senza tipo", { label: node.type || "Senza tipo", color: node.nodeTypeColor }] as const]
-    : [])).values()].sort((left, right) => left.label.localeCompare(right.label, "it"));
+    ? [[node.type || "No type", { label: node.type || "No type", color: node.nodeTypeColor }] as const]
+    : [])).values()].sort((left, right) => left.label.localeCompare(right.label, "en"));
   const shownNodeTypes = nodeTypeLegend.slice(0, 8);
   const omittedNodeTypes = nodeTypeLegend.length - shownNodeTypes.length;
   const selectedNodeFillVisible = scene.nodes.some((node) => node.selectedColorApplied === true);
@@ -1161,15 +1161,15 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
   const annotationLegendTop = relationExtrasTop + relationSpecialLegendRows * 24;
   const nodeLegendSvg = nodeLegendRows > 0
     ? [
-        '<text x="12" y="19" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">NODI</text>',
+        '<text x="12" y="19" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">NODES</text>',
         ...shownNodeTypes.map((item, index) => '<g transform="translate(12, ' + (37 + index * 21) + ')"><circle cx="6" cy="-2" r="5" fill="' + escapeXml(item.color) + '"/><text x="18" y="2" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">' + escapeXml(item.label) + '</text></g>'),
-        ...(omittedNodeTypes > 0 ? ['<text x="12" y="' + (37 + shownNodeTypes.length * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Altri tipi di nodo: ' + omittedNodeTypes + '</text>'] : []),
-        ...(selectedNodeFillVisible ? ['<g transform="translate(12, ' + (37 + shownNodeTypes.length * 21 + (omittedNodeTypes > 0 ? 21 : 0)) + ')"><circle cx="6" cy="-2" r="5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="18" y="2" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Nodo evidenziato</text></g>'] : [])
+        ...(omittedNodeTypes > 0 ? ['<text x="12" y="' + (37 + shownNodeTypes.length * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Other node types: ' + omittedNodeTypes + '</text>'] : []),
+        ...(selectedNodeFillVisible ? ['<g transform="translate(12, ' + (37 + shownNodeTypes.length * 21 + (omittedNodeTypes > 0 ? 21 : 0)) + ')"><circle cx="6" cy="-2" r="5" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/><text x="18" y="2" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Highlighted node</text></g>'] : [])
       ].join("")
     : "";
   const relationLegendSvg = hasRelationLegend
     ? [
-        '<text x="12" y="' + (relationLegendOffset + 19) + '" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">RELAZIONI</text>',
+        '<text x="12" y="' + (relationLegendOffset + 19) + '" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">RELATIONS</text>',
         ...shownTypes.map((type, index) => {
           const color = scene.links.find((link) => link.type === type)?.relationColor ?? "#75859a";
           const dashPattern = relationDashByType.get(type) ?? "";
@@ -1182,13 +1182,13 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
           const fullLabelTitle = label === type ? "" : "<title>" + escapeXml(type) + "</title>";
           return '<g transform="translate(' + x + ', ' + y + ')"><line x1="0" y1="0" x2="28" y2="0" stroke="' + escapeXml(color) + '" stroke-width="2.5"' + (dashPattern ? ' stroke-dasharray="' + dashPattern + '"' : "") + '/><text x="35" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">' + fullLabelTitle + escapeXml(label) + '</text></g>';
         }),
-        ...(omittedTypes > 0 ? ['<text x="12" y="' + (relationLegendOffset + 37 + Math.ceil(shownTypes.length / relationLegendColumns) * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Altri tipi: ' + omittedTypes + '</text>'] : []),
-        ...(hypotheticalLinkCount > 0 ? ['<g transform="translate(12, ' + relationExtrasTop + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#334155" stroke-width="2.5" stroke-dasharray="5 4"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Proposta ipotetica</text></g>'] : []),
-        ...(contextLinkCount > 0 ? ['<g transform="translate(12, ' + (relationExtrasTop + (hypotheticalLinkCount > 0 ? 24 : 0)) + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#475569" stroke-width="2" stroke-dasharray="2 4"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Contesto osservato</text></g>'] : []),
-        ...(absenceLinkCount > 0 ? ['<g transform="translate(12, ' + (relationExtrasTop + (hypotheticalLinkCount > 0 ? 24 : 0) + (contextLinkCount > 0 ? 24 : 0)) + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#b4233c" stroke-width="2.5" stroke-dasharray="1 5"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Coppie non adiacenti</text></g>'] : []),
+        ...(omittedTypes > 0 ? ['<text x="12" y="' + (relationLegendOffset + 37 + Math.ceil(shownTypes.length / relationLegendColumns) * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Other types: ' + omittedTypes + '</text>'] : []),
+        ...(hypotheticalLinkCount > 0 ? ['<g transform="translate(12, ' + relationExtrasTop + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#334155" stroke-width="2.5" stroke-dasharray="5 4"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Hypothetical proposal</text></g>'] : []),
+        ...(contextLinkCount > 0 ? ['<g transform="translate(12, ' + (relationExtrasTop + (hypotheticalLinkCount > 0 ? 24 : 0)) + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#475569" stroke-width="2" stroke-dasharray="2 4"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Observed context</text></g>'] : []),
+        ...(absenceLinkCount > 0 ? ['<g transform="translate(12, ' + (relationExtrasTop + (hypotheticalLinkCount > 0 ? 24 : 0) + (contextLinkCount > 0 ? 24 : 0)) + ')"><line x1="0" y1="0" x2="17" y2="0" stroke="#b4233c" stroke-width="2.5" stroke-dasharray="1 5"/><text x="24" y="4" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">Non-adjacent pairs</text></g>'] : []),
         ...(edgeAnnotationLegend.length > 0
           ? [
-              '<text x="12" y="' + (annotationLegendTop + 10) + '" fill="#475569" font-size="9" font-weight="700" letter-spacing=".08em" font-family="Arial, Helvetica, sans-serif">ANNOTAZIONI</text>',
+              '<text x="12" y="' + (annotationLegendTop + 10) + '" fill="#475569" font-size="9" font-weight="700" letter-spacing=".08em" font-family="Arial, Helvetica, sans-serif">ANNOTATIONS</text>',
               ...edgeAnnotationLegend.map((annotation, index) => {
                 const pattern = annotation.dashPattern === "dotted" ? ' stroke-dasharray="2 4"'
                   : annotation.dashPattern === "dashed" ? ' stroke-dasharray="5 4"' : "";
@@ -1209,9 +1209,9 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
     : "";
   const legend = compactLegend + nodeLegend + relationLegendFooter;
   const communityLegendSvg = options.showLegend && communityLegend.length > 0
-    ? '<g transform="translate(22, ' + (exportSceneHeight - communityLegendHeight - 20) + ')"><rect width="214" height="' + communityLegendHeight + '" rx="9" fill="#ffffff" fill-opacity="0.94" stroke="#d8e0ea"/><text x="12" y="19" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">COMUNITÀ</text>' +
+    ? '<g transform="translate(22, ' + (exportSceneHeight - communityLegendHeight - 20) + ')"><rect width="214" height="' + communityLegendHeight + '" rx="9" fill="#ffffff" fill-opacity="0.94" stroke="#d8e0ea"/><text x="12" y="19" fill="#475569" font-size="11" font-weight="700" font-family="Arial, Helvetica, sans-serif">COMMUNITIES</text>' +
       communityLegend.map((item, index) => '<g transform="translate(12, ' + (37 + index * 21) + ')"><circle cx="6" cy="-2" r="5" fill="' + escapeXml(item.color) + '"/><text x="18" y="2" fill="#334155" font-size="11" font-family="Arial, Helvetica, sans-serif">' + escapeXml(item.label) + '</text></g>').join("") +
-      (omittedCommunities > 0 ? '<text x="12" y="' + (37 + communityLegend.length * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Altre comunità: ' + omittedCommunities + "</text>" : "") +
+      (omittedCommunities > 0 ? '<text x="12" y="' + (37 + communityLegend.length * 21) + '" fill="#64748b" font-size="10" font-family="Arial, Helvetica, sans-serif">Other communities: ' + omittedCommunities + "</text>" : "") +
       '</g>'
     : "";
   const nodeGroupLegendSvg = options.showLegend && nodeGroupLegendOptions && shownNodeGroups.length > 0
@@ -1229,44 +1229,44 @@ export function buildGraph2DSvg(scene: Graph2DScene, options: Graph2DSvgOptions 
     ? '<text x="28" y="' + scopeY + '" fill="#64748b" font-size="11" font-family="Arial, Helvetica, sans-serif">' + escapeXml(scope) + "</text>"
     : "";
   const contextCaption = contextLinkCount > 0
-    ? '<text x="28" y="' + ((scope ? 96 : 78) + Math.max(0, resultCaptionLines.length - 1) * 14) + '" fill="#475569" font-size="10" font-family="Arial, Helvetica, sans-serif">Puntinate: relazioni osservate</text><text x="28" y="' + ((scope ? 108 : 90) + Math.max(0, resultCaptionLines.length - 1) * 14) + '" fill="#475569" font-size="10" font-family="Arial, Helvetica, sans-serif">contesto, non evidenza dell\'analisi</text>'
+    ? '<text x="28" y="' + ((scope ? 96 : 78) + Math.max(0, resultCaptionLines.length - 1) * 14) + '" fill="#475569" font-size="10" font-family="Arial, Helvetica, sans-serif">Dotted: observed relations</text><text x="28" y="' + ((scope ? 108 : 90) + Math.max(0, resultCaptionLines.length - 1) * 14) + '" fill="#475569" font-size="10" font-family="Arial, Helvetica, sans-serif">context, not analysis evidence</text>'
     : "";
 
   const hypotheticalDescription = hypotheticalLinkCount
     ? hypotheticalLinkCount + (hypotheticalLinkCount === 1
-      ? " arco ipotetico tratteggiato; non appartiene al grafo osservato"
-      : " archi ipotetici tratteggiati; non appartengono al grafo osservato")
+      ? " dashed hypothetical edge; not part of the observed graph"
+      : " dashed hypothetical edges; not part of the observed graph")
     : "";
   const absenceDescription = absenceLinkCount
-    ? absenceLinkCount + " coppie non adiacenti nella proiezione analizzata; marker puntinati, non sono archi osservati o proposte. " + describeNonAdjacencyScope()
+    ? absenceLinkCount + " non-adjacent pairs in the analyzed projection; dotted markers, not observed edges or proposals. " + describeNonAdjacencyScope()
     : "";
   const contextDescription = contextLinkCount
-    ? contextLinkCount + " relazioni osservate nel sottografo indotto; non fanno parte dell'evidenza restituita dall'analisi"
+    ? contextLinkCount + " observed relations in the induced subgraph; not part of the evidence returned by the analysis"
     : "";
-  const allNodeTypes = [...new Set(scene.nodes.map((node) => node.type.trim() || "Senza tipo"))]
-    .sort((left, right) => left.localeCompare(right, "it"));
+  const allNodeTypes = [...new Set(scene.nodes.map((node) => node.type.trim() || "No type"))]
+    .sort((left, right) => left.localeCompare(right, "en"));
   const nodeTypeDescription = nodeTypeLegend.length > 0
-    ? describeSvgDescriptionList("Tipi di nodo codificati per colore", nodeTypeLegend.map((item) => item.label))
-    : describeSvgDescriptionList("Tipi di nodo", allNodeTypes);
+    ? describeSvgDescriptionList("Node types encoded by color", nodeTypeLegend.map((item) => item.label))
+    : describeSvgDescriptionList("Node types", allNodeTypes);
   const relationTypeDescription = useRelationLegendFooter
     ? [
-        "Tipi di relazione codificati con colore e tratto: " + shownTypes.slice(0, 64).join(", "),
-        ...(shownTypes.length > 64 ? [`altri ${shownTypes.length - 64} elencati nella legenda`] : []),
-        ...(omittedTypes > 0 ? [`${omittedTypes} tipi non mostrati nella legenda per il limite di dimensione`] : [])
+        "Relation types encoded by color and stroke: " + shownTypes.slice(0, 64).join(", "),
+        ...(shownTypes.length > 64 ? [`${shownTypes.length - 64} more listed in the legend`] : []),
+        ...(omittedTypes > 0 ? [`${omittedTypes} types not shown in the legend because of the size limit`] : [])
       ].filter(Boolean).join("; ")
-    : describeSvgDescriptionList("Tipi di relazione codificati con colore e tratto", legendTypes);
-  const communityDescription = describeSvgDescriptionList("Comunità colorate", allCommunityLegend.map((item) => item.label));
+    : describeSvgDescriptionList("Relation types encoded by color and stroke", legendTypes);
+  const communityDescription = describeSvgDescriptionList("Colored communities", allCommunityLegend.map((item) => item.label));
   const nodeGroupDescription = nodeGroupLegendOptions
     ? describeSvgDescriptionList(nodeGroupLegendOptions.title, nodeGroupLegendItems.map((item) => item.label))
     : "";
   const directedLinkCount = scene.links.filter((link) => link.directed).length;
   const directionDescription = directedLinkCount > 0
-    ? `${directedLinkCount} ${directedLinkCount === 1 ? "arco diretto" : "archi diretti"}, rappresentati con frecce.`
-    : scene.links.length > 0 ? "Relazioni non orientate." : "";
+    ? `${directedLinkCount} ${directedLinkCount === 1 ? "directed edge" : "directed edges"}, drawn with arrows.`
+    : scene.links.length > 0 ? "Undirected relations." : "";
   const selectedNodeDescription = selectedNodeFillVisible
-    ? "I nodi evidenziati sono arancioni."
+    ? "Highlighted nodes are orange."
     : scene.nodes.some((node) => node.selected)
-      ? "I nodi evidenziati hanno un contorno scuro."
+      ? "Highlighted nodes have a dark outline."
       : "";
   const annotationDescriptions = [...new Set([
     ...scene.nodes.flatMap((node) => node.annotation.trim() ? [node.annotation.trim()] : []),

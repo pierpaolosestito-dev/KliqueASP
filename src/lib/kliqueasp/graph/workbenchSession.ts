@@ -177,30 +177,30 @@ function validateJsonPair(configText: string, datasetText: string, label: string
   try {
     config = JSON.parse(configText);
   } catch (error) {
-    throw new TypeError(`${label}: configurazione JSON non valida (${error instanceof Error ? error.message : "sintassi non valida"}).`);
+    throw new TypeError(`${label}: invalid configuration JSON (${error instanceof Error ? error.message : "invalid syntax"}).`);
   }
-  if (!isRecord(config)) throw new TypeError(`${label}: la configurazione deve essere un oggetto JSON.`);
+  if (!isRecord(config)) throw new TypeError(`${label}: the configuration must be a JSON object.`);
   try {
     dataset = JSON.parse(datasetText);
   } catch (error) {
-    throw new TypeError(`${label}: dataset JSON non valido (${error instanceof Error ? error.message : "sintassi non valida"}).`);
+    throw new TypeError(`${label}: invalid dataset JSON (${error instanceof Error ? error.message : "invalid syntax"}).`);
   }
   try {
     validateGraphDataset(dataset);
   } catch (error) {
-    throw new TypeError(`${label}: ${error instanceof Error ? error.message : "struttura del dataset non valida"}`);
+    throw new TypeError(`${label}: ${error instanceof Error ? error.message : "invalid dataset structure"}`);
   }
 }
 
 /** Validates the stored snapshot before it can replace the visible workspace. */
 export function parseWorkbenchSession(input: unknown): WorkbenchSessionSnapshot {
   if (!isRecord(input) || (input.version !== 1 && input.version !== 2 && input.version !== 3)) {
-    throw new TypeError("La sessione salvata non usa una versione supportata.");
+    throw new TypeError("The saved session does not use a supported version.");
   }
   const draftConfigText = input.draftConfigText;
   const draftDatasetText = input.draftDatasetText;
   if (typeof draftConfigText !== "string" || typeof draftDatasetText !== "string") {
-    throw new TypeError("La sessione salvata non contiene i JSON del draft.");
+    throw new TypeError("The saved session does not contain the draft JSON.");
   }
 
   const appliedConfigText = typeof input.appliedConfigText === "string"
@@ -209,10 +209,10 @@ export function parseWorkbenchSession(input: unknown): WorkbenchSessionSnapshot 
   const appliedDatasetText = typeof input.appliedDatasetText === "string"
     ? input.appliedDatasetText
     : draftDatasetText;
-  validateJsonPair(appliedConfigText, appliedDatasetText, "Grafo applicato salvato");
+  validateJsonPair(appliedConfigText, appliedDatasetText, "Saved applied graph");
 
   if (typeof input.savedAt !== "string" || !Number.isFinite(Date.parse(input.savedAt))) {
-    throw new TypeError("La sessione salvata non contiene una data valida.");
+    throw new TypeError("The saved session does not contain a valid date.");
   }
   const history = Array.isArray(input.history)
     ? input.history.filter((entry): entry is WorkbenchHistoryEntry =>
@@ -244,7 +244,7 @@ export function parseWorkbenchSession(input: unknown): WorkbenchSessionSnapshot 
 
 function openSessionDatabase(): Promise<IDBDatabase> {
   if (typeof indexedDB === "undefined") {
-    return Promise.reject(new Error("Il browser non supporta il salvataggio locale delle sessioni."));
+    return Promise.reject(new Error("The browser does not support local session saving."));
   }
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
@@ -271,14 +271,14 @@ function openSessionDatabase(): Promise<IDBDatabase> {
       if (settled) return;
       settled = true;
       if (blockedTimer) clearTimeout(blockedTimer);
-      reject(request.error ?? new Error("Impossibile aprire il salvataggio locale."));
+      reject(request.error ?? new Error("Unable to open local storage."));
     };
     request.onblocked = () => {
       if (blockedTimer || settled) return;
       blockedTimer = setTimeout(() => {
         if (settled) return;
         settled = true;
-        reject(new Error("Il salvataggio è in attesa: chiudi le altre schede di KliqueASP e ricarica la pagina."));
+        reject(new Error("Saving is pending: close the other KliqueASP tabs and reload the page."));
       }, 3000);
     };
   });
@@ -301,18 +301,18 @@ function withSnapshotTransaction<T>(
     }
     let value: T;
     request.onsuccess = () => { value = request.result; };
-    request.onerror = () => reject(request.error ?? new Error("Lettura o scrittura della sessione non riuscita."));
+    request.onerror = () => reject(request.error ?? new Error("Reading or writing the session failed."));
     transaction.oncomplete = () => {
       database.close();
       resolve(value!);
     };
     transaction.onerror = () => {
       database.close();
-      reject(transaction.error ?? new Error("Transazione della sessione non riuscita."));
+      reject(transaction.error ?? new Error("The session transaction failed."));
     };
     transaction.onabort = () => {
       database.close();
-      reject(transaction.error ?? new Error("Transazione della sessione interrotta."));
+      reject(transaction.error ?? new Error("The session transaction was aborted."));
     };
   }));
 }

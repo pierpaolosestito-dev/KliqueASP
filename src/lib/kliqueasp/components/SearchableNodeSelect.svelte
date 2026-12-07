@@ -14,14 +14,14 @@
   export let id = "searchable-node-select";
   export let value = "";
   export let options: SearchableNodeOption[] = [];
-  export let ariaLabel = "Cerca un nodo";
-  export let placeholder = "Cerca un nodo…";
+  export let ariaLabel = "Search for a node";
+  export let placeholder = "Search for a node…";
   export let includeEmptyOption = false;
   export let emptyOptionLabel = "";
-  export let emptyMessage = "Nessun nodo disponibile.";
-  export let noResultsMessage = "Nessun nodo corrisponde alla ricerca.";
-  export let singularResultLabel = "nodo trovato";
-  export let pluralResultLabel = "nodi trovati";
+  export let emptyMessage = "No nodes available.";
+  export let noResultsMessage = "No nodes match the search.";
+  export let singularResultLabel = "node found";
+  export let pluralResultLabel = "nodes found";
   export let required = false;
   export let disabled = false;
   export let disabledDescriptionId: string | undefined = undefined;
@@ -198,12 +198,12 @@
   />
   <p class="visually-hidden" aria-live="polite" aria-atomic="true">{resultAnnouncement}</p>
   {#if value}
-    <small class="selected-value">Selezionato: {selectedOption?.label ?? value}</small>
+    <small class="selected-value">Selected: {selectedOption?.label ?? value}</small>
   {/if}
 
   {#if open}
     {#if visibleOptions.length > 0 && hasSearchableResults}
-      <div class="option-list" id={listboxId} role="listbox" aria-label={`Risultati per ${ariaLabel}`}>
+      <div class="option-list" id={listboxId} role="listbox" aria-label={`Results for ${ariaLabel}`}>
         {#each visibleOptions as option, index (`${option.value}-${index}`)}
           <button
             id={`${id}-option-${index}`}
@@ -221,7 +221,7 @@
       </div>
       {#if countedMatchingOptions.length > countedVisibleOptions.length}
         <button class="show-more" type="button" on:mousedown|preventDefault on:click={showMore}>
-          Mostra altri {Math.min(pageSize, countedMatchingOptions.length - countedVisibleOptions.length)} · {countedMatchingOptions.length} risultati
+          Show {Math.min(pageSize, countedMatchingOptions.length - countedVisibleOptions.length)} more · {countedMatchingOptions.length} results
         </button>
       {/if}
     {:else}
@@ -234,7 +234,7 @@
           type="button"
           on:mousedown|preventDefault
           on:click={clearSearchQuery}
-        >Cancella ricerca</button>
+        >Clear search</button>
       {/if}
     {/if}
   {/if}

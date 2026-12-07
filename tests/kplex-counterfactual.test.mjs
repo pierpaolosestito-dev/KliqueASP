@@ -187,7 +187,7 @@ test("clingo produce un certificato why-not completo e indipendentemente verific
         observedEdges,
         diagnostic.candidates,
         nodeIdByIndex
-      ), /non elenca esattamente tutte le coppie mancanti non completabili/);
+      ), /does not list exactly all the missing pairs that cannot be completed/);
     }
     assert.deepEqual(certificate, referenceWhyNot(
       s,
@@ -347,7 +347,7 @@ test("clingo certifica e il parser verifica i blocker del completamento k-core",
         observedEdges,
         diagnostic.candidates,
         nodeIdByIndex
-      ), /gradi non coerenti/);
+      ), /degrees inconsistent with the graph and the candidates/);
     }
   }
 });
@@ -525,7 +525,7 @@ test("clingo produce un certificato why-not completo per l'appartenenza controfa
         observedEdges,
         diagnostic.candidates,
         nodeIdByIndex
-      ), /intera sequenza indipendente di peeling/);
+      ), /entire independent peeling sequence/);
     }
   }
 });
@@ -643,7 +643,7 @@ test("il peeling ASP a batch rifiuta round successivi a un punto fisso", async (
       ] }] }]
     }),
     { maxRoundsPerQuery: 3 }
-  ), /riprende il peeling dopo un round senza eliminazioni/);
+  ), /resumes peeling after a round with no eliminations/);
 });
 
 test("il batching adattivo usa batch ampi solo per peeling seriali", async () => {
@@ -928,19 +928,19 @@ test("il controfattuale di membership k-core minimizza le aggiunte e restituisce
 
 test("la validazione del controfattuale rifiuta costi, ID e indici non verificabili", () => {
   assert.equal(validateKPlexCompletionCandidates(candidates).length, pairs.length);
-  assert.throws(() => validateKPlexCompletionCandidates({}), /deve essere un array/);
-  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], cost: 0 }]), /intero positivo sicuro/);
-  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], recordIndex: 0 }]), /indice ASP positivo/);
-  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], id: " " }]), /stringa non vuota/);
-  assert.throws(() => validateKPlexCompletionCandidates([candidates[0], { ...candidates[1], id: candidates[0].id }]), /ID duplicato/);
+  assert.throws(() => validateKPlexCompletionCandidates({}), /must be an array/);
+  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], cost: 0 }]), /positive safe integer/);
+  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], recordIndex: 0 }]), /unique positive ASP index/);
+  assert.throws(() => validateKPlexCompletionCandidates([{ ...candidates[0], id: " " }]), /non-empty string/);
+  assert.throws(() => validateKPlexCompletionCandidates([candidates[0], { ...candidates[1], id: candidates[0].id }]), /duplicate ID/);
   assert.throws(() => validateKPlexCompletionCandidates([
     { ...candidates[0], cost: Number.MAX_SAFE_INTEGER },
     { ...candidates[1], cost: 1 }
-  ]), /somma dei costi/);
-  assert.throws(() => buildKPlexCompletionCounterfactualProgram(0, nodes, candidates), /s deve essere/);
-  assert.throws(() => buildKPlexCompletionCounterfactualProgram(1, [1, 2], [candidates[1]]), /cohort selezionato/);
-  assert.throws(() => buildKCoreMembershipCompletionCounterfactualProgram(2, 1, [2, 3, 4], candidates), /nodo obiettivo.*dominio candidato/);
-  assert.throws(() => buildKCoreMembershipCompletionCounterfactualProgram(2, 1, [1, 2], [candidates[5]]), /nodi del dominio candidato/);
+  ]), /sum of the candidate costs/);
+  assert.throws(() => buildKPlexCompletionCounterfactualProgram(0, nodes, candidates), /s must be/);
+  assert.throws(() => buildKPlexCompletionCounterfactualProgram(1, [1, 2], [candidates[1]]), /selected cohort/);
+  assert.throws(() => buildKCoreMembershipCompletionCounterfactualProgram(2, 1, [2, 3, 4], candidates), /target node.*candidate domain|candidate domain.*target node/);
+  assert.throws(() => buildKCoreMembershipCompletionCounterfactualProgram(2, 1, [1, 2], [candidates[5]]), /nodes of the candidate domain/);
 });
 
 test("un dominio senza archi candidati distingue il completamento vuoto dall'infeasibilità", async () => {

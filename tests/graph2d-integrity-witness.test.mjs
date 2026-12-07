@@ -76,16 +76,16 @@ test("an integrity record witness is preserved through a selectable 2D SVG", () 
     showAnnotations: true,
     showLegend: true,
     resultLabel: visualization.resultLabel,
-    completionLabel: "Enumerazione completa · 1 violazione"
+    completionLabel: "Complete enumeration · 1 violation"
   });
 
   assert.deepEqual(scene.nodes.map((node) => node.id), ["n1", "n2"]);
   assert.deepEqual(scene.links.map((link) => link.id), ["source-edge-1"]);
   assert.equal(scene.links[0].selected, true);
-  assert.match(svg, /Violazione · Tipo arco richiesto ma assente/);
+  assert.match(svg, /Violation · Required edge type is absent/);
   assert.match(svg, /source-edge-1/);
-  assert.match(svg, /Fonte dichiarata · source-edge-1: \[&quot;dataset-A&quot;,&quot;survey-1&quot;\]/);
-  assert.match(svg, /Enumerazione completa · 1 violazione/);
+  assert.match(svg, /Declared source · source-edge-1: \[&quot;dataset-A&quot;,&quot;survey-1&quot;\]/);
+  assert.match(svg, /Complete enumeration · 1 violation/);
   assert.match(svg, /stroke-dasharray="2 4"/);
 });
 
@@ -102,8 +102,8 @@ test("a global integrity violation exports context without fabricating a witness
   assert.equal(visualization.hasWitness, false);
   assert.deepEqual(scene.nodes.map((node) => node.selected), [false, false, false]);
   assert.deepEqual(scene.links.map((link) => link.selected), [false, false]);
-  assert.match(svg, /nessun testimone nel grafo/);
-  assert.match(svg, /3 nodi · 2 archi/);
+  assert.match(svg, /no witness in the graph/);
+  assert.match(svg, /3 nodes · 2 edges/);
 });
 
 test("an ASP integrity violation travels through source identity to its exact 2D SVG witness", async () => {
@@ -142,7 +142,7 @@ test("an ASP integrity violation travels through source identity to its exact 2D
     showAnnotations: true,
     showLegend: true,
     resultLabel: visualization.resultLabel,
-    completionLabel: "Enumerazione completa · 1 violazione"
+    completionLabel: "Complete enumeration · 1 violation"
   });
 
   const endpointNodeIds = dataDrivenGraph.nodes
@@ -152,9 +152,9 @@ test("an ASP integrity violation travels through source identity to its exact 2D
   assert.deepEqual(scene.nodes.map(({ id }) => id).sort(), endpointNodeIds);
   assert.deepEqual(scene.links.map(({ id }) => id), ["edge-invalid"]);
   assert.equal(scene.links[0].selected, true);
-  assert.match(svg, /Tipo degli estremi incompatibile/);
+  assert.match(svg, /Incompatible endpoint type/);
   assert.match(svg, /edge-invalid/);
-  assert.match(svg, /Enumerazione completa · 1 violazione/);
+  assert.match(svg, /Complete enumeration · 1 violation/);
   assert.doesNotMatch(svg, /Istituto X|edge-valid/);
 });
 
@@ -210,7 +210,7 @@ test("an ASP minimum integrity repair travels through source identity to a propo
   const proposedLink = scene.links.find(({ id }) => id === "edge-invalid");
   assert.equal(proposedLink?.selected, true);
   assert.match(svg, /edge-invalid/);
-  assert.match(svg, /Rimozione proposta/);
-  assert.match(svg, /Ottimo di costo provato · una proposta tra eventuali pari merito · costo 2 · dati invariati/);
+  assert.match(svg, /Proposed removal/);
+  assert.match(svg, /Cost optimum proven · one proposal among any tied · cost 2 · data unchanged/);
   assert.deepEqual(dataDrivenGraph.links.map(({ sourceId }) => sourceId).sort(), ["edge-invalid", "edge-valid"]);
 });

@@ -108,7 +108,7 @@ test("integrity UNSAT cannot be reported as a complete zero-violation diagnosis"
   assert.ok(unsatStart >= 0 && unsatEnd > unsatStart, "caso senza modello non gestito");
   const unsatBranch = flow.slice(unsatStart, unsatEnd);
   assert.match(unsatBranch, /integrityError\s*=/);
-  assert.match(unsatBranch, /assenza di modelli non dimostra/i);
+  assert.match(unsatBranch, /absence of models does not prove/i);
   assert.doesNotMatch(unsatBranch, /integrityHasRun\s*=\s*true|integrityResults\s*=\s*\[\]/);
 
   const completeResultGate = flow.indexOf("if (!hasCompleteModelEnumeration(result))");
@@ -126,7 +126,7 @@ test("contextual clique reports proof, all-optima enumeration, or proven infeasi
   assert.match(contextualCliquePanel, /enumerateAllOptima,/);
   assert.match(contextualCliquePanel, /allOptimaEnumerationComplete:\s*hasRun/);
   assert.match(contextualCliquePanel, /<AnalysisCompletionStatus label=\{completionLabel\} \/>/);
-  assert.match(graphApp, /resultSummary: contextualCliqueResults\.length === 1\s*\?\s*"1 gruppo ottimo"/);
+  assert.match(graphApp, /resultSummary: contextualCliqueResults\.length === 1\s*\?\s*"1 optimal group"/);
 });
 
 test("structural and typed-path counterfactuals expose only their verified optimization state", () => {
@@ -161,7 +161,7 @@ test("motif completion counterfactual states that one minimum-cost proposal is s
 
 test("structural and typed-path counterfactual overlays retain their enumeration scope", () => {
   assert.match(structuralCompletionPanel, /dispatch\("highlightCounterfactual",\s*\{\s*proposal,\s*nodeIds,\s*title,\s*completionLabel\s*\}\)/);
-  assert.match(typedPathCounterfactualPanel, /title:\s*"Cammino tipizzato controfattuale",\s*completionLabel/);
+  assert.match(typedPathCounterfactualPanel, /title:\s*"Counterfactual typed path",\s*completionLabel/);
   const start = graphApp.indexOf("function highlightStructuralCounterfactual(");
   const end = graphApp.indexOf("function highlightCommunityTopologyCounterfactual(", start);
   assert.ok(start >= 0 && end > start, "gestore del controfattuale strutturale non trovato");
@@ -174,21 +174,21 @@ test("single near-match optimum is not presented as a full enumeration in the SV
   const start = graphApp.indexOf("function highlightTypedMotifNearMatch(");
   const end = graphApp.indexOf("function highlightIntegrityViolation(", start);
   assert.ok(start >= 0 && end > start, "overlay del near-match non trovato");
-  assert.match(graphApp.slice(start, end), /Ottimo lessicografico provato · una soluzione tra eventuali pari merito/);
+  assert.match(graphApp.slice(start, end), /Lexicographic optimum proven · one solution among any tied/);
 });
 
 test("near-match result separates a proved best score from non-exhaustive tie listing", () => {
-  assert.match(motifPanel, /Il punteggio migliore è provato; l'elenco può non includere tutte le configurazioni a pari merito\./);
+  assert.match(motifPanel, /The best score is proven; the list may not include all tied configurations\./);
   const start = graphApp.indexOf('lastGraph2DAnalysisKind === "motifNearMatch" && motifNearMatchHasRun');
   const end = graphApp.indexOf("\n    if (showMotifPanel", start + 1);
   assert.ok(start >= 0 && end > start, "riepilogo 2D del near-match non trovato");
   const summary = graphApp.slice(start, end);
-  assert.match(summary, /configurazioni migliori mostrate/);
-  assert.match(summary, /Punteggio migliore provato · pari merito non enumerati tutti/);
+  assert.match(summary, /best configurations shown/);
+  assert.match(summary, /Best score proven · ties not all enumerated/);
 });
 
 test("community topology counterfactual highlights its proved minimum cost and the no-edit case", () => {
-  assert.match(structuralPanel, /<AnalysisCompletionStatus\s+label=\{result\.selectedEdits\.length === 0\s*\?\s*"Relazione già verificata · nessuna modifica necessaria"\s*:\s*"Costo minimo provato · una proposta tra eventuali pareggi"\}\s*\/>/);
+  assert.match(structuralPanel, /<AnalysisCompletionStatus\s+label=\{result\.selectedEdits\.length === 0\s*\?\s*"Relationship already satisfied · no change needed"\s*:\s*"Minimum cost proven · one proposal among any ties"\}\s*\/>/);
   assert.match(structuralPanel, /<div class="community-topology-result">[\s\S]*?<p class="community-topology-relation" role="status" aria-live="polite">/);
   assert.doesNotMatch(structuralPanel, /<div class="community-topology-result" role="status">/);
 });

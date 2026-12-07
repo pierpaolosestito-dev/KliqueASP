@@ -9,14 +9,14 @@ const counterfactualPanel = await readFile(
 );
 
 test("structural counterfactual validation names the selected graph concept and parameter", () => {
-  assert.match(graphApp, /Il nodo selezionato non è riconosciuto nella proiezione corrente/);
-  assert.match(graphApp, /Il parametro s del k-plex deve essere un intero positivo/);
-  assert.match(graphApp, /La soglia k deve essere un intero maggiore o uguale a \$\{structuralParameter\}/);
-  assert.doesNotMatch(graphApp, /Il nodo target non è mappabile|valore target [sk]|soglia target k/);
-  assert.match(graphApp, /Per confrontare l'appartenenza dei nodi, attiva l'enumerazione di tutti i k-plex di cardinalità massima/);
-  assert.match(graphApp, /L'analisi dell'appartenenza controfattuale richiede una proiezione non orientata/);
-  assert.match(graphApp, /La ricerca sull'appartenenza al k-plex non è disponibile/);
-  assert.doesNotMatch(graphApp, /confrontare la membership|controfattuale di membership|ricerca ASP del controfattuale di membership/);
+  assert.match(graphApp, /The selected node is not recognized in the current projection/);
+  assert.match(graphApp, /The k-plex parameter s must be a positive integer/);
+  assert.match(graphApp, /The threshold k must be an integer greater than or equal to \$\{structuralParameter\}/);
+  assert.doesNotMatch(graphApp, /The target node is not mappable|target value [sk]|target threshold k/);
+  assert.match(graphApp, /To compare node membership, enable the enumeration of all maximum-cardinality k-plexes/);
+  assert.match(graphApp, /The counterfactual membership analysis requires an undirected projection/);
+  assert.match(graphApp, /The k-plex membership search is not available/);
+  assert.doesNotMatch(graphApp, /compare the membership|membership counterfactual|ASP search of the membership counterfactual/);
 });
 
 test("optional k-plex and k-core explanations avoid solver jargon and announce updated status", () => {
@@ -39,7 +39,7 @@ test("optional k-plex and k-core explanations avoid solver jargon and announce u
 });
 
 test("the verified no-coverage diagnosis stays in graph terms", () => {
-  assert.match(graphApp, /La copertura è impossibile, ma la verifica dei nodi non coperti/);
-  assert.match(graphApp, /i nodi non coperti sono verificati sulla proiezione corrente/);
-  assert.doesNotMatch(graphApp, /La copertura è impossibile, ma la diagnosi dei target|certificato ASP non coincide/);
+  assert.match(graphApp, /Coverage is impossible, but the verification of the uncovered nodes/);
+  assert.match(graphApp, /the uncovered nodes are verified on the current projection/);
+  assert.doesNotMatch(graphApp, /Coverage is impossible, but the target diagnosis|ASP certificate does not match/);
 });

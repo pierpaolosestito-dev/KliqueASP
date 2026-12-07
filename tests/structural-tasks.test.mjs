@@ -1401,8 +1401,8 @@ test("i fatti del round k-core contengono solo dominio attivo e archi indotti se
       "edge(2,1)."
     ].join("\n")
   );
-  assert.throws(() => buildKCorePeelingRoundFacts([-1], edges), /non negativi/);
-  assert.throws(() => buildKCorePeelingRoundFacts([1], [[1, Number.NaN]]), /coppie di indici/);
+  assert.throws(() => buildKCorePeelingRoundFacts([-1], edges), /non-negative/);
+  assert.throws(() => buildKCorePeelingRoundFacts([1], [[1, Number.NaN]]), /pairs of non-negative integer ASP indices/);
 });
 
 test("il k-core ASP coincide col peeling indipendente sul grafo psicologico", async () => {
@@ -1579,8 +1579,8 @@ test("il profilo dei core number coincide con il peeling indipendente su grafi n
   assert.deepEqual(getKCoreInducedEdgeIdentities(["a", "b"], [
     { source: "a", target: "b", sourceId: "ab" }
   ], "directed", "mutual"), [], "un arco diretto isolato non sostiene una relazione reciproca");
-  assert.throws(() => computeKCoreNumbers(nodeIds, [], "directed"), /richiede una semantica esplicita/);
-  assert.throws(() => computeKCoreNumbers(nodeIds, [], "undirected", "in"), /soltanto ai grafi diretti/);
+  assert.throws(() => computeKCoreNumbers(nodeIds, [], "directed"), /requires explicit semantics/);
+  assert.throws(() => computeKCoreNumbers(nodeIds, [], "undirected", "in"), /only to directed graphs/);
 });
 
 test("i tre k-core direzionali ASP coincidono col peeling indipendente su tutti i 64 digrafi loopless a tre nodi", async () => {
@@ -1721,11 +1721,11 @@ test("i supporti e il peeling del k-core diretto conservano il verso dei record 
     }
   }
 
-  assert.throws(() => buildKCoreProgram(1, "", false, "directed"), /richiede una semantica esplicita/);
-  assert.throws(() => buildKCoreProgram(1, "", false, "undirected", "in"), /soltanto ai grafi diretti/);
+  assert.throws(() => buildKCoreProgram(1, "", false, "directed"), /requires explicit semantics/);
+  assert.throws(() => buildKCoreProgram(1, "", false, "undirected", "in"), /only to directed graphs/);
   assert.throws(() => buildKCoreProgram(1, "", true, "undirected", undefined, -1), RangeError);
   assert.throws(() => buildKCoreProgram(1, "", true, "undirected", undefined, 1.5), RangeError);
-  assert.throws(() => buildKCoreProgram(1, "", false, "undirected", undefined, 0), /soltanto quando/);
+  assert.throws(() => buildKCoreProgram(1, "", false, "undirected", undefined, 0), /only when/);
 });
 
 test("insieme dominante minimo ASP coincide con enumerazione esaustiva su tutti i grafi a 4 nodi", async () => {
@@ -2179,7 +2179,7 @@ test("il separatore rispetta il gruppo rimovibile e l'ASP protegge i terminali",
     selectMinimumNodeSets(parseWitnessRemovedNodeSets(result.Call?.[0]?.Witnesses, reverseIndex)),
     [["middle"]]
   );
-  assert.throws(() => buildMinimumNodeSeparatorProgram(1, 1), /devono essere distinti/);
+  assert.throws(() => buildMinimumNodeSeparatorProgram(1, 1), /must be distinct/);
 });
 
 test("il separatore pesato rispetta gruppo, costi e topologie in confronto esaustivo", async () => {
@@ -2561,7 +2561,7 @@ test("il taglio d'arco considera record paralleli distinti e restituisce gli ID 
     checkGraphTaskRequirements(graph.capabilities, getGraphTaskRequirements("minimumEdgeSeparator")),
     { available: true, missing: [], reasons: [] }
   );
-  assert.throws(() => buildMinimumEdgeSeparatorProgram(1, 1), /devono essere distinti/);
+  assert.throws(() => buildMinimumEdgeSeparatorProgram(1, 1), /must be distinct/);
 
   const directedGraph = normalizeGraphData({
     nodes: [{ id: "start" }, { id: "goal" }],
@@ -2778,7 +2778,7 @@ test("la modularità con pruning dei nodi a volume positivo coincide con l'enume
     assert.throws(() => buildMaximumModularityProgram({
       enforceConnectedPositiveVolumeCommunities: true,
       ...constraint
-    }), /senza vincoli globali/);
+    }), /without global constraints/);
   }
 });
 
@@ -2858,8 +2858,8 @@ test("la modularità con risoluzione razionale coincide con l'enumerazione su tu
     );
   }
   assert.equal(resolutionChangesAnOptimum, true, "gamma diverso da uno deve poter cambiare la partizione ottima");
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2 }], { resolution: 0 }), /deve essere positiva/);
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2 }], { resolution: "0.00000000000000001" }), /dominio numerico esatto/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2 }], { resolution: 0 }), /must be positive/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2 }], { resolution: "0.00000000000000001" }), /exact numeric domain/);
 });
 
 test("la modularità pesata ASP coincide con l'enumerazione esatta con loop e record paralleli", async () => {
@@ -3066,7 +3066,7 @@ test("la modularità pesata ASP coincide con l'enumerazione esatta con loop e re
   assert.doesNotMatch(legacyFacts.facts, /modularity_edge_weight/);
   assert.doesNotMatch(buildMaximumModularityProgram(), /community_internal_weight/);
   assert.doesNotMatch(buildMaximumModularityProgram(), /partition_score/);
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: -1 }], { weighted: true }), /non negativo/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: -1 }], { weighted: true }), /must be non-negative/);
   const fractionalFacts = buildModularityFacts(
     [1, 2],
     [{ source: 1, target: 2, weight: 0.5 }],
@@ -3075,11 +3075,11 @@ test("la modularità pesata ASP coincide con l'enumerazione esatta con loop e re
   assert.equal(fractionalFacts.weightScaleFactor, 2);
   assert.equal(fractionalFacts.totalWeight, 1);
   assert.match(fractionalFacts.facts, /modularity_edge_weight\(1,1\)\./);
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: 0 }], { weighted: true }), /totale positivo/);
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: 50_000_000 }], { weighted: true }), /dominio numerico esatto/);
-  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: "0.00000000000000001" }], { weighted: true }), /dominio numerico esatto/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: 0 }], { weighted: true }), /positive total weight/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: 50_000_000 }], { weighted: true }), /exact numeric domain/);
+  assert.throws(() => buildModularityFacts([1, 2], [{ source: 1, target: 2, weight: "0.00000000000000001" }], { weighted: true }), /exact numeric domain/);
   assert.equal(validateCommunityConfiguration({ useEdgeWeights: true }), "");
-  assert.match(validateCommunityConfiguration({ useEdgeWeights: "yes" }), /booleano/);
+  assert.match(validateCommunityConfiguration({ useEdgeWeights: "yes" }), /a boolean/);
 });
 
 test("pairwise and incremental modularity respect sparse and unordered candidates", async () => {
@@ -3243,7 +3243,7 @@ test("la formattazione delle quantità scalate è decimale esatta", () => {
   assert.equal(formatScaledDecimal(107, 40), "2.675");
   assert.equal(formatScaledDecimal(3, 2), "1.5");
   assert.equal(formatScaledDecimal(0, 40), "0");
-  assert.throws(() => formatScaledDecimal(1.5, 2), /interi sicuri/);
+  assert.throws(() => formatScaledDecimal(1.5, 2), /must be safe integers/);
 });
 
 test("le comunità rispettano cardinalità, must-link, cannot-link e conservano i record paralleli", async () => {
@@ -3350,7 +3350,7 @@ test("le comunità rispettano cardinalità, must-link, cannot-link e conservano 
   const emptyFacts = buildModularityFacts([1, 2], []);
   assert.equal(emptyFacts.edgeCount, 0, "l'app deve trattare separatamente modularità non definita per m=0");
   assert.throws(() => buildMaximumModularityProgram({ minCount: 3, maxCount: 2 }), /minCount/);
-  assert.throws(() => buildMaximumModularityProgram({ mustLinkPairs: [[1, 1]] }), /due nodi distinti/);
+  assert.throws(() => buildMaximumModularityProgram({ mustLinkPairs: [[1, 1]] }), /two distinct nodes/);
 });
 
 test("community configuration rejects malformed counts and node pairs", () => {
@@ -3363,16 +3363,16 @@ test("community configuration rejects malformed counts and node pairs", () => {
     diagnosisCosts: { mustLink: 3, cannotLink: 2, attributeBound: 4 },
     resolution: 1.5
   }), "");
-  assert.match(validateCommunityConfiguration(null), /oggetto JSON/);
+  assert.match(validateCommunityConfiguration(null), /JSON object/);
   assert.match(validateCommunityConfiguration({ minCount: 1.5 }), /minCount/);
   assert.match(validateCommunityConfiguration({ minCount: 3, maxCount: 2 }), /maxCount/);
-  assert.match(validateCommunityConfiguration({ resolution: 0 }), /numero finito positivo/);
-  assert.match(validateCommunityConfiguration({ resolution: "1.5" }), /numero finito positivo/);
-  assert.match(validateCommunityConfiguration({ resolution: 1e-17 }), /dominio numerico esatto/);
-  assert.match(validateCommunityConfiguration({ diagnosisCosts: null }), /oggetto di costi/);
-  assert.match(validateCommunityConfiguration({ diagnosisCosts: { cannotLink: 0 } }), /intero positivo sicuro/);
-  assert.match(validateCommunityConfiguration({ diagnosisCosts: { mustLink: 1.5 } }), /intero positivo sicuro/);
-  assert.match(validateCommunityConfiguration({ diagnosisCosts: { attributeBound: Number.MAX_SAFE_INTEGER + 1 } }), /intero positivo sicuro/);
+  assert.match(validateCommunityConfiguration({ resolution: 0 }), /positive finite number/);
+  assert.match(validateCommunityConfiguration({ resolution: "1.5" }), /positive finite number/);
+  assert.match(validateCommunityConfiguration({ resolution: 1e-17 }), /exact numeric domain/);
+  assert.match(validateCommunityConfiguration({ diagnosisCosts: null }), /object of per-category costs/);
+  assert.match(validateCommunityConfiguration({ diagnosisCosts: { cannotLink: 0 } }), /positive safe integer/);
+  assert.match(validateCommunityConfiguration({ diagnosisCosts: { mustLink: 1.5 } }), /positive safe integer/);
+  assert.match(validateCommunityConfiguration({ diagnosisCosts: { attributeBound: Number.MAX_SAFE_INTEGER + 1 } }), /positive safe integer/);
   assert.match(validateCommunityConfiguration({ mustLink: [["a", {}]] }), /mustLink\[0\]/);
   assert.equal(validateCommunityConfiguration({ attributeBounds: [{
     attribute: "role",
@@ -3384,15 +3384,15 @@ test("community configuration rejects malformed counts and node pairs", () => {
     attribute: "unknown",
     value: "clinician",
     minPerCommunity: 1
-  }] }, new Set(["role"])), /non è definito in graphMapping\.node\.attributes/);
-  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", minPerCommunity: 1 }] }), /value deve essere/);
-  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: "x", minPerCommunity: 0, maxPerCommunity: 0 }] }), /almeno un limite positivo/);
-  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: "x", minPerCommunity: 3, maxPerCommunity: 2 }] }), /non deve superare/);
-  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: null, minPerCommunity: 1 }] }), /value deve essere/);
+  }] }, new Set(["role"])), /is not defined in graphMapping\.node\.attributes/);
+  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", minPerCommunity: 1 }] }), /value must be/);
+  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: "x", minPerCommunity: 0, maxPerCommunity: 0 }] }), /at least one positive/);
+  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: "x", minPerCommunity: 3, maxPerCommunity: 2 }] }), /must not exceed/);
+  assert.match(validateCommunityConfiguration({ attributeBounds: [{ attribute: "role", value: null, minPerCommunity: 1 }] }), /value must be/);
   assert.match(validateCommunityConfiguration({ attributeBounds: [
     { attribute: "role", value: "x", minPerCommunity: 1 },
     { attribute: "role", value: "x", maxPerCommunity: 2 }
-  ] }), /non deve ripetere/);
+  ] }), /must not repeat/);
   assert.throws(() => buildExperimentalModularityEquivalenceProgram(), /pairwiseObjectiveOffset/);
   assert.throws(() => buildExperimentalModularityEquivalenceProgram({
     pairwiseObjectiveOffset: 0,
@@ -3431,10 +3431,10 @@ test("community attribute bounds preserve JSON value types and candidate scope",
   ]);
   assert.throws(() => resolveCommunityAttributeBounds([
     { attribute: "role", value: "missing", minPerCommunity: 1 }
-  ], candidateNodes, indexes), /proiezione candidata ne contiene 0/);
+  ], candidateNodes, indexes), /candidate projection contains 0/);
   assert.throws(() => resolveCommunityAttributeBounds([
     { attribute: "role", value: 1, maxPerCommunity: 1 }
-  ], candidateNodes, new Map()), /non indicizzati per ASP/);
+  ], candidateNodes, new Map()), /not indexed for ASP/);
 });
 
 test("i limiti categoriali per comunità coincidono con l'enumerazione indipendente e con l'encoding pairwise", async () => {
@@ -3544,7 +3544,7 @@ test("modularity communities require an explicitly usable undirected projection"
     getGraphTaskRequirements("communities")
   );
   assert.equal(directedRequirements.available, false);
-  assert.match(directedRequirements.reasons.join(" "), /Direzione.*Non orientato.*Dati.*Mappatura rapida/);
+  assert.match(directedRequirements.reasons.join(" "), /Direction.*Undirected.*Data.*Quick mapping/);
 });
 
 test("la separazione ASP delle componenti conserva punteggio e tutti gli ottimi, anche con isolati e pesi nulli", async () => {
@@ -3895,13 +3895,13 @@ test("la modularità fattorizzata fallisce in modo chiuso se un sottoproblema no
     enumerateAllOptima: true,
     solve: async () => ({ Result: "TIMEOUT" })
   }).then(() => null, (error) => error);
-  assert.match(timedOut?.message ?? "", /stato provato/);
+  assert.match(timedOut?.message ?? "", /not proven/);
 
   const incomplete = await solveModularityByPositiveWeightComponents(facts, reverseIndex, {
     enumerateAllOptima: true,
     solve: async () => ({ Result: "OPTIMUM FOUND", Models: { More: "yes" }, Call: [{ Witnesses: [] }] })
   }).then(() => null, (error) => error);
-  assert.match(incomplete?.message ?? "", /enumerazione.*incompleta/);
+  assert.match(incomplete?.message ?? "", /enumeration.*incomplete/);
 
   const runner = await getRunner();
   const oneOptimum = await solveModularityByPositiveWeightComponents(facts, reverseIndex, {
@@ -3948,7 +3948,7 @@ test("factored modularity stops before an oversized Cartesian expansion", async 
   }).then(() => null, (value) => value);
 
   assert.equal(MAX_FACTORED_MODULARITY_OPTIMA, 10_000);
-  assert.match(error?.message ?? "", /19683 partizioni globali.*limite di visualizzazione 10000/);
+  assert.match(error?.message ?? "", /19683 global partitions.*display limit 10000/);
   assert.equal(solveCount, 9, "the guard must run before Cartesian materialization");
 });
 
@@ -3992,15 +3992,15 @@ test("il solver fattorizzato conserva gli ottimi oltre la soglia pairwise del ru
 });
 
 test("la separazione delle componenti rifiuta i vincoli globali che possono imporre fusioni", () => {
-  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, minCount: 2 }), /senza vincoli globali/);
-  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, maxCount: 2 }), /senza vincoli globali/);
-  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, mustLinkPairs: [[1, 2]] }), /senza vincoli globali/);
-  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, cannotLinkPairs: [[1, 2]] }), /senza vincoli globali/);
+  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, minCount: 2 }), /without global constraints/);
+  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, maxCount: 2 }), /without global constraints/);
+  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, mustLinkPairs: [[1, 2]] }), /without global constraints/);
+  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: true, cannotLinkPairs: [[1, 2]] }), /without global constraints/);
   assert.throws(() => buildMaximumModularityProgram({
     separateDisconnectedComponents: true,
     attributeBounds: [{ nodeIndexes: [1], minPerCommunity: 1 }]
-  }), /senza vincoli globali/);
-  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: "yes" }), /booleano/);
+  }), /without global constraints/);
+  assert.throws(() => buildMaximumModularityProgram({ separateDisconnectedComponents: "yes" }), /a boolean/);
 });
 
 test("modularity counts each self-loop twice in degree and once as an edge", async () => {
@@ -4329,9 +4329,9 @@ test("il cammino minimo gestisce il bound zero senza accettare archi", async () 
 });
 
 test("il limite del cammino formatta correttamente singolare e plurale", () => {
-  assert.equal(formatPathLengthBound(0), "0 archi");
-  assert.equal(formatPathLengthBound(1), "1 arco");
-  assert.equal(formatPathLengthBound(2), "2 archi");
+  assert.equal(formatPathLengthBound(0), "0 edges");
+  assert.equal(formatPathLengthBound(1), "1 edge");
+  assert.equal(formatPathLengthBound(2), "2 edges");
   assert.throws(() => formatPathLengthBound(-1), RangeError);
   assert.throws(() => formatPathLengthBound(1.5), RangeError);
 });
@@ -4612,13 +4612,13 @@ test("il cammino tipizzato segue una sequenza ordinata e restituisce gli archi t
     goalNode: 2,
     edgeTypeSequence: [],
     direction: "undirected"
-  }), /almeno un tipo/);
+  }), /at least one non-empty edge type/);
   assert.throws(() => buildTypedPathProgram({
     startNode: 1,
     goalNode: 2,
     edgeTypeSequence: Array(101).fill("relationship"),
     direction: "undirected"
-  }), /100 passi/);
+  }), /100 steps/);
 });
 
 test("i cammini tipizzati temporali verificano co-validità, ordine e record paralleli", async () => {
@@ -4789,7 +4789,7 @@ test("i cammini tipizzati temporali verificano co-validità, ordine e record par
 
   assert.throws(() => buildTypedPathProgram({
     ...dateOptions, temporalSemantics: "coValid", strictTemporalOrder: true
-  }), /soltanto alla semantica orderedByStart/);
+  }), /only to the orderedByStart semantics/);
 });
 
 test("il why-not temporale ASP verifica il massimo prefisso e distingue walk complete con revisite", async () => {
@@ -5247,10 +5247,10 @@ test("il controfattuale ASP del cammino tipizzato minimizza archi candidati e ve
   ), [], "il parser non deve accettare un cammino che usa un candidato non dichiarato come selezionato");
   assert.throws(() => buildTypedPathCompletionCounterfactualProgram(options, [
     { ...candidates[0], validity: { from: 1, to: 2 } }
-  ]), /non usa intervalli temporali/);
+  ]), /does not use temporal intervals/);
   assert.throws(() => buildTypedPathNoRouteProgram({
     ...options, temporalSemantics: "orderedByStart"
-  }), /soltanto cammini tipizzati statici/);
+  }), /only static typed paths/);
 
   const undirected = normalizeGraphData({
     nodes: [{ id: "from" }, { id: "to" }], edges: []
@@ -5459,16 +5459,16 @@ test("il controfattuale di cammino rispetta co-validità e ordine temporale dei 
     { ...options, temporalSemantics: "coValid" },
     [{ ...candidates[0], validity: undefined }],
     base.temporalEncoding
-  ), /validity deve dichiarare from e to/);
+  ), /validity must declare from and to/);
   assert.throws(() => buildTypedPathCompletionCounterfactualProgram(
     { ...options, temporalSemantics: "orderedByStart" },
     candidates
-  ), /codifica temporale.*obbligatoria/);
-  assert.throws(() => buildTypedPathCompletionCounterfactualProgram(options, candidates), /non usa intervalli temporali/);
+  ), /temporal encoding.*required/);
+  assert.throws(() => buildTypedPathCompletionCounterfactualProgram(options, candidates), /does not use temporal intervals/);
   const noCandidateTimeEncoding = createAspTemporalEncoding(["2025-01-01", "2025-01-02"]);
   assert.throws(() => buildTypedPathCompletionCounterfactualProgram(
     { ...options, temporalSemantics: "coValid" }, candidates, noCandidateTimeEncoding
-  ), /non è inclusa nella codifica temporale/);
+  ), /is not included in the ASP temporal encoding/);
 });
 
 test("il why-not del controfattuale tipizzato certifica prefissi nel grafo massimo e rifiuta witness alterati", async () => {
@@ -5931,8 +5931,8 @@ test("i parametri strutturali rifiutano valori non interi o fuori dominio", () =
 
 test("il timeout delle query di fattibilità k-plex ha stato TIMEOUT senza mascherare altri errori", () => {
   assert.deepEqual(
-    normalizeKPlexTimeoutResult({ Result: "ERROR", Error: "Tempo massimo superato (1000 ms)" }),
-    { Result: "TIMEOUT", Error: "Tempo massimo superato (1000 ms)" }
+    normalizeKPlexTimeoutResult({ Result: "ERROR", Error: "Time limit exceeded (1000 ms)" }),
+    { Result: "TIMEOUT", Error: "Time limit exceeded (1000 ms)" }
   );
   assert.deepEqual(
     normalizeKPlexTimeoutResult({ Result: "ERROR", Error: "clingo worker failure" }),

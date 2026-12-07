@@ -67,9 +67,9 @@ function normalizedPairs(
   const unique = new Map<string, [number, number]>();
   for (const [index, pair] of (pairs ?? []).entries()) {
     if (!Array.isArray(pair) || pair.length !== 2 || pair.some((node) => !Number.isSafeInteger(node) || node < 1)) {
-      throw new RangeError(`${name} ${index + 1} deve contenere due indici ASP positivi`);
+      throw new RangeError(`${name} ${index + 1} must contain two positive ASP indices`);
     }
-    if (pair[0] === pair[1]) throw new RangeError(`${name} ${index + 1} deve riferirsi a due nodi distinti`);
+    if (pair[0] === pair[1]) throw new RangeError(`${name} ${index + 1} must refer to two distinct nodes`);
     const normalized = pair[0] < pair[1] ? [pair[0], pair[1]] as [number, number] : [pair[1], pair[0]] as [number, number];
     unique.set(`${normalized[0]}:${normalized[1]}`, normalized);
   }
@@ -91,29 +91,29 @@ export function buildCommunityConstraintRelaxationProgram(
   for (const [kind, cost] of Object.entries(diagnosisCosts)) {
     if (!["minimumCommunityCount", "maximumCommunityCount", "mustLink", "cannotLink", "attributeBound"].includes(kind) ||
       !Number.isSafeInteger(cost) || Number(cost) <= 0) {
-      throw new RangeError(`diagnosisCosts.${kind} deve essere un intero positivo sicuro per una categoria di vincolo supportata`);
+      throw new RangeError(`diagnosisCosts.${kind} must be a safe positive integer for a supported constraint category`);
     }
   }
   const costFor = (kind: CommunityConstraintKind) => diagnosisCosts[kind] ?? 1;
   for (const [name, value] of [["minCount", minCount], ["maxCount", maxCount]] as const) {
     if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
-      throw new RangeError(`${name} deve essere un intero positivo`);
+      throw new RangeError(`${name} must be a positive integer`);
     }
   }
   if (minCount !== undefined && maxCount !== undefined && minCount > maxCount) {
-    throw new RangeError("minCount non può essere maggiore di maxCount");
+    throw new RangeError("minCount cannot be greater than maxCount");
   }
-  if (!Array.isArray(attributeBounds)) throw new TypeError("attributeBounds deve essere un array");
+  if (!Array.isArray(attributeBounds)) throw new TypeError("attributeBounds must be an array");
   for (const [index, bound] of attributeBounds.entries()) {
     if (bound === null || typeof bound !== "object" || !Array.isArray(bound.nodeIndexes) ||
       bound.nodeIndexes.some((nodeIndex) => !Number.isSafeInteger(nodeIndex) || nodeIndex < 1)) {
-      throw new RangeError(`attributeBounds ${index + 1} deve contenere indici ASP positivi`);
+      throw new RangeError(`attributeBounds ${index + 1} must contain positive ASP indices`);
     }
     const minimum = bound.minPerCommunity ?? 0;
     const maximum = bound.maxPerCommunity ?? 0;
     if (!Number.isSafeInteger(minimum) || minimum < 0 || !Number.isSafeInteger(maximum) || maximum < 0 ||
       (minimum === 0 && maximum === 0) || (maximum > 0 && minimum > maximum)) {
-      throw new RangeError(`attributeBounds ${index + 1} contiene limiti non validi`);
+      throw new RangeError(`attributeBounds ${index + 1} contains invalid bounds`);
     }
   }
 
@@ -167,7 +167,7 @@ export function buildCommunityConstraintRelaxationProgram(
 
   const maximumRelaxationCost = constraints.reduce((sum, constraint) => sum + constraint.relaxationCost, 0);
   if (!Number.isSafeInteger(maximumRelaxationCost)) {
-    throw new RangeError("La somma dei costi di diagnosi supera il dominio intero sicuro.");
+    throw new RangeError("The sum of the diagnosis costs exceeds the safe integer domain.");
   }
 
   const program = [
@@ -210,12 +210,12 @@ function indexToNodeMap(reverseIndex: Record<number, string>): Map<number, strin
   for (const [rawIndex, nodeId] of Object.entries(reverseIndex)) {
     const index = Number(rawIndex);
     if (!Number.isSafeInteger(index) || index < 1 || typeof nodeId !== "string" || nodeId.length === 0 || seenNodeIds.has(nodeId)) {
-      throw new TypeError("Il dominio inverso dei nodi ASP non è valido o contiene ID duplicati.");
+      throw new TypeError("The inverse domain of the ASP nodes is not valid or contains duplicate IDs.");
     }
     result.set(index, nodeId);
     seenNodeIds.add(nodeId);
   }
-  if (result.size === 0) throw new RangeError("La diagnosi richiede almeno un nodo candidato.");
+  if (result.size === 0) throw new RangeError("The diagnosis requires at least one candidate node.");
   return result;
 }
 
@@ -224,64 +224,64 @@ function parseDiagnosisWitness(
   indexToNode: Map<number, string>,
   specsById: Map<number, CommunityConstraintRelaxationSpec>
 ): { cost: number; relaxedIds: number[]; partition: ModularityPartition; assignments: Map<number, number> } {
-  if (witness === null || typeof witness !== "object") throw new TypeError("Witness di diagnosi non valido.");
+  if (witness === null || typeof witness !== "object") throw new TypeError("Invalid diagnosis witness.");
   const record = witness as Record<string, unknown>;
   if (!Array.isArray(record.Value) || !Array.isArray(record.Costs) || record.Costs.length !== 1) {
-    throw new TypeError("Il witness non contiene atomi e costo di rilassamento verificabili.");
+    throw new TypeError("The witness does not contain verifiable atoms and relaxation cost.");
   }
   const cost = Number(record.Costs[0]);
-  if (!Number.isSafeInteger(cost) || cost < 0) throw new TypeError("Il costo di rilassamento ASP non è un intero valido.");
+  if (!Number.isSafeInteger(cost) || cost < 0) throw new TypeError("The ASP relaxation cost is not a valid integer.");
   const relaxedIds: number[] = [];
   const assignments = new Map<number, number>();
   let relaxationCostAtom: number | undefined;
   let hasPartitionScore = false;
   for (const atom of record.Value) {
-    if (typeof atom !== "string") throw new TypeError("Il witness di diagnosi contiene un atomo non testuale.");
+    if (typeof atom !== "string") throw new TypeError("The diagnosis witness contains a non-text atom.");
     if (atom.startsWith("relax_constraint(")) {
       const match = /^relax_constraint\((\d+)\)$/.exec(atom);
-      if (!match) throw new TypeError("Il witness contiene un atomo relax_constraint malformato.");
+      if (!match) throw new TypeError("The witness contains a malformed relax_constraint atom.");
       const id = Number(match[1]);
-      if (!specsById.has(id) || relaxedIds.includes(id)) throw new TypeError("Il witness rilassa un vincolo sconosciuto o duplicato.");
+      if (!specsById.has(id) || relaxedIds.includes(id)) throw new TypeError("The witness relaxes an unknown or duplicate constraint.");
       relaxedIds.push(id);
       continue;
     }
     if (atom.startsWith("relaxation_cost(")) {
       const match = /^relaxation_cost\((\d+)\)$/.exec(atom);
-      if (!match || relaxationCostAtom !== undefined) throw new TypeError("Il witness non specifica un costo di rilassamento univoco.");
+      if (!match || relaxationCostAtom !== undefined) throw new TypeError("The witness does not specify a unique relaxation cost.");
       relaxationCostAtom = Number(match[1]);
       continue;
     }
     if (atom === "partition_score(0)") {
-      if (hasPartitionScore) throw new TypeError("Il witness ripete il punteggio nullo di partizione.");
+      if (hasPartitionScore) throw new TypeError("The witness repeats the null partition score.");
       hasPartitionScore = true;
       continue;
     }
     if (atom.startsWith("community(")) {
       const match = /^community\((\d+),(\d+)\)$/.exec(atom);
-      if (!match) throw new TypeError("Il witness contiene un atomo community malformato.");
+      if (!match) throw new TypeError("The witness contains a malformed community atom.");
       const nodeIndex = Number(match[1]);
       const communityIndex = Number(match[2]);
       if (!indexToNode.has(nodeIndex) || !Number.isSafeInteger(communityIndex) || communityIndex < 1 || assignments.has(nodeIndex)) {
-        throw new TypeError("Il witness assegna un nodo ASP sconosciuto o più di una volta.");
+        throw new TypeError("The witness assigns an unknown ASP node, or assigns a node more than once.");
       }
       assignments.set(nodeIndex, communityIndex);
     }
   }
   if (!hasPartitionScore || relaxationCostAtom === undefined || relaxationCostAtom !== cost) {
-    throw new TypeError("Il costo dichiarato non coincide con i vincoli rilassati nel witness.");
+    throw new TypeError("The declared cost does not match the constraints relaxed in the witness.");
   }
   const independentlySummedCost = relaxedIds.reduce((sum, id) => {
     const constraint = specsById.get(id);
     if (!constraint || !Number.isSafeInteger(constraint.relaxationCost) || constraint.relaxationCost <= 0) {
-      throw new TypeError("Il costo configurato di un vincolo rilassabile non è valido.");
+      throw new TypeError("The configured cost of a relaxable constraint is not valid.");
     }
     return sum + constraint.relaxationCost;
   }, 0);
   if (!Number.isSafeInteger(independentlySummedCost) || independentlySummedCost !== cost) {
-    throw new TypeError("Il costo ASP non coincide con la somma indipendente dei pesi dei vincoli rilassati.");
+    throw new TypeError("The ASP cost does not match the independent sum of the weights of the relaxed constraints.");
   }
   if (assignments.size !== indexToNode.size || [...indexToNode.keys()].some((index) => !assignments.has(index))) {
-    throw new TypeError("La partizione del witness non copre esattamente il dominio candidato.");
+    throw new TypeError("The witness partition does not exactly cover the candidate domain.");
   }
 
   const membersByCommunity = new Map<number, string[]>();
@@ -296,7 +296,7 @@ function parseDiagnosisWitness(
   }
   for (const [communityIndex, memberIndexes] of memberIndexesByCommunity) {
     if (Math.min(...memberIndexes) !== communityIndex) {
-      throw new TypeError("Il witness non usa il rappresentante canonico minimo per una comunità.");
+      throw new TypeError("The witness does not use the minimum canonical representative for a community.");
     }
   }
   const communities = [...membersByCommunity.values()]
@@ -321,16 +321,16 @@ function validateActiveConstraints(
   for (const constraint of constraints) {
     if (relaxedIds.has(constraint.id)) continue;
     if (constraint.kind === "minimumCommunityCount" && communityCount < constraint.count) {
-      throw new TypeError("Il witness viola un vincolo minCount dichiarato attivo.");
+      throw new TypeError("The witness violates an active declared minCount constraint.");
     }
     if (constraint.kind === "maximumCommunityCount" && communityCount > constraint.count) {
-      throw new TypeError("Il witness viola un vincolo maxCount dichiarato attivo.");
+      throw new TypeError("The witness violates an active declared maxCount constraint.");
     }
     if (constraint.kind === "mustLink" || constraint.kind === "cannotLink") {
       const [left, right] = constraint.pair;
       const together = assignments.get(left) === assignments.get(right);
       if ((constraint.kind === "mustLink" && !together) || (constraint.kind === "cannotLink" && together)) {
-        throw new TypeError("Il witness viola una coppia di vincoli dichiarata attiva.");
+        throw new TypeError("The witness violates an active declared pair constraint.");
       }
     }
     if (constraint.kind === "attributeBound") {
@@ -340,10 +340,10 @@ function validateActiveConstraints(
           assignedCommunity === communityIndex && members.has(nodeIndex)
         ).length;
         if (constraint.minPerCommunity !== undefined && count < constraint.minPerCommunity) {
-          throw new TypeError("Il witness viola un limite minimo di composizione dichiarato attivo.");
+          throw new TypeError("The witness violates an active declared minimum composition bound.");
         }
         if (constraint.maxPerCommunity !== undefined && count > constraint.maxPerCommunity) {
-          throw new TypeError("Il witness viola un limite massimo di composizione dichiarato attivo.");
+          throw new TypeError("The witness violates an active declared maximum composition bound.");
         }
       }
     }
@@ -358,7 +358,7 @@ export function parseCommunityConstraintDiagnosisResult(
   options: { requireAllOptima?: boolean } = {}
 ): CommunityConstraintDiagnosis[] {
   if (result === null || typeof result !== "object" || (result as Record<string, unknown>).Result !== "OPTIMUM FOUND") {
-    throw new RangeError("La diagnosi dei vincoli non ha provato il minimo rilassamento.");
+    throw new RangeError("The constraint diagnosis did not prove the minimum relaxation.");
   }
   const call = (result as Record<string, unknown>).Call;
   const modelSummary = (result as Record<string, unknown>).Models;
@@ -366,14 +366,14 @@ export function parseCommunityConstraintDiagnosisResult(
     ? (modelSummary as Record<string, unknown>).Costs
     : undefined;
   if (!Array.isArray(modelCosts) || modelCosts.length !== 1) {
-    throw new TypeError("La risposta del solver non riporta il costo ottimo verificabile.");
+    throw new TypeError("The solver response does not report a verifiable optimum cost.");
   }
   const provenMinimumCost = Number(modelCosts[0]);
   if (!Number.isSafeInteger(provenMinimumCost) || provenMinimumCost < 0) {
-    throw new TypeError("Il costo minimo provato dal solver non è un intero valido.");
+    throw new TypeError("The minimum cost proven by the solver is not a valid integer.");
   }
   if (options.requireAllOptima === true && (modelSummary as Record<string, unknown>).More !== "no") {
-    throw new RangeError("L'enumerazione delle diagnosi minime non è completa.");
+    throw new RangeError("The enumeration of minimum diagnoses is not complete.");
   }
   const witnesses = Array.isArray(call) && call[0] !== null && typeof call[0] === "object"
     ? (call[0] as Record<string, unknown>).Witnesses
@@ -383,14 +383,14 @@ export function parseCommunityConstraintDiagnosisResult(
   const specsById = new Map<number, CommunityConstraintRelaxationSpec>();
   for (const constraint of constraints) {
     if (!Number.isSafeInteger(constraint.id) || constraint.id < 1 || specsById.has(constraint.id)) {
-      throw new TypeError("L'elenco dei vincoli rilassabili contiene ID non validi o duplicati.");
+      throw new TypeError("The list of relaxable constraints contains invalid or duplicate IDs.");
     }
     if (!Number.isSafeInteger(constraint.relaxationCost) || constraint.relaxationCost <= 0) {
-      throw new TypeError("L'elenco dei vincoli rilassabili contiene costi non positivi o non sicuri.");
+      throw new TypeError("The list of relaxable constraints contains non-positive or unsafe costs.");
     }
     if ((constraint.kind === "mustLink" || constraint.kind === "cannotLink") &&
       constraint.pair.some((nodeIndex) => !Number.isSafeInteger(nodeIndex) || nodeIndex < 1)) {
-      throw new TypeError("Una coppia di vincoli usa indici ASP non validi.");
+      throw new TypeError("A constraint pair uses invalid ASP indices.");
     }
     specsById.set(constraint.id, constraint);
   }
@@ -402,12 +402,12 @@ export function parseCommunityConstraintDiagnosisResult(
         ? constraint.nodeIndexes
         : [];
     if (requiredIndexes.some((nodeIndex) => !indexToNode.has(nodeIndex))) {
-      throw new TypeError("Un vincolo di comunità si riferisce a un nodo fuori dal dominio candidato.");
+      throw new TypeError("A community constraint refers to a node outside the candidate domain.");
     }
   }
   const parsed = witnesses.map((witness) => parseDiagnosisWitness(witness, indexToNode, specsById));
   const minimumCost = Math.min(...parsed.map((item) => item.cost));
-  if (minimumCost !== provenMinimumCost) throw new TypeError("Il witness non coincide con il costo minimo provato dal solver.");
+  if (minimumCost !== provenMinimumCost) throw new TypeError("The witness does not match the minimum cost proven by the solver.");
   const output: CommunityConstraintDiagnosis[] = [];
   const seenDiagnoses = new Set<string>();
   for (const item of parsed) {

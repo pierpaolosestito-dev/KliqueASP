@@ -135,14 +135,14 @@ test("membership nei k-plex ottimi distingue universalità, pareggi e assenza", 
     targetOptimalKplexes: 0,
     status: "none"
   });
-  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("a", [...maximumKplexes, maximumKplexes[0]], options), /ripete/);
-  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("a", [["a", "b"]], options), /taglia o dominio/);
-  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("z", maximumKplexes, options), /dominio candidato/);
+  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("a", [...maximumKplexes, maximumKplexes[0]], options), /repeats/);
+  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("a", [["a", "b"]], options), /size or domain/);
+  assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("z", maximumKplexes, options), /candidate domain/);
 });
 
 test("la diagnosi k-plex rifiuta risultati non ottimi, witness incoerenti e parametri invalidi", () => {
-  assert.throws(() => buildKPlexRequiredNodeConstraint(0), /intero positivo/);
-  assert.throws(() => buildKPlexRequiredNodeConstraint(1.5), /intero positivo/);
+  assert.throws(() => buildKPlexRequiredNodeConstraint(0), /positive integer/);
+  assert.throws(() => buildKPlexRequiredNodeConstraint(1.5), /positive integer/);
 
   const options = {
     reverseIndex: { 1: "a", 2: "b", 3: "c", 4: "d" },
@@ -154,23 +154,23 @@ test("la diagnosi k-plex rifiuta risultati non ottimi, witness incoerenti e para
     globalMaximumSize: 3
   };
 
-  assert.throws(() => parseKPlexMaximumMembershipDiagnosis({ Result: "SATISFIABLE" }, options), /non ha provato l'ottimo/);
+  assert.throws(() => parseKPlexMaximumMembershipDiagnosis({ Result: "SATISFIABLE" }, options), /did not prove the optimum/);
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(2)"] }] }]
-  }, options), /non include il nodo selezionato/);
+  }, options), /does not include the selected node/);
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(2)", "in(4)"] }] }]
-  }, options), /non soddisfa la definizione/);
+  }, options), /does not satisfy the k-plex definition/);
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(4)", "unexpected"] }] }]
-  }, options), /atomo inatteso/);
+  }, options), /unexpected atom/);
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(4)"] }] }]
-  }, { ...options, s: 0 }), /parametro s/);
+  }, { ...options, s: 0 }), /parameter s/);
 });
 
 test("la diagnosi k-plex identifica il target escluso dall'ottimo globale e le coppie mancanti", async () => {

@@ -84,20 +84,20 @@
     <header>
       <div>
         {#if comparison?.worldAssumption === "finite-exhaustive-worlds"}
-          <h3 id="scenario-comparison-title">Presenza dei nodi nelle clique massime</h3>
-          <p>Confronta la presenza dei nodi nelle clique massime tra gli scenari configurati.</p>
+          <h3 id="scenario-comparison-title">Node presence in maximum cliques</h3>
+          <p>Compares node presence in maximum cliques across the configured scenarios.</p>
         {:else}
-          <h3 id="scenario-comparison-title">Stabilità delle clique massime tra scenari</h3>
-          <p>Confronta le clique massime calcolate separatamente per ogni scenario configurato.</p>
+          <h3 id="scenario-comparison-title">Stability of maximum cliques across scenarios</h3>
+          <p>Compares the maximum cliques computed separately for each configured scenario.</p>
         {/if}
       </div>
-      <button type="button" class="close" aria-label="Chiudi confronto scenari" title="Chiudi confronto scenari" on:click={() => dispatch("close")}>×</button>
+      <button type="button" class="close" aria-label="Close scenario comparison" title="Close scenario comparison" on:click={() => dispatch("close")}>×</button>
     </header>
 
     <AnalysisCompletionStatus label={completionLabel} />
 
     {#if running}
-      <div class="status" role="status">{progress || "Calcolo delle clique massime per scenario…"}</div>
+      <div class="status" role="status">{progress || "Computing maximum cliques per scenario…"}</div>
     {/if}
 
     {#if error}
@@ -105,38 +105,38 @@
     {/if}
 
     {#if comparison && !error}
-      <div class="summary" role="status" aria-label="Riepilogo delle presenze nelle clique massime">
+      <div class="summary" role="status" aria-label="Summary of presence in maximum cliques">
         {#if comparison.worldAssumption === "finite-exhaustive-worlds"}
-          <strong>{comparison.stableNodeIds.length}</strong> presenti in tutte le clique massime di ogni scenario ·
-          <strong>{braveOnlyCount}</strong> presenti in almeno una clique massima ma non in tutte ·
-          <strong>{notBraveCount}</strong> candidati mai selezionati ·
+          <strong>{comparison.stableNodeIds.length}</strong> present in all maximum cliques of every scenario ·
+          <strong>{braveOnlyCount}</strong> present in at least one maximum clique but not in all ·
+          <strong>{notBraveCount}</strong> candidates never selected ·
         {:else}
-          <strong>{comparison.stableNodeIds.length}</strong> presenti in tutte le clique massime di ogni scenario ·
-          <strong>{comparison.nonUniversalNodeIds.length}</strong> non presenti in tutte le clique massime ·
+          <strong>{comparison.stableNodeIds.length}</strong> present in all maximum cliques of every scenario ·
+          <strong>{comparison.nonUniversalNodeIds.length}</strong> not present in all maximum cliques ·
         {/if}
-        {comparison.scenarioCount} scenari · {comparison.totalOptimalAnswerSetCount} clique massime calcolate
+        {comparison.scenarioCount} scenarios · {comparison.totalOptimalAnswerSetCount} maximum cliques computed
       </div>
 
       <div class="context">
         {#if comparison.worldAssumption === "finite-exhaustive-worlds"}
-          <span>Il confronto assume che gli scenari configurati coprano tutti i casi da considerare.</span>
+          <span>The comparison assumes that the configured scenarios cover all the cases to consider.</span>
         {/if}
-        <span>L'insieme dei nodi è ricalcolato per scenario con la finestra temporale e i filtri correnti.</span>
-        <span>Gruppo clique: {selectedGroup || "tutti"}</span>
-        <span>Soglia confidenza: {confidenceThreshold ?? "non attiva"}</span>
-        {#if timelineWindow}<span>Finestra: {timelineWindow}</span>{/if}
+        <span>The node set is recomputed per scenario with the current time window and filters.</span>
+        <span>Clique group: {selectedGroup || "all"}</span>
+        <span>Confidence threshold: {confidenceThreshold ?? "inactive"}</span>
+        {#if timelineWindow}<span>Time window: {timelineWindow}</span>{/if}
         <GraphFilterSummary types={viewFilters.types} groups={viewFilters.groups} degreeFilters={viewFilters.degreeFilters} />
       </div>
 
-      <section class="scenario-list" aria-label="Risultati per scenario">
-        <h4>Clique massime per scenario</h4>
+      <section class="scenario-list" aria-label="Results per scenario">
+        <h4>Maximum cliques per scenario</h4>
         {#each visibleScenarios as scenario (scenario.scenarioId)}
           <article class="scenario-row">
             <strong>{scenario.scenarioLabel}</strong>
-            <span>{scenario.nodesCount} nodi proiettati{scenario.candidateNodeCount === undefined
+            <span>{scenario.nodesCount} projected nodes{scenario.candidateNodeCount === undefined
               ? ""
-              : ` · ${scenario.candidateNodeCount} candidati clique`} · {scenario.linksCount} archi</span>
-            <span>Taglia massima {scenario.maximumCliqueSize} · {scenario.maximumCliqueCount} soluzioni a pari merito</span>
+              : ` · ${scenario.candidateNodeCount} clique candidates`} · {scenario.linksCount} edges</span>
+            <span>Maximum size {scenario.maximumCliqueSize} · {scenario.maximumCliqueCount} tied solutions</span>
             <small>{formatItalianNumber(scenario.timeMs, 1)} ms</small>
           </article>
         {/each}
@@ -144,20 +144,20 @@
           total={comparison.scenarios.length}
           visible={visibleScenarios.length}
           pageSize={scenarioPageSize}
-          label="scenari"
+          label="scenarios"
           showMore={() => visibleScenarioLimit += scenarioPageSize}
         />
       </section>
 
       <div class="membership-heading">
-        <h4>Nodi e presenza nelle clique massime</h4>
-        <button type="button" on:click={exportComparison}>Esporta CSV</button>
+        <h4>Nodes and presence in maximum cliques</h4>
+        <button type="button" on:click={exportComparison}>Export CSV</button>
       </div>
       {#if comparison.memberships.length === 0}
         <div class="empty-memberships">
-          <p>Nessun nodo compare nelle clique massime trovate.</p>
-          <small>Se l'esito è inatteso, rivedi gli scenari, i gruppi candidati e i filtri applicati.</small>
-          <button type="button" on:click={() => dispatch("openData")}>Rivedi scenari e dati</button>
+          <p>No node appears in the maximum cliques found.</p>
+          <small>If the outcome is unexpected, review the scenarios, the candidate groups, and the applied filters.</small>
+          <button type="button" on:click={() => dispatch("openData")}>Review scenarios and data</button>
         </div>
       {:else}
         <ul class="membership-list">
@@ -166,20 +166,20 @@
               <button type="button" aria-pressed={isMembershipRowSelected(membership.nodeId)} class:stable={membership.stableAcrossEveryOptimalAnswerSet} on:click={() => highlightNode(membership.nodeId)}>
                 <span class="node-name">{displayNodeResultLabel(membership.nodeId, nodeLabels, sourceIdByNodeId)}</span>
                 {#if membership.candidateScenarioSupportCount !== undefined}
-                  <span>Candidato in {membership.candidateScenarioSupportCount}/{comparison.scenarioCount} scenari</span>
+                  <span>Candidate in {membership.candidateScenarioSupportCount}/{comparison.scenarioCount} scenarios</span>
                 {/if}
-                <span>Presente in {membership.scenarioSupportCount}/{comparison.scenarioCount} scenari</span>
-                <span>Presente in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} clique massime calcolate</span>
+                <span>Present in {membership.scenarioSupportCount}/{comparison.scenarioCount} scenarios</span>
+                <span>Present in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} maximum cliques computed</span>
                 {#if comparison.worldAssumption === "finite-exhaustive-worlds"}
                   <strong>{membership.stableAcrossEveryOptimalAnswerSet
-                    ? "Presente in tutte le clique massime di ogni scenario"
+                    ? "Present in all maximum cliques of every scenario"
                     : membership.optimalAnswerSetCount === 0
-                      ? "Candidato ma mai presente in una clique massima"
-                      : "Presente in almeno una clique massima, ma non in tutte"}</strong>
+                      ? "Candidate but never present in a maximum clique"
+                      : "Present in at least one maximum clique, but not in all"}</strong>
                 {:else}
                   <strong>{membership.stableAcrossEveryOptimalAnswerSet
-                    ? "Presente in tutte le clique massime di ogni scenario"
-                    : membership.optimalAnswerSetCount === 0 ? "Mai presente in una clique massima" : "Non presente in tutte le clique massime"}</strong>
+                    ? "Present in all maximum cliques of every scenario"
+                    : membership.optimalAnswerSetCount === 0 ? "Never present in a maximum clique" : "Not present in all maximum cliques"}</strong>
                 {/if}
               </button>
             </li>
@@ -189,22 +189,22 @@
           total={comparison.memberships.length}
           visible={visibleMemberships.length}
           pageSize={membershipPageSize}
-          label="nodi"
+          label="nodes"
           showMore={() => visibleMembershipLimit += membershipPageSize}
         />
       {/if}
 
       <details class="semantics">
-        <summary>Come interpretare la presenza dei nodi</summary>
+        <summary>How to interpret node presence</summary>
         {#if comparison.worldAssumption === "finite-exhaustive-worlds"}
-          <p>“In almeno uno” indica che il nodo compare in una clique massima di almeno uno scenario; “in tutti” richiede che compaia in ogni clique massima di ogni scenario, inclusi i pareggi.
-            {#if candidateDomainDeclared}I candidati mai selezionati restano visibili con supporto zero; i nodi fuori da tutti i domini candidati non fanno parte del confronto.{/if}
-            La conclusione presuppone che gli scenari elencati siano esaustivi: non assegna probabilità né affidabilità alle fonti.</p>
+          <p>“In at least one” means the node appears in a maximum clique of at least one scenario; “in all” requires it to appear in every maximum clique of every scenario, including ties.
+            {#if candidateDomainDeclared}Candidates never selected remain visible with zero support; nodes outside all candidate domains are not part of the comparison.{/if}
+            The conclusion presupposes that the listed scenarios are exhaustive: it assigns neither probability nor reliability to the sources.</p>
         {:else}
-          <p>“Presente in tutti” include ogni clique massima a pari merito in ciascuno scenario. Una presenza non universale può dipendere dal cambio degli archi fra scenari o da più ottimi nello stesso scenario.
-            {#if candidateDomainDeclared}I nodi candidati mai selezionati restano visibili con supporto zero; quelli fuori da tutti i domini non fanno parte del confronto.{/if}</p>
+          <p>“Present in all” includes every tied maximum clique in each scenario. A non-universal presence may depend on edges changing between scenarios or on multiple optima within the same scenario.
+            {#if candidateDomainDeclared}Candidate nodes never selected remain visible with zero support; those outside all domains are not part of the comparison.{/if}</p>
         {/if}
-        <p>L'insieme dei nodi usa la stessa finestra temporale e gli stessi filtri. Quando l'analisi lo richiede, viene ricalcolato usando gli archi di ciascuno scenario; altrimenti rimane comune.</p>
+        <p>The node set uses the same time window and the same filters. When the analysis requires it, it is recomputed using each scenario's edges; otherwise it stays common.</p>
       </details>
     {/if}
   </section>

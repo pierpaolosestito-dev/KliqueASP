@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeGraphData } from "../src/lib/kliqueasp/graph/graphModel.ts";
 
-test("i prerequisiti delle capability guidano la mappatura senza esporre chiavi interne", () => {
+test("capability prerequisites guide mapping without exposing internal keys", () => {
   const graph = normalizeGraphData({
     nodes: [{ id: "a" }, { id: "b" }],
     edges: [{ id: "ab", source: "a", target: "b" }]
@@ -17,7 +17,7 @@ test("i prerequisiti delle capability guidano la mappatura senza esporre chiavi 
   assert.equal(graph.valid, true);
   assert.equal(graph.capabilities.edgeTypes.available, false);
   assert.equal(graph.capabilities.edgeTypes.reason,
-    "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni arco.");
+    "In Data → Quick mapping, map the field that contains the type of each edge.");
 
   const reasons = Object.values(graph.capabilities)
     .filter(({ available }) => !available)
@@ -25,6 +25,6 @@ test("i prerequisiti delle capability guidano la mappatura senza esporre chiavi 
   assert.ok(reasons.every((reason) => typeof reason === "string" && reason.length > 0));
   for (const reason of reasons) {
     assert.doesNotMatch(reason, /(?:graphMapping\.|graphAnalysis\.|typeField|idField|identity:|confidenceRange)/,
-      "il messaggio di prerequisito deve descrivere il passo utente, non una chiave di configurazione");
+      "the prerequisite message must describe the user step, not a configuration key");
   }
 });

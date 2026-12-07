@@ -97,7 +97,7 @@ test("the application maps typed-motif role assignments and supporting records t
   assert.match(graphApp.slice(nearMatchStart, nearMatchEnd), /mapSourceEdgeIdsToStructuralIdentities\(/);
   assert.match(graphApp.slice(nearMatchStart, nearMatchEnd), /buildTypedMotifNearMatchGraph2DAnnotations\(match\)/);
   assert.match(graphApp.slice(nearMatchStart, nearMatchEnd), /match\.temporalEvidence\.semantics === "orderedByStart"/);
-  assert.match(graphApp.slice(nearMatchStart, nearMatchEnd), /istante esaminato annotato/);
+  assert.match(graphApp.slice(nearMatchStart, nearMatchEnd), /examined instant annotated/);
 
   const edgeAnnotationMapperStart = graphApp.indexOf("function mapTypedMotifGraph2DEdgeAnnotations(");
   const edgeAnnotationMapperEnd = graphApp.indexOf("\n  function ", edgeAnnotationMapperStart + 1);
@@ -136,7 +136,7 @@ test("an ASP motif-completion proposal keeps observed evidence and candidate det
   const nodeIndexById = Object.fromEntries(Object.entries(facts.reverseIndex).map(([index, id]) => [id, Number(index)]));
   const motif = {
     id: "safe-completion",
-    label: "Percorso di conoscenza",
+    label: "Knowledge path",
     roles: {
       source: { nodeTypes: ["source"] },
       middle: { nodeTypes: ["middle"] },
@@ -194,8 +194,8 @@ test("an ASP motif-completion proposal keeps observed evidence and candidate det
   const hypotheticalEdges = proposal.addedEdges.map((edge) => ({
     ...edge,
     description: edge.patternIndexes.length
-      ? `Relazioni richieste dal motivo: ${edge.patternIndexes.join(", ")}`
-      : "Relazione richiesta dal motivo"
+      ? `Relations required by the motif: ${edge.patternIndexes.join(", ")}`
+      : "Relation required by the motif"
   }));
   const hypotheticalLinks = buildGraph2DHypotheticalLinks("typed-motif", hypotheticalEdges, graph.direction);
   const edgeAnnotations = buildGraph2DHypotheticalEdgeAnnotations("typed-motif", hypotheticalEdges);
@@ -214,8 +214,8 @@ test("an ASP motif-completion proposal keeps observed evidence and candidate det
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: `Controfattuale di motivo · ${proposal.label} · costo totale ${proposal.totalCost}`,
-    completionLabel: "Costo minimo provato · una proposta tra eventuali pari merito"
+    resultLabel: `Motif counterfactual · ${proposal.label} · total cost ${proposal.totalCost}`,
+    completionLabel: "Minimum cost proven · one proposal among any tied"
   });
 
   assert.deepEqual(scene.nodes.map(({ id }) => id).sort(), proposal.match.nodeIds.slice().sort());
@@ -226,9 +226,9 @@ test("an ASP motif-completion proposal keeps observed evidence and candidate det
   assert.ok(scene.links.find(({ hypothetical }) => hypothetical)?.directed,
     "la relazione candidata deve conservare la direzione del grafo");
   assert.equal(scene.nodes.some(({ id }) => id === "outside"), false);
-  assert.match(svg, /Controfattuale di motivo · Percorso di conoscenza · costo totale 2/);
-  assert.match(svg, /Costo candidato 2 · Relazioni richieste dal motivo: 2/);
-  assert.match(svg, /1 arco ipotetico tratteggiato; non appartiene al grafo osservato/);
+  assert.match(svg, /Motif counterfactual · Knowledge path · total cost 2/);
+  assert.match(svg, /Candidate cost 2 · Relations required by the motif: 2/);
+  assert.match(svg, /1 dashed hypothetical edge; not part of the observed graph/);
   assert.doesNotMatch(svg, /outside-edge/);
 
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
@@ -239,5 +239,5 @@ test("an ASP motif-completion proposal keeps observed evidence and candidate det
   assert.match(handler, /highlightTypedMotif\(counterfactual\.match\)/);
   assert.match(handler, /buildGraph2DHypotheticalLinks\("typed-motif", addedEdges, graphDirection\)/);
   assert.match(handler, /buildGraph2DHypotheticalEdgeAnnotations\("typed-motif", addedEdges\)/);
-  assert.match(handler, /Controfattuale di motivo · \$\{counterfactual\.label\} · costo totale \$\{counterfactual\.totalCost\}/);
+  assert.match(handler, /Motif counterfactual · \$\{counterfactual\.label\} · total cost \$\{counterfactual\.totalCost\}/);
 });

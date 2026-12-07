@@ -71,7 +71,7 @@ function formatFiniteDecimal(numerator: bigint, denominator: bigint): string {
 
 export function formatScaledDecimal(value: number, scaleFactor: number): string {
   if (!Number.isSafeInteger(value) || !Number.isSafeInteger(scaleFactor) || scaleFactor < 1) {
-    throw new RangeError("Il valore e il fattore di scala devono essere interi sicuri; la scala deve essere positiva");
+    throw new RangeError("The value and the scale factor must be safe integers; the scale must be positive");
   }
   return formatFiniteDecimal(BigInt(value), BigInt(scaleFactor));
 }

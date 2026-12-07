@@ -415,7 +415,7 @@ test("schema v2 mappa tipi e conserva la direzione dichiarata", async () => {
     {
       available: false,
       missing: ["edgeIntervals"],
-      reasons: ["In Dati → Campi opzionali e attributi, associa inizio e fine di ogni arco; gli intervalli devono essere validi e usare lo stesso dominio temporale."]
+      reasons: ["In Data → Optional fields and attributes, map the start and end of each edge; the intervals must be valid and use the same time domain."]
     }
   );
 
@@ -701,7 +701,7 @@ test("i costi di rimozione incompleti non abilitano il taglio pesato e non alter
   assert.equal(graph.valid, true);
   assert.equal(graph.capabilities.edgeRemovalCosts.configured, true);
   assert.equal(graph.capabilities.edgeRemovalCosts.available, false);
-  assert.match(graph.capabilities.edgeRemovalCosts.reason, /intero positivo/);
+  assert.match(graph.capabilities.edgeRemovalCosts.reason, /positive integer/);
   assert.deepEqual(
     checkGraphTaskRequirements(graph.capabilities, getGraphTaskRequirements("minimumEdgeSeparator")),
     { available: true, missing: [], reasons: [] }
@@ -910,7 +910,7 @@ test("l'overflow dei costi è valutato solo nel dominio rimovibile candidato", (
   );
 
   assert.equal(red.available, false);
-  assert.match(red.reason, /somma dei costi/);
+  assert.match(red.reason, /sum of the costs/);
   assert.equal(blue.available, true,
     "costi grandi ma protetti o fuori gruppo non devono causare overflow del dominio selezionato");
 });
@@ -1121,7 +1121,7 @@ test("mapping incompleti o ambigui non vengono accettati in silenzio", () => {
     {
       available: false,
       missing: ["edgeTypes"],
-      reasons: ["In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni arco."]
+      reasons: ["In Data → Quick mapping, map the field that contains the type of each edge."]
     }
   );
 
@@ -1337,12 +1337,12 @@ test("la configurazione del conteggio partizionato dei motivi è validata e rest
   assert.equal(valid.valid, true, JSON.stringify(valid.diagnostics));
 
   for (const [motifCount, message] of [
-    [null, "graphAnalysis.motifCount deve essere un oggetto"],
-    [{}, "partitionSize deve essere un intero fra 1 e 16"],
-    [{ partitionSize: 0 }, "partitionSize deve essere un intero fra 1 e 16"],
-    [{ partitionSize: 17 }, "partitionSize deve essere un intero fra 1 e 16"],
-    [{ partitionSize: 8, maxDurationMs: 999 }, "maxDurationMs deve essere un intero fra 1000 e 1800000"],
-    [{ partitionSize: 8, maxDurationMs: 1_800_001 }, "maxDurationMs deve essere un intero fra 1000 e 1800000"]
+    [null, "graphAnalysis.motifCount must be an object"],
+    [{}, "partitionSize must be an integer between 1 and 16"],
+    [{ partitionSize: 0 }, "partitionSize must be an integer between 1 and 16"],
+    [{ partitionSize: 17 }, "partitionSize must be an integer between 1 and 16"],
+    [{ partitionSize: 8, maxDurationMs: 999 }, "maxDurationMs must be an integer between 1000 and 1800000"],
+    [{ partitionSize: 8, maxDurationMs: 1_800_001 }, "maxDurationMs must be an integer between 1000 and 1800000"]
   ]) {
     const result = normalizeGraphData(input, {
       ...schemaV2,
@@ -1359,7 +1359,7 @@ test("la configurazione del conteggio partizionato dei motivi è validata e rest
   });
   assert.equal(legacy.valid, false);
   assert.ok(legacy.diagnostics.some((diagnostic) => diagnostic.message ===
-    "graphAnalysis.motifCount richiede schemaVersion: 2"));
+    "graphAnalysis.motifCount requires schemaVersion: 2"));
 });
 
 test("gli scenari di provenienza richiedono schema, mapping e riferimenti validi", () => {
@@ -1432,7 +1432,7 @@ test("gli scenari di provenienza richiedono schema, mapping e riferimenti validi
     [{
       ...validConfig,
       graphMapping: { edge: { idField: "$.id", sourceField: "$.source", targetField: "$.target" } }
-    }, "richiede graphMapping.edge.provenanceField"],
+    }, "requires graphMapping.edge.provenanceField"],
     [{
       ...validConfig,
       graphAnalysis: { provenanceScenarios: { scenarios: [{ id: "a", sources: ["archive-a"] }], unattributedEdges: "maybe" } }
@@ -1444,21 +1444,21 @@ test("gli scenari di provenienza richiedono schema, mapping e riferimenti validi
         unattributedEdges: "exclude",
         referenceMatching: "sometimes"
       } }
-    }, "referenceMatching deve essere 'any' oppure 'all'"],
+    }, "referenceMatching must be 'any' or 'all'"],
     [{
       ...validConfig,
       graphAnalysis: { provenanceScenarios: { scenarios: [{ id: "a", sources: [] }], unattributedEdges: "exclude" } }
-    }, "sources deve contenere"],
+    }, "sources must contain"],
     [{
       ...validConfig,
       graphAnalysis: { provenanceScenarios: { scenarios: [
         { id: "a", sources: ["archive-a"] }, { id: "a", sources: ["archive-b"] }
       ], unattributedEdges: "exclude" } }
-    }, "id deve essere una stringa non vuota e univoca"],
+    }, "id must be a unique non-empty string"],
     [{
       ...validConfig,
       graphAnalysis: { provenanceScenarios: { scenarios: [{ id: "a", sources: ["archive-a", "archive-a"] }], unattributedEdges: "exclude" } }
-    }, "sources deve contenere"]
+    }, "sources must contain"]
   ];
 
   for (const [config, expectedMessage] of invalidConfigs) {
@@ -1493,18 +1493,18 @@ test("la configurazione dei motivi rifiuta assenze senza mondo chiuso e combinaz
   const absent = [{ sourceRole: "source", targetRole: "target", edgeType: "blocked" }];
 
   for (const [motif, expectedMessage] of [
-    [{ ...base, absentEdges: absent }, "absentEdges/inducedEdgeTypes richiede closedWorld: true"],
-    [{ ...base, absentEdges: absent, closedWorld: "true" }, "closedWorld deve essere un booleano"],
-    [{ ...base, closedWorld: true }, "closedWorld: true richiede motif.absentEdges oppure motif.inducedEdgeTypes"],
-    [{ ...base, inducedEdgeTypes: ["blocked"] }, "absentEdges/inducedEdgeTypes richiede closedWorld: true"],
-    [{ ...base, inducedEdgeTypes: [], closedWorld: true }, "inducedEdgeTypes deve contenere almeno un tipo d'arco"],
-    [{ ...base, inducedEdgeTypes: [""], closedWorld: true }, "inducedEdgeTypes[0] deve essere una stringa non vuota"],
-    [{ ...base, inducedEdgeTypes: ["knows", " knows "], closedWorld: true }, "inducedEdgeTypes non deve contenere tipi duplicati"],
-    [{ ...base, inducedEdgeTypes: ["blocked"], closedWorld: true, temporal: { semantics: "coValid" } }, "non è attualmente ammesso con motif.temporal"],
-    [{ ...base, temporal: { semantics: "coValid", maximumSpan: { value: 5, unit: "seconds" } } }, "maximumSpan richiede semantics: 'orderedByStart'"],
-    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: -1, unit: "seconds" } } }, "maximumSpan richiede semantics: 'orderedByStart'"],
-    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: 5, unit: ["seconds"] } } }, "maximumSpan richiede semantics: 'orderedByStart'"],
-    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: 5, unit: true } } }, "maximumSpan richiede semantics: 'orderedByStart'"]
+    [{ ...base, absentEdges: absent }, "absentEdges/inducedEdgeTypes requires closedWorld: true"],
+    [{ ...base, absentEdges: absent, closedWorld: "true" }, "closedWorld must be a boolean"],
+    [{ ...base, closedWorld: true }, "closedWorld: true requires motif.absentEdges or motif.inducedEdgeTypes"],
+    [{ ...base, inducedEdgeTypes: ["blocked"] }, "absentEdges/inducedEdgeTypes requires closedWorld: true"],
+    [{ ...base, inducedEdgeTypes: [], closedWorld: true }, "inducedEdgeTypes must contain at least one edge type"],
+    [{ ...base, inducedEdgeTypes: [""], closedWorld: true }, "inducedEdgeTypes[0] must be a non-empty string"],
+    [{ ...base, inducedEdgeTypes: ["knows", " knows "], closedWorld: true }, "inducedEdgeTypes must not contain duplicate types"],
+    [{ ...base, inducedEdgeTypes: ["blocked"], closedWorld: true, temporal: { semantics: "coValid" } }, "is not currently allowed with motif.temporal"],
+    [{ ...base, temporal: { semantics: "coValid", maximumSpan: { value: 5, unit: "seconds" } } }, "maximumSpan requires semantics: 'orderedByStart'"],
+    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: -1, unit: "seconds" } } }, "maximumSpan requires semantics: 'orderedByStart'"],
+    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: 5, unit: ["seconds"] } } }, "maximumSpan requires semantics: 'orderedByStart'"],
+    [{ ...base, temporal: { semantics: "orderedByStart", maximumSpan: { value: 5, unit: true } } }, "maximumSpan requires semantics: 'orderedByStart'"]
   ]) {
     const result = normalizeGraphData(graph, configFor(motif));
     assert.equal(result.valid, false, expectedMessage);
@@ -1804,6 +1804,6 @@ test("l'assunzione di mondi finiti esaustivi è opt-in e non cambia i fatti ASP"
   });
   assert.equal(invalid.valid, false);
   assert.ok(invalid.diagnostics.some((diagnostic) =>
-    diagnostic.message.includes("worldAssumption deve essere 'finite-exhaustive-worlds'")
+    diagnostic.message.includes("worldAssumption must be 'finite-exhaustive-worlds'")
   ));
 });

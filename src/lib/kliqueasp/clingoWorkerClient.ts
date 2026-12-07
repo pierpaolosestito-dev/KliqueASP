@@ -17,7 +17,7 @@ export const MAX_CLINGO_WASM_PROGRAM_BYTES = 1_000_000;
 export function getClingoWasmProgramSizeError(program: string): string | null {
   const byteLength = new TextEncoder().encode(program).byteLength;
   if (byteLength <= MAX_CLINGO_WASM_PROGRAM_BYTES) return null;
-  return `Il programma ASP occupa ${byteLength.toLocaleString("it-IT")} byte e supera il limite prudenziale di ${MAX_CLINGO_WASM_PROGRAM_BYTES.toLocaleString("it-IT")} byte del solver WASM. Riduci il grafo o applica filtri prima dell'analisi.`;
+  return `The ASP program occupies ${byteLength.toLocaleString("en-US")} bytes and exceeds the safe limit of ${MAX_CLINGO_WASM_PROGRAM_BYTES.toLocaleString("en-US")} bytes of the WASM solver. Reduce the graph or apply filters before the analysis.`;
 }
 
 /** Reuses clingo-WASM across GraphApp remounts and serializes calls after its init handshake. */

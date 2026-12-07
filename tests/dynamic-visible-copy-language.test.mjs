@@ -46,7 +46,8 @@ import { describeNonAdjacencyScope } from "../src/lib/kliqueasp/graph/nonAdjacen
 import { buildIntegrityViolationVisualization } from "../src/lib/kliqueasp/graph/integrityVisualization.ts";
 import { getStructuralTaskQuestion } from "../src/lib/kliqueasp/graph/structuralTaskQuestion.ts";
 
-const untranslatedCopy = /\b(?:asp|clingo|solver|answer\s+set|why-not|witness|membership|near-match|walk|round|mapping|pattern|core\s+number|export|upload|download|search|loading|retry|cancel|settings|source|target|reset|clear|close|previous|next|success|failure|input|output)\b/i;
+const italianCopy = /\b(?:il|lo|la|le|gli|dei|delle|della|del|nel|nella|sul|sulla|per|con|che|sono|nodo|nodi|arco|archi|grafo|gruppo|gruppi|risultati?|calcolo|analisi|cammino|clique massimali|tutte|massima|massimo|scegli|seleziona|mappa|dati|vista|filtri|errore|manca|impossibile|verificata|tra|dopo|prima|annullat[oa]|completa|completo|enumerazione|istanze|evidenziat[oi])\b/i;
+const asprJargon = /\b(?:asp|clingo|answer\s+set|why-not)\b/i;
 
 const graphTasks = [
   "kPlex", "maximalKPlex", "kCore", "components", "weakComponents", "strongComponents",
@@ -85,7 +86,7 @@ function collectVisibleMessages() {
       mode,
       highlightedNodeCount: 3,
       resultCount: 2,
-      group: "ricercatori"
+      group: "researchers"
     }) ?? ""),
     ...graphTasks.map((task) => getStructuralTaskQuestion({
       task,
@@ -100,8 +101,8 @@ function collectVisibleMessages() {
       parameter: 2,
       highlightedNodeCount: 3,
       highlightedEdgeCount: 2,
-      group: "ricercatori",
-      targetGroup: "partecipanti",
+      group: "researchers",
+      targetGroup: "participants",
       minimumCutCost: 2,
       minimumNodeRemovalCost: 2,
       hasKCoreProfile: false,
@@ -133,10 +134,10 @@ function collectVisibleMessages() {
       describeStructuralEndpointBlocker({ task, startNodeId: "", goalNodeId: "" })),
     describeTypedPathStepAdditionBlocker({ availableTypeCount: 0, stepCount: 0 }),
     describeCommunityPairActionBlocker({ analysisAvailable: false, action: "membership", leftNodeId: "", rightNodeId: "" }),
-    ...describeMissingRepairAttributeMappings({ nodeAttributes: ["specialità"], edgeAttributes: ["relazione"] }),
-    formatGraphDiagnostic({ code: "edge-missing", severity: "error", message: "Manca il tipo di relazione.", recordIndex: 0 }),
-    formatGraphDiagnostic({ code: "node-missing", severity: "error", message: "Nome non valido.", recordIndex: 1 }),
-    formatGraphDiagnostic({ code: "dataset-missing", severity: "error", message: "Controlla il file." , recordIndex: 2 }),
+    ...describeMissingRepairAttributeMappings({ nodeAttributes: ["specialty"], edgeAttributes: ["relation"] }),
+    formatGraphDiagnostic({ code: "edge-missing", severity: "error", message: "The relation type is missing.", recordIndex: 0 }),
+    formatGraphDiagnostic({ code: "node-missing", severity: "error", message: "Invalid name.", recordIndex: 1 }),
+    formatGraphDiagnostic({ code: "dataset-missing", severity: "error", message: "Check the file." , recordIndex: 2 }),
     formatGraphDisplayLinkTooltip({
       source: "alice",
       target: "bruno",
@@ -152,9 +153,9 @@ function collectVisibleMessages() {
       source: "alice", target: "bruno", visualRecordCount: 2,
       visualSourceIds: [], visualSourceEdgeIdentities: []
     }),
-    getGraphSearchSuggestionLabel({ id: "nodo-1", label: "Alice" }),
+    getGraphSearchSuggestionLabel({ id: "node-1", label: "Alice" }),
     getGraphSearchSuggestionLabel({ id: "Alice", label: "Alice" }),
-    getGraphSearchSuggestionLabel({ id: "nodo-2", label: "" }),
+    getGraphSearchSuggestionLabel({ id: "node-2", label: "" }),
     buildGraphWitnessStatus(3, 2),
     buildGraphWitnessStatus(1, 0),
     buildGraphWitnessStatus(0, 0),
@@ -165,15 +166,15 @@ function collectVisibleMessages() {
     describeGraph2DLabelOverlaps(2),
     describeActiveGraph2DLabelOverlaps(1),
     buildGraph2DAnalysisSummary({
-      analysisLabel: "Motivo",
-      resultSummary: "2 istanze",
-      completionLabel: "Conteggio completo",
+      analysisLabel: "Motif",
+      resultSummary: "2 instances",
+      completionLabel: "Complete count",
       kind: "aggregate"
     }).resultLabel,
     buildGraph2DAnalysisSummary({
-      analysisLabel: "Gruppo denso",
-      resultSummary: "3 risultati",
-      completionLabel: "Enumerazione completa",
+      analysisLabel: "Dense group",
+      resultSummary: "3 results",
+      completionLabel: "Complete enumeration",
       kind: "collection"
     }).resultLabel,
     buildIntegrityViolationVisualization({
@@ -181,7 +182,7 @@ function collectVisibleMessages() {
       subjectId: "",
       nodeIds: [],
       edgeIds: []
-    }, [{ id: "nodo-1" }], []).resultLabel,
+    }, [{ id: "node-1" }], []).resultLabel,
     describeTypedPathCounterfactualBlocker({ enabled: true, requirementReasons: [], startNodeId: "", goalNodeId: "", edgeTypeSequence: [] }),
     describeStructuralCounterfactualBlocker({
       invalidTarget: true,
@@ -192,24 +193,24 @@ function collectVisibleMessages() {
       targetNodeSelected: false
     }),
     ...[
-      "Timeout: limite di calcolo raggiunto",
-      "Calcolo annullato",
-      "Il worker Clingo non è disponibile",
-      "Manca il mapping dell'attributo richiesto",
-      "Errore interno del solver",
-      "graphMapping.edge.validity.numericUnit non configurato",
-      "graphMapping.node.attributes richiede un campo",
-      "graphMapping.edge.direction non valida",
-      "graphMapping.edge.type mancante",
+      "Timeout: compute limit reached",
+      "Computation cancelled",
+      "The Clingo worker is not available",
+      "The mapping of the required attribute is missing",
+      "Internal solver error",
+      "graphMapping.edge.validity.numericUnit is not configured",
+      "graphMapping.node.attributes requires a field",
+      "graphMapping.edge.direction is not valid",
+      "graphMapping.edge.type is missing",
       "TypeError: source is undefined",
-      "La copertura è impossibile, ma la diagnosi dei target non è stata verificata",
-      "Il cammino è impossibile, ma la diagnosi non è stata verificata"
+      "Coverage is impossible, but the target diagnosis was not verified",
+      "The path is impossible, but the diagnosis was not verified"
     ].map((message) => presentAnalysisError(message).message),
     new GraphJsonTextParseError("dataset", new SyntaxError("Unexpected token")).message,
     ...[
-      buildGraph2DIncompleteAnalysisSummary("Timeout: solver non completato")?.completionLabel,
-      buildGraph2DIncompleteAnalysisSummary("Errore di esecuzione")?.completionLabel,
-      buildGraph2DInfeasibleAnalysisSummary("Cammino", "nessun cammino ammissibile").completionLabel,
+      buildGraph2DIncompleteAnalysisSummary("Timeout: solver did not complete")?.completionLabel,
+      buildGraph2DIncompleteAnalysisSummary("Execution error")?.completionLabel,
+      buildGraph2DInfeasibleAnalysisSummary("Path", "no feasible path").completionLabel,
       buildGraph2DTemporalNoRouteDiagnosticSummary(true).completionLabel,
       buildGraph2DTemporalNoRouteDiagnosticSummary(false).completionLabel,
       buildGraph2DOptimizationCompletionLabel({
@@ -225,13 +226,16 @@ function collectVisibleMessages() {
         hasSolution: true,
         enumerateAllOptima: false
       }),
-      buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "triadi", scenarioCount: 2 })
+      buildGraph2DScenarioComparisonCompletionLabel({ analysisLabel: "triads", scenarioCount: 2 })
     ]
   ];
   return messages.filter((message) => typeof message === "string" && message.trim());
 }
 
-test("shared analysis helpers return Italian, graph-readable dynamic interface copy", () => {
-  const hits = collectVisibleMessages().filter((message) => untranslatedCopy.test(message));
-  assert.deepEqual(hits, [], `testi dinamici da rivedere:\n${hits.join("\n")}`);
+test("shared analysis helpers return English, graph-readable dynamic interface copy", () => {
+  const messages = collectVisibleMessages();
+  const italianHits = messages.filter((message) => italianCopy.test(message));
+  assert.deepEqual(italianHits, [], `Italian dynamic copy still present:\n${italianHits.join("\n")}`);
+  const jargonHits = messages.filter((message) => asprJargon.test(message));
+  assert.deepEqual(jargonHits, [], `ASP jargon in dynamic copy:\n${jargonHits.join("\n")}`);
 });

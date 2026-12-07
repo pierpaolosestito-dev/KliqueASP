@@ -121,8 +121,8 @@
 
   function evidenceSummary(result: ContextualCliqueResult): string {
     const { distinctPairCount, pairContextWitnessCount } = getContextualCliqueEvidenceCounts(result);
-    const pairLabel = distinctPairCount === 1 ? "coppia verificata" : "coppie verificate";
-    const witnessLabel = pairContextWitnessCount === 1 ? "testimone coppia-contesto" : "testimoni coppia-contesto";
+    const pairLabel = distinctPairCount === 1 ? "verified pair" : "verified pairs";
+    const witnessLabel = pairContextWitnessCount === 1 ? "pair-context witness" : "pair-context witnesses";
     return `${distinctPairCount} ${pairLabel} · ${pairContextWitnessCount} ${witnessLabel}`;
   }
 </script>
@@ -130,40 +130,40 @@
 <section class="contextual-clique" aria-labelledby="contextual-clique-title">
   <div class="heading">
     <div>
-      <h4 id="contextual-clique-title">Gruppo coeso contestuale</h4>
+      <h4 id="contextual-clique-title">Contextual cohesive group</h4>
       {#if config}
-        <small>Cerca il gruppo più grande di nodi focali in cui ogni coppia condivide un nodo di contesto, secondo i tipi e le relazioni configurati.</small>
+        <small>Finds the largest group of focal nodes in which every pair shares a context node, according to the configured types and relationships.</small>
         <details class="contextual-config">
-          <summary>Tipi e relazioni inclusi</summary>
+          <summary>Included types and relationships</summary>
           <dl>
-            <div><dt>Nodi focali</dt><dd><code>{JSON.stringify(config.focusNodeTypes)}</code></dd></div>
-            <div><dt>Nodi di contesto</dt><dd><code>{JSON.stringify(config.contextNodeTypes)}</code></dd></div>
-            <div><dt>Relazioni</dt><dd><code>{JSON.stringify(config.edgeTypes)}</code></dd></div>
+            <div><dt>Focal nodes</dt><dd><code>{JSON.stringify(config.focusNodeTypes)}</code></dd></div>
+            <div><dt>Context nodes</dt><dd><code>{JSON.stringify(config.contextNodeTypes)}</code></dd></div>
+            <div><dt>Relationships</dt><dd><code>{JSON.stringify(config.edgeTypes)}</code></dd></div>
           </dl>
         </details>
       {:else}
-        <small>Configura i tipi di nodi focali, i nodi di contesto e le relazioni che li collegano per rendere disponibile questa analisi.</small>
+        <small>Configure the focal node types, the context nodes, and the relationships that connect them to make this analysis available.</small>
       {/if}
     </div>
   </div>
 
   <p class="semantics">
-    Ogni coppia deve condividere un contesto; coppie diverse possono condividerne uno diverso. La misura è strutturale.
+    Every pair must share a context; different pairs may share different ones. The measure is structural.
   </p>
   <details class="semantics-detail">
-    <summary>Come interpretare questa misura</summary>
-    <p>Non richiede un unico contesto condiviso da tutto il gruppo e non attribuisce di per sé significato sociale ai legami.</p>
+    <summary>How to interpret this measure</summary>
+    <p>It does not require a single context shared by the whole group and does not by itself attribute social meaning to the ties.</p>
   </details>
 
   <div class="controls">
     <label>
-      Gruppo dei nodi focali
+      Focal node group
       <SearchableNodeSelect
         id="contextual-clique-group"
         bind:value={selectedGroup}
         options={searchableGroupOptions}
-        ariaLabel="Cerca un gruppo di nodi focali"
-        placeholder="Tutti i nodi focali"
+        ariaLabel="Search for a focal node group"
+        placeholder="All focal nodes"
         disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
         disabled={running}
         on:change={criteriaChanged}
@@ -171,28 +171,28 @@
     </label>
     <label class="all-optima">
       <input type="checkbox" bind:checked={enumerateAllOptima} aria-describedby={running ? "contextual-clique-enumeration-help analysis-in-progress-status" : "contextual-clique-enumeration-help"} disabled={running} on:change={criteriaChanged} />
-      Mostra tutti i gruppi massimi
+      Show all maximum groups
     </label>
-    <small id="contextual-clique-enumeration-help" class="all-optima-help">Attiva per elencare tutti i gruppi con la stessa cardinalità massima.</small>
+    <small id="contextual-clique-enumeration-help" class="all-optima-help">Turn on to list all groups with the same maximum size.</small>
     <button type="button" class="run" on:click={run} aria-describedby={actionDescriptionIds} disabled={running || !available || !config}>
-      {running ? "Ricerca in corso…" : "Trova gruppo contestuale massimo"}
+      {running ? "Search in progress…" : "Find maximum contextual group"}
     </button>
   </div>
 
   {#if criteriaChangedAfterRun}
-    <p class="criteria-change" role="status">Criteri modificati: rilancia la ricerca per aggiornare il risultato.</p>
+    <p class="criteria-change" role="status">Criteria changed: run the search again to update the result.</p>
   {/if}
 
   <div id="contextual-clique-readiness" class="readiness" role="status">
-    <strong>{available ? "Prerequisiti disponibili" : "Prerequisiti non soddisfatti"}</strong>
-    <span>{graphNodesCount} nodi · {graphEdgesCount} archi visibili · cardinalità minima {config?.minimumSize ?? 3}</span>
+    <strong>{available ? "Prerequisites met" : "Prerequisites not met"}</strong>
+    <span>{graphNodesCount} nodes · {graphEdgesCount} visible edges · minimum size {config?.minimumSize ?? 3}</span>
     {#if requirementReasons.length > 0}
       <div class="readiness-reasons">
-        <ProgressiveList items={requirementReasons} label="prerequisiti mancanti" let:item>
+        <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
           <div>{item}</div>
         </ProgressiveList>
       </div>
-      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
     {/if}
   </div>
 
@@ -204,24 +204,24 @@
     <AnalysisCompletionStatus label={completionLabel} />
     <div class="summary" role="status">
       {#if results.length === 0}
-        Nessun gruppo contestuale raggiunge la cardinalità minima configurata.
+        No contextual group reaches the configured minimum size.
       {:else}
-        {#if enumerateAllOptima}{results.length} gruppi massimi elencati · {/if}
-        cardinalità ottima: <strong>{maximumSize}</strong> nodi focali
+        {#if enumerateAllOptima}{results.length} maximum groups listed · {/if}
+        optimal size: <strong>{maximumSize}</strong> focal nodes
       {/if}
       {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
     </div>
     {#if results.length === 0}
       <div class="no-result-next-step">
-        <p>Abbassa la cardinalità minima oppure rivedi in Dati i tipi di nodo e le relazioni usati per definire il contesto.</p>
-        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi configurazione</button>
+        <p>Lower the minimum size or review, in Data, the node types and relationships used to define the context.</p>
+        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review configuration</button>
       </div>
     {/if}
     <div class="results-heading">
-      <strong>Gruppi e contesti testimoni</strong>
+      <strong>Groups and witness contexts</strong>
       <div>
-        <button type="button" on:click={exportCsv}>Esporta CSV</button>
-        <button type="button" on:click={clear}>Cancella risultati</button>
+        <button type="button" on:click={exportCsv}>Export CSV</button>
+        <button type="button" on:click={clear}>Clear results</button>
       </div>
     </div>
     {#if results.length > 0}
@@ -229,16 +229,16 @@
         {#each visibleResults as result, index (`${result.sourceNodeIds.join("\u0000")}-${index}`)}
           <li>
             <div class="group-heading">
-              <strong>Gruppo {index + 1} · {result.sourceNodeIds.length} nodi focali</strong>
-              <button type="button" aria-pressed={selectedResultKey === pairWitnessKey(result)} on:click={() => highlight(result)}>Evidenzia in 3D e apri la vista 2D</button>
+              <strong>Group {index + 1} · {result.sourceNodeIds.length} focal nodes</strong>
+              <button type="button" aria-pressed={selectedResultKey === pairWitnessKey(result)} on:click={() => highlight(result)}>Highlight in 3D and open the 2D view</button>
             </div>
             <span class="members">
               {result.sourceNodeIds.slice(0, 20).map((sourceId, memberIndex) => displayNode(result.nodeIds[memberIndex], sourceId)).join(" · ")}
-              {#if result.sourceNodeIds.length > 20} · +{result.sourceNodeIds.length - 20} altri nodi{/if}
+              {#if result.sourceNodeIds.length > 20} · +{result.sourceNodeIds.length - 20} more nodes{/if}
             </span>
             <details class="member-evidence">
-              <summary>Elenco completo dei nodi focali · {result.sourceNodeIds.length}</summary>
-              <ProgressiveList items={result.sourceNodeIds} resetKey={result} label="nodi focali" let:item let:index>
+              <summary>Full list of focal nodes · {result.sourceNodeIds.length}</summary>
+              <ProgressiveList items={result.sourceNodeIds} resetKey={result} label="focal nodes" let:item let:index>
                 <span>{displayNode(result.nodeIds[index], item)}</span>
               </ProgressiveList>
             </details>
@@ -251,12 +251,12 @@
                 <ul>
                   {#each visiblePairWitnesses(result) as pair, pairIndex (`${pair.focusSourceIds.join("\u0000")}-${pair.contextSourceId}-${pairIndex}`)}
                     <li>
-                      <strong>{pair.focusSourceIds.join(" — ")}</strong> condividono
+                      <strong>{pair.focusSourceIds.join(" — ")}</strong> share
                       <strong>{displayNode(pair.contextNodeId, pair.contextSourceId)}</strong>
                       <div class="supporting-records">
-                        <small>Record di supporto · {pair.supportingEdges.length}</small>
-                        <ProgressiveList items={pair.supportingEdges} resetKey={pair} label="record d'arco" let:item>
-                          <span>{item.edgeId}{item.edgeIdGenerated ? " (ID generato)" : ""}</span>
+                        <small>Supporting records · {pair.supportingEdges.length}</small>
+                        <ProgressiveList items={pair.supportingEdges} resetKey={pair} label="edge records" let:item>
+                          <span>{item.edgeId}{item.edgeIdGenerated ? " (generated ID)" : ""}</span>
                         </ProgressiveList>
                       </div>
                     </li>
@@ -266,7 +266,7 @@
                   total={result.pairWitnesses.length}
                   visible={visiblePairWitnesses(result).length}
                   pageSize={pairWitnessPageSize}
-                  label="testimoni coppia-contesto"
+                  label="pair-context witnesses"
                   showMore={() => showMorePairWitnesses(result)}
                 />
               {/if}
@@ -278,7 +278,7 @@
         total={results.length}
         visible={visibleResults.length}
         pageSize={30}
-        label="gruppi"
+        label="groups"
         showMore={() => visibleLimit += 30}
       />
     {/if}

@@ -17,7 +17,7 @@ test("additional draft diagnostics are revealed in bounded pages", () => {
   assert.match(details, /total=\{additionalDraftDiagnostics\.length\}/);
   assert.match(details, /visible=\{visibleAdditionalDraftDiagnostics\.length\}/);
   assert.match(details, /pageSize=\{DRAFT_DIAGNOSTICS_PAGE_SIZE\}/);
-  assert.match(details, /label="diagnosi aggiuntive"/);
+  assert.match(details, /label="additional diagnostics"/);
   assert.doesNotMatch(details, /#each draftValidation\.diagnostics\.slice\(6\)/);
 
   const validationStart = editor.indexOf("function scheduleDraftValidation");

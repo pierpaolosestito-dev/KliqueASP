@@ -12,7 +12,7 @@
     <p>{presentation.message}</p>
     {#if visibleTechnicalDetails}
       <details>
-        <summary>Dettagli tecnici</summary>
+        <summary>Technical details</summary>
         <pre>{visibleTechnicalDetails}</pre>
       </details>
     {/if}

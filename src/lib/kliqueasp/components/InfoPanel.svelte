@@ -220,8 +220,8 @@
 
   function formatKey(key: string) {
     const knownLabels: Record<string, string> = {
-      active_from: "Attivo dal",
-      active_to: "Attivo fino al"
+      active_from: "Active from",
+      active_to: "Active until"
     };
     const knownLabel = knownLabels[key.trim().toLowerCase()];
     if (knownLabel) return knownLabel;
@@ -259,12 +259,12 @@
       <button class="title-btn" type="button" on:click={openModal}>{selectedNode.label}</button>
     </h3>
 
-    <p><strong>Grado:</strong> {selectedNode.degree}</p>
+    <p><strong>Degree:</strong> {selectedNode.degree}</p>
 
     <section class="neighborhood-focus">
-      <strong>Focus del vicinato (solo vista)</strong>
+      <strong>Neighborhood focus (view only)</strong>
       <label>
-        Raggio in archi
+        Radius in edges
         <input
           type="number"
           min="1"
@@ -280,11 +280,11 @@
       {/if}
       {#if directedGraph}
         <label>
-          Direzione
+         Direction
           <select bind:value={neighborhoodDirection}>
-            <option value="weak">Debole: segue gli archi in entrambi i sensi</option>
-            <option value="outgoing">In uscita</option>
-            <option value="incoming">In ingresso</option>
+            <option value="weak">Weak: follows edges in both directions</option>
+            <option value="outgoing">Outgoing</option>
+            <option value="incoming">Incoming</option>
           </select>
         </label>
       {/if}
@@ -297,30 +297,30 @@
           Number(neighborhoodRadius),
           directedGraph ? neighborhoodDirection : "weak"
         )}
-      >Isola questo vicinato</button>
+      >Isolate this neighborhood</button>
       {#if neighborhoodFocus}
         <small role="status">
           {#if neighborhoodFocus.nodeCount >= totalGraphNodeCount}
-            Il raggio di {neighborhoodFocus.maxHops} archi da {neighborhoodFocus.rootNodeId} ({neighborhoodFocus.direction}) raggiunge tutti i {totalGraphNodeCount} nodi filtrati: questo focus non esclude nodi.
+            The radius of {neighborhoodFocus.maxHops} edges from {neighborhoodFocus.rootNodeId} ({neighborhoodFocus.direction}) reaches all {totalGraphNodeCount} filtered nodes: this focus does not exclude any nodes.
           {:else}
-            Vista limitata a {neighborhoodFocus.nodeCount} di {totalGraphNodeCount} nodi entro {neighborhoodFocus.maxHops} archi da {neighborhoodFocus.rootNodeId} ({neighborhoodFocus.direction}).
+            View limited to {neighborhoodFocus.nodeCount} of {totalGraphNodeCount} nodes within {neighborhoodFocus.maxHops} edges of {neighborhoodFocus.rootNodeId} ({neighborhoodFocus.direction}).
           {/if}
-          Mostra {neighborhoodFocus.recordCount} record in {neighborhoodFocus.renderedLinkCount} linee. L'analisi e le esportazioni restano riferite all'intero grafo filtrato.
+          Shows {neighborhoodFocus.recordCount} records in {neighborhoodFocus.renderedLinkCount} lines. Analysis and exports still refer to the entire filtered graph.
         </small>
-        <button type="button" on:click={onClearNeighborhoodFocus}>Mostra tutta la proiezione</button>
+        <button type="button" on:click={onClearNeighborhoodFocus}>Show the whole projection</button>
       {/if}
     </section>
 
     {#if rootSelectedId && selectedNode.id !== rootSelectedId}
       <button class="back-btn" type="button" on:click={onBackToRoot}>
-        Torna al nodo principale
+        Back to the main node
       </button>
     {/if}
 
-    <strong>Vicini · {neighborIds.length}</strong>
+    <strong>Neighbors · {neighborIds.length}</strong>
     {#if neighborIds.length === 0}
-      <p>Nessun vicino nella proiezione corrente.</p>
-      <small>Se ti aspettavi collegamenti, amplia la proiezione o rivedi i filtri in Vista.</small>
+      <p>No neighbors in the current projection.</p>
+      <small>If you expected connections, widen the projection or review the filters in View.</small>
     {:else}
     <ul>
       {#each visibleNeighborIds as n}
@@ -339,8 +339,8 @@
           </label>
 
           <button
-            aria-label={`Esplora ${n.label}`}
-            title="Esplora questo nodo"
+            aria-label={`Explore ${n.label}`}
+            title="Explore this node"
             type="button"
             on:click={() => onCommitNeighbor(n.id)}
             class="explore-btn"
@@ -354,7 +354,7 @@
       total={neighborIds.length}
       visible={visibleNeighborIds.length}
       pageSize={neighborPageSize}
-      label="vicini"
+      label="neighbors"
       showMore={showMoreNeighbors}
     />
     {/if}
@@ -376,7 +376,7 @@
 
         <!-- HEADER -->
         <div class="modal-header" id="node-details-title">
-          Dettagli del nodo {selectedNode.label}
+          Node details {selectedNode.label}
         </div>
 
         <!-- BODY -->
@@ -388,7 +388,7 @@
 
               {#if selectedDetails.luogo_nascita || selectedDetails.anno_nascita}
                 <p>
-                  <strong>Nascita:</strong>
+                  <strong>Birth:</strong>
                   {#if selectedDetails.luogo_nascita}
                     {selectedDetails.luogo_nascita}
                   {/if}
@@ -399,22 +399,22 @@
               {/if}
 
               {#if selectedDetails.anno_morte}
-                <p><strong>Morte:</strong> {selectedDetails.anno_morte}</p>
+                <p><strong>Death:</strong> {selectedDetails.anno_morte}</p>
               {/if}
 
               {#if selectedDetails.periodo}
-                <p><strong>Periodo:</strong> {selectedDetails.periodo}</p>
+                <p><strong>Period:</strong> {selectedDetails.periodo}</p>
               {/if}
 
               {#if selectedDetails.description}
-                <p><strong>Descrizione:</strong> {selectedDetails.description}</p>
+                <p><strong>Description:</strong> {selectedDetails.description}</p>
               {/if}
 
               {#if selectedDetails.roles && selectedDetails.roles.length > 0}
                 <hr />
-                <p><strong>Ambiti professionali:</strong></p>
+                <p><strong>Professional fields:</strong></p>
                 <div class="node-detail-list">
-                  <ProgressiveList items={selectedDetails.roles} resetKey={selectedDetails} label="ambiti professionali" let:item={role}>
+                  <ProgressiveList items={selectedDetails.roles} resetKey={selectedDetails} label="professional fields" let:item={role}>
                     <div class="role-entry">
                       {#if role.professione}
                         <strong>{role.professione}</strong>
@@ -437,7 +437,7 @@
               {#if genericDetails.length > 0}
                 <hr />
                 <div class="node-detail-list">
-                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="campi aggiuntivi" let:item>
+                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="additional fields" let:item>
                     <p><strong>{item.label}:</strong> {item.value}</p>
                   </ProgressiveList>
                 </div>
@@ -462,21 +462,21 @@
               {/if}
 
               {#if selectedDetails.citta}
-                <p><strong>Città:</strong> {selectedDetails.citta}</p>
+                <p><strong>City:</strong> {selectedDetails.citta}</p>
               {/if}
 
               {#if selectedDetails.kind}
-                <p><strong>Tipo:</strong> {selectedDetails.kind}</p>
+                <p><strong>Type:</strong> {selectedDetails.kind}</p>
               {/if}
 
               {#if selectedDetails.description}
-                <p><strong>Descrizione:</strong> {selectedDetails.description}</p>
+                <p><strong>Description:</strong> {selectedDetails.description}</p>
               {/if}
 
               {#if genericDetails.length > 0}
                 <hr />
                 <div class="node-detail-list">
-                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="campi aggiuntivi" let:item>
+                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="additional fields" let:item>
                     <p><strong>{item.label}:</strong> {item.value}</p>
                   </ProgressiveList>
                 </div>
@@ -492,7 +492,7 @@
 
               {#if genericDetails.length > 0}
                 <div class="node-detail-list">
-                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="campi aggiuntivi" let:item>
+                  <ProgressiveList items={genericDetails} resetKey={selectedDetails} label="additional fields" let:item>
                     <p><strong>{item.label}:</strong> {item.value}</p>
                   </ProgressiveList>
                 </div>
@@ -503,9 +503,9 @@
 
           {#if !hasVisibleNodeDetails}
             <div class="node-details-empty" role="status">
-              <p>{selectedDetails ? "Questo nodo non ha attributi di dettaglio valorizzati." : "I dati di dettaglio per questo nodo non sono presenti nel progetto."}</p>
-              <small>Puoi associare altri campi del nodo in Dati e configurazione.</small>
-              <button class="details-data-action" type="button" on:click={openDataFromNodeDetails}>Configura campi in Dati</button>
+              <p>{selectedDetails ? "This node has no populated detail attributes." : "Detail data for this node is not present in the project."}</p>
+              <small>You can map other node fields in Data and configuration.</small>
+              <button class="details-data-action" type="button" on:click={openDataFromNodeDetails}>Configure fields in Data</button>
             </div>
           {/if}
 
@@ -513,7 +513,7 @@
 
         <!-- FOOTER -->
         <div class="modal-footer">
-          <button class="modal-close" type="button" aria-label={`Chiudi dettagli di ${selectedNode.label}`} title={`Chiudi dettagli di ${selectedNode.label}`} on:click={closeModal}>
+          <button class="modal-close" type="button" aria-label={`Close details of ${selectedNode.label}`} title={`Close details of ${selectedNode.label}`} on:click={closeModal}>
             ✕
           </button>
         </div>

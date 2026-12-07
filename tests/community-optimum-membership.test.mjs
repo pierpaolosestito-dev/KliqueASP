@@ -268,16 +268,16 @@ test("le query di co-appartenenza normalizzano la coppia e mantengono gli altri 
   assert.doesNotMatch(programs.together, /modularity_component/);
   assert.match(programs.separate, /cannot_link\(1,4\)\./);
   assert.match(programs.separate, /cannot_link\(2,4\)\./);
-  assert.throws(() => buildCommunityPairMembershipPrograms({}, [1, 1]), /distinti/);
-  assert.throws(() => buildCommunityPairMembershipPrograms({}, [0, 2]), /indici ASP positivi/);
-  assert.throws(() => buildCommunityPairMembershipPrograms({ enforceConnectedPositiveVolumeCommunities: true }, [1, 2]), /non supportano/);
+  assert.throws(() => buildCommunityPairMembershipPrograms({}, [1, 1]), /distinct nodes/);
+  assert.throws(() => buildCommunityPairMembershipPrograms({}, [0, 2]), /positive, safe ASP indices/);
+  assert.throws(() => buildCommunityPairMembershipPrograms({ enforceConnectedPositiveVolumeCommunities: true }, [1, 2]), /do not support/);
 });
 
 test("la classificazione rifiuta confronti che non possono appartenere a un optimum", () => {
   assert.equal(classifyCommunityPairOptimumMembership(["a", "b"], 10, 10, 8).relation, "always");
   assert.equal(classifyCommunityPairOptimumMembership(["a", "b"], 10, 10, 10).relation, "sometimes");
   assert.equal(classifyCommunityPairOptimumMembership(["a", "b"], 10, 8, 10).relation, "never");
-  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "b"], 10, 8, 7), /non concordano/);
-  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "b"], 10, 11, 10), /supera il punteggio/);
-  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "a"], 10, 10, 10), /distinti/);
+  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "b"], 10, 8, 7), /do not agree/);
+  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "b"], 10, 11, 10), /exceeds the score/);
+  assert.throws(() => classifyCommunityPairOptimumMembership(["a", "a"], 10, 10, 10), /two distinct/);
 });

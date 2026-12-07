@@ -48,14 +48,14 @@ test("l'export avvisa prima del download e lascia attivabili nomi e ID", () => {
   assert.match(exportPanel, /showLabels = estimatedLabelOverlaps === 0/);
   assert.match(exportPanel, /describeGraph2DLabelOverlaps\(estimatedLabelOverlaps\)/);
   assert.match(exportPanel, /describeActiveGraph2DLabelOverlaps\(activeLabelOverlaps\)/);
-  assert.match(exportPanel, /Nomi dei nodi/);
-  assert.match(exportPanel, /Mostra ID dei nodi/);
+  assert.match(exportPanel, /Node names/);
+  assert.match(exportPanel, /Show node IDs/);
 });
 
 test("il messaggio sulle collisioni usa numero e verbo corretti", () => {
-  assert.equal(describeGraph2DLabelOverlaps(1), "una coppia di etichette si sovrapporrebbe");
-  assert.equal(describeGraph2DLabelOverlaps(3), "3 coppie di etichette si sovrapporrebbero");
-  assert.equal(describeActiveGraph2DLabelOverlaps(1), "Le etichette attive si sovrappongono in una coppia");
-  assert.equal(describeActiveGraph2DLabelOverlaps(3), "Le etichette attive si sovrappongono in 3 coppie");
-  assert.equal(describeGraph2DLabelOverlaps(0), "0 coppie di etichette si sovrapporrebbero");
+  assert.equal(describeGraph2DLabelOverlaps(1), "one pair of labels would overlap");
+  assert.equal(describeGraph2DLabelOverlaps(3), "3 pairs of labels would overlap");
+  assert.equal(describeActiveGraph2DLabelOverlaps(1), "The active labels overlap in one pair");
+  assert.equal(describeActiveGraph2DLabelOverlaps(3), "The active labels overlap in 3 pairs");
+  assert.equal(describeGraph2DLabelOverlaps(0), "0 pairs of labels would overlap");
 });

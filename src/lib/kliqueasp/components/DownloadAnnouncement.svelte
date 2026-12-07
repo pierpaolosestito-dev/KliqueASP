@@ -17,7 +17,7 @@
     const filename = (event as CustomEvent<{ filename?: unknown }>).detail?.filename;
     if (typeof filename !== "string" || !filename.trim()) return;
 
-    showMessage(`Richiesta di download inviata al browser: ${filename}`);
+    showMessage(`Download request sent to the browser: ${filename}`);
   }
 
   function showMessage(nextMessage: string) {

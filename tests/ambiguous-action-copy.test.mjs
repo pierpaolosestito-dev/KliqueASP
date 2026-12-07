@@ -8,16 +8,16 @@ const jsonEditor = await readFile(new URL("../src/lib/kliqueasp/components/JsonE
 const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
 
 test("result clearing and analysis archive actions name what they remove", () => {
-  assert.match(contextualClique, /on:click=\{clear\}>Cancella risultati<\/button>/);
-  assert.doesNotMatch(contextualClique, /on:click=\{clear\}>Cancella<\/button>/);
-  assert.match(historyPanel, /on:click=\{onClearAnalysisArchive\} title="Svuota archivio delle analisi">\s*Svuota archivio\s*<\/button>/);
-  assert.doesNotMatch(historyPanel, /on:click=\{onClearAnalysisArchive\}[\s\S]{0,120}>\s*Svuota\s*</);
+  assert.match(contextualClique, /on:click=\{clear\}>Clear results<\/button>/);
+  assert.doesNotMatch(contextualClique, /on:click=\{clear\}>Clear<\/button>/);
+  assert.match(historyPanel, /on:click=\{onClearAnalysisArchive\} title="Clear analysis archive">\s*Clear archive\s*<\/button>/);
+  assert.doesNotMatch(historyPanel, /on:click=\{onClearAnalysisArchive\}[\s\S]{0,120}>\s*Clear\s*</);
 });
 
 test("repeated mapping and path-step actions name the object they change", () => {
-  assert.ok(jsonEditor.includes('on:click={() => addAttributeMapping("node")} disabled={Boolean(nodeAttributeAddBlocker)}>Aggiungi attributo nodo</button>'));
-  assert.ok(jsonEditor.includes('on:click={() => addAttributeMapping("edge")} disabled={Boolean(edgeAttributeAddBlocker)}>Aggiungi attributo arco</button>'));
-  assert.doesNotMatch(jsonEditor, /addAttributeMapping\("(?:node|edge)"\)[^\n]*>Aggiungi<\/button>/);
-  assert.ok(structuralPanel.includes('aria-label={`Rimuovi passo ${index + 1}`} title={`Rimuovi passo ${index + 1}`} on:click={() => removePathTypeStep(index)}>Rimuovi passo</button>'));
-  assert.doesNotMatch(structuralPanel, /on:click=\{\(\) => removePathTypeStep\(index\)\}>Rimuovi<\/button>/);
+  assert.ok(jsonEditor.includes('on:click={() => addAttributeMapping("node")} disabled={Boolean(nodeAttributeAddBlocker)}>Add node attribute</button>'));
+  assert.ok(jsonEditor.includes('on:click={() => addAttributeMapping("edge")} disabled={Boolean(edgeAttributeAddBlocker)}>Add edge attribute</button>'));
+  assert.doesNotMatch(jsonEditor, /addAttributeMapping\("(?:node|edge)"\)[^\n]*>Add<\/button>/);
+  assert.ok(structuralPanel.includes('aria-label={`Remove step ${index + 1}`} title={`Remove step ${index + 1}`} on:click={() => removePathTypeStep(index)}>Remove step</button>'));
+  assert.doesNotMatch(structuralPanel, /on:click=\{\(\) => removePathTypeStep\(index\)\}>Remove<\/button>/);
 });

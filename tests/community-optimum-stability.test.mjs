@@ -26,11 +26,11 @@ test("co-appartenenza classifica i nodi su tutti gli ottimi esatti", () => {
 });
 
 test("co-appartenenza respinge partizioni vuote, duplicate o con domini diversi", () => {
-  assert.throws(() => summarizeCommunityCoassignment([], "a"), /almeno una partizione/);
-  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a"], ["b"]] }, { communities: [["a", "c"]] }], "a"), /dominio di nodi/);
-  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a", "b"]] }, { communities: [["b", "a"]] }], "a"), /duplicata/);
-  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a", "a"]] }], "a"), /assegnato pi[uù] volte/);
-  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a"]] }], "missing"), /non compare/);
+  assert.throws(() => summarizeCommunityCoassignment([], "a"), /At least one optimal partition/);
+  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a"], ["b"]] }, { communities: [["a", "c"]] }], "a"), /same node domain/);
+  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a", "b"]] }, { communities: [["b", "a"]] }], "a"), /duplicate optimal partition/);
+  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a", "a"]] }], "a"), /assigned more than once/);
+  assert.throws(() => summarizeCommunityCoassignment([{ communities: [["a"]] }], "missing"), /does not appear/);
 });
 
 test("riepilogo CSV mantiene IDs, etichette e parametri, neutralizzando celle formula-like", () => {
@@ -118,10 +118,10 @@ test("objective loss reports the exact score gap and preserves infeasibility", (
     globalScaledScore: Number.MAX_SAFE_INTEGER,
     togetherScaledScore: -Number.MAX_SAFE_INTEGER,
     separateScaledScore: null
-  }), /intero non negativo sicuro/);
+  }), /safe non-negative integer/);
   assert.throws(() => getCommunityPairObjectiveLosses({
     globalScaledScore: 24.5,
     togetherScaledScore: 20.5,
     separateScaledScore: null
-  }), /score globale.*intero sicuro/);
+  }), /global score must be a safe integer/);
 });

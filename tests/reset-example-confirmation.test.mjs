@@ -7,8 +7,8 @@ const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", 
 
 test("resetting the sample graph requires a clear inline confirmation before replacing user data", () => {
   assert.match(editor, /on:click=\{requestResetConfirmation\}[\s\S]*?Ripristina esempio iniziale/);
-  assert.match(editor, /Dataset e configurazione saranno sostituiti con l'esempio iniziale\. Esporta il progetto per conservarne una copia\./);
-  assert.match(editor, /<button[^>]*on:click=\{confirmResetExample\}[^>]*>Sostituisci con l'esempio<\/button>/);
+  assert.match(editor, /The dataset and configuration will be replaced with the initial example\. Export the project to keep a copy\./);
+  assert.match(editor, /<button[^>]*on:click=\{confirmResetExample\}[^>]*>Replace with the example<\/button>/);
 
   const confirmStart = editor.indexOf("async function confirmResetExample()");
   const confirmEnd = editor.indexOf("\n  }", confirmStart);
@@ -19,7 +19,7 @@ test("resetting the sample graph requires a clear inline confirmation before rep
 });
 
 test("the reset confirmation can be dismissed by button or Escape and returns keyboard focus", () => {
-  assert.match(editor, /Annulla<\/button>/);
+  assert.match(editor, /Cancel<\/button>/);
   assert.match(editor, /function handleResetConfirmationKeydown\(event: KeyboardEvent\)[\s\S]*?event\.key !== "Escape"[\s\S]*?cancelResetConfirmation\(\)/);
   assert.equal((editor.match(/on:keydown=\{handleResetConfirmationKeydown\}/g) ?? []).length, 2);
   assert.match(editor, /async function cancelResetConfirmation\(\)[\s\S]*?resetExampleButton\?\.focus\(\)/);
@@ -27,5 +27,5 @@ test("the reset confirmation can be dismissed by button or Escape and returns ke
 });
 
 test("the empty-graph onboarding can still load the starter example directly", () => {
-  assert.match(graphApp, /\{#if JsonEditor && \(data\?\.nodes\?\.length \?\? 0\) === 0\}[\s\S]*?on:click=\{\(\) => jsonEditorProps\.onReset\(\)\}>Prova un esempio/);
+  assert.match(graphApp, /\{#if JsonEditor && \(data\?\.nodes\?\.length \?\? 0\) === 0\}[\s\S]*?on:click=\{\(\) => jsonEditorProps\.onReset\(\)\}>Try an example/);
 });

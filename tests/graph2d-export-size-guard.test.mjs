@@ -9,13 +9,13 @@ test("the 2D export guard accounts for both rendered nodes and edge records", ()
   assert.match(panel, /MAX_PREVIEW_EDGES = 20000/);
   assert.match(panel, /estimateGraph2DSceneSize\(nodes, links, \{ mode, highlightedNodeIds, highlightedEdgeIds \}\)/);
   assert.match(panel, /exportEstimate\.nodeCount > MAX_PREVIEW_NODES \|\| exportEstimate\.edgeCount > MAX_PREVIEW_EDGES/);
-  assert.match(panel, /non vengono rimossi elementi in automatico/);
-  assert.match(panel, /seleziona Solo risultato selezionato/);
+  assert.match(panel, /is not trimmed automatically/);
+  assert.match(panel, /switch to “Selected result only”/);
 });
 
 test("induced graph edges are visibly identified as context rather than analysis evidence", () => {
   assert.match(panel, /scene\.links\.some\(\(link\) => link\.contextOnly\)/);
-  assert.match(panel, /Linee puntinate: relazioni osservate fra i nodi del risultato, non parte dell'evidenza restituita dall'analisi/);
+  assert.match(panel, /Dotted lines: observed relationships between the result's nodes, not part of the evidence returned by the analysis/);
 });
 
 test("oversized 2D export actions reference the visible size limit and next step", () => {

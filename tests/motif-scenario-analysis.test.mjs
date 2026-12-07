@@ -195,19 +195,19 @@ test("motif scenario comparison rejects incomplete role assignments and repeated
     matches
   });
 
-  assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, []), /almeno uno scenario/);
+  assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, []), /At least one complete scenario/);
   assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, [
     input("same"), input("same")
-  ], queryScope()), /ID scenario duplicato/);
+  ], queryScope()), /Duplicate scenario ID/);
   assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, [
     { ...input("partial"), enumerationComplete: false }
-  ], queryScope()), /non è completa/);
+  ], queryScope()), /is not complete/);
   assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, [
     input("w", [{ roles: { personA: { sourceId: "a" } } }])
   ], queryScope()), /personB.sourceId/);
   assert.throws(() => summarizeProvenanceScenarioMotifs("m", "M", roles, [
     input("w", [{ roles: { personA: { sourceId: "a" }, personB: { sourceId: "b" }, extra: { sourceId: "c" } } }])
-  ], queryScope()), /non coincide con i ruoli/);
+  ], queryScope()), /does not match the template roles/);
 });
 
 test("scenario motif membership matches complete clingo enumerations and ignores parallel witness multiplicity", async () => {

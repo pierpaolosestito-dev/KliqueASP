@@ -42,8 +42,8 @@ function maximumCliqueSize(nodeIds, edgePairs, requiredNodeId = null) {
 
 test("diagnosi clique richiede un indice ASP positivo", () => {
   assert.equal(buildCliqueRequiredNodeConstraint(3), ":- not in(3).");
-  assert.throws(() => buildCliqueRequiredNodeConstraint(0), /intero positivo/);
-  assert.throws(() => buildCliqueRequiredNodeConstraint(1.5), /intero positivo/);
+  assert.throws(() => buildCliqueRequiredNodeConstraint(0), /positive integer/);
+  assert.throws(() => buildCliqueRequiredNodeConstraint(1.5), /positive integer/);
 });
 
 test("ASP prova il gap di membership per ogni nodo sui 64 grafi semplici a quattro nodi", async () => {
@@ -102,18 +102,18 @@ test("parser rejects incomplete, altered, infeasible, or inconsistent membership
   };
   const result = (Result, Value) => ({ Result, Call: [{ Witnesses: [{ Value }] }] });
 
-  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("SATISFIABLE", ["in(1)"]), base), /provato l'ottimo/);
-  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", []), base), /clique valida/);
-  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", ["in(1)", "in(3)"]), base), /non adiacente/);
-  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", ["in(1)", "in(99)"]), base), /fuori dal dominio/);
+  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("SATISFIABLE", ["in(1)"]), base), /did not prove the optimum/);
+  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", []), base), /valid clique/);
+  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", ["in(1)", "in(3)"]), base), /non-adjacent/);
+  assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", ["in(1)", "in(99)"]), base), /outside the candidate domain/);
   assert.throws(() => parseCliqueMaximumMembershipDiagnosis(result("OPTIMUM FOUND", ["in(1)", "in(2)"]), {
     ...base,
     globalMaximumSize: 1
-  }), /supera la cardinalità/);
+  }), /exceeds the global maximum cardinality/);
   assert.throws(() => parseCliqueMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)"] }] }]
-  }, { ...base, targetNodeId: "missing" }), /dominio della query/);
+  }, { ...base, targetNodeId: "missing" }), /query domain/);
 });
 
 test("CSV membership esporta esito, ottimi e record di supporto in modo sicuro", () => {

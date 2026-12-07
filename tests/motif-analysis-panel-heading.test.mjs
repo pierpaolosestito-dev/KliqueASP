@@ -19,32 +19,32 @@ test("il titolo identifica la clique contestuale attiva anche se sono configurat
     activeAnalysisKind: "contextualClique",
     signedTriadsEnabled: true,
     hasMotifTemplates: true
-  }), "Clique contestuale");
+  }), "Contextual clique");
 });
 
 test("il titolo identifica analisi di triadi firmate e confronto di scenari", () => {
-  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriads" }), "Triadi firmate");
-  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriadScenarioComparison" }), "Triadi firmate");
+  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriads" }), "Signed triads");
+  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriadScenarioComparison" }), "Signed triads");
 });
 
 test("le analisi attive di motivi mantengono un titolo specifico", () => {
   for (const activeAnalysisKind of ["typedMotif", "motifScenarioComparison", "motifCount", "motifNearMatch", "motifCounterfactual"]) {
-    assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind }), "Motivi relazionali");
+    assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind }), "Relational motifs");
   }
 });
 
 test("senza un risultato attivo il titolo riassume le analisi configurate", () => {
-  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true }), "Motivi relazionali");
-  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true, signedTriadsEnabled: true }), "Motivi e triadi");
-  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true }), "Triadi firmate");
-  assert.equal(getMotifPanelHeading({ ...base, contextualCliqueConfigured: true }), "Clique contestuale");
-  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true, contextualCliqueConfigured: true }), "Analisi relazionali");
+  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true }), "Relational motifs");
+  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true, signedTriadsEnabled: true }), "Motifs and triads");
+  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true }), "Signed triads");
+  assert.equal(getMotifPanelHeading({ ...base, contextualCliqueConfigured: true }), "Contextual clique");
+  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true, contextualCliqueConfigured: true }), "Relational analyses");
 });
 
 test("il titolo visibile fornisce anche il nome accessibile aggiornato del pannello", () => {
   assert.match(motifPanel, /aria-labelledby="motif-analysis-heading"/);
   assert.match(motifPanel, /<h3 id="motif-analysis-heading">\{panelHeading\}<\/h3>/);
-  assert.doesNotMatch(motifPanel, /aria-label="Analisi di motivi e triadi"/);
+  assert.doesNotMatch(motifPanel, /aria-label="Motifs and triads analysis"/);
 });
 
 test("GraphApp inoltra al pannello il tipo di analisi più recente", () => {

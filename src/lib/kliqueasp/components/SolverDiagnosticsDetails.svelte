@@ -10,7 +10,7 @@
 </script>
 
 <details class="solver-diagnostics">
-  <summary>Dettagli del calcolo</summary>
+  <summary>Computation details</summary>
   <div class="solver-diagnostics-content">
     {#if workerWasmMemoryStats || (showClingoTiming && clingoTiming) || (showClingoStats && clingoStats)}
       <WorkerMemoryReadout
@@ -21,7 +21,7 @@
         {showClingoStats}
       />
     {:else}
-      <small class="diagnostics-unavailable">Dettagli tecnici non disponibili per questo risultato.</small>
+      <small class="diagnostics-unavailable">Technical details are not available for this result.</small>
     {/if}
   </div>
 </details>

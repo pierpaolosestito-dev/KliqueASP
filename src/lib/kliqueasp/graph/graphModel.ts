@@ -542,7 +542,7 @@ export function checkNodeRemovalCostCapabilityForCandidates(
     return configuredCapability ?? {
       available: false,
       configured: false,
-      reason: "In Dati → Campi opzionali e attributi, associa un costo di rimozione ai nodi candidati."
+      reason: "In Data → Optional fields and attributes, map a removal cost to the candidate nodes."
     };
   }
 
@@ -570,10 +570,10 @@ export function checkNodeRemovalCostCapabilityForCandidates(
 
   const reasons: string[] = [];
   if (invalidCostIds.length > 0) {
-    reasons.push(`mappare un costo intero positivo per ogni nodo rimovibile candidato (${invalidCostIds.join(", ")})`);
+    reasons.push(`map a positive integer cost for every removable candidate node (${invalidCostIds.join(", ")})`);
   }
   if (!totalCostIsSafe) {
-    reasons.push("la somma dei costi dei nodi rimovibili candidati deve rientrare nell'intervallo intero sicuro");
+    reasons.push("the sum of the costs of the removable candidate nodes must fall within the safe integer range");
   }
 
   return {
@@ -654,57 +654,57 @@ function makeCapabilities(
     undirectedAdjacency: capability(
       edgeDirection === "undirected",
       edgeDirection === "undirected",
-      "Imposta «Direzione» su «Non orientato» in Dati → Mappatura rapida."
+      "Set «Direction» to «Undirected» in Data → Quick mapping."
     ),
     directedEdges: capability(
       schemaVersion === 2 && edgeMapping.direction === "directed",
       schemaVersion === 2 && edgeDirection === "directed",
-      "In Dati → Mappatura rapida, dichiara gli archi come orientati."
+      "In Data → Quick mapping, declare the edges as directed."
     ),
     nodeTypes: capability(
       schemaVersion === 2 && Boolean(nodeMapping.typeField),
       nodeTypesComplete,
-      "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni nodo."
+      "In Data → Quick mapping, map the field that contains the type of each node."
     ),
     nodeRoles: capability(
       schemaVersion === 2 && Boolean(nodeMapping.roleField),
       nodeRolesComplete,
-      "In Dati → Campi opzionali e attributi, associa il campo che contiene il ruolo di ogni nodo."
+      "In Data → Optional fields and attributes, map the field that contains the role of each node."
     ),
     nodeGroups: capability(
       schemaVersion === 2 && Boolean(nodeMapping.groupFields?.length),
       nodeGroupsComplete,
-      "In Dati → Mappatura rapida, associa il campo che contiene il gruppo di ogni nodo."
+      "In Data → Quick mapping, map the field that contains the group of each node."
     ),
     nodeAttributes: capability(
       schemaVersion === 2 && Boolean(Object.keys(nodeMapping.attributes ?? {}).length),
       schemaVersion === 2 && Boolean(Object.keys(nodeMapping.attributes ?? {}).length),
-      "In Dati → Campi opzionali e attributi, aggiungi gli attributi dei nodi richiesti dall'analisi."
+      "In Data → Optional fields and attributes, add the node attributes required by the analysis."
     ),
     nodeRemovalCosts: capability(
       schemaVersion === 2 && Boolean(nodeMapping.removalCostField),
       nodeRemovalCostsComplete,
-      "In Dati → Campi opzionali e attributi, associa un costo di rimozione intero positivo a ogni nodo richiesto dal taglio."
+      "In Data → Optional fields and attributes, map a positive integer removal cost to every node required by the cut."
     ),
     edgeTypes: capability(
       schemaVersion === 2 && Boolean(edgeMapping.typeField),
       edgeTypesComplete,
-      "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni arco."
+      "In Data → Quick mapping, map the field that contains the type of each edge."
     ),
     edgeAttributes: capability(
       schemaVersion === 2 && Boolean(Object.keys(edgeMapping.attributes ?? {}).length),
       schemaVersion === 2 && Boolean(Object.keys(edgeMapping.attributes ?? {}).length),
-      "In Dati → Campi opzionali e attributi, aggiungi gli attributi degli archi richiesti dall'analisi."
+      "In Data → Optional fields and attributes, add the edge attributes required by the analysis."
     ),
     edgeIntervals: capability(
       schemaVersion === 2 && Boolean(fromField && toField),
       intervalsComplete,
-      "In Dati → Campi opzionali e attributi, associa inizio e fine di ogni arco; gli intervalli devono essere validi e usare lo stesso dominio temporale."
+      "In Data → Optional fields and attributes, map the start and end of each edge; the intervals must be valid and use the same time domain."
     ),
     edgeWeights: capability(
       schemaVersion === 2 && Boolean(edgeMapping.weightField),
       weightsComplete,
-      "In Dati → Campi opzionali e attributi, associa a ogni arco un valore numerico di peso."
+      "In Data → Optional fields and attributes, map a numeric weight value to each edge."
     ),
     modularityWeights: capability(
       weightedCommunitiesRequested && schemaVersion === 2 && Boolean(edgeMapping.weightField),
@@ -713,30 +713,30 @@ function makeCapabilities(
         const scaled = scaleNonNegativeDecimalWeights(links.map((link) => link.analysis?.weight));
         return scaled.ok && scaled.value.total > 0;
       })(),
-      "Per la modularità pesata, associa pesi non negativi agli archi: il totale deve essere positivo e normalizzabile esattamente."
+      "For weighted modularity, map non-negative weights to the edges: the total must be positive and exactly normalizable."
     ),
     edgeRemovalCosts: capability(
       schemaVersion === 2 && Boolean(edgeMapping.removalCostField),
       removalCostsComplete,
-      "In Dati → Campi opzionali e attributi, associa a ogni arco un costo di rimozione intero positivo."
+      "In Data → Optional fields and attributes, map a positive integer removal cost to each edge."
     ),
     edgeConfidence: {
       ...capability(
         schemaVersion === 2 && Boolean(edgeMapping.confidenceField),
         confidenceComplete,
-        "In Dati → Campi opzionali e attributi, associa a ogni arco una confidenza numerica entro l'intervallo configurato (da 0 a 1 se non specificato)."
+        "In Data → Optional fields and attributes, map a numeric confidence within the configured range to each edge (0 to 1 if not specified)."
       ),
       range: confidenceRange
     },
     edgeProvenance: capability(
       schemaVersion === 2 && Boolean(edgeMapping.provenanceField),
       provenanceComplete,
-      "In Dati → Campi opzionali e attributi, associa almeno una fonte a ogni arco."
+      "In Data → Optional fields and attributes, map at least one source to each edge."
     ),
     edgeIdentity: capability(
       schemaVersion === 2 && edgeIdentity === "multigraph" && Boolean(edgeMapping.idField),
       schemaVersion === 2 && edgeIdentity === "multigraph" && mappedEdgeIdsComplete && mappedEdgeIdsUnique,
-      "Per conservare gli archi paralleli, scegli «Mantieni ogni record» e associa a ogni arco un ID univoco in Dati → Mappatura rapida."
+      "To preserve parallel edges, choose «Keep every record» and map a unique ID to each edge in Data → Quick mapping."
     )
   };
 }
@@ -746,7 +746,7 @@ export function checkGraphTaskRequirements(
   requiredCapabilities: GraphCapabilityId[]
 ): { available: boolean; missing: GraphCapabilityId[]; reasons: string[] } {
   const missing = requiredCapabilities.filter((name) => !capabilities[name]?.available);
-  const reasons = missing.map((name) => capabilities[name]?.reason ?? `capacità sconosciuta: ${name}`);
+  const reasons = missing.map((name) => capabilities[name]?.reason ?? `unknown capability: ${name}`);
   return { available: missing.length === 0, missing, reasons };
 }
 
@@ -951,13 +951,13 @@ function aspValue(value: unknown): string {
 export function serializeAspRepairValue(value: unknown): string {
   if (typeof value === "boolean") return value ? "true" : "false";
   if (typeof value === "number") {
-    if (!Number.isFinite(value)) throw new TypeError("Il valore candidato deve essere un numero finito");
+    if (!Number.isFinite(value)) throw new TypeError("The candidate value must be a finite number");
     const numericTerm = aspNumericTerm(value);
-    if (numericTerm === null) throw new TypeError("Il valore numerico candidato non è rappresentabile in ASP");
+    if (numericTerm === null) throw new TypeError("The candidate numeric value cannot be represented in ASP");
     return numericTerm;
   }
   if (typeof value === "string") return aspValue(value);
-  throw new TypeError("Il valore candidato deve essere una stringa, un numero finito o un booleano");
+  throw new TypeError("The candidate value must be a string, a finite number or a boolean");
 }
 
 /**
@@ -986,7 +986,7 @@ export function createAspTemporalEncoding(
   numericUnit?: GraphTemporalMetricUnit
 ): AspTemporalEncoding {
   if (numericUnit !== undefined && !isGraphTemporalMetricUnit(numericUnit)) {
-    throw new TypeError("L'unità numerica temporale deve essere milliseconds, seconds, minutes, hours oppure days");
+    throw new TypeError("The numeric time unit must be milliseconds, seconds, minutes, hours or days");
   }
   const unique = new Map<string, { value: number; domain: "integer" | "date" }>();
   for (const value of values) {
@@ -1000,7 +1000,7 @@ export function createAspTemporalEncoding(
       : left.domain.localeCompare(right.domain)
   );
   if (ordered.length > 2_147_483_647) {
-    throw new RangeError("Il grafo contiene troppi valori temporali distinti per la codifica ASP di clingo");
+    throw new RangeError("The graph contains too many distinct time values for the clingo ASP encoding");
   }
 
   const encodedByKey = new Map<string, number>();
@@ -1138,7 +1138,7 @@ function compactAspFacts(
   if (!includeMappedEdgeRelations) {
     for (const line of lines) {
       const match = /^([a-z][a-z_0-9]*)\((.*)\)\.$/.exec(line);
-      if (!match) throw new TypeError("Il serializzatore ASP ha prodotto un fatto non compatto");
+      if (!match) throw new TypeError("The ASP serializer produced a non-compact fact");
       const [, predicate, tuple] = match;
       const key = `${predicate}/${splitAspFactArguments(tuple).length}`;
       const group = groups.get(key) ?? { predicate, tuples: [] };
@@ -1162,7 +1162,7 @@ function compactAspFacts(
 
   for (const line of lines) {
     const match = /^([a-z][a-z_0-9]*)\((.*)\)\.$/.exec(line);
-    if (!match) throw new TypeError("Il serializzatore ASP ha prodotto un fatto non compatto");
+    if (!match) throw new TypeError("The ASP serializer produced a non-compact fact");
     const [, predicate, tuple] = match;
     const args = splitAspFactArguments(tuple);
     if (predicate === "edge_source") {
@@ -1182,12 +1182,12 @@ function compactAspFacts(
   for (const [record, source] of sources) {
     const target = targets.get(record);
     if (target === undefined) {
-      throw new TypeError(`Il fatto edge_source(${record},_) non ha un fatto edge_target corrispondente`);
+      throw new TypeError(`The fact edge_source(${record},_) has no matching edge_target fact`);
     }
     add("klique_edge_endpoints", `${record},${source},${target}`);
   }
   if (sources.size !== targets.size) {
-    throw new TypeError("I fatti edge_source ed edge_target non hanno lo stesso numero di archi");
+    throw new TypeError("The edge_source and edge_target facts do not have the same number of edges");
   }
 
   const records = new Set(sources.keys());
@@ -1319,7 +1319,7 @@ export function buildAspFactsFromGraph(
       const parsed = parseGraphTemporalValue(validity.from);
       const normalized = parsed ? temporalEncoding.encode(validity.from) : null;
       if (parsed && normalized === null) {
-        throw new RangeError("La codifica temporale ASP non contiene un estremo di intervallo del grafo");
+        throw new RangeError("The ASP temporal encoding does not contain a graph interval endpoint");
       }
       if (normalized === null) {
         lines.push(`edge_valid_from_invalid(${record}).`);
@@ -1335,7 +1335,7 @@ export function buildAspFactsFromGraph(
       const parsed = parseGraphTemporalValue(validity.to);
       const normalized = parsed ? temporalEncoding.encode(validity.to) : null;
       if (parsed && normalized === null) {
-        throw new RangeError("La codifica temporale ASP non contiene un estremo di intervallo del grafo");
+        throw new RangeError("The ASP temporal encoding does not contain a graph interval endpoint");
       }
       if (normalized === null) {
         lines.push(`edge_valid_to_invalid(${record}).`);
@@ -1427,7 +1427,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code,
         severity: "error",
-        message: `${location}.${property} non è supportata da schemaVersion 2; proprietà ammesse: ${allowed.join(", ")}`
+        message: `${location}.${property} is not supported by schemaVersion 2; allowed properties: ${allowed.join(", ")}`
       });
     }
   };
@@ -1448,7 +1448,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "unsupported-schema-version",
       severity: "error",
-      message: `schemaVersion ${String(rawVersion)} non supportata; versioni disponibili: 1 e 2`
+      message: `schemaVersion ${String(rawVersion)} is not supported; available versions: 1 and 2`
     });
   }
 
@@ -1457,7 +1457,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "schema-version-required",
       severity: "error",
-      message: "graphMapping richiede schemaVersion: 2; il mapping non è stato applicato"
+      message: "graphMapping requires schemaVersion: 2; the mapping was not applied"
     });
   }
 
@@ -1466,7 +1466,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-graph-config-value",
       severity: "error",
-      message: "graphAnalysis.provenanceScenarios richiede schemaVersion: 2"
+      message: "graphAnalysis.provenanceScenarios requires schemaVersion: 2"
     });
   }
 
@@ -1475,7 +1475,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-graph-config-value",
       severity: "error",
-      message: "graphAnalysis.signedTriads richiede schemaVersion: 2"
+      message: "graphAnalysis.signedTriads requires schemaVersion: 2"
     });
   }
 
@@ -1484,7 +1484,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-graph-config-value",
       severity: "error",
-      message: "graphAnalysis.motifCount richiede schemaVersion: 2"
+      message: "graphAnalysis.motifCount requires schemaVersion: 2"
     });
   }
 
@@ -1494,7 +1494,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-graph-mapping",
       severity: "error",
-      message: "graphMapping deve essere un oggetto JSON"
+      message: "graphMapping must be a JSON object"
     });
   }
 
@@ -1521,7 +1521,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-edge-confidence-range",
           severity: "error",
-          message: "graphMapping.edge.confidenceRange deve contenere min e max numerici"
+          message: "graphMapping.edge.confidenceRange must contain numeric min and max"
         });
       } else {
         const rawConfidenceRange = rawEdgeMapping.confidenceRange;
@@ -1535,7 +1535,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-edge-confidence-range",
             severity: "error",
-            message: "graphMapping.edge.confidenceRange richiede min e max finiti con min < max"
+            message: "graphMapping.edge.confidenceRange requires finite min and max with min < max"
           });
         }
         if (typeof rawEdgeMapping.confidenceField !== "string" || rawEdgeMapping.confidenceField.trim() === "") {
@@ -1543,7 +1543,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-edge-confidence-range",
             severity: "error",
-            message: "graphMapping.edge.confidenceRange richiede confidenceField"
+            message: "graphMapping.edge.confidenceRange requires confidenceField"
           });
         }
       }
@@ -1554,7 +1554,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-graph-integrity-config",
         severity: "error",
-        message: "graphIntegrity deve essere un oggetto JSON"
+        message: "graphIntegrity must be a JSON object"
       });
     }
     if (config.graphAnalysis !== undefined && !isRecord(config.graphAnalysis)) {
@@ -1562,7 +1562,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-graph-analysis-config",
         severity: "error",
-        message: "graphAnalysis deve essere un oggetto JSON"
+        message: "graphAnalysis must be a JSON object"
       });
     }
 
@@ -1607,7 +1607,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `${path} deve essere un oggetto`
+          message: `${path} must be an object`
         });
       } else {
         inspectConfigRecord(contextualClique, ["focusNodeTypes", "contextNodeTypes", "edgeTypes", "minimumSize"], path);
@@ -1616,7 +1616,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path} richiede schemaVersion: 2`
+            message: `${path} requires schemaVersion: 2`
           });
         }
         if (typeof rawNodeMapping.typeField !== "string" || rawNodeMapping.typeField.trim() === "") {
@@ -1624,7 +1624,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path} richiede graphMapping.node.typeField`
+            message: `${path} requires graphMapping.node.typeField`
           });
         }
         if (typeof rawEdgeMapping.typeField !== "string" || rawEdgeMapping.typeField.trim() === "") {
@@ -1632,7 +1632,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path} richiede graphMapping.edge.typeField`
+            message: `${path} requires graphMapping.edge.typeField`
           });
         }
         if (rawEdgeMapping.direction !== "undirected") {
@@ -1640,7 +1640,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path} richiede graphMapping.edge.direction: 'undirected'`
+            message: `${path} requires graphMapping.edge.direction: 'undirected'`
           });
         }
         for (const key of ["focusNodeTypes", "contextNodeTypes", "edgeTypes"] as const) {
@@ -1652,7 +1652,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.${key} deve contenere stringhe non vuote e senza duplicati`
+              message: `${path}.${key} must contain non-empty strings without duplicates`
             });
           }
         }
@@ -1662,7 +1662,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.minimumSize deve essere un intero sicuro maggiore o uguale a 2`
+            message: `${path}.minimumSize must be a safe integer greater than or equal to 2`
           });
         }
       }
@@ -1673,7 +1673,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `${path} deve essere un oggetto non vuoto di alias e valori scalari`
+          message: `${path} must be a non-empty object of aliases and scalar values`
         });
         return;
       }
@@ -1683,7 +1683,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.${alias} richiede un alias dichiarato in graphMapping.node.attributes`
+            message: `${path}.${alias} requires an alias declared in graphMapping.node.attributes`
           });
         }
         if (!(typeof attributeValue === "string" || typeof attributeValue === "boolean" ||
@@ -1692,7 +1692,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.${alias} deve essere una stringa, un numero finito o un booleano`
+            message: `${path}.${alias} must be a string, a finite number or a boolean`
           });
         }
       }
@@ -1703,7 +1703,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `${path} deve essere un oggetto non vuoto di alias e valori scalari`
+          message: `${path} must be a non-empty object of aliases and scalar values`
         });
         return;
       }
@@ -1713,7 +1713,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.${alias} richiede un alias dichiarato in graphMapping.edge.attributes`
+            message: `${path}.${alias} requires an alias declared in graphMapping.edge.attributes`
           });
         }
         if (!(typeof attributeValue === "string" || typeof attributeValue === "boolean" ||
@@ -1722,7 +1722,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.${alias} deve essere una stringa, un numero finito o un booleano`
+            message: `${path}.${alias} must be a string, a finite number or a boolean`
           });
         }
       }
@@ -1734,7 +1734,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.motifCount deve essere un oggetto"
+          message: "graphAnalysis.motifCount must be an object"
         });
       }
       inspectConfigRecord(motifCount, ["partitionSize", "maxDurationMs"], "graphAnalysis.motifCount");
@@ -1747,7 +1747,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `graphAnalysis.motifCount.partitionSize deve essere un intero fra ${MIN_GRAPH_MOTIF_COUNT_PARTITION_SIZE} e ${MAX_GRAPH_MOTIF_COUNT_PARTITION_SIZE}`
+          message: `graphAnalysis.motifCount.partitionSize must be an integer between ${MIN_GRAPH_MOTIF_COUNT_PARTITION_SIZE} and ${MAX_GRAPH_MOTIF_COUNT_PARTITION_SIZE}`
         });
       }
 
@@ -1760,7 +1760,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `graphAnalysis.motifCount.maxDurationMs deve essere un intero fra ${MIN_GRAPH_MOTIF_COUNT_DURATION_MS} e ${MAX_GRAPH_MOTIF_COUNT_DURATION_MS}`
+          message: `graphAnalysis.motifCount.maxDurationMs must be an integer between ${MIN_GRAPH_MOTIF_COUNT_DURATION_MS} and ${MAX_GRAPH_MOTIF_COUNT_DURATION_MS}`
         });
       }
     }
@@ -1771,7 +1771,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.signedTriads deve essere un oggetto"
+          message: "graphAnalysis.signedTriads must be an object"
         });
       }
       inspectConfigRecord(signedTriads, ["attribute", "positiveValues", "negativeValues", "edgeTypes"], "graphAnalysis.signedTriads");
@@ -1782,7 +1782,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.signedTriads.attribute deve indicare un alias non vuoto"
+          message: "graphAnalysis.signedTriads.attribute must specify a non-empty alias"
         });
       } else if (!isRecord(rawEdgeMapping.attributes) ||
         typeof rawEdgeMapping.attributes[attribute] !== "string" ||
@@ -1791,7 +1791,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: `graphAnalysis.signedTriads.attribute '${attribute}' deve essere mappato in graphMapping.edge.attributes`
+          message: `graphAnalysis.signedTriads.attribute '${attribute}' must be mapped in graphMapping.edge.attributes`
         });
       }
 
@@ -1800,7 +1800,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.signedTriads richiede graphMapping.edge.direction: 'undirected' esplicito"
+          message: "graphAnalysis.signedTriads requires an explicit graphMapping.edge.direction: 'undirected'"
         });
       }
 
@@ -1811,7 +1811,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: "graphAnalysis.signedTriads.edgeTypes richiede graphMapping.edge.typeField"
+            message: "graphAnalysis.signedTriads.edgeTypes requires graphMapping.edge.typeField"
           });
         }
         if (!Array.isArray(edgeTypes) || edgeTypes.length === 0 ||
@@ -1820,14 +1820,14 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: "graphAnalysis.signedTriads.edgeTypes deve contenere stringhe non vuote"
+            message: "graphAnalysis.signedTriads.edgeTypes must contain non-empty strings"
           });
         } else if (new Set(edgeTypes.map((value) => value.trim())).size !== edgeTypes.length) {
           valid = false;
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: "graphAnalysis.signedTriads.edgeTypes non deve contenere duplicati"
+            message: "graphAnalysis.signedTriads.edgeTypes must not contain duplicates"
           });
         }
       }
@@ -1839,7 +1839,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `graphAnalysis.signedTriads.${key} deve contenere almeno un valore scalare`
+            message: `graphAnalysis.signedTriads.${key} must contain at least one scalar value`
           });
           return [];
         }
@@ -1854,7 +1854,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path} deve essere una stringa non vuota, un numero finito o un booleano`
+              message: `${path} must be a non-empty string, a finite number or a boolean`
             });
             return;
           }
@@ -1864,7 +1864,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `graphAnalysis.signedTriads.${key} non deve contenere valori duplicati`
+              message: `graphAnalysis.signedTriads.${key} must not contain duplicate values`
             });
             return;
           }
@@ -1881,7 +1881,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.signedTriads.positiveValues e negativeValues devono essere disgiunti"
+          message: "graphAnalysis.signedTriads.positiveValues and negativeValues must be disjoint"
         });
       }
     }
@@ -1892,7 +1892,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios deve essere un oggetto"
+          message: "graphAnalysis.provenanceScenarios must be an object"
         });
       }
       inspectConfigRecord(provenanceScenarios, ["scenarios", "unattributedEdges", "referenceMatching", "worldAssumption"], "graphAnalysis.provenanceScenarios");
@@ -1901,7 +1901,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios.scenarios deve contenere almeno uno scenario"
+          message: "graphAnalysis.provenanceScenarios.scenarios must contain at least one scenario"
         });
       }
       if (provenanceScenarios.unattributedEdges !== "include" && provenanceScenarios.unattributedEdges !== "exclude") {
@@ -1909,7 +1909,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios.unattributedEdges deve essere 'include' oppure 'exclude'"
+          message: "graphAnalysis.provenanceScenarios.unattributedEdges must be 'include' or 'exclude'"
         });
       }
       if (provenanceScenarios.referenceMatching !== undefined &&
@@ -1918,7 +1918,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios.referenceMatching deve essere 'any' oppure 'all'"
+          message: "graphAnalysis.provenanceScenarios.referenceMatching must be 'any' or 'all'"
         });
       }
       if (provenanceScenarios.worldAssumption !== undefined &&
@@ -1927,7 +1927,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios.worldAssumption deve essere 'finite-exhaustive-worlds'"
+          message: "graphAnalysis.provenanceScenarios.worldAssumption must be 'finite-exhaustive-worlds'"
         });
       }
       if (typeof rawEdgeMapping.provenanceField !== "string" || rawEdgeMapping.provenanceField.trim() === "") {
@@ -1935,7 +1935,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-graph-config-value",
           severity: "error",
-          message: "graphAnalysis.provenanceScenarios richiede graphMapping.edge.provenanceField"
+          message: "graphAnalysis.provenanceScenarios requires graphMapping.edge.provenanceField"
         });
       }
 
@@ -1951,7 +1951,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.id deve essere una stringa non vuota e univoca`
+              message: `${path}.id must be a unique non-empty string`
             });
           } else {
             scenarioIds.add(id);
@@ -1962,7 +1962,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.label deve essere una stringa non vuota`
+              message: `${path}.label must be a non-empty string`
             });
           }
           const references = normalizeProvenanceReferences(scenarioRecord.sources);
@@ -1972,7 +1972,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.sources deve contenere riferimenti scalari non vuoti e senza duplicati`
+              message: `${path}.sources must contain non-empty scalar references without duplicates`
             });
           }
         });
@@ -1988,7 +1988,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.closedWorld deve essere un booleano`
+            message: `${path}.closedWorld must be a boolean`
           });
         }
         if (motifRecord.absentEdges !== undefined && !Array.isArray(motifRecord.absentEdges)) {
@@ -1996,7 +1996,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.absentEdges deve essere un array`
+            message: `${path}.absentEdges must be an array`
           });
         }
         if (motifRecord.inducedEdgeTypes !== undefined && !Array.isArray(motifRecord.inducedEdgeTypes)) {
@@ -2004,7 +2004,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.inducedEdgeTypes deve essere un array di tipi d'arco`
+            message: `${path}.inducedEdgeTypes must be an array of edge types`
           });
         }
         if (Array.isArray(motifRecord.absentEdges) && motifRecord.absentEdges.length === 0) {
@@ -2012,7 +2012,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.absentEdges deve contenere almeno una relazione`
+            message: `${path}.absentEdges must contain at least one relation`
           });
         }
         if (Array.isArray(motifRecord.inducedEdgeTypes) && motifRecord.inducedEdgeTypes.length === 0) {
@@ -2020,7 +2020,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.inducedEdgeTypes deve contenere almeno un tipo d'arco`
+            message: `${path}.inducedEdgeTypes must contain at least one edge type`
           });
         }
         const hasNegativeMotifSemantics =
@@ -2031,7 +2031,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.absentEdges/inducedEdgeTypes richiede closedWorld: true`
+            message: `${path}.absentEdges/inducedEdgeTypes requires closedWorld: true`
           });
         }
         if (hasNegativeMotifSemantics && motifRecord.temporal !== undefined) {
@@ -2039,7 +2039,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.absentEdges/inducedEdgeTypes non è attualmente ammesso con motif.temporal`
+            message: `${path}.absentEdges/inducedEdgeTypes is not currently allowed with motif.temporal`
           });
         }
         if (motifRecord.closedWorld === true && !hasNegativeMotifSemantics) {
@@ -2047,7 +2047,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-graph-config-value",
             severity: "error",
-            message: `${path}.closedWorld: true richiede motif.absentEdges oppure motif.inducedEdgeTypes`
+            message: `${path}.closedWorld: true requires motif.absentEdges or motif.inducedEdgeTypes`
           });
         }
         const roles = asRecord(motifRecord.roles);
@@ -2075,7 +2075,7 @@ export function normalizeGraphData(
               diagnostics.push({
                 code: "invalid-graph-config-value",
                 severity: "error",
-                message: `${path}.inducedEdgeTypes[${edgeTypeIndex}] deve essere una stringa non vuota`
+                message: `${path}.inducedEdgeTypes[${edgeTypeIndex}] must be a non-empty string`
               });
             }
           });
@@ -2087,7 +2087,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.inducedEdgeTypes non deve contenere tipi duplicati`
+              message: `${path}.inducedEdgeTypes must not contain duplicate types`
             });
           }
         }
@@ -2104,7 +2104,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "invalid-graph-config-value",
               severity: "error",
-              message: `${path}.temporal.maximumSpan richiede semantics: 'orderedByStart', value intero non negativo e unit tra milliseconds/seconds/minutes/hours/days`
+              message: `${path}.temporal.maximumSpan requires semantics: 'orderedByStart', a non-negative integer value and a unit among milliseconds/seconds/minutes/hours/days`
             });
           }
         }
@@ -2169,7 +2169,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-node-mapping",
       severity: "error",
-      message: "graphMapping.node deve essere un oggetto JSON"
+      message: "graphMapping.node must be a JSON object"
     });
   }
   if (mappingEnabled && graphMapping.edge !== undefined && !isRecord(graphMapping.edge)) {
@@ -2177,7 +2177,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-edge-mapping",
       severity: "error",
-      message: "graphMapping.edge deve essere un oggetto JSON"
+      message: "graphMapping.edge must be a JSON object"
     });
   }
 
@@ -2193,7 +2193,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-field-path",
         severity: "error",
-        message: `${location} deve essere un percorso JSON non vuoto`
+        message: `${location} must be a non-empty JSON path`
       });
       return undefined;
     }
@@ -2212,7 +2212,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-field-path-list",
         severity: "error",
-        message: `${location} deve essere un array di percorsi JSON`
+        message: `${location} must be an array of JSON paths`
       });
       return undefined;
     }
@@ -2222,7 +2222,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-field-path",
           severity: "error",
-          message: `${location}[${index}] deve essere un percorso JSON non vuoto`
+          message: `${location}[${index}] must be a non-empty JSON path`
         });
         return [];
       }
@@ -2245,7 +2245,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-node-attributes-mapping",
         severity: "error",
-        message: "graphMapping.node.attributes deve associare nomi a percorsi JSON"
+        message: "graphMapping.node.attributes must map names to JSON paths"
       });
     } else {
       const attributeMappings: Array<[string, string]> = [];
@@ -2255,7 +2255,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-field-path",
             severity: "error",
-            message: `graphMapping.node.attributes.${name} deve essere un percorso JSON non vuoto`
+            message: `graphMapping.node.attributes.${name} must be a non-empty JSON path`
           });
           continue;
         }
@@ -2287,7 +2287,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-edge-attributes-mapping",
         severity: "error",
-        message: "graphMapping.edge.attributes deve associare nomi a percorsi JSON"
+        message: "graphMapping.edge.attributes must map names to JSON paths"
       });
     } else {
       const attributeMappings: Array<[string, string]> = [];
@@ -2297,7 +2297,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-field-path",
             severity: "error",
-            message: `graphMapping.edge.attributes.${name} deve essere un percorso JSON non vuoto`
+            message: `graphMapping.edge.attributes.${name} must be a non-empty JSON path`
           });
           continue;
         }
@@ -2312,7 +2312,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "incomplete-edge-endpoint-mapping",
       severity: "error",
-      message: "sourceField e targetField devono essere configurati insieme"
+      message: "sourceField and targetField must be configured together"
     });
   }
 
@@ -2322,7 +2322,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-edge-validity-mapping",
         severity: "error",
-        message: "graphMapping.edge.validity deve contenere fromField e toField"
+        message: "graphMapping.edge.validity must contain fromField and toField"
       });
     } else {
       if (mappingEnabled) {
@@ -2338,7 +2338,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "invalid-edge-validity-mapping",
           severity: "error",
-          message: "graphMapping.edge.validity.numericUnit deve essere milliseconds, seconds, minutes, hours oppure days"
+          message: "graphMapping.edge.validity.numericUnit must be milliseconds, seconds, minutes, hours or days"
         });
       }
       edgeMapping.validity = {
@@ -2354,7 +2354,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "incomplete-edge-validity-mapping",
           severity: "error",
-          message: "graphMapping.edge.validity richiede sia fromField sia toField"
+          message: "graphMapping.edge.validity requires both fromField and toField"
         });
       }
     }
@@ -2372,7 +2372,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-edge-direction",
       severity: "error",
-      message: "graphMapping.edge.direction deve essere 'directed' oppure 'undirected'"
+      message: "graphMapping.edge.direction must be 'directed' or 'undirected'"
     });
   }
 
@@ -2383,7 +2383,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-edge-identity",
       severity: "error",
-      message: "graphMapping.edge.identity deve essere 'simple' oppure 'multigraph'"
+      message: "graphMapping.edge.identity must be 'simple' or 'multigraph'"
     });
   }
 
@@ -2392,7 +2392,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-node-collection",
       severity: "error",
-      message: "il grafo deve contenere una collezione nodes di tipo array"
+      message: "the graph must contain a nodes collection of type array"
     });
   }
   if (graph.edges !== undefined && graph.edges !== null && !Array.isArray(graph.edges)) {
@@ -2400,7 +2400,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-edge-collection",
       severity: "error",
-      message: "edges deve essere un array quando è presente"
+      message: "edges must be an array when present"
     });
   }
   if (graph.links !== undefined && graph.links !== null && !Array.isArray(graph.links)) {
@@ -2408,7 +2408,7 @@ export function normalizeGraphData(
     diagnostics.push({
       code: "invalid-link-collection",
       severity: "error",
-      message: "links deve essere un array quando è presente"
+      message: "links must be an array when present"
     });
   }
 
@@ -2445,7 +2445,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "ambiguous-node-id",
         severity: "error",
-        message: `nodo ${index + 1}: graphMapping.node.idField deve risolvere un solo identificatore, ne ha trovati ${mappedNodeIds.length}`,
+        message: `node ${index + 1}: graphMapping.node.idField must resolve to a single identifier, found ${mappedNodeIds.length}`,
         recordIndex: index
       });
       id = `invalid_node_${index + 1}`;
@@ -2454,7 +2454,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-node-id-value",
         severity: "error",
-        message: `nodo ${index + 1}: graphMapping.node.idField deve risolvere un identificatore scalare stringa, numero finito o booleano`,
+        message: `node ${index + 1}: graphMapping.node.idField must resolve to a scalar identifier (string, finite number or boolean)`,
         recordIndex: index
       });
       id = `invalid_node_${index + 1}`;
@@ -2467,7 +2467,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "missing-node-id",
         severity: "error",
-        message: `nodo ${index + 1}: ID mancante o non valido dopo l'applicazione del mapping`,
+        message: `node ${index + 1}: missing or invalid ID after applying the mapping`,
         recordIndex: index
       });
     }
@@ -2531,7 +2531,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "duplicate-node-id",
         severity: "error",
-        message: `ID nodo duplicato dopo la normalizzazione: '${id}' (${count} nodi)`
+        message: `Duplicate node ID after normalization: '${id}' (${count} nodes)`
       });
     }
   }
@@ -2576,7 +2576,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "ambiguous-edge-endpoint",
         severity: "error",
-        message: `arco ${index + 1}: graphMapping.edge.sourceField deve risolvere un solo estremo, ne ha trovati ${mappedSources.length}`,
+        message: `edge ${index + 1}: graphMapping.edge.sourceField must resolve to a single endpoint, found ${mappedSources.length}`,
         recordIndex: index
       });
     } else if (sourceEndpointId !== undefined && sourceEndpointId !== null && !isGraphIdentifierScalar(sourceEndpointId)) {
@@ -2584,7 +2584,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-edge-endpoint-id",
         severity: "error",
-        message: `arco ${index + 1}: l'ID dell'estremo sorgente deve essere scalare`,
+        message: `edge ${index + 1}: the source endpoint ID must be scalar`,
         recordIndex: index
       });
     }
@@ -2593,7 +2593,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "ambiguous-edge-endpoint",
         severity: "error",
-        message: `arco ${index + 1}: graphMapping.edge.targetField deve risolvere un solo estremo, ne ha trovati ${mappedTargets.length}`,
+        message: `edge ${index + 1}: graphMapping.edge.targetField must resolve to a single endpoint, found ${mappedTargets.length}`,
         recordIndex: index
       });
     } else if (targetEndpointId !== undefined && targetEndpointId !== null && !isGraphIdentifierScalar(targetEndpointId)) {
@@ -2601,7 +2601,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-edge-endpoint-id",
         severity: "error",
-        message: `arco ${index + 1}: l'ID dell'estremo destinazione deve essere scalare`,
+        message: `edge ${index + 1}: the target endpoint ID must be scalar`,
         recordIndex: index
       });
     }
@@ -2610,7 +2610,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "unknown-edge-endpoint",
         severity: "error",
-        message: `arco ${index + 1}: uno o entrambi gli estremi non corrispondono a un ID nodo normalizzato`,
+        message: `edge ${index + 1}: one or both endpoints do not match a normalized node ID`,
         recordIndex: index
       });
     }
@@ -2625,7 +2625,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "ambiguous-edge-id",
         severity: "error",
-        message: `arco ${index + 1}: graphMapping.edge.idField deve risolvere un solo identificatore, ne ha trovati ${mappedEdgeIdValues.length}`,
+        message: `edge ${index + 1}: graphMapping.edge.idField must resolve to a single identifier, found ${mappedEdgeIdValues.length}`,
         recordIndex: index
       });
     } else if (mappedIdInvalid) {
@@ -2633,7 +2633,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "invalid-edge-id-value",
         severity: "error",
-        message: `arco ${index + 1}: graphMapping.edge.idField deve risolvere un identificatore scalare stringa, numero finito o booleano`,
+        message: `edge ${index + 1}: graphMapping.edge.idField must resolve to a scalar identifier (string, finite number or boolean)`,
         recordIndex: index
       });
     }
@@ -2654,7 +2654,7 @@ export function normalizeGraphData(
       diagnostics.push({
         code: "generated-edge-id-collision",
         severity: "warning",
-        message: `arco ${index + 1}: l'ID locale '${baseId}' collide con un ID mappato; assegnato '${generatedId}'`,
+        message: `edge ${index + 1}: the local ID '${baseId}' collides with a mapped ID; assigned '${generatedId}'`,
         recordIndex: index
       });
     }
@@ -2702,7 +2702,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "invalid-edge-provenance",
             severity: "error",
-            message: "arco " + (index + 1) + ": la provenienza deve essere un riferimento scalare non vuoto oppure una lista di riferimenti stringa/numerici finiti",
+            message: "edge " + (index + 1) + ": provenance must be a non-empty scalar reference or a list of string/finite numeric references",
             recordIndex: index
           });
         } else if (provenanceReferences.length === 1) {
@@ -2748,7 +2748,7 @@ export function normalizeGraphData(
             diagnostics.push({
               code: "conflicting-edge-id",
               severity: "error",
-              message: `ID arco '${normalizedId}' è riutilizzato per record con estremi o metadati diversi`,
+              message: `Edge ID '${normalizedId}' is reused for records with different endpoints or metadata`,
               recordIndex: index
             });
           }
@@ -2760,7 +2760,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "generated-edge-id",
             severity: "warning",
-            message: `arco ${index + 1}: nessun ID mappato; assegnato l'ID locale '${generatedId}'`,
+            message: `edge ${index + 1}: no mapped ID; assigned local ID '${generatedId}'`,
             recordIndex: index
           });
         }
@@ -2783,7 +2783,7 @@ export function normalizeGraphData(
           diagnostics.push({
             code: "conflicting-edge-id",
             severity: "error",
-            message: `ID arco '${normalizedId}' è riutilizzato per record con estremi o metadati diversi`,
+            message: `Edge ID '${normalizedId}' is reused for records with different endpoints or metadata`,
             recordIndex: index
           });
         }
@@ -2804,7 +2804,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "conflicting-simple-edge-types",
           severity: "error",
-          message: `più tipi d'arco (${String(existingType)} e ${String(semanticType)}) sulla stessa coppia; configurare identity: 'multigraph' per conservarli`,
+          message: `multiple edge types (${String(existingType)} and ${String(semanticType)}) on the same pair; configure identity: 'multigraph' to preserve them`,
           recordIndex: index
         });
       } else if (mappingEnabled && edgeMetadataSignature(asRecord(existing.link.analysis)) !== metadataSignature) {
@@ -2812,7 +2812,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "conflicting-simple-edge-metadata",
           severity: "error",
-          message: `metadati diversi sugli archi con la stessa coppia di estremi; configurare identity: 'multigraph' per conservarli`,
+          message: `different metadata on edges with the same pair of endpoints; configure identity: 'multigraph' to preserve them`,
           recordIndex: index
         });
       } else if (
@@ -2825,7 +2825,7 @@ export function normalizeGraphData(
         diagnostics.push({
           code: "collapsed-distinct-edge-identities",
           severity: "warning",
-          message: `l'arco '${normalizedId}' condivide gli estremi con un altro ID; identity: 'simple' lo ha collassato, usare 'multigraph' se i record sono distinti`,
+          message: `edge '${normalizedId}' shares its endpoints with another ID; identity: 'simple' collapsed it, use 'multigraph' if the records are distinct`,
           recordIndex: index
         });
       }

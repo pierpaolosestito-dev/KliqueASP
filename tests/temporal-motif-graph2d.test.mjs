@@ -34,7 +34,7 @@ const graphConfig = {
 function temporalMotif(semantics) {
   return {
     id: `temporal-${semantics}`,
-    label: "Percorso temporale",
+    label: "Temporal path",
     roles: {
       source: { nodeTypes: ["source"] },
       middle: { nodeTypes: ["middle"] },
@@ -94,16 +94,16 @@ async function solveAndExport(semantics, edges) {
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: "Motivo temporale selezionato",
-    completionLabel: "Enumerazione completa"
+    resultLabel: "Selected temporal motif",
+    completionLabel: "Complete enumeration"
   });
 
   assert.deepEqual(scene.nodes.map((node) => node.id).sort(), [...match.nodeIds].sort());
   assert.deepEqual(scene.links.map((link) => link.id).sort(), [...supportSourceIds].sort());
-  assert.ok(scene.links.every((link) => link.annotation?.label === "Relazione temporale del motivo"));
+  assert.ok(scene.links.every((link) => link.annotation?.label === "Motif temporal relation"));
   assert.equal(scene.links.some((link) => link.id === "context"), false);
-  assert.match(svg, /Motivo temporale selezionato/);
-  assert.match(svg, /relazione temporale del motivo/i);
+  assert.match(svg, /Selected temporal motif/);
+  assert.match(svg, /motif temporal relation/i);
   return { match, scene, svg };
 }
 
@@ -119,9 +119,9 @@ test("a co-valid temporal motif keeps the shared valid time on each selected 2D 
 
   assert.notEqual(match.timeValue, undefined);
   const commonTime = new Date(match.timeValue).toISOString();
-  for (const link of scene.links) assert.ok(link.annotation?.description.includes(`istante comune ${commonTime}`));
+  for (const link of scene.links) assert.ok(link.annotation?.description.includes(`common instant ${commonTime}`));
   assert.ok(svgDescription(svg).includes(commonTime), "the accessible SVG description must expose the shared time");
-  assert.ok(svg.includes(`<title>Relazione temporale del motivo · ${scene.links[0].annotation.description}`),
+  assert.ok(svg.includes(`<title>Motif temporal relation · ${scene.links[0].annotation.description}`),
     "the supporting edge title must expose its selected common time");
 });
 
@@ -135,7 +135,7 @@ test("an ordered temporal motif keeps each ASP-selected edge start in the 2D wit
   for (const edge of match.supportingEdges) {
     const time = new Date(edge.startTimeValue).toISOString();
     const annotation = scene.links.find((link) => edge.edgeIds.includes(link.id))?.annotation;
-    assert.ok(annotation?.description.includes(`inizio scelto ${time}`));
+    assert.ok(annotation?.description.includes(`selected start ${time}`));
     assert.ok(svgDescription(svg).includes(time), "the accessible SVG description must expose each selected start");
     assert.ok(svg.includes(time), "the SVG edge title must expose each selected start");
   }
@@ -191,17 +191,17 @@ test("a temporal near-match exports the ASP-selected times and ordering violatio
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: "Motivo temporale quasi corrispondente · inizi e ordine annotati"
+    resultLabel: "Near-matching temporal motif · starts and order annotated"
   });
 
   assert.deepEqual(scene.links.map((link) => link.id).sort(), [...edgeIds].sort());
-  assert.ok(scene.links.every((link) => link.annotation?.description.includes("ordine temporale invertito")));
+  assert.ok(scene.links.every((link) => link.annotation?.description.includes("temporal order reversed")));
   for (const edge of nearMatch.temporalEvidence.supportingEdges) {
     const time = new Date(edge.startTimeValue).toISOString();
     assert.ok(scene.links.some((link) => edge.edgeIds.includes(link.id) && link.annotation?.description.includes(time)));
     assert.ok(svgDescription(svg).includes(time));
   }
-  assert.match(svg, /Motivo temporale quasi corrispondente/);
+  assert.match(svg, /Near-matching temporal motif/);
 });
 
 test("static typed motifs do not acquire invented temporal edge annotations", () => {
@@ -214,7 +214,7 @@ test("static typed motifs do not acquire invented temporal edge annotations", ()
   };
 
   assert.deepEqual(buildTypedMotifGraph2DAnnotations(staticMatch), {
-    nodeAnnotations: { "1": "Ruolo a" },
+    nodeAnnotations: { "1": "Role a" },
     edgeAnnotations: {}
   });
 });

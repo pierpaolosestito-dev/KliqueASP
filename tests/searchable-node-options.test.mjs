@@ -16,28 +16,28 @@ const options = [
 ];
 
 test("live search announcements describe singular and paged result counts", () => {
-  assert.equal(describeSearchableNodeResults("a", 1, 1), "1 nodo trovato. 1 opzione mostrata.");
-  assert.equal(describeSearchableNodeResults("a", 45, 30), "45 nodi trovati. 30 opzioni mostrate.");
-  assert.equal(describeSearchableNodeResults("a", 45, 45), "45 nodi trovati. 45 opzioni mostrate.");
+  assert.equal(describeSearchableNodeResults("a", 1, 1), "1 node found. 1 option shown.");
+  assert.equal(describeSearchableNodeResults("a", 45, 30), "45 nodes found. 30 options shown.");
+  assert.equal(describeSearchableNodeResults("a", 45, 45), "45 nodes found. 45 options shown.");
 });
 
 test("live search announcements distinguish no match from an empty graph", () => {
-  assert.equal(describeSearchableNodeResults("", 0, 0), "Nessun nodo disponibile.");
-  assert.equal(describeSearchableNodeResults("chi", 0, 0), "Nessun nodo corrisponde alla ricerca.");
-  assert.equal(describeSearchableNodeResults("chi", 2, 30), "2 nodi trovati. 2 opzioni mostrate.");
+  assert.equal(describeSearchableNodeResults("", 0, 0), "No nodes available.");
+  assert.equal(describeSearchableNodeResults("chi", 0, 0), "No node matches the search.");
+  assert.equal(describeSearchableNodeResults("chi", 2, 30), "2 nodes found. 2 options shown.");
 });
 
 test("live search announcements can describe JSON fields instead of graph nodes", () => {
   const copy = {
-    emptyMessage: "Nessun campo JSON disponibile.",
-    noResultsMessage: "Nessun campo JSON corrisponde alla ricerca.",
-    singularResultLabel: "campo trovato",
-    pluralResultLabel: "campi trovati"
+    emptyMessage: "No JSON fields available.",
+    noResultsMessage: "No JSON field matches the search.",
+    singularResultLabel: "field found",
+    pluralResultLabel: "fields found"
   };
-  assert.equal(describeSearchableNodeResults("", 0, 0, copy), "Nessun campo JSON disponibile.");
-  assert.equal(describeSearchableNodeResults("inesistente", 0, 0, copy), "Nessun campo JSON corrisponde alla ricerca.");
-  assert.equal(describeSearchableNodeResults("id", 1, 1, copy), "1 campo trovato. 1 opzione mostrata.");
-  assert.equal(describeSearchableNodeResults("tipo", 24, 20, copy), "24 campi trovati. 20 opzioni mostrate.");
+  assert.equal(describeSearchableNodeResults("", 0, 0, copy), "No JSON fields available.");
+  assert.equal(describeSearchableNodeResults("inesistente", 0, 0, copy), "No JSON field matches the search.");
+  assert.equal(describeSearchableNodeResults("id", 1, 1, copy), "1 field found. 1 option shown.");
+  assert.equal(describeSearchableNodeResults("tipo", 24, 20, copy), "24 fields found. 20 options shown.");
 });
 
 test("searchable field choices preserve a stale configured path and exclude the clear choice from counts", () => {
@@ -75,9 +75,9 @@ test("a wide JSON schema stays searchable without truncating field paths", () =>
 });
 
 test("live search announcements clamp invalid or excessive displayed counts", () => {
-  assert.equal(describeSearchableNodeResults("x", Number.NaN, 4), "Nessun nodo corrisponde alla ricerca.");
-  assert.equal(describeSearchableNodeResults("x", 2.8, 10), "2 nodi trovati. 2 opzioni mostrate.");
-  assert.equal(describeSearchableNodeResults("x", 2, -1), "2 nodi trovati. 0 opzioni mostrate.");
+  assert.equal(describeSearchableNodeResults("x", Number.NaN, 4), "No node matches the search.");
+  assert.equal(describeSearchableNodeResults("x", 2.8, 10), "2 nodes found. 2 options shown.");
+  assert.equal(describeSearchableNodeResults("x", 2, -1), "2 nodes found. 0 options shown.");
 });
 
 test("node search returns the original choices for an empty query", () => {

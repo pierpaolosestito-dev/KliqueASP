@@ -2,7 +2,7 @@
   import { createEventDispatcher } from "svelte";
 
   export let description: string;
-  export let actionLabel = "Apri Dati e configurazione";
+  export let actionLabel = "Open Data and configuration";
   export let descriptionId: string | undefined = undefined;
 
   const dispatch = createEventDispatcher();
@@ -11,7 +11,7 @@
 <div class="counterfactual-config-hint">
   <small id={descriptionId} role={descriptionId ? "status" : undefined} aria-live={descriptionId ? "polite" : undefined}>{description}</small>
   <details>
-    <summary>Percorso del campo nella configurazione JSON</summary>
+    <summary>Field path in the JSON configuration</summary>
     <code>graphAnalysis.counterfactuals.edgeAdditions</code>
   </details>
   <button type="button" on:click={() => dispatch("openData")}>{actionLabel}</button>

@@ -56,20 +56,20 @@ function parseKplexOptimumWitnesses(
 ): { maximumSize: number; witness: ParsedKplexOptimum } {
   const result = asRecord(resultInput);
   if (result.Result !== "OPTIMUM FOUND") {
-    throw new Error("Clingo non ha provato l'ottimo del k-plex nel grafo ipotetico.");
+    throw new Error("Clingo did not prove the k-plex optimum in the hypothetical graph.");
   }
   const calls = Array.isArray(result.Call) ? result.Call : [];
   const rawWitnesses = calls.flatMap((call) => {
     const value = asRecord(call).Witnesses;
     return Array.isArray(value) ? value : [];
   });
-  if (rawWitnesses.length === 0) throw new Error("Clingo non ha restituito il witness del k-plex ottimo.");
+  if (rawWitnesses.length === 0) throw new Error("Clingo did not return the optimal k-plex witness.");
 
   const candidateNodeIds = new Set(candidateNodeIdsInput);
   if (candidateNodeIds.size !== candidateNodeIdsInput.length ||
     candidateNodeIdsInput.some((nodeId) => typeof nodeId !== "string" || nodeId === "") ||
     (expectedTargetNodeId !== undefined && !candidateNodeIds.has(expectedTargetNodeId))) {
-    throw new Error("Il dominio candidato o il nodo target del k-plex non è valido.");
+    throw new Error("The k-plex candidate domain or target node is not valid.");
   }
 
   const adjacentPairs = new Set(edgeRecords.flatMap(({ sourceNodeId, targetNodeId }) =>
@@ -77,7 +77,7 @@ function parseKplexOptimumWitnesses(
   const parsed = rawWitnesses.map((rawWitness) => {
     const value = asRecord(rawWitness).Value;
     if (!Array.isArray(value) || value.some((atom) => typeof atom !== "string")) {
-      throw new Error("Il witness del k-plex ottimo ha un formato non valido.");
+      throw new Error("The optimal k-plex witness has an invalid format.");
     }
     const nodeIds: string[] = [];
     const reportedMissing = new Set<string>();
@@ -86,24 +86,24 @@ function parseKplexOptimumWitnesses(
       if (selected) {
         const nodeId = reverseIndex[Number(selected[1])];
         if (!nodeId || !candidateNodeIds.has(nodeId) || nodeIds.includes(nodeId)) {
-          throw new Error("Il witness globale contiene nodi duplicati o fuori dal dominio candidato.");
+          throw new Error("The global witness contains duplicate nodes or nodes outside the candidate domain.");
         }
         nodeIds.push(nodeId);
         continue;
       }
       const missing = /^missing_tie\((\d+),(\d+)\)$/.exec(atom);
-      if (!missing) throw new Error(`Atomo inatteso nel witness del k-plex globale: ${atom}.`);
+      if (!missing) throw new Error(`Unexpected atom in the global k-plex witness: ${atom}.`);
       const left = reverseIndex[Number(missing[1])];
       const right = reverseIndex[Number(missing[2])];
       if (!left || !right || left === right || !candidateNodeIds.has(left) || !candidateNodeIds.has(right)) {
-        throw new Error("Il witness globale contiene una coppia mancante fuori dominio.");
+        throw new Error("The global witness contains an out-of-domain missing pair.");
       }
       const key = pairKey(left, right);
-      if (reportedMissing.has(key)) throw new Error("Il witness globale ripete una coppia mancante.");
+      if (reportedMissing.has(key)) throw new Error("The global witness repeats a missing pair.");
       reportedMissing.add(key);
     }
     if (expectedTargetNodeId !== undefined && !nodeIds.includes(expectedTargetNodeId)) {
-      throw new Error("Il witness non contiene i membri attesi del k-plex.");
+      throw new Error("The witness does not contain the expected k-plex members.");
     }
 
     const expectedMissing: Array<[string, string]> = [];
@@ -123,7 +123,7 @@ function parseKplexOptimumWitnesses(
     if (expectedMissing.some((pair) => !reportedMissing.has(pairKey(pair[0], pair[1]))) ||
       reportedMissing.size !== expectedMissing.length ||
       [...missingDegree.values()].some((degree) => degree >= s)) {
-      throw new Error("Il witness globale non coincide con il ricalcolo indipendente della definizione s-plex.");
+      throw new Error("The global witness does not match the independent recomputation of the s-plex definition.");
     }
     return { nodeIds, missingPairs: expectedMissing };
   });
@@ -131,7 +131,7 @@ function parseKplexOptimumWitnesses(
   // OPTIMUM FOUND proves the last objective value; every reported model is
   // checked above, and the largest valid witness is the graph's optimum.
   const maximumSize = Math.max(...parsed.map(({ nodeIds }) => nodeIds.length));
-  if (maximumSize < 1) throw new Error("L'ottimo globale ASP del k-plex non contiene nodi.");
+  if (maximumSize < 1) throw new Error("The global ASP optimum of the k-plex contains no nodes.");
   const witness = parsed.find(({ nodeIds }) => nodeIds.length === maximumSize)!;
   return { maximumSize, witness };
 }
@@ -142,9 +142,9 @@ export function buildMinimumCostKPlexMembershipSelectionProgram(
   excludedCandidateIndexes: readonly (readonly number[])[] = []
 ): { candidates: KPlexCompletionCandidate[]; program: string } {
   const candidates = validateKPlexCompletionCandidates(candidatesInput);
-  if (candidates.length === 0) throw new RangeError("Il selettore richiede almeno un arco candidato.");
+  if (candidates.length === 0) throw new RangeError("The selector requires at least one candidate edge.");
   if (candidates.length > MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES) {
-    throw new RangeError(`Il controfattuale ammette al massimo ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} archi candidati, per mantenere finito il numero di grafi da valutare.`);
+    throw new RangeError(`The counterfactual allows at most ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} candidate edges, to keep the number of graphs to evaluate finite.`);
   }
 
   const lines = [
@@ -155,7 +155,7 @@ export function buildMinimumCostKPlexMembershipSelectionProgram(
     ...excludedCandidateIndexes.map((indexes, exclusionIndex) => {
       const selected = new Set(indexes);
       if ([...selected].some((index) => !Number.isSafeInteger(index) || index < 0 || index >= candidates.length)) {
-        throw new RangeError(`Il sottoinsieme escluso ${exclusionIndex + 1} contiene un indice fuori dominio.`);
+        throw new RangeError(`Excluded subset ${exclusionIndex + 1} contains an out-of-domain index.`);
       }
       return `:- ${candidates.map((_, index) => selected.has(index)
         ? `cf_kpmc_add_edge(${index + 1})`
@@ -172,20 +172,20 @@ export function parseMinimumCostKPlexMembershipSelection(
   candidates: readonly Pick<KPlexCompletionCandidate, "cost">[]
 ): { indexes: number[]; totalCost: number } {
   if (!Array.isArray(witnesses) || witnesses.length === 0) {
-    throw new Error("Clingo non ha restituito il sottoinsieme di archi candidato.");
+    throw new Error("Clingo did not return the candidate edge subset.");
   }
   const witness = asRecord(witnesses.at(-1));
   if (!Array.isArray(witness.Value) || witness.Value.some((atom) => typeof atom !== "string") ||
     !Array.isArray(witness.Costs)) {
-    throw new Error("Il witness ASP del selettore è incompleto.");
+    throw new Error("The ASP selector witness is incomplete.");
   }
   const indexes: number[] = [];
   for (const atom of witness.Value as string[]) {
     const match = /^cf_kpmc_add_edge\((\d+)\)$/.exec(atom);
-    if (!match) throw new Error(`Atomo inatteso nel witness del selettore k-plex: ${atom}.`);
+    if (!match) throw new Error(`Unexpected atom in the k-plex selector witness: ${atom}.`);
     const index = Number(match[1]) - 1;
     if (!Number.isSafeInteger(index) || index < 0 || index >= candidates.length || indexes.includes(index)) {
-      throw new Error("Il selettore ha restituito un indice candidato duplicato o fuori dominio.");
+      throw new Error("The selector returned a duplicate or out-of-domain candidate index.");
     }
     indexes.push(index);
   }
@@ -194,7 +194,7 @@ export function parseMinimumCostKPlexMembershipSelection(
   const reportedCosts = witness.Costs;
   if (!Number.isSafeInteger(totalCost) || reportedCosts.length !== 1 ||
     !Number.isSafeInteger(reportedCosts[0]) || reportedCosts[0] !== totalCost) {
-    throw new Error("Il costo ASP non coincide con la somma indipendente dei candidati selezionati.");
+    throw new Error("The ASP cost does not match the independent sum of the selected candidates.");
   }
   return { indexes, totalCost };
 }
@@ -210,13 +210,13 @@ export async function searchMinimumCostKPlexMaximumMembershipCounterfactual(opti
   solveSelection: (program: string) => Promise<unknown>;
   evaluateGraph: (selectedCandidates: readonly KPlexCompletionCandidate[]) => Promise<KPlexMaximumMembershipEvaluationInput>;
 }): Promise<KPlexMaximumMembershipCounterfactualSearchOutcome> {
-  if (!Number.isSafeInteger(options.s) || options.s < 1) throw new RangeError("s deve essere un intero positivo.");
+  if (!Number.isSafeInteger(options.s) || options.s < 1) throw new RangeError("s must be a positive integer.");
   if (typeof options.targetNodeId !== "string" || options.targetNodeId === "") {
-    throw new TypeError("Il nodo target del controfattuale deve avere un ID valido.");
+    throw new TypeError("The counterfactual target node must have a valid ID.");
   }
   const candidates = validateKPlexCompletionCandidates(options.candidates);
   if (candidates.length > MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES) {
-    throw new RangeError(`Il controfattuale ammette al massimo ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} archi candidati, per mantenere finito il numero di grafi da valutare.`);
+    throw new RangeError(`The counterfactual allows at most ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} candidate edges, to keep the number of graphs to evaluate finite.`);
   }
 
   const evaluate = async (selectedCandidates: readonly KPlexCompletionCandidate[]) => {
@@ -267,16 +267,16 @@ export async function searchMinimumCostKPlexMaximumMembershipCounterfactual(opti
       return { status: "not-found", testedCandidateSets: excluded.length, candidateCount: candidates.length };
     }
     if (response.Result !== "OPTIMUM FOUND") {
-      throw new Error(`Il selettore non ha provato il costo minimo del prossimo insieme (${String(response.Result ?? "risposta vuota")}).`);
+      throw new Error(`The selector did not prove the minimum cost of the next set (${String(response.Result ?? "empty response")}).`);
     }
     const selection = parseMinimumCostKPlexMembershipSelection(
       asRecord(Array.isArray(response.Call) ? response.Call[0] : undefined).Witnesses,
       candidates
     );
-    if (selection.totalCost < previousCost) throw new Error("I sottoinsiemi ASP non sono ordinati per costo non decrescente.");
+    if (selection.totalCost < previousCost) throw new Error("The ASP subsets are not ordered by non-decreasing cost.");
     previousCost = selection.totalCost;
     const signature = selection.indexes.join(",");
-    if (seen.has(signature)) throw new Error("Il selettore ha ripetuto un sottoinsieme già valutato.");
+    if (seen.has(signature)) throw new Error("The selector repeated an already evaluated subset.");
     seen.add(signature);
 
     const selectedCandidates = selection.indexes.map((index) => candidates[index]);
@@ -296,7 +296,7 @@ export async function searchMinimumCostKPlexMaximumMembershipCounterfactual(opti
     }
     excluded.push(selection.indexes);
   }
-  throw new Error("Il selettore ha superato il numero finito dei sottoinsiemi candidati.");
+  throw new Error("The selector exceeded the finite number of candidate subsets.");
 }
 
 export function buildKPlexMaximumMembershipCounterfactualCsv(options: {
@@ -309,7 +309,7 @@ export function buildKPlexMaximumMembershipCounterfactualCsv(options: {
     !Number.isSafeInteger(result.totalCost) || result.totalCost < 0 ||
     result.maximumContainingSize !== result.globalMaximumSize ||
     result.selectedEdges.reduce((sum, edge) => sum + edge.cost, 0) !== result.totalCost) {
-    throw new Error("Il CSV richiede una proposta verificata di membership in un k-plex massimo.");
+    throw new Error("The CSV requires a verified proposal of membership in a maximal k-plex.");
   }
   const sourceId = (nodeId: string) => getOwnRecordValue(sourceIdByNodeId, nodeId) ?? nodeId;
   const witnessNodeIds = result.witnessNodeIds.map(sourceId);

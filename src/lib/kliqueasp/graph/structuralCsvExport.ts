@@ -111,7 +111,7 @@ export function buildTypedPathCounterfactualCsv({
     if (proposal.path.nodeIds.length !== edgeTypeSequence.length + 1 ||
       proposal.path.edgeIdsByStep.length !== edgeTypeSequence.length ||
       proposal.path.edgeIdsByStep.some((edgeIds) => edgeIds.length === 0)) {
-      throw new Error("Il CSV richiede un witness completo del cammino tipizzato.");
+      throw new Error("The CSV requires a complete witness of the typed path.");
     }
     const candidateIds = proposal.addedEdges.map((edge) => edge.id).join(" | ");
     proposal.path.edgeIdsByStep.forEach((edgeIds, stepIndex) => {
@@ -165,7 +165,7 @@ export function buildTypedPathTemporalCounterfactualCsv({
       proposal.path.temporalSemantics === "coValid" && !Number.isSafeInteger(proposal.path.commonTimeValue) ||
       proposal.path.temporalSemantics === "orderedByStart" &&
         proposal.path.startTimeValuesByStep?.length !== edgeTypeSequence.length) {
-      throw new Error("Il CSV richiede un witness completo del cammino temporale.");
+      throw new Error("The CSV requires a complete witness of the temporal path.");
     }
     const candidateIds = proposal.addedEdges.map((edge) => edge.id).join(" | ");
     proposal.path.edgeIdsByStep.forEach((edgeIds, stepIndex) => {
@@ -229,7 +229,7 @@ export function buildTypedPathTemporalNoRouteCsv({
       : certificate.commonTimeValue !== undefined || certificate.startTimeValuesByStep !== undefined) ||
     temporalSemantics === "orderedByStart" &&
       (certificate.startTimeValuesByStep?.length !== maximumPrefixLength || certificate.commonTimeValue !== undefined)) {
-    throw new Error("Il CSV richiede un certificato completo e coerente del why-not temporale.");
+    throw new Error("The CSV requires a complete and consistent certificate of the temporal why-not.");
   }
   const structuredWitness = JSON.stringify({
     temporal_semantics: temporalSemantics,
@@ -305,10 +305,10 @@ export function buildTypedPathCounterfactualWhyNotCsv({
 }: TypedPathCounterfactualWhyNotCsvOptions): string {
   const firstEmptyStep = certificate.firstEmptyStep ?? "";
   const interpretation = certificate.firstEmptyStep !== undefined
-    ? `nessun nodo raggiungibile dopo il passo ${certificate.firstEmptyStep}`
+    ? `no node reachable after step ${certificate.firstEmptyStep}`
     : certificate.goalReachableAsWalk
-      ? "meta raggiunta con un cammino che ripete nodi; la query principale ha provato che non esiste un cammino semplice"
-      : "meta non raggiunta dopo la sequenza completa";
+      ? "goal reached with a path that repeats nodes; the main query proved that no simple path exists"
+      : "goal not reached after the complete sequence";
   const rows: unknown[][] = [[
     "record_type", "prefix_step", "required_edge_type", "reachable_node_ids_json", "start_node_id", "goal_node_id",
     "candidate_edge_ids_json", "goal_reachable_as_walk", "first_empty_step", "group", "interpretation"
@@ -364,7 +364,7 @@ export function buildModularityCertificateCsv({
   structuredEdgeEvidence
 }: ModularityCertificateCsvOptions): string {
   if (!partition.communityContributions) {
-    throw new Error("Il CSV della modularità richiede le spiegazioni dei contributi attive.");
+    throw new Error("The modularity CSV requires the contribution explanations to be enabled.");
   }
   const hasNonDefaultResolution = resolutionNumerator !== resolutionDenominator;
   const totalMeasure = usesEdgeWeights ? totalScaledWeight : totalEdgeCount;
@@ -467,7 +467,7 @@ export function buildKPlexWitnessCsv({
   const sourceNodeIds = explanation.nodeIds.map((nodeId) => sourceIdByNodeId[nodeId] ?? nodeId);
 
   if (semantics === "inclusion_maximal") {
-    if (!maximality) throw new Error("Il CSV del k-plex massimale richiede il certificato ASP di massimalita.");
+    if (!maximality) throw new Error("The maximal k-plex CSV requires the ASP maximality certificate.");
     const missingTiePairs = maximality.missingTiePairs.map(([first, second]) => [
       sourceIdByNodeId[first] ?? first,
       sourceIdByNodeId[second] ?? second
@@ -620,7 +620,7 @@ export function buildKCoreMembershipCompletionWhyNotCsv(
     surviving_neighbor_ids: step.survivingNeighborIds.map(sourceNodeId)
   }));
   const targetPeeling = peeling.find((step) => step.node_id === sourceNodeId(certificate.targetNodeId));
-  if (!targetPeeling) throw new Error("Il CSV why-not richiede il round di eliminazione del nodo obiettivo.");
+  if (!targetPeeling) throw new Error("The why-not CSV requires the elimination round of the target node.");
   return serializeCsv([
     [
       "record_type", "target_k", "target_node_id", "target_elimination_round",
@@ -862,7 +862,7 @@ export function buildDominatingSetInfeasibilityCsv({
       nodeLabels[nodeId] ?? sourceIdByNodeId[nodeId] ?? nodeId,
       candidateGroup,
       targetGroup,
-      "nessun candidato eleggibile coincide con il target o gli è adiacente nella proiezione non orientata corrente"
+      "no eligible candidate coincides with the target or is adjacent to it in the current undirected projection"
     ]);
   }
   return serializeCsv(rows);
@@ -919,7 +919,7 @@ export function buildProvenanceScenarioDominatingSetInfeasibilityCsv({
         excludeWithoutIncoming: viewFilters.degreeFilters?.excludeWithoutIncoming === true,
         excludeWithoutOutgoing: viewFilters.degreeFilters?.excludeWithoutOutgoing === true
       }),
-      "nessun candidato eleggibile coincide con il target o gli è adiacente nella proiezione dello scenario"
+      "no eligible candidate coincides with the target or is adjacent to it in the scenario projection"
     ]);
   }
   return serializeCsv(rows);

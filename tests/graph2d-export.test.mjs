@@ -32,11 +32,11 @@ const contrastAgainstWhite = (hex) => {
   return 1.05 / (luminance + 0.05);
 };
 
-test("i conteggi del grafo 2D usano correttamente singolare e plurale", () => {
-  assert.equal(formatGraph2DSceneCountSummary(1, 1), "1 nodo · 1 arco");
-  assert.equal(formatGraph2DSceneCountSummary(0, 0), "0 nodi · 0 archi");
-  assert.equal(formatGraph2DSceneCountSummary(1, 1, 1), "1 nodo · 1 arco osservato · 1 arco proposto");
-  assert.equal(formatGraph2DSceneCountSummary(2, 0, 2), "2 nodi · 0 archi osservati · 2 archi proposti");
+test("2D graph counts use singular and plural correctly", () => {
+  assert.equal(formatGraph2DSceneCountSummary(1, 1), "1 node · 1 edge");
+  assert.equal(formatGraph2DSceneCountSummary(0, 0), "0 nodes · 0 edges");
+  assert.equal(formatGraph2DSceneCountSummary(1, 1, 1), "1 node · 1 observed edge · 1 proposed edge");
+  assert.equal(formatGraph2DSceneCountSummary(2, 0, 2), "2 nodes · 0 observed edges · 2 proposed edges");
 });
 
 test("the 2D size estimate counts the active projection or the exact selected witness", () => {
@@ -109,17 +109,17 @@ test("the 2D projection colors configured node types and explains visible node c
   assert.equal(scene.nodes.find((node) => node.id === "d")?.color, "#334155");
 
   const svg = buildGraph2DSvg(scene, { showLegend: true });
-  assert.match(svg, />NODI<\/text>/);
+  assert.match(svg, />NODES<\/text>/);
   assert.match(svg, />place<\/text>/);
-  assert.match(svg, />Senza tipo<\/text>/);
-  assert.match(svg, />Nodo evidenziato<\/text>/);
-  assert.match(svg, />RELAZIONI<\/text>/);
+  assert.match(svg, />No type<\/text>/);
+  assert.match(svg, />Highlighted node<\/text>/);
+  assert.match(svg, />RELATIONS<\/text>/);
   assert.match(svg, />person-place<\/text>/);
   const description = svg.match(/<desc id="graph-description">([^<]*)<\/desc>/)?.[1] ?? "";
-  assert.match(description, /Tipi di nodo codificati per colore/);
-  assert.match(description, /Senza tipo/);
-  assert.match(description, /Tipi di relazione codificati con colore e tratto: person-place/);
-  assert.match(description, /I nodi evidenziati sono arancioni\./);
+  assert.match(description, /Node types encoded by color/);
+  assert.match(description, /No type/);
+  assert.match(description, /Relation types encoded by color and stroke: person-place/);
+  assert.match(description, /Highlighted nodes are orange\./);
 });
 
 test("2D relation types use stable line patterns, and explicit annotation styles take precedence", () => {
@@ -147,7 +147,7 @@ test("2D relation types use stable line patterns, and explicit annotation styles
   assert.deepEqual(first.pathStyles, reversed.pathStyles);
   assert.equal(new Set([...first.pathStyles.values()]).size, 8);
   assert.match(first.svg, /<line x1="0" y1="0" x2="28"[^>]*stroke-dasharray="4 4"[^>]*\/><text x="35"[^>]*>R3<\/text>/);
-  assert.match(first.svg, /Tipi di relazione codificati con colore e tratto/);
+  assert.match(first.svg, /Relation types encoded by color and stroke/);
 
   const annotated = renderStyles(relationLinks, {
     edgeAnnotations: {
@@ -159,7 +159,7 @@ test("2D relation types use stable line patterns, and explicit annotation styles
 });
 
 test("2D exports keep relation types beyond the compact legend visible and distinguishable", () => {
-  const relationTypes = Array.from({ length: 12 }, (_, index) => `relazione-${String(index + 1).padStart(2, "0")}`);
+  const relationTypes = Array.from({ length: 12 }, (_, index) => `relation-${String(index + 1).padStart(2, "0")}`);
   const relationNodes = Array.from({ length: relationTypes.length + 1 }, (_, index) => ({ id: `n${index}` }));
   const relationLinks = relationTypes.map((type, index) => ({
     source: `n${index}`,
@@ -175,26 +175,26 @@ test("2D exports keep relation types beyond the compact legend visible and disti
   const svg = render(relationLinks);
   const reversedSvg = render([...relationLinks].reverse());
   const pathStyles = (source) => [...source.matchAll(/<path d="[^"]*" fill="none" stroke="([^"]+)"[^>]*><title>(.*?)<\/title><\/path>/g)]
-    .map(([, color, title]) => [title.match(/edge-relazione-\d+/)?.[0], color])
+    .map(([, color, title]) => [title.match(/edge-relation-\d+/)?.[0], color])
     .sort(([left], [right]) => left.localeCompare(right));
 
   for (const type of relationTypes) assert.match(svg, new RegExp(`>${type}<\\/text>`));
-  assert.doesNotMatch(svg, />Altri tipi:/);
-  assert.match(svg, /Tipi di relazione codificati con colore e tratto: relazione-01[\s\S]*relazione-12/);
+  assert.doesNotMatch(svg, />Other types:/);
+  assert.match(svg, /Relation types encoded by color and stroke: relation-01[\s\S]*relation-12/);
   assert.match(svg, /height="(?!820")[1-9]\d{2,}" viewBox="0 0 1280 (?!820")[1-9]\d{2,}"/);
   assert.deepEqual(pathStyles(svg), pathStyles(reversedSvg));
   assert.ok(new Set(pathStyles(svg).map(([, color]) => color)).size > 1);
   assert.ok(pathStyles(svg).every(([, color]) => contrastAgainstWhite(color) >= 3));
-  assert.match(svg, />Proposta ipotetica<\/text>/);
+  assert.match(svg, />Hypothetical proposal<\/text>/);
 
   const annotated = render(relationLinks, {
     edgeAnnotations: {
-      "source:edge-relazione-02": { label: "Relazione annotata", color: "#123456", dashPattern: "dotted" }
+      "source:edge-relation-02": { label: "Annotated relation", color: "#123456", dashPattern: "dotted" }
     }
   });
-  assert.match(annotated, />ANNOTAZIONI<\/text>/);
-  assert.match(annotated, />Relazione annotata<\/text>/);
-  assert.match(annotated, /<line x1="0" y1="0" x2="28"[^>]*stroke="#75859a"[^>]*\/><text x="35"[^>]*>relazione-02<\/text>/);
+  assert.match(annotated, />ANNOTATIONS<\/text>/);
+  assert.match(annotated, />Annotated relation<\/text>/);
+  assert.match(annotated, /<line x1="0" y1="0" x2="28"[^>]*stroke="#75859a"[^>]*\/><text x="35"[^>]*>relation-02<\/text>/);
   assert.match(annotated, /stroke="#123456"/);
 
   const configured = render(relationLinks, { edgeColors: { [relationTypes[8]]: "#123456" } });
@@ -209,8 +209,8 @@ test("2D exports keep relation types beyond the compact legend visible and disti
   );
   const outputHeight = Number(nearMaxHeight.match(/<svg[^>]*\bheight="(\d+)"/)?.[1]);
   assert.ok(outputHeight <= 8192);
-  assert.match(nearMaxHeight, />Altri tipi: 12<\/text>/);
-  assert.match(nearMaxHeight, /12 tipi non mostrati nella legenda per il limite di dimensione/);
+  assert.match(nearMaxHeight, />Other types: 12<\/text>/);
+  assert.match(nearMaxHeight, /12 types not shown in the legend because of the size limit/);
 
   const withoutLegend = buildGraph2DSvg(
     buildGraph2DScene(relationNodes, relationLinks),
@@ -220,7 +220,7 @@ test("2D exports keep relation types beyond the compact legend visible and disti
 });
 
 test("generated relation colors keep their contrast across a larger type palette", () => {
-  const relationTypes = Array.from({ length: 80 }, (_, index) => `relazione-${String(index + 1).padStart(3, "0")}`);
+  const relationTypes = Array.from({ length: 80 }, (_, index) => `relation-${String(index + 1).padStart(3, "0")}`);
   const nodes = Array.from({ length: relationTypes.length + 1 }, (_, index) => ({ id: `n${index}` }));
   const links = relationTypes.map((type, index) => ({
     source: `n${index}`,
@@ -248,7 +248,7 @@ test("configured group colors take precedence over node types in the 2D export",
   assert.deepEqual(scene.nodes.map((node) => node.color), ["#123456", "#654321"]);
   assert.ok(scene.nodes.every((node) => !node.nodeTypeColor));
   const svg = buildGraph2DSvg(scene, { showLegend: true });
-  assert.doesNotMatch(svg, />NODI<\/text>/);
+  assert.doesNotMatch(svg, />NODES<\/text>/);
 });
 
 test("node type styles use own JSON keys and ignore invalid colors", () => {
@@ -271,12 +271,12 @@ test("SVG separates reverse directed records and parallel undirected links into 
     { source: "b", target: "a", sourceId: "ba", analysis: { direction: "directed" } }
   ], { graphDirection: "directed" });
   const directedSvg = buildGraph2DSvg(directedScene);
-  assert.match(directedSvg, /2 archi diretti, rappresentati con frecce\./);
+  assert.match(directedSvg, /2 directed edges, drawn with arrows\./);
   const directedPaths = [...directedSvg.matchAll(/<path d="([^"]+)"[^>]*marker-end="url\(#graph-arrow\)"/g)]
     .map((match) => match[1]);
   assert.equal(directedPaths.length, 2);
   assert.ok(directedPaths.every((path) => path.includes(" Q ")),
-    "due archi diretti opposti devono incurvarsi invece di condividere la linea retta");
+    "two opposite directed edges must curve instead of sharing the straight line");
   assert.notEqual(directedPaths[0], directedPaths[1]);
   const controls = directedPaths.map((path) => path.match(/ Q ([\d.-]+) ([\d.-]+) /)?.slice(1).map(Number));
   assert.ok(controls.every(Boolean));
@@ -302,7 +302,7 @@ test("parallel self-loops use distinct paths in the SVG", () => {
   const svg = buildGraph2DSvg(scene);
   const paths = [...svg.matchAll(/<path d="([^"]+)"[^>]*><title>/g)].map((match) => match[1]);
   assert.equal(paths.length, 2);
-  assert.notEqual(paths[0], paths[1], "cappi paralleli non devono essere disegnati sulla stessa curva");
+  assert.notEqual(paths[0], paths[1], "parallel self-loops must not be drawn on the same curve");
 });
 
 test("witness includes selected nodes and only its supporting records", () => {
@@ -326,14 +326,14 @@ test("witness falls back to induced edge records when only nodes are highlighted
   assert.deepEqual(scene.links.map((link) => link.id), ["ab-1", "ab-2"]);
   assert.ok(scene.links.every((link) => link.contextOnly && !link.selected));
 
-  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Risultato selezionato" });
-  const svgWithoutLegend = buildGraph2DSvg(scene, { showLegend: false, resultLabel: "Risultato selezionato" });
+  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Selected result" });
+  const svgWithoutLegend = buildGraph2DSvg(scene, { showLegend: false, resultLabel: "Selected result" });
   assert.match(svg, /stroke-dasharray="2 4"/);
-  assert.match(svg, /Contesto osservato/);
-  assert.match(svgWithoutLegend, /Puntinate: relazioni osservate/);
-  assert.match(svgWithoutLegend, /contesto, non evidenza dell(?:'|&apos;)analisi/);
-  assert.match(svg, /non parte dell(?:'|&apos;)evidenza restituita dall(?:'|&apos;)analisi/);
-  assert.match(svg, /non fanno parte dell(?:'|&apos;)evidenza restituita dall(?:'|&apos;)analisi/);
+  assert.match(svg, /Observed context/);
+  assert.match(svgWithoutLegend, /Dotted: observed relations/);
+  assert.match(svgWithoutLegend, /context, not analysis evidence/);
+  assert.match(svg, /not part of the evidence returned by the analysis/);
+  assert.match(svg, /not part of the evidence returned by the analysis/);
 
   const compactScene = buildGraph2DScene(nodes, links, {
     mode: "witness",
@@ -342,8 +342,8 @@ test("witness falls back to induced edge records when only nodes are highlighted
     highlightedNodeIds: ["a", "b"]
   });
   const compactSvg = buildGraph2DSvg(compactScene, { showLegend: false });
-  assert.match(compactSvg, /Puntinate: relazioni osservate/);
-  assert.match(compactSvg, /contesto, non evidenza dell(?:'|&apos;)analisi/);
+  assert.match(compactSvg, /Dotted: observed relations/);
+  assert.match(compactSvg, /context, not analysis evidence/);
 });
 
 test("counterfactual links stay distinct from observed edges in a 2D witness", () => {
@@ -364,11 +364,11 @@ test("counterfactual links stay distinct from observed edges in a 2D witness", (
   const proposedLink = scene.links.find((link) => link.id === "hypothetical:ac");
   assert.equal(proposedLink?.hypothetical, true);
   assert.equal(proposedLink?.selected, true);
-  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Relazione proposta" });
+  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Proposed relation" });
   assert.match(svg, /stroke-dasharray="7 5"/);
-  assert.match(svg, /Proposta ipotetica/);
-  assert.match(svg, /1 arco ipotetico tratteggiato; non appartiene al grafo osservato/);
-  assert.match(svg, /1 arco osservato · 1 arco proposto/);
+  assert.match(svg, /Hypothetical proposal/);
+  assert.match(svg, /1 dashed hypothetical edge; not part of the observed graph/);
+  assert.match(svg, /1 observed edge · 1 proposed edge/);
 });
 
 test("structural counterfactual proposals retain identity, direction, and costs in the 2D export", () => {
@@ -387,19 +387,19 @@ test("structural counterfactual proposals retain identity, direction, and costs 
   const proposedLink = scene.links.find((link) => link.id === "hypothetical:typed-path:candidate-ac");
   assert.equal(proposedLink?.hypothetical, true);
   assert.equal(proposedLink?.directed, true);
-  assert.equal(proposedLink?.annotation?.label, "Costo candidato");
-  assert.equal(proposedLink?.annotation?.description, "Costo candidato 2.5");
+  assert.equal(proposedLink?.annotation?.label, "Candidate cost");
+  assert.equal(proposedLink?.annotation?.description, "Candidate cost 2.5");
 
   const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Cammino controfattuale" });
   assert.match(svg, /marker-end="url\(#graph-arrow\)"/);
-  assert.match(svg, /Costo candidato · Costo candidato 2\.5/);
-  assert.match(svg, /0 archi osservati · 1 arco proposto/);
+  assert.match(svg, /Candidate cost · Candidate cost 2\.5/);
+  assert.match(svg, /0 observed edges · 1 proposed edge/);
 });
 
 test("many hypothetical candidates keep one compact legend entry and preserve edge evidence", () => {
   const candidates = [
-    { id: "motif-1", sourceNodeId: "a", targetNodeId: "c", edgeType: "collaboration", cost: 1, description: "Relazioni richieste dal motivo: 1" },
-    { id: "motif-2", sourceNodeId: "c", targetNodeId: "isolated", edgeType: "friendship", cost: 3.5, description: "Relazioni richieste dal motivo: 2" }
+    { id: "motif-1", sourceNodeId: "a", targetNodeId: "c", edgeType: "collaboration", cost: 1, description: "Relationships required by the motif: 1" },
+    { id: "motif-2", sourceNodeId: "c", targetNodeId: "isolated", edgeType: "friendship", cost: 3.5, description: "Relationships required by the motif: 2" }
   ];
   const hypotheticalLinks = buildGraph2DHypotheticalLinks("typed-motif", candidates, "directed");
   const annotations = buildGraph2DHypotheticalEdgeAnnotations("typed-motif", candidates);
@@ -410,17 +410,17 @@ test("many hypothetical candidates keep one compact legend entry and preserve ed
     edgeAnnotations: annotations
   });
   assert.deepEqual(scene.links.filter((link) => link.hypothetical).map((link) => link.annotation?.label), [
-    "Costo candidato", "Costo candidato"
+    "Candidate cost", "Candidate cost"
   ]);
   assert.equal(scene.links.find((link) => link.id === "hypothetical:typed-motif:motif-1")?.annotation?.description,
-    "Costo candidato 1 · Relazioni richieste dal motivo: 1");
+    "Candidate cost 1 · Relationships required by the motif: 1");
   assert.equal(scene.links.find((link) => link.id === "hypothetical:typed-motif:motif-2")?.annotation?.description,
-    "Costo candidato 3.5 · Relazioni richieste dal motivo: 2");
+    "Candidate cost 3.5 · Relationships required by the motif: 2");
   const svg = buildGraph2DSvg(scene, { showLegend: true, showAnnotations: true });
-  assert.equal((svg.match(/>Costo candidato<\/text>/g) ?? []).length, 1);
+  assert.equal((svg.match(/>Candidate cost<\/text>/g) ?? []).length, 1);
   assert.match(svg, /motif-2/);
-  assert.match(svg, /Costo candidato 3\.5 · Relazioni richieste dal motivo: 2/);
-  assert.match(svg, /Proposta ipotetica/);
+  assert.match(svg, /Candidate cost 3\.5 · Relationships required by the motif: 2/);
+  assert.match(svg, /Hypothetical proposal/);
 });
 
 test("SVG escapes untrusted labels and reports edge identities", () => {
@@ -439,7 +439,7 @@ test("SVG escapes untrusted labels and reports edge identities", () => {
   assert.match(svg, /Scenario &amp; group/);
   assert.match(svg, /ab-1/);
   assert.match(svg, /marker-end="url\(#graph-arrow\)"/);
-  assert.match(svg, /RELAZIONI/);
+  assert.match(svg, /RELATIONS/);
 });
 
 test("SVG can show node IDs and annotations without showing node names", () => {
@@ -503,38 +503,38 @@ test("SVG keeps labels inside the canvas and exposes full text when a label is s
 test("SVG reports solver completion status alongside the result label", () => {
   const scene = buildGraph2DScene(nodes, links, { highlightedNodeIds: ["a", "b"] });
   const svg = buildGraph2DSvg(scene, {
-    resultLabel: "Clique selezionata",
-    completionLabel: "Ottimo provato & completo"
+    resultLabel: "Selected clique",
+    completionLabel: "Optimum proven & complete"
   });
-  assert.match(svg, /Clique selezionata · Ottimo provato &amp; completo/);
-  assert.match(svg, /graph-description[^>]*>[^<]*Ottimo provato &amp; completo/);
+  assert.match(svg, /Selected clique · Optimum proven &amp; complete/);
+  assert.match(svg, /graph-description[^>]*>[^<]*Optimum proven &amp; complete/);
 
-  const withoutStatus = buildGraph2DSvg(scene, { resultLabel: "Clique selezionata" });
-  assert.doesNotMatch(withoutStatus, /Ottimo provato/);
+  const withoutStatus = buildGraph2DSvg(scene, { resultLabel: "Selected clique" });
+  assert.doesNotMatch(withoutStatus, /Optimum proven/);
 });
 
 test("narrow SVG captions wrap, reserve space for the graph, and keep the full accessible text", () => {
-  const scene = buildGraph2DScene([{ id: "a", label: "Nodo A" }], [], {
+  const scene = buildGraph2DScene([{ id: "a", label: "Node A" }], [], {
     width: 240,
     height: 240,
     graphDirection: "undirected"
   });
-  const resultLabel = "Partizione ottima 1 · 12 comunità · Qγ=0,2500 · γ=0,75 · pesata · gruppo coorte A";
-  const completionLabel = "Ottimo provato · enumerazione completa degli ottimi";
+  const resultLabel = "Optimum partition 1 · 12 communities · Qγ=0.2500 · γ=0.75 · weighted · cohort A group";
+  const completionLabel = "Optimum proven · complete enumeration of the optima";
   const fullCaption = `${resultLabel} · ${completionLabel}`;
   const svg = buildGraph2DSvg(scene, { resultLabel, completionLabel });
   const height = Number(svg.match(/<svg[^>]*\bheight="(\d+)"/)?.[1]);
   const description = svg.match(/<desc id="graph-description">([^<]*)<\/desc>/)?.[1] ?? "";
 
   assert.ok(svg.includes('<tspan x="28" dy="14">'), "le caption estese usano righe SVG dedicate");
-  assert.ok(svg.includes('<g transform="translate(0, '), "il disegno del grafo riserva lo spazio delle righe aggiuntive");
+  assert.ok(svg.includes('<g transform="translate(0, '), "the graph drawing reserves space for the additional rows");
   assert.ok(height > scene.height, "l'altezza finale include lo spazio riservato al riepilogo");
   assert.ok(svg.includes(`<title>${fullCaption}</title>`), "il testo completo resta disponibile sul riepilogo visibile");
   assert.ok(description.includes(fullCaption), "la descrizione accessibile conserva il riepilogo completo");
 });
 
 test("long Unicode captions wrap without splitting surrogate pairs", () => {
-  const scene = buildGraph2DScene([{ id: "a", label: "Nodo A" }], [], {
+  const scene = buildGraph2DScene([{ id: "a", label: "Node A" }], [], {
     width: 240,
     height: 240,
     graphDirection: "undirected"
@@ -546,16 +546,16 @@ test("long Unicode captions wrap without splitting surrogate pairs", () => {
 
 test("unselected aggregate 2D summaries explicitly avoid claiming a graph witness", () => {
   const summary = buildGraph2DAnalysisSummary({
-    analysisLabel: "Motivo tipizzato",
-    resultSummary: "12 istanze",
-    completionLabel: "Conteggio completo",
+    analysisLabel: "Typed motif",
+    resultSummary: "12 instances",
+    completionLabel: "Complete count",
     kind: "aggregate"
   });
-  assert.match(summary.resultLabel, /12 istanze/);
-  assert.match(summary.resultLabel, /nessun testimone singolo/);
-  assert.equal(summary.completionLabel, "Conteggio completo");
+  assert.match(summary.resultLabel, /12 instances/);
+  assert.match(summary.resultLabel, /no single witness/);
+  assert.equal(summary.completionLabel, "Complete count");
   assert.throws(() => buildGraph2DAnalysisSummary({
-    analysisLabel: " ", resultSummary: "12 istanze", completionLabel: "", kind: "aggregate"
+    analysisLabel: " ", resultSummary: "12 instances", completionLabel: "", kind: "aggregate"
   }), TypeError);
 });
 
@@ -580,31 +580,31 @@ test("signed triad polarities are visible in the SVG with colors, line patterns,
   assert.equal(scene.links.find((link) => link.id === "positive-ab")?.color, "#16834a");
   assert.equal(scene.links.find((link) => link.id === "negative-bc")?.annotation?.label, "Negativa");
   assert.equal(scene.links.find((link) => link.id === "negative-bc")?.selected, true);
-  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Triade non bilanciata" });
+  const svg = buildGraph2DSvg(scene, { showLegend: true, resultLabel: "Unbalanced triad" });
   assert.match(svg, /stroke-dasharray="5 4"/);
   assert.match(svg, /Negativa · friendship · negative-bc/);
   assert.match(svg, /<text[^>]*>Positiva<\/text>/);
   assert.match(svg, /<text[^>]*>Negativa<\/text>/);
-  assert.match(svg, /Triade non bilanciata/);
+  assert.match(svg, /Unbalanced triad/);
 });
 
 test("separator witnesses distinguish removed nodes and edge records in the 2D export", () => {
   const scene = buildGraph2DScene(nodes.slice(0, 3), links.slice(0, 1), {
     highlightedNodeIds: ["a"],
     highlightedEdgeIds: ["source:ab-1"],
-    nodeAnnotations: { a: "Nodo rimosso · separatore" },
+    nodeAnnotations: { a: "Removed node · separator" },
     edgeAnnotations: {
-      "source:ab-1": { label: "Arco rimosso", color: "#b4233c", dashPattern: "dotted" }
+      "source:ab-1": { label: "Removed edge", color: "#b4233c", dashPattern: "dotted" }
     }
   });
   const svg = buildGraph2DSvg(scene, { showLegend: true, showAnnotations: true });
 
-  assert.equal(scene.links[0].annotation?.label, "Arco rimosso");
+  assert.equal(scene.links[0].annotation?.label, "Removed edge");
   assert.match(svg, /stroke-dasharray="2 4"/);
-  assert.match(svg, /Arco rimosso · collaboration · ab-1/);
-  assert.match(svg, /Nodo rimosso · separatore/);
-  assert.match(svg, /ANNOTAZIONI/);
-  assert.match(svg, /Arco rimosso/);
+  assert.match(svg, /Removed edge · collaboration · ab-1/);
+  assert.match(svg, /Removed node · separator/);
+  assert.match(svg, /ANNOTATIONS/);
+  assert.match(svg, /Removed edge/);
 });
 
 test("SVG can print stable source node IDs alongside labels", () => {
@@ -626,16 +626,16 @@ test("community colors and path order annotations survive into the SVG", () => {
     showLabels: true,
     showLegend: true,
     showAnnotations: true,
-    resultLabel: "Cammino selezionato",
+    resultLabel: "Selected path",
     communityLegend: [
-      { id: "c1", label: "Comunità 1", color: "#2563eb" },
-      { id: "c2", label: "Comunità 2", color: "#9333ea" }
+      { id: "c1", label: "Community 1", color: "#2563eb" },
+      { id: "c2", label: "Community 2", color: "#9333ea" }
     ]
   });
   assert.match(svg, /fill="#2563eb"/);
   assert.match(svg, /A &amp; &lt;Alice&gt; · passo 1/);
-  assert.match(svg, /Cammino selezionato/);
-  assert.match(svg, /Comunità 1/);
+  assert.match(svg, /Selected path/);
+  assert.match(svg, /Community 1/);
 });
 
 test("combined witness, community, signed-edge, and hypothetical annotations remain distinct", () => {
@@ -688,14 +688,14 @@ test("combined witness, community, signed-edge, and hypothetical annotations rem
   assert.match(svg, /negative/);
   assert.match(svg, /Community 1/);
   assert.match(svg, /Selected witness/);
-  assert.match(svg, /2 .* archi osservati .* 1 arco proposto/);
-  assert.match(svg, /1 arco ipotetico tratteggiato; non appartiene al grafo osservato/);
+  assert.match(svg, /2 .* observed edges .* 1 proposed edge/);
+  assert.match(svg, /1 dashed hypothetical edge; not part of the observed graph/);
 });
 
 test("empty graphs produce a valid empty SVG", () => {
   const svg = buildGraph2DSvg(buildGraph2DScene([], []));
   assert.match(svg, /^<svg /);
-  assert.match(svg, /0 nodi · 0 archi/);
+  assert.match(svg, /0 nodes · 0 edges/);
   assert.match(svg, /<\/svg>$/);
 });
 

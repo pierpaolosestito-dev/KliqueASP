@@ -84,24 +84,24 @@ test("an ASP path witness keeps node order and supporting edge steps in the 2D S
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: "Cammino minimo",
-    completionLabel: "Cammino minimo provato"
+    resultLabel: "Minimum path",
+    completionLabel: "Minimum path proven"
   });
 
   assert.deepEqual(scene.nodes.map((node) => node.annotation), [
-    "passo 2 del cammino",
-    "passo 3 del cammino",
-    "passo 1 del cammino"
+    "step 2 of the path",
+    "step 3 of the path",
+    "step 1 of the path"
   ]);
   assert.equal(scene.links.length, 2);
   assert.ok(scene.links.every((link) => link.directed && link.selected));
   assert.equal(new Set(scene.links.map((link) => link.annotation?.label)).size, 1,
-    "il percorso condivide una sola voce di legenda per gli archi");
-  assert.match(svg, /Start \u00b7 passo 1 del cammino/);
-  assert.match(svg, /Middle \u00b7 passo 2 del cammino/);
-  assert.match(svg, /Goal \u00b7 passo 3 del cammino/);
-  assert.match(svg, /Arco del cammino \u00b7 passo 1 del cammino \u00b7 collaboration \u00b7 edge-s-a/);
-  assert.match(svg, /Arco del cammino \u00b7 passo 2 del cammino \u00b7 mentoring \u00b7 edge-a-g/);
+    "the path shares a single legend entry for its edges");
+  assert.match(svg, /Start \u00b7 step 1 of the path/);
+  assert.match(svg, /Middle \u00b7 step 2 of the path/);
+  assert.match(svg, /Goal \u00b7 step 3 of the path/);
+  assert.match(svg, /Path edge \u00b7 step 1 of the path \u00b7 collaboration \u00b7 edge-s-a/);
+  assert.match(svg, /Path edge \u00b7 step 2 of the path \u00b7 mentoring \u00b7 edge-a-g/);
   assert.match(svg, /marker-end="url\(#graph-arrow\)"/);
 });
 
@@ -112,18 +112,18 @@ test("repeated nodes or edge records in a temporal walk retain every step withou
   );
 
   assert.deepEqual(annotations.nodeAnnotations, {
-    s: "passi 1, 3 del cammino",
-    a: "passo 2 del cammino"
+    s: "steps 1, 3 of the path",
+    a: "step 2 of the path"
   });
   assert.deepEqual(annotations.edgeAnnotations, {
     "source:edge-1": {
-      label: "Arco del cammino",
-      description: "passi 1, 3 del cammino",
+      label: "Path edge",
+      description: "steps 1, 3 of the path",
       color: "#2563eb"
     },
     "source:edge-2": {
-      label: "Arco del cammino",
-      description: "passo 2 del cammino",
+      label: "Path edge",
+      description: "step 2 of the path",
       color: "#2563eb"
     }
   });

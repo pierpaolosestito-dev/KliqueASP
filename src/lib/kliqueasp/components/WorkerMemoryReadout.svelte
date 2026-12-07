@@ -18,22 +18,22 @@
 
   function formatClingoTiming(timing: ClingoInvocationTiming): string {
     const measurements: string[] = [];
-    if (timing.totalMs !== null) measurements.push(`totale ${formatMilliseconds(timing.totalMs)}`);
-    if (timing.solveMs !== null) measurements.push(`ricerca ${formatMilliseconds(timing.solveMs)}`);
-    if (timing.preSolveMs !== null) measurements.push(`preparazione ${formatMilliseconds(timing.preSolveMs)}`);
-    return `Ultima esecuzione del motore: ${measurements.join("; ")}.`;
+    if (timing.totalMs !== null) measurements.push(`total ${formatMilliseconds(timing.totalMs)}`);
+    if (timing.solveMs !== null) measurements.push(`search ${formatMilliseconds(timing.solveMs)}`);
+    if (timing.preSolveMs !== null) measurements.push(`preparation ${formatMilliseconds(timing.preSolveMs)}`);
+    return `Last engine run: ${measurements.join("; ")}.`;
   }
 
   function formatClingoStats(statistics: ClingoInvocationStats): string {
     const measurements: string[] = [];
-    if (statistics.groundAtoms !== null) measurements.push(`${statistics.groundAtoms} atomi dopo la preparazione`);
+    if (statistics.groundAtoms !== null) measurements.push(`${statistics.groundAtoms} atoms after preparation`);
     if (statistics.groundRulesOriginal !== null && statistics.groundRulesFinal !== null) {
-      measurements.push(`${statistics.groundRulesOriginal} regole prima della semplificazione, ${statistics.groundRulesFinal} dopo`);
+      measurements.push(`${statistics.groundRulesOriginal} rules before simplification, ${statistics.groundRulesFinal} after`);
     }
-    if (statistics.solverVariables !== null) measurements.push(`${statistics.solverVariables} variabili di ricerca`);
-    if (statistics.choices !== null) measurements.push(`${statistics.choices} scelte`);
-    if (statistics.conflicts !== null) measurements.push(`${statistics.conflicts} conflitti`);
-    return `Statistiche dell'ultima esecuzione del motore: ${measurements.join("; ")}.`;
+    if (statistics.solverVariables !== null) measurements.push(`${statistics.solverVariables} search variables`);
+    if (statistics.choices !== null) measurements.push(`${statistics.choices} choices`);
+    if (statistics.conflicts !== null) measurements.push(`${statistics.conflicts} conflicts`);
+    return `Statistics of the last engine run: ${measurements.join("; ")}.`;
   }
 
   $: hasClingoDiagnostics = (showClingoTiming && clingoTiming) || (showClingoStats && clingoStats);
@@ -43,20 +43,20 @@
   <div
     class="worker-memory"
     role="note"
-    aria-label={hasClingoDiagnostics ? "Diagnostica del motore di calcolo" : "Memoria del motore di calcolo"}
+    aria-label={hasClingoDiagnostics ? "Computation engine diagnostics" : "Computation engine memory"}
   >
     {#if stats}
-      <span>Memoria WASM lineare del worker: {formatBytes(stats.peakBytes)} di picco dall'avvio, {formatBytes(stats.currentBytes)} attuali.</span>
-      {#if !stats.peakReliable}<span>Il picco può essere incompleto in questo browser.</span>{/if}
-      <small>Non include heap JavaScript, dati del grafo o DOM.</small>
+      <span>Worker linear WASM memory: {formatBytes(stats.peakBytes)} peak since startup, {formatBytes(stats.currentBytes)} currently.</span>
+      {#if !stats.peakReliable}<span>The peak may be incomplete in this browser.</span>{/if}
+      <small>Does not include JavaScript heap, graph data, or the DOM.</small>
     {/if}
     {#if showClingoTiming && clingoTiming}
       <span>{formatClingoTiming(clingoTiming)}</span>
-      <small>Il tempo prima della ricerca è il totale meno la ricerca: comprende lettura, conversione e preparazione del programma. Vale per l'ultima esecuzione, non per l'intera analisi quando usa più query.</small>
+      <small>Pre-search time is the total minus the search: it includes reading, conversion, and program preparation. It applies to the last run, not to the whole analysis when it uses multiple queries.</small>
     {/if}
     {#if showClingoStats && clingoStats}
       <span>{formatClingoStats(clingoStats)}</span>
-      <small>Dimensioni del programma convertito e contatori del motore per l'ultima esecuzione. Se un'analisi usa più query, i valori non sono sommati.</small>
+      <small>Size of the converted program and engine counters for the last run. If an analysis uses multiple queries, the values are not summed.</small>
     {/if}
   </div>
 {/if}

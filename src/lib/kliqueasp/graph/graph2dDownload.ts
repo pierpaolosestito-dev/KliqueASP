@@ -8,8 +8,8 @@ export function buildGraph2DDownloadFilename(
   extension: "svg" | "png",
   date = new Date()
 ): string {
-  const scopeLabel = mode === "witness" ? "testimone" : "proiezione";
-  const normalizedContext = (resultLabel || "rete")
+  const scopeLabel = mode === "witness" ? "witness" : "projection";
+  const normalizedContext = (resultLabel || "network")
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
@@ -20,9 +20,9 @@ export function buildGraph2DDownloadFilename(
     : normalizedContext.startsWith(`${scopeLabel}-`)
       ? normalizedContext.slice(scopeLabel.length + 1)
       : normalizedContext)
-    .slice(0, 48) || "rete";
+    .slice(0, 48) || "network";
   const datePart = Number.isNaN(date.getTime())
-    ? "data-non-valida"
+    ? "invalid-date"
     : `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   return `kliqueasp-${scopeLabel}-${context}-${datePart}.${extension}`;
 }

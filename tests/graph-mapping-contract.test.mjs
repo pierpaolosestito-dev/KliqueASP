@@ -208,8 +208,8 @@ test("un task relazionale si abilita solo quando entrambi i tipi richiesti sono 
     available: false,
     missing: ["nodeTypes", "edgeTypes"],
     reasons: [
-      "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni nodo.",
-      "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni arco."
+      "In Data → Quick mapping, map the field that contains the type of each node.",
+      "In Data → Quick mapping, map the field that contains the type of each edge."
     ]
   });
   assert.deepEqual(checkGraphTaskRequirements(mapped.capabilities, required), {
@@ -519,14 +519,14 @@ test("mapping combinati incompleti disabilitano solo i task dipendenti dai campi
   assert.deepEqual(checkGraphTaskRequirements(mapped.capabilities, getGraphTaskRequirements("typedMotif")), {
     available: false,
     missing: ["nodeTypes"],
-    reasons: ["In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni nodo."]
+    reasons: ["In Data → Quick mapping, map the field that contains the type of each node."]
   });
   assert.deepEqual(checkGraphTaskRequirements(mapped.capabilities, getGraphTaskRequirements("temporalMotif")), {
     available: false,
     missing: ["nodeTypes", "edgeIntervals"],
     reasons: [
-      "In Dati → Mappatura rapida, associa il campo che contiene il tipo di ogni nodo.",
-      "In Dati → Campi opzionali e attributi, associa inizio e fine di ogni arco; gli intervalli devono essere validi e usare lo stesso dominio temporale."
+      "In Data → Quick mapping, map the field that contains the type of each node.",
+      "In Data → Optional fields and attributes, map the start and end of each edge; the intervals must be valid and use the same time domain."
     ]
   });
   assert.equal(checkGraphTaskRequirements(mapped.capabilities, ["edgeWeights", "edgeConfidence", "edgeProvenance"]).available, true,
@@ -574,6 +574,6 @@ test("domini di valore non validi degradano solo le capability che li interpreta
   assert.deepEqual(checkGraphTaskRequirements(mapped.capabilities, getGraphTaskRequirements("temporalMotif")), {
     available: false,
     missing: ["edgeIntervals"],
-    reasons: ["In Dati → Campi opzionali e attributi, associa inizio e fine di ogni arco; gli intervalli devono essere validi e usare lo stesso dominio temporale."]
+    reasons: ["In Data → Optional fields and attributes, map the start and end of each edge; the intervals must be valid and use the same time domain."]
   });
 });

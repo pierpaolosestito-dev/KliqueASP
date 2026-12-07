@@ -278,7 +278,7 @@ test("motivi tipizzati filtrano attributi mappati in enumerazione, conteggio, wh
     graphAnalysis: { motifs: [{ ...attributeMotif, edges: [{ ...attributeMotif.edges[0], attributes: { state: null } }] }] }
   });
   assert.equal(invalidValue.valid, false);
-  assert.ok(invalidValue.diagnostics.some((diagnostic) => diagnostic.message.includes("numero finito o un booleano")));
+  assert.ok(invalidValue.diagnostics.some((diagnostic) => diagnostic.message.includes("finite number or a boolean")));
 });
 
 test("i ruoli dei motivi filtrano attributi mappati dei nodi in ASP e nei completamenti", async () => {
@@ -441,7 +441,7 @@ test("i ruoli dei motivi filtrano attributi mappati dei nodi in ASP e nei comple
     } }] }
   });
   assert.equal(invalidValue.valid, false);
-  assert.ok(invalidValue.diagnostics.some((diagnostic) => diagnostic.message.includes("numero finito o un booleano")));
+  assert.ok(invalidValue.diagnostics.some((diagnostic) => diagnostic.message.includes("finite number or a boolean")));
 });
 
 test("la simmetria dei ruoli confronta filtri d'arco e conserva i motivi temporali simmetrici validi", () => {
@@ -471,7 +471,7 @@ test("la simmetria dei ruoli confronta filtri d'arco e conserva i motivi tempora
       ],
       symmetricRoles: [["personA", "personB"]]
     }, "undirected"),
-    /non sono simmetrici nella struttura/
+    /are not symmetric in the template structure/
   );
 });
 
@@ -915,12 +915,12 @@ test("inducedEdgeTypes richiede ambito chiuso statico e tipi univoci validi", ()
   };
   const edges = [{ sourceRole: "left", targetRole: "right", edgeType: "knows" }];
   assert.throws(() => buildTypedMotifProgram({ id: "implicit", roles, edges, inducedEdgeTypes: ["knows"] }, "undirected"), /closedWorld: true/);
-  assert.throws(() => buildTypedMotifProgram({ id: "empty", roles, edges, inducedEdgeTypes: [], closedWorld: true }, "undirected"), /array non vuoto/);
-  assert.throws(() => buildTypedMotifProgram({ id: "duplicate", roles, edges, inducedEdgeTypes: ["knows", " knows "], closedWorld: true }, "undirected"), /duplicati/);
+  assert.throws(() => buildTypedMotifProgram({ id: "empty", roles, edges, inducedEdgeTypes: [], closedWorld: true }, "undirected"), /non-empty array/);
+  assert.throws(() => buildTypedMotifProgram({ id: "duplicate", roles, edges, inducedEdgeTypes: ["knows", " knows "], closedWorld: true }, "undirected"), /duplicates/);
   assert.throws(() => buildTypedMotifProgram({
     id: "temporal", roles, edges, inducedEdgeTypes: ["knows"], closedWorld: true,
     temporal: { semantics: "coValid" }
-  }, "undirected"), /template temporali/);
+  }, "undirected"), /temporal templates/);
 });
 
 test("le assenze dei motivi diretti rispettano il verso e il why-not mostra relazioni proibite", async () => {
@@ -1021,19 +1021,19 @@ test("i template con assenze rifiutano ipotesi implicite, conflitti, simmetrie f
   ];
   const absentEdges = [{ sourceRole: "left", targetRole: "right", edgeType: "knows" }];
   assert.throws(() => buildTypedMotifProgram({ id: "implicit", roles, edges, absentEdges }, "undirected"), /closedWorld: true/);
-  assert.throws(() => buildTypedMotifProgram({ id: "empty", roles, edges, closedWorld: true }, "undirected"), /richiede almeno una relazione/);
+  assert.throws(() => buildTypedMotifProgram({ id: "empty", roles, edges, closedWorld: true }, "undirected"), /requires at least one relation/);
   assert.throws(() => buildTypedMotifProgram({
     id: "unknown-role", roles, edges, closedWorld: true,
     absentEdges: [{ sourceRole: "left", targetRole: "missing", edgeType: "knows" }]
-  }, "undirected"), /ruolo non dichiarato/);
+  }, "undirected"), /undeclared role/);
   assert.throws(() => buildTypedMotifProgram({
     id: "conflict", roles, edges, closedWorld: true,
     absentEdges: [{ sourceRole: "left", targetRole: "center", edgeType: "knows" }]
-  }, "undirected"), /presente e assente/);
+  }, "undirected"), /both present and absent/);
   assert.throws(() => buildTypedMotifProgram({
     id: "temporal", roles, edges, closedWorld: true, absentEdges,
     temporal: { semantics: "coValid" }
-  }, "undirected"), /template temporali/);
+  }, "undirected"), /temporal templates/);
   assert.throws(() => buildTypedMotifProgram({
     id: "false-symmetry",
     roles: { left: roles.left, right: roles.center, third: roles.right },
@@ -1041,7 +1041,7 @@ test("i template con assenze rifiutano ipotesi implicite, conflitti, simmetrie f
     absentEdges: [{ sourceRole: "right", targetRole: "third", edgeType: "knows" }],
     closedWorld: true,
     symmetricRoles: [["left", "right"]]
-  }, "directed"), /non sono simmetrici/);
+  }, "directed"), /are not symmetric/);
 });
 
 test("il controfattuale di completamento non seleziona archi che violano l'induzione tipizzata", async () => {
@@ -1159,12 +1159,12 @@ test("i motivi diretti rispettano verso degli archi e rifiutano template incoere
   assert.throws(() => buildTypedMotifProgram({
     ...sharedPlaceMotif,
     symmetricRoles: [["personA", "place"]]
-  }, "undirected"), /stessi tipi di nodo/);
+  }, "undirected"), /same node types/);
 
   assert.throws(() => buildTypedMotifProgram({
     ...sharedPlaceMotif,
     edges: [{ sourceRole: "personA", targetRole: "place", edgeType: "person-place" }]
-  }, "undirected"), /non sono simmetrici nella struttura/);
+  }, "undirected"), /are not symmetric in the template structure/);
 
   assert.throws(() => buildTypedMotifProgram({
     ...sharedPlaceMotif,
@@ -1173,7 +1173,7 @@ test("i motivi diretti rispettano verso degli archi e rifiutano template incoere
       { sourceRole: "personA", targetRole: "place", edgeType: "person-place" },
       { sourceRole: "place", targetRole: "personA", edgeType: "person-place" }
     ]
-  }, "undirected"), /relazioni duplicate/);
+  }, "undirected"), /duplicate relations/);
 
   assert.throws(() => buildTypedMotifProgram({
     id: "duplicate-normalized-role",
@@ -1182,7 +1182,7 @@ test("i motivi diretti rispettano verso degli archi e rifiutano template incoere
       " person ": { nodeTypes: ["person"] }
     },
     edges: [{ sourceRole: "person", targetRole: " person ", edgeType: "knows" }]
-  }, "directed"), /nomi duplicati dopo la normalizzazione/);
+  }, "directed"), /duplicate names after normalization/);
 });
 
 test("il why-not dei motivi distingue il ruolo senza candidato dalle relazioni non valutabili", async () => {
@@ -1265,7 +1265,7 @@ test("i motivi temporali richiedono intervalli co-validi e restituiscono il prim
   assert.throws(() => buildTypedMotifProgram({
     ...sharedPlaceMotif,
     temporal: { semantics: "eventOrder" }
-  }, "undirected"), /semantics deve essere/);
+  }, "undirected"), /semantics must be/);
 });
 
 test("i motivi orderedByStart ordinano gli inizi di validità e conservano ogni combinazione di archi testimoni", async () => {
@@ -1341,11 +1341,11 @@ test("i motivi orderedByStart ordinano gli inizi di validità e conservano ogni 
   assert.throws(() => buildTypedMotifProgram({
     ...motif,
     temporal: { semantics: "orderedByStart", strict: "yes" }
-  }, "undirected"), /strict deve essere un booleano/);
+  }, "undirected"), /strict must be a boolean/);
   assert.throws(() => buildTypedMotifProgram({
     ...sharedPlaceMotif,
     temporal: { semantics: "orderedByStart" }
-  }, "undirected"), /non sono simmetrici nella struttura/);
+  }, "undirected"), /are not symmetric in the template structure/);
 });
 
 test("orderedByStart esclude sequenze invertite e il modo stretto esclude inizi uguali", async () => {
@@ -1763,7 +1763,7 @@ test("maximumSpan è esatto in enumerazione, aggregato, why-not e controfattuali
     "mezzi secondi non vengono arrotondati quando il template richiede secondi interi");
   assert.throws(() => buildTypedMotifProgram(
     template, fractionalIsoGraph.direction, "", false, false, fractionalIsoFacts.temporalEncoding
-  ), /non sono rappresentabili esattamente/);
+  ), /cannot be represented exactly/);
 
   const overLimitResult = await runner.run(`${exactFacts.facts}\n${buildTypedMotifProgram(
     overLimitTemplate, exactGraph.direction, "", false, false, exactFacts.temporalEncoding
@@ -2196,7 +2196,7 @@ test("il controfattuale temporale coValid richiede intervalli e trova un istante
     graph.direction,
     "",
     [{ ...candidate, validity: undefined }]
-  ), /validity deve dichiarare from e to/);
+  ), /validity must declare from and to/);
 });
 
 test("gli intervalli ipotetici usano lo stesso parser temporale degli archi osservati", () => {
@@ -2217,13 +2217,13 @@ test("gli intervalli ipotetici usano lo stesso parser temporale degli archi osse
 
   assert.throws(() => buildTypedMotifCompletionCounterfactualProgram(template, "undirected", "", [
     { ...candidate, validity: { from: "2024-02-31", to: "2024-03-01" } }
-  ]), /data ISO valida/);
+  ]), /valid ISO date/);
   assert.throws(() => buildTypedMotifCompletionCounterfactualProgram(template, "undirected", "", [
     { ...candidate, validity: { from: "2024-02-29T12:00:00", to: "2024-03-01T12:00:00" } }
-  ]), /data ISO valida/);
+  ]), /valid ISO date/);
   assert.throws(() => buildTypedMotifCompletionCounterfactualProgram(template, "undirected", "", [
     { ...candidate, validity: { from: "2023-02-29T12:00:00Z", to: "2024-03-01T12:00:00Z" } }
-  ]), /data ISO valida/);
+  ]), /valid ISO date/);
 });
 
 test("il controfattuale orderedByStart accetta supporti ipotetici sintetici e rispetta la sequenza", async () => {

@@ -145,13 +145,13 @@ test("le cinque etichette di stabilità mantengono separati i due tipi di variaz
 test("il confronto rifiuta mondi incompleti, ID duplicati e parità incoerenti", () => {
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("partial", [triad(["a", "b", "c"], true, 0)], { enumerationComplete: false })
-  ], queryScope()), /enumerazione completa/);
+  ], queryScope()), /complete enumeration/);
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("same", []), scenario("same", [])
-  ], queryScope()), /ID scenario duplicato/);
+  ], queryScope()), /Duplicate scenario ID/);
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("bad", [triad(["a", "b", "c"], true, 1)])
-  ], queryScope()), /parità.*non coincide/);
+  ], queryScope()), /parity of the negative dyads does not match/);
 });
 
 test("la configurazione di polarità del confronto applica scalarità, unicità e disgiunzione tipizzata", () => {
@@ -160,16 +160,16 @@ test("la configurazione di polarità del confronto applica scalarità, unicità 
   ], queryScope({ positiveValues: [1], negativeValues: ["1"] })));
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("overlap", [])
-  ], queryScope({ positiveValues: [1], negativeValues: [1] })), /devono essere disgiunti/);
+  ], queryScope({ positiveValues: [1], negativeValues: [1] })), /must be disjoint/);
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("duplicate", [])
-  ], queryScope({ positiveValues: ["+", "+"] })), /duplicati/);
+  ], queryScope({ positiveValues: ["+", "+"] })), /duplicate/);
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("non-finite", [])
-  ], queryScope({ positiveValues: [Infinity] })), /numeri finiti/);
+  ], queryScope({ positiveValues: [Infinity] })), /finite numbers/);
   assert.throws(() => summarizeSignedTriadScenarios([
     scenario("empty-string", [])
-  ], queryScope({ positiveValues: [""] })), /stringhe non vuote/);
+  ], queryScope({ positiveValues: [""] })), /non-empty strings/);
 });
 
 test("il CSV conserva le classificazioni per mondo e non trasforma gli scenari in probabilità", () => {
@@ -236,10 +236,10 @@ test("il contesto multi-mondo canonizza i tipi firmati e ne rifiuta le dichiaraz
   assert.match(csv, /excludeWithoutIncoming"":true/);
   assert.throws(() => summarizeSignedTriadScenarios([scenario("duplicate", [])], queryScope({
     edgeTypes: ["friendship", "friendship"]
-  })), /edgeTypes non deve contenere duplicati/);
+  })), /edgeTypes must not contain duplicates/);
   assert.throws(() => summarizeSignedTriadScenarios([scenario("empty", [])], queryScope({
     edgeTypes: [""]
-  })), /edgeTypes deve contenere solo stringhe non vuote/);
+  })), /edgeTypes must contain only non-empty strings/);
 });
 
 test("il confronto ASP multi-mondo identifica triadi bilanciate, sbilanciate e non classificate", async () => {

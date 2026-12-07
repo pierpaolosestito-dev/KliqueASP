@@ -40,7 +40,7 @@ test("ripristina il nome del progetto e normalizza metadati vuoti o troppo lungh
   assert.equal(named.projectName, "Rete psicologi");
 
   const empty = parseWorkbenchSession({ ...validSnapshot, projectName: " \u0000 " });
-  assert.equal(empty.projectName, "Progetto senza nome");
+  assert.equal(empty.projectName, "Untitled project");
 
   const long = parseWorkbenchSession({ ...validSnapshot, projectName: "x".repeat(200) });
   assert.equal(long.projectName?.length, 100);
@@ -58,10 +58,10 @@ test("conserva un draft JSON ancora incompleto mantenendo il grafo applicato val
 });
 
 test("rifiuta versioni, JSON e dataset non validi", () => {
-  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, version: 4 }), /versione supportata/);
-  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, draftConfigText: null }), /JSON del draft/);
-  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, draftDatasetText: JSON.stringify({ nodes: [] }) }), /array 'nodes'/);
-  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, appliedDatasetText: "null" }), /Grafo applicato salvato/);
+  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, version: 4 }), /supported version/);
+  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, draftConfigText: null }), /draft JSON/);
+  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, draftDatasetText: JSON.stringify({ nodes: [] }) }), /'nodes' array/);
+  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, appliedDatasetText: "null" }), /Saved applied graph/);
 });
 
 test("migra una sessione precedente e conserva solo un'analisi JSON compatibile", async () => {
@@ -119,7 +119,7 @@ test("normalizza i flag mancanti e richiede una data di salvataggio", () => {
   const parsed = parseWorkbenchSession({ ...validSnapshot, projectDirty: "yes", nodeLabelsVisible: 0 });
   assert.equal(parsed.projectDirty, false);
   assert.equal(parsed.nodeLabelsVisible, true);
-  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, savedAt: "ieri" }), /data valida/);
+  assert.throws(() => parseWorkbenchSession({ ...validSnapshot, savedAt: "ieri" }), /valid date/);
 });
 
 test("ripristina una cronologia di navigazione valida e scarta voci malformate", () => {

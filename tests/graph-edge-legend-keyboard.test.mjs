@@ -7,11 +7,11 @@ const layout = await readFile(new URL("../src/routes/+layout.svelte", import.met
 
 test("the scrollable 3D edge legend can be reached and scrolled from the keyboard", () => {
   for (const [className, label] of [
-    ["graph-edge-type-legend", "Legenda dei tipi di arco"]
+    ["graph-edge-type-legend", "Edge type legend"]
   ]) {
     const start = graphApp.indexOf(`<ul class="${className}"`);
     const end = graphApp.indexOf("</ul>", start);
-    assert.ok(start >= 0 && end > start, `${label} non trovata`);
+    assert.ok(start >= 0 && end > start, `${label} not found`);
     const legend = graphApp.slice(start, end);
     assert.ok(legend.includes(`aria-label="${label}"`));
     assert.match(legend, /tabindex="0"/);
@@ -32,13 +32,13 @@ test("the 3D edge legend progressively mounts types and resets when its data cha
   assert.match(graphApp, /graphEdgeTypeLegend !== previousGraphEdgeTypeLegend[\s\S]*?visibleGraphEdgeTypeLimit = GRAPH_EDGE_TYPE_LEGEND_PAGE_SIZE/);
   assert.match(graphApp, /visibleGraphEdgeTypeEntries = graphEdgeTypeLegend\.slice\(0, visibleGraphEdgeTypeLimit\)/);
   assert.match(graphApp, /#each visibleGraphEdgeTypeEntries as entry/);
-  assert.match(graphApp, /total=\{graphEdgeTypeLegend\.length\}[\s\S]*?visible=\{visibleGraphEdgeTypeEntries\.length\}[\s\S]*?label="tipi di arco"/);
+  assert.match(graphApp, /total=\{graphEdgeTypeLegend\.length\}[\s\S]*?visible=\{visibleGraphEdgeTypeEntries\.length\}[\s\S]*?label="edge types"/);
   assert.doesNotMatch(graphApp, /#each graphEdgeTypeLegend as entry/);
 });
 
 test("node types appear as compact toolbar chips without a separate 3D legend panel", () => {
   assert.match(graphApp, /\$: graphNodeTypeSummary = getGraphNodeTypeSummary\(data\?\.nodes \?\? \[\]\)/);
-  assert.match(graphApp, /class="node-type-summary" aria-label=\{`Tipi di nodo:/);
+  assert.match(graphApp, /class="node-type-summary" aria-label=\{`Node types:/);
   assert.match(graphApp, /graphNodeTypeSummary\.slice\(0, 3\)/);
   assert.match(graphApp, /graphNodeTypeLegend\.find\(\(legend\) => legend\.type === entry\.type\)\?\.color/);
   assert.doesNotMatch(graphApp, /graph-node-type-legend|graph-node-type-swatch|GRAPH_NODE_TYPE_LEGEND_PAGE_SIZE|visibleGraphNodeTypeEntries/);

@@ -1,15 +1,15 @@
 import { resolveCliqueMode } from "./graphTaskContracts.ts";
 
-/** User-facing Italian label for the configured clique enumeration task. */
+/** User-facing label for the configured clique enumeration task. */
 export function getCliqueTaskLabel(mode: unknown): string {
   switch (resolveCliqueMode(mode)) {
     case "all":
-      return "Tutte le clique";
+      return "All cliques";
     case "maximum":
-      return "Clique di taglia massima";
+      return "Maximum-size clique";
     case "maximal":
     default:
-      return "Clique massimali";
+      return "Maximal cliques";
   }
 }
 
@@ -17,11 +17,11 @@ export function getCliqueTaskLabel(mode: unknown): string {
 export function getCliqueTaskQuestion(mode: unknown): string {
   switch (resolveCliqueMode(mode)) {
     case "all":
-      return "Quali sottoinsiemi di nodi formano una clique, incluse le sottoclique?";
+      return "Which subsets of nodes form a clique, including sub-cliques?";
     case "maximum":
-      return "Qual è la taglia massima e quali clique la raggiungono?";
+      return "What is the maximum size and which cliques reach it?";
     case "maximal":
     default:
-      return "Quali clique non possono essere estese aggiungendo altri nodi?";
+      return "Which cliques cannot be extended by adding other nodes?";
   }
 }

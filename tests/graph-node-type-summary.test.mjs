@@ -16,8 +16,8 @@ test("node type summary counts analysis overrides, source types, and untyped nod
   ]), [
     { type: "actor", label: "actor", count: 1 },
     { type: "event", label: "event", count: 1 },
-    { type: "researcher", label: "researcher", count: 1 },
-    { type: "default", label: "Senza tipo", count: 2 }
+    { type: "default", label: "No type", count: 2 },
+    { type: "researcher", label: "researcher", count: 1 }
   ]);
 });
 
@@ -34,7 +34,7 @@ test("node type counts use a Map and safely accept prototype-like input values",
 
 test("the status row shows a compact, accessible sample of node types", () => {
   assert.match(graphApp, /\$: graphNodeTypeSummary = getGraphNodeTypeSummary\(data\?\.nodes \?\? \[\]\)/);
-  assert.match(graphApp, /class="node-type-summary" aria-label=\{`Tipi di nodo:/);
+  assert.match(graphApp, /class="node-type-summary" aria-label=\{`Node types:/);
   assert.match(graphApp, /graphNodeTypeSummary\.slice\(0, 3\)/);
   assert.match(graphApp, /node-type-overflow/);
 });

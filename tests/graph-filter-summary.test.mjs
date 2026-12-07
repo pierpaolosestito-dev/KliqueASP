@@ -12,17 +12,17 @@ const solverPanel = await readFile(new URL("../src/lib/kliqueasp/components/Solv
 const integrityPanel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8");
 
 test("view filters stay concise and disclose their complete values progressively", () => {
-  assert.match(summary, /typeCountLabel = types\.length === 1 \? "1 tipo"/);
-  assert.match(summary, /groupCountLabel = groups\.length === 1 \? "1 gruppo"/);
+  assert.match(summary, /typeCountLabel = types\.length === 1 \? "1 type"/);
+  assert.match(summary, /groupCountLabel = groups\.length === 1 \? "1 group"/);
   assert.match(summary, /export let degreeFilters: Partial<NodeDegreeProjectionFilters> = \{\}/);
   assert.match(summary, /degreeFilterLabels = \[/);
-  assert.match(summary, /Esclusioni per grado/);
-  assert.match(summary, /senza archi incidenti/);
-  assert.match(summary, /senza archi entranti/);
-  assert.match(summary, /senza archi uscenti/);
-  assert.match(summary, /items=\{types\} resetKey=\{types\} label="tipi di nodo"/);
-  assert.match(summary, /<strong>Tipi di nodo · \{types\.length\}<\/strong>/);
-  assert.match(summary, /items=\{groups\} resetKey=\{groups\} label="gruppi del filtro"/);
+  assert.match(summary, /Degree exclusions/);
+  assert.match(summary, /without incident edges/);
+  assert.match(summary, /without incoming edges/);
+  assert.match(summary, /without outgoing edges/);
+  assert.match(summary, /items=\{types\} resetKey=\{types\} label="node types"/);
+  assert.match(summary, /<strong>Node types · \{types\.length\}<\/strong>/);
+  assert.match(summary, /items=\{groups\} resetKey=\{groups\} label="filter groups"/);
   assert.doesNotMatch(summary, /types\.join|groups\.join/);
 });
 
@@ -37,19 +37,19 @@ test("scenario panels share the compact view-filter summary", () => {
 });
 
 test("large scenario source lists are disclosed instead of concatenated", () => {
-  assert.match(structuralPanel, /items=\{provenanceDominatingSetScenarioWhyNot\.scenarioSources\}[^>]*label="fonti dello scenario"/);
+  assert.match(structuralPanel, /items=\{provenanceDominatingSetScenarioWhyNot\.scenarioSources\}[^>]*label="scenario sources"/);
   assert.doesNotMatch(structuralPanel, /scenarioSources\.join\("/);
 });
 
 test("analysis scope distinguishes node filters, active projection, and view-only focus", () => {
-  assert.match(summary, /Tipi di nodo/);
-  assert.doesNotMatch(summary, /Tipi di relazione/);
-  assert.match(scopeSummary, /proiezione corrente/);
-  assert.match(scopeSummary, /grafo di origine/);
+  assert.match(summary, /Node types/);
+  assert.doesNotMatch(summary, /Edge types|Relationship types/);
+  assert.match(scopeSummary, /current projection/);
+  assert.match(scopeSummary, /source graph/);
   assert.match(scopeSummary, /scope\.periodLabel/);
   assert.match(scopeSummary, /scope\.confidenceThreshold/);
-  assert.match(scopeSummary, /Il focus temporaneo di un nodo cambia la vista, non l'insieme analizzato/);
-  assert.match(scopeSummary, /Filtri della vista e periodo non applicati/);
+  assert.match(scopeSummary, /Temporarily focusing on a node changes the view, not the set that is analyzed/);
+  assert.match(scopeSummary, /View filters and time window are not applied/);
 });
 
 test("main analysis panels receive the current projection scope and integrity excludes visual filters", () => {

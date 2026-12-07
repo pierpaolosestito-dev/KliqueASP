@@ -14,7 +14,7 @@ import {
 } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
 
-test("una partizione ASP di comunità conserva assegnazioni, colori e legenda nell'SVG 2D", async () => {
+test("an ASP community partition keeps assignments, colors and legend in the 2D SVG", async () => {
   const ids = ["a", "b", "c", "d", "e"];
   const aspEdges = [
     { source: 1, target: 2 },
@@ -23,7 +23,7 @@ test("una partizione ASP di comunità conserva assegnazioni, colori e legenda ne
     { source: 4, target: 5 }
   ];
   const graph = {
-    nodes: ids.map((id) => ({ id, sourceId: `source-${id}`, label: `Nodo ${id.toUpperCase()}` })),
+    nodes: ids.map((id) => ({ id, sourceId: `source-${id}`, label: `Node ${id.toUpperCase()}` })),
     links: aspEdges.map((edge, index) => ({
       source: ids[edge.source - 1],
       target: ids[edge.target - 1],
@@ -54,13 +54,13 @@ test("una partizione ASP di comunità conserva assegnazioni, colori e legenda ne
     seed: 19
   });
   const svg = buildGraph2DSvg(scene, {
-    title: "Partizione di modularità",
-    scopeLabel: "Proiezione corrente",
+    title: "Modularity partition",
+    scopeLabel: "Current projection",
     showLabels: true,
     showLegend: true,
     communityLegend: presentation.communityLegend,
-    resultLabel: "Partizione ottima · 2 comunità",
-    completionLabel: "Ottimo provato · partizione completa"
+    resultLabel: "Optimum partition · 2 communities",
+    completionLabel: "Optimum proven · complete partition"
   });
 
   assert.deepEqual(scene.nodes.map(({ id }) => id).sort(), ids);
@@ -74,16 +74,16 @@ test("una partizione ASP di comunità conserva assegnazioni, colori e legenda ne
   assert.equal(scene.nodes.find(({ id }) => id === "e")?.color, secondColor);
   assert.equal(scene.links.length, graph.links.length);
   assert.ok(scene.links.every(({ selected, hypothetical, absence }) => !selected && !hypothetical && !absence));
-  assert.match(svg, /COMUNITÀ/);
-  assert.match(svg, /Comunità 1/);
-  assert.match(svg, /Comunità 2/);
-  assert.match(svg, /graph-description[^>]*>[^<]*Comunità colorate: Comunità 1, Comunità 2/);
-  assert.match(svg, /Nodo A/);
-  assert.match(svg, /Nodo E/);
-  assert.match(svg, /Ottimo provato · partizione completa/);
+  assert.match(svg, /COMMUNITIES/);
+  assert.match(svg, /Community 1/);
+  assert.match(svg, /Community 2/);
+  assert.match(svg, /graph-description[^>]*>[^<]*Colored communities: Community 1, Community 2/);
+  assert.match(svg, /Node A/);
+  assert.match(svg, /Node E/);
+  assert.match(svg, /Optimum proven · complete partition/);
 });
 
-test("la presentazione delle comunità tratta gli ID riservati come normali chiavi dati", () => {
+test("community presentation treats reserved IDs as ordinary data keys", () => {
   const presentation = buildGraph2DCommunityPresentation([["__proto__", "constructor", "toString"]]);
 
   for (const id of ["__proto__", "constructor", "toString"]) {

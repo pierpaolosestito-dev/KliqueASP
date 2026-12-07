@@ -11,34 +11,34 @@ test("the integrity readiness copy gives user actions and keeps JSON keys out of
   const userMessages = [...readiness.matchAll(/reasons\.push\("([^"\\]*(?:\\.[^"\\]*)*)"\)/g)]
     .map(([, message]) => message);
 
-  assert.ok(userMessages.some((message) => message.includes("schema 2") && message.includes("mappatura dei campi")));
-  assert.ok(userMessages.some((message) => message.includes("regola di qualità dei dati nell'editor JSON avanzato")));
-  assert.ok(userMessages.some((message) => message.includes("oggetto JSON valido")));
-  assert.ok(userMessages.some((message) => message.includes("almeno una regola di qualità dei dati")));
+  assert.ok(userMessages.some((message) => message.includes("schema 2") && message.includes("mapping of the fields")));
+  assert.ok(userMessages.some((message) => message.includes("data-quality rule in the advanced JSON editor")));
+  assert.ok(userMessages.some((message) => message.includes("valid JSON object")));
+  assert.ok(userMessages.some((message) => message.includes("at least one data-quality rule")));
   assert.ok(userMessages.every((message) => !/graphIntegrity|schemaVersion|graphMapping\./.test(message)),
     "primary blockers must not expose internal configuration keys");
-  assert.match(graphApp, /class="menu-data-action" aria-label="Apri Dati e configurazione" on:click=\{openDataPanel\}>Apri Dati e configurazione<\/button>/);
+  assert.match(graphApp, /class="menu-data-action" aria-label="Open Data and configuration" on:click=\{openDataPanel\}>Open Data and configuration<\/button>/);
 
   const repairStart = graphApp.indexOf("$: integrityRepairDataReadiness = (() => {");
   const repairEnd = graphApp.indexOf("\n  let query =", repairStart);
   const repairReadiness = graphApp.slice(repairStart, repairEnd);
-  assert.match(repairReadiness, /Aggiungi almeno un'azione candidata per la riparazione nell'editor JSON avanzato/);
+  assert.match(repairReadiness, /Add at least one candidate repair action in the advanced JSON editor/);
   assert.doesNotMatch(repairReadiness, /reasons\.push\("[^"]*graphIntegrity\.repairSuggestions/);
   assert.match(graphApp, /<p class="menu-requirement">\{integrityDataReadiness\.reasons\[0\]\}<\/p>/);
 });
 
 test("the repair panel keeps the exact JSON path available only in an optional disclosure", async () => {
   const panel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8");
-  const unconfigured = panel.indexOf('<strong>Proposta minima non configurata</strong>');
+  const unconfigured = panel.indexOf('<strong>Minimum proposal not configured</strong>');
   const details = panel.indexOf("<details>", unconfigured);
   const detailsEnd = panel.indexOf("</details>", details);
   assert.ok(unconfigured >= 0 && details > unconfigured && detailsEnd > details);
 
   const primaryState = panel.slice(unconfigured, details);
-  assert.match(primaryState, /aggiungi le azioni candidate nell'editor JSON avanzato/);
+  assert.match(primaryState, /add candidate actions in the advanced JSON editor/);
   assert.doesNotMatch(primaryState, /graphIntegrity\.repairSuggestions/);
   assert.match(panel.slice(details, detailsEnd), /<code>graphIntegrity\.repairSuggestions<\/code>/);
-  assert.match(panel, /on:click=\{onOpenData\}>Apri Dati e configurazione/);
+  assert.match(panel, /on:click=\{onOpenData\}>Open Data and configuration/);
 });
 
 test("integrity readiness actions direct both checks to data and configuration", async () => {
@@ -46,6 +46,6 @@ test("integrity readiness actions direct both checks to data and configuration",
   const checkAction = panel.match(/id="integrity-check-readiness"[\s\S]*?<button[^>]*on:click=\{onOpenData\}>(.*?)<\/button>/)?.[1];
   const repairAction = panel.match(/id="integrity-repair-readiness"[\s\S]*?<button[^>]*on:click=\{onOpenData\}>(.*?)<\/button>/)?.[1];
 
-  assert.equal(checkAction, "Apri Dati e configurazione");
-  assert.equal(repairAction, "Apri Dati e configurazione");
+  assert.equal(checkAction, "Open Data and configuration");
+  assert.equal(repairAction, "Open Data and configuration");
 });

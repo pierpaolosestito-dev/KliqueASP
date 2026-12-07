@@ -25,15 +25,15 @@ export async function readGraphJsonUpload(
   try {
     text = await file.text();
   } catch (error) {
-    const technicalDetails = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+    const technicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
     throw new GraphJsonUploadReadError(
-      "Non è stato possibile leggere il file JSON. Selezionalo di nuovo o verifica che sia accessibile.",
+      "The JSON file could not be read. Select it again or check that it is accessible.",
       technicalDetails
     );
   }
 
   const parsed: unknown = JSON.parse(text);
-  if (!isRecord(parsed)) throw new TypeError("Il file JSON deve contenere un oggetto.");
+  if (!isRecord(parsed)) throw new TypeError("The JSON file must contain an object.");
 
   if (kind === "dataset") validateGraphDataset(parsed);
   if (kind === "project") return parseKliqueAspProject(parsed);

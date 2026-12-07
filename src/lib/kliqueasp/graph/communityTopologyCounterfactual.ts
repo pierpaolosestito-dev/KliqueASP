@@ -80,10 +80,10 @@ export async function searchMinimumCostCommunityTopologyCounterfactual(options: 
     edits.some((edit) => edit.action === "add" && edit.weight !== undefined));
   if (configurationError) throw new TypeError(configurationError);
   if (!Array.isArray(nodeIds) || nodeIds.length !== 2 || !nodeIds.every((id) => typeof id === "string" && id.length > 0) || nodeIds[0] === nodeIds[1]) {
-    throw new TypeError("La coppia del controfattuale deve contenere due ID distinti e non vuoti.");
+    throw new TypeError("The counterfactual pair must contain two distinct, non-empty IDs.");
   }
   if (requestedRelation !== "always" && requestedRelation !== "sometimes" && requestedRelation !== "never") {
-    throw new TypeError("La relazione richiesta deve essere always, sometimes oppure never.");
+    throw new TypeError("The requested relation must be always, sometimes or never.");
   }
 
   const excluded: number[][] = [];
@@ -91,19 +91,19 @@ export async function searchMinimumCostCommunityTopologyCounterfactual(options: 
   let previousCost = -1;
   for (let attempt = 0; attempt <= 2 ** edits.length; attempt += 1) {
     const rawSelection = await solveSelection(buildMinimumCostCommunityEditSelectionProgram(edits, excluded));
-    if (!rawSelection || typeof rawSelection !== "object") throw new Error("Risposta vuota del selettore ASP degli edit.");
+    if (!rawSelection || typeof rawSelection !== "object") throw new Error("Empty response from the ASP edit selector.");
     const response = rawSelection as { Result?: unknown; Call?: Array<{ Witnesses?: unknown }> };
     if (response.Result === "UNSATISFIABLE") {
       return { status: "not-found", testedEditSets: excluded.length, candidateCount: edits.length };
     }
     if (response.Result !== "OPTIMUM FOUND") {
-      throw new Error(`Il selettore non ha provato il costo minimo del prossimo sottoinsieme (${String(response.Result ?? "risposta vuota")}).`);
+      throw new Error(`The selector did not prove the minimum cost of the next subset (${String(response.Result ?? "empty response")}).`);
     }
     const selection = parseCommunityEditSelectionWitnesses(response.Call?.[0]?.Witnesses, edits.map(({ cost }) => cost));
-    if (selection.totalCost < previousCost) throw new Error("Il selettore ASP ha restituito sottoinsiemi fuori ordine di costo.");
+    if (selection.totalCost < previousCost) throw new Error("The ASP selector returned subsets out of cost order.");
     previousCost = selection.totalCost;
     const signature = selection.indexes.join(",");
-    if (signatures.has(signature)) throw new Error("Il selettore ASP ha ripetuto un sottoinsieme di edit già valutato.");
+    if (signatures.has(signature)) throw new Error("The ASP selector repeated an already evaluated edit subset.");
     signatures.add(signature);
 
     const scores = await evaluateGraph(selection.indexes);
@@ -137,7 +137,7 @@ export async function searchMinimumCostCommunityTopologyCounterfactual(options: 
     }
     excluded.push(selection.indexes);
   }
-  throw new Error("Il selettore ASP ha superato il numero finito dei sottoinsiemi possibili.");
+  throw new Error("The ASP selector exceeded the finite number of possible subsets.");
 }
 
 /** Exports the finite candidate scope and the exact proof scores of the proposed graph. */
@@ -215,17 +215,17 @@ export function validateCommunityTopologyCounterfactualConfig(
 ): string {
   if (value === undefined) return "";
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
-    return "graphAnalysis.communities.topologyCounterfactuals deve essere un oggetto.";
+    return "graphAnalysis.communities.topologyCounterfactuals must be an object.";
   }
   const config = value as Record<string, unknown>;
   if (Object.keys(config).some((key) => key !== "edgeEdits")) {
-    return "graphAnalysis.communities.topologyCounterfactuals contiene chiavi non riconosciute.";
+    return "graphAnalysis.communities.topologyCounterfactuals contains unrecognized keys.";
   }
   if (!Array.isArray(config.edgeEdits)) {
-    return "graphAnalysis.communities.topologyCounterfactuals.edgeEdits deve essere un array.";
+    return "graphAnalysis.communities.topologyCounterfactuals.edgeEdits must be an array.";
   }
   if (config.edgeEdits.length > MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS) {
-    return `topologyCounterfactuals.edgeEdits ammette al massimo ${MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS} candidati per mantenere finita e delimitata la ricerca esatta.`;
+    return `topologyCounterfactuals.edgeEdits allows at most ${MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS} candidates to keep the exact search finite and bounded.`;
   }
 
   const seenIds = new Set<string>();
@@ -234,46 +234,46 @@ export function validateCommunityTopologyCounterfactualConfig(
   for (const [index, rawEdit] of config.edgeEdits.entries()) {
     const path = `graphAnalysis.communities.topologyCounterfactuals.edgeEdits[${index}]`;
     if (rawEdit === null || typeof rawEdit !== "object" || Array.isArray(rawEdit)) {
-      return `${path} deve essere un oggetto.`;
+      return `${path} must be an object.`;
     }
     const edit = rawEdit as Record<string, unknown>;
     if (typeof edit.id !== "string" || edit.id.trim() === "") {
-      return `${path}.id deve essere una stringa non vuota.`;
+      return `${path}.id must be a non-empty string.`;
     }
     if (seenIds.has(edit.id)) return `topologyCounterfactuals.edgeEdits ripete l'ID '${edit.id}'.`;
     seenIds.add(edit.id);
     if (!Number.isSafeInteger(edit.cost) || Number(edit.cost) <= 0) {
-      return `${path}.cost deve essere un intero positivo sicuro.`;
+      return `${path}.cost must be a safe positive integer.`;
     }
     maximumSelectableCost += Number(edit.cost);
     if (!Number.isSafeInteger(maximumSelectableCost)) {
-      return "La somma massima dei costi topologyCounterfactuals.edgeEdits deve restare un intero sicuro.";
+      return "The maximum sum of the topologyCounterfactuals.edgeEdits costs must remain a safe integer.";
     }
     if (edit.action === "add") {
       const allowed = new Set(["id", "action", "sourceNodeId", "targetNodeId", "cost", "weight"]);
-      if (Object.keys(edit).some((key) => !allowed.has(key))) return `${path} contiene chiavi non riconosciute.`;
+      if (Object.keys(edit).some((key) => !allowed.has(key))) return `${path} contains unrecognized keys.`;
       if (!isNodeId(edit.sourceNodeId) || !isNodeId(edit.targetNodeId)) {
-        return `${path} deve dichiarare sourceNodeId e targetNodeId stringa o numerici.`;
+        return `${path} must declare sourceNodeId and targetNodeId as strings or numbers.`;
       }
       if (weighted) {
         if (typeof edit.weight !== "number" || !Number.isFinite(edit.weight) || edit.weight <= 0) {
-          return `${path}.weight deve essere un numero positivo quando useEdgeWeights è attivo.`;
+          return `${path}.weight must be a positive number when useEdgeWeights is enabled.`;
         }
         if (!scaleNonNegativeDecimalWeights([edit.weight]).ok) {
-          return `${path}.weight non è rappresentabile nel dominio numerico esatto supportato.`;
+          return `${path}.weight is not representable in the supported exact numeric domain.`;
         }
       } else if (edit.weight !== undefined) {
-        return `${path}.weight è ammesso solo quando useEdgeWeights è attivo.`;
+        return `${path}.weight is allowed only when useEdgeWeights is enabled.`;
       }
     } else if (edit.action === "remove") {
       const allowed = new Set(["id", "action", "edgeId", "cost"]);
-      if (Object.keys(edit).some((key) => !allowed.has(key))) return `${path} contiene chiavi non riconosciute.`;
-      if (!isNodeId(edit.edgeId)) return `${path}.edgeId deve essere un ID sorgente stringa o numerico.`;
+      if (Object.keys(edit).some((key) => !allowed.has(key))) return `${path} contains unrecognized keys.`;
+      if (!isNodeId(edit.edgeId)) return `${path}.edgeId must be a source ID, as a string or a number.`;
       const removalKey = String(edit.edgeId);
-      if (seenRemovalIds.has(removalKey)) return `topologyCounterfactuals.edgeEdits ripete la rimozione dell'arco '${removalKey}'.`;
+      if (seenRemovalIds.has(removalKey)) return `topologyCounterfactuals.edgeEdits repeats the removal of edge '${removalKey}'.`;
       seenRemovalIds.add(removalKey);
     } else {
-      return `${path}.action deve essere 'add' oppure 'remove'.`;
+      return `${path}.action must be 'add' or 'remove'.`;
     }
   }
   return "";
@@ -290,13 +290,13 @@ export function buildMinimumCostCommunityEditSelectionProgram(
   excludedEditIndexes: readonly (readonly number[])[] = []
 ): string {
   if (edits.length > MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS) {
-    throw new RangeError(`La ricerca ammette al massimo ${MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS} edit candidati.`);
+    throw new RangeError(`The search allows at most ${MAX_COMMUNITY_TOPOLOGY_EDGE_EDITS} candidate edits.`);
   }
   if (edits.some((edit) => !Number.isSafeInteger(edit.cost) || edit.cost <= 0)) {
-    throw new RangeError("I costi degli edit devono essere interi positivi sicuri.");
+    throw new RangeError("Edit costs must be safe positive integers.");
   }
   if (!Number.isSafeInteger(edits.reduce((sum, edit) => sum + edit.cost, 0))) {
-    throw new RangeError("La somma massima dei costi degli edit deve restare un intero sicuro.");
+    throw new RangeError("The maximum sum of edit costs must remain a safe integer.");
   }
   const ids = edits.map((_, index) => index + 1);
   const lines = [
@@ -307,7 +307,7 @@ export function buildMinimumCostCommunityEditSelectionProgram(
     ...excludedEditIndexes.map((indexes, exclusionIndex) => {
       const selected = new Set(indexes);
       if ([...selected].some((index) => !Number.isSafeInteger(index) || index < 0 || index >= edits.length)) {
-        throw new RangeError(`Il sottoinsieme escluso ${exclusionIndex + 1} contiene un indice fuori dominio.`);
+        throw new RangeError(`Excluded subset ${exclusionIndex + 1} contains an out-of-domain index.`);
       }
       const conditions = ids.map((id, index) => selected.has(index)
         ? `community_selected_edit(${id})`
@@ -325,29 +325,29 @@ export function parseCommunityEditSelectionWitnesses(
   editCosts: readonly number[]
 ): { indexes: number[]; totalCost: number } {
   if (!Array.isArray(witnesses) || witnesses.length === 0) {
-    throw new Error("clingo non ha restituito il testimone completo del sottoinsieme di edit.");
+    throw new Error("clingo did not return the complete witness of the edit subset.");
   }
   const witness = witnesses[witnesses.length - 1] as { Value?: unknown; Costs?: unknown };
   if (!witness || !Array.isArray(witness.Value) || !Array.isArray(witness.Costs)) {
-    throw new Error("Il testimone ASP del sottoinsieme di edit è incompleto.");
+    throw new Error("The ASP witness of the edit subset is incomplete.");
   }
   const indexes: number[] = [];
   for (const atom of witness.Value) {
-    if (typeof atom !== "string") throw new Error("Il witness ASP contiene un atomo di edit non testuale.");
+    if (typeof atom !== "string") throw new Error("The ASP witness contains a non-text edit atom.");
     const match = /^community_selected_edit\((\d+)\)$/.exec(atom);
-    if (!match) throw new Error(`Atomo inatteso nel witness del selettore: ${atom}.`);
+    if (!match) throw new Error(`Unexpected atom in the selector witness: ${atom}.`);
     const index = Number(match[1]) - 1;
     if (!Number.isSafeInteger(index) || index < 0 || index >= editCosts.length || indexes.includes(index)) {
-      throw new Error("Il witness ASP contiene un indice di edit duplicato o fuori dominio.");
+      throw new Error("The ASP witness contains a duplicate or out-of-domain edit index.");
     }
     indexes.push(index);
   }
   indexes.sort((left, right) => left - right);
   const totalCost = indexes.reduce((sum, index) => sum + editCosts[index], 0);
-  if (!Number.isSafeInteger(totalCost)) throw new Error("Il costo totale degli edit supera il dominio intero sicuro.");
+  if (!Number.isSafeInteger(totalCost)) throw new Error("The total edit cost exceeds the safe integer domain.");
   const reportedCosts = witness.Costs;
   if (reportedCosts.length !== 1 || !Number.isSafeInteger(reportedCosts[0]) || reportedCosts[0] !== totalCost) {
-    throw new Error("Il costo ASP non coincide con la somma indipendente dei costi selezionati.");
+    throw new Error("The ASP cost does not match the independent sum of the selected costs.");
   }
   return { indexes, totalCost };
 }
@@ -360,11 +360,11 @@ export function classifyCommunityTopologyCounterfactual(
   separateScaledScore: number | null
 ): CommunityPairOptimumMembership {
   if (requestedRelation !== "always" && requestedRelation !== "sometimes" && requestedRelation !== "never") {
-    throw new TypeError("La relazione richiesta deve essere always, sometimes oppure never.");
+    throw new TypeError("The requested relation must be always, sometimes or never.");
   }
   const availableScores = [togetherScaledScore, separateScaledScore]
     .filter((score): score is number => score !== null);
-  if (availableScores.length === 0) throw new Error("Il grafo modificato non ha una partizione comunitaria ammissibile.");
+  if (availableScores.length === 0) throw new Error("The modified graph has no feasible community partition.");
   const globalScaledScore = Math.max(...availableScores);
   const result = classifyCommunityPairOptimumMembership(
     nodeIds,

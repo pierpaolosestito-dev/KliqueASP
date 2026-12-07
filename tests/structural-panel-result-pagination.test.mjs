@@ -18,20 +18,20 @@ test("k-core profiles progressively disclose levels as well as nodes within a le
   assert.match(panel, /\{#each visibleKCoreProfileLevels as level\}/);
   assert.match(panel, /total=\{kCoreProfileLevels\.length\}/);
   assert.match(panel, /visible=\{visibleKCoreProfileLevels\.length\}/);
-  assert.match(panel, /label="livelli di core"/);
+  assert.match(panel, /label="core levels"/);
   assert.match(panel, /level\.nodeIds\.slice\(0, visibleKCoreProfileLimits\[String\(level\.coreNumber\)\]/);
 });
 
 test("community partitions and their optional certificates page nested lists", () => {
   assert.match(panel, /partition\.communities\.slice\([\s\S]*?visiblePartitionCommunityLimits\[partitionIndex\]/);
   assert.match(panel, /\{#each visibleCommunities as community, communityIndex\}/);
-  assert.match(panel, /label="comunità nella partizione"/);
+  assert.match(panel, /label="communities in the partition"/);
   assert.match(panel, /partition\.communityContributions\.slice\([\s\S]*?visiblePartitionContributionLimits\[partitionIndex\]/);
   assert.match(panel, /\{#each visibleContributions as contribution\}/);
   assert.match(panel, /supportingEdgeIds\.slice\([\s\S]*?visibleCommunityContributionEdgeLimits\[contributionKey\]/);
   assert.match(panel, /\{#each visibleSupportingEdgeIds as edgeId\}/);
-  assert.match(panel, /label="contributi di comunità"/);
-  assert.match(panel, /label="record d'arco"/);
+  assert.match(panel, /label="community contributions"/);
+  assert.match(panel, /label="edge records"/);
 });
 
 test("dominating-set target certificates page coverage relations and supporting edge records", () => {
@@ -71,13 +71,13 @@ test("structural provenance comparisons page unbounded scenario summaries", () =
 });
 
 test("per-node scenario evidence is disclosed and paged instead of concatenated", () => {
-  assert.match(panel, /items=\{membership\.separateComponentScenarioIds\} resetKey=\{membership\} label="scenari con componenti diverse"/);
-  assert.match(panel, /items=\{membership\.optimalScenarioIds\} resetKey=\{membership\} label="scenari con copertura minima"/);
+  assert.match(panel, /items=\{membership\.separateComponentScenarioIds\} resetKey=\{membership\} label="scenarios with different components"/);
+  assert.match(panel, /items=\{membership\.optimalScenarioIds\} resetKey=\{membership\} label="scenarios with a minimum covering"/);
   assert.doesNotMatch(panel, /membership\.(?:separateComponentScenarioIds|optimalScenarioIds)\.join\("/);
 });
 
 test("community repair and k-plex diagnosis expose full witness membership on demand", () => {
-  assert.match(panel, /items=\{community\} resetKey=\{diagnosis\} label="nodi della partizione proposta"/);
-  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="nodi del testimone k-plex"/);
+  assert.match(panel, /items=\{community\} resetKey=\{diagnosis\} label="nodes of the proposed partition"/);
+  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="k-plex witness nodes"/);
   assert.doesNotMatch(panel, /witnessNodeIds\.slice\(0, 20\)/);
 });

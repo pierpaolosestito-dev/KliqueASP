@@ -20,7 +20,7 @@
   export let errorMessage: string = "";
   export let errorTechnicalDetails: string = "";
   export let errorInput: GraphJsonTextInput | "" = "";
-  export let projectName: string = "Progetto senza nome";
+  export let projectName: string = "Untitled project";
   export let sessionStatus: string = "";
 
   export let onConfigTextChange: (value: string) => void = () => {};
@@ -256,18 +256,18 @@
   let edgeAttributeAlias = "";
   let edgeAttributePath = "";
   $: nodeAttributeAddBlocker = !nodeAttributeAlias.trim() && !nodeAttributePath
-    ? "Inserisci un nome e scegli il campo JSON da associare."
+    ? "Enter a name and choose the JSON field to map."
     : !nodeAttributeAlias.trim()
-      ? "Inserisci il nome del nuovo attributo nodo."
+      ? "Enter the name of the new node attribute."
       : !nodeAttributePath
-        ? "Scegli il campo JSON da associare al nuovo attributo nodo."
+        ? "Choose the JSON field to map to the new node attribute."
         : "";
   $: edgeAttributeAddBlocker = !edgeAttributeAlias.trim() && !edgeAttributePath
-    ? "Inserisci un nome e scegli il campo JSON da associare."
+    ? "Enter a name and choose the JSON field to map."
     : !edgeAttributeAlias.trim()
-      ? "Inserisci il nome del nuovo attributo arco."
+      ? "Enter the name of the new edge attribute."
       : !edgeAttributePath
-        ? "Scegli il campo JSON da associare al nuovo attributo arco."
+        ? "Choose the JSON field to map to the new edge attribute."
         : "";
   const previewPalette = ["#2a9186", "#3978a8", "#8d6bb0", "#c77942", "#568a55", "#b45f72"];
 
@@ -367,33 +367,33 @@
   function diagnosticTarget(code: string): { id: string; label: string } {
     const normalizedCode = code.toLowerCase();
     if (normalizedCode.includes("node") && normalizedCode.includes("id")) {
-      return { id: "mapping-node-id", label: "Vai alla mappatura" };
+      return { id: "mapping-node-id", label: "Go to mapping" };
     }
     if (normalizedCode.includes("node") && normalizedCode.includes("type")) {
-      return { id: "mapping-node-type", label: "Vai alla mappatura" };
+      return { id: "mapping-node-type", label: "Go to mapping" };
     }
     if (normalizedCode.includes("endpoint")) {
-      return { id: normalizedCode.includes("target") ? "mapping-edge-target" : "mapping-edge-source", label: "Vai alla mappatura" };
+      return { id: normalizedCode.includes("target") ? "mapping-edge-target" : "mapping-edge-source", label: "Go to mapping" };
     }
     if (normalizedCode.includes("edge") && normalizedCode.includes("id")) {
-      return { id: "mapping-edge-id", label: "Vai alla mappatura" };
+      return { id: "mapping-edge-id", label: "Go to mapping" };
     }
     if (normalizedCode.includes("edge") && (normalizedCode.includes("identity") || normalizedCode.includes("simple-edge"))) {
-      return { id: "mapping-edge-identity", label: "Vai alla mappatura" };
+      return { id: "mapping-edge-identity", label: "Go to mapping" };
     }
     if (normalizedCode.includes("edge") && normalizedCode.includes("type")) {
-      return { id: "mapping-edge-type", label: "Vai alla mappatura" };
+      return { id: "mapping-edge-type", label: "Go to mapping" };
     }
     if (normalizedCode.includes("edge") && normalizedCode.includes("direction")) {
-      return { id: "mapping-edge-direction", label: "Vai alla mappatura" };
+      return { id: "mapping-edge-direction", label: "Go to mapping" };
     }
     if (normalizedCode.includes("config-json") || normalizedCode.includes("config-root") || normalizedCode.includes("graph-config")) {
-      return { id: "graph-config", label: "Apri configurazione JSON" };
+      return { id: "graph-config", label: "Open JSON configuration" };
     }
     if (normalizedCode.includes("capability") || normalizedCode.includes("mapping")) {
-      return { id: "advanced-mapping-summary", label: "Rivedi la mappatura" };
+      return { id: "advanced-mapping-summary", label: "Review the mapping" };
     }
-    return { id: "graph-dataset", label: "Apri dati del grafo (JSON)" };
+    return { id: "graph-dataset", label: "Open graph data (JSON)" };
   }
 
   function focusDiagnostic(code: string) {
@@ -411,7 +411,7 @@
     const config = parseRecord(configText);
     const dataset = parseRecord(datasetText);
     if (!config) {
-      fileError = "Correggi prima il JSON della configurazione per modificare la mappatura.";
+      fileError = "Fix the configuration JSON first to edit the mapping.";
       fileErrorDetails = "";
       return;
     }
@@ -419,9 +419,9 @@
       const updated = updateGraphFieldMapping(config, dataset, scope, field, value);
       onConfigTextChange(JSON.stringify(updated, null, 2));
       clearFileError();
-      fileMessage = "Mappatura aggiornata. Applica il grafo per ricalcolare la rete.";
+      fileMessage = "Mapping updated. Apply the graph to recompute the network.";
     } catch (error) {
-      fileError = error instanceof Error ? error.message : "Mappatura non aggiornata.";
+      fileError = error instanceof Error ? error.message : "Mapping not updated.";
       fileErrorDetails = "";
     }
   }
@@ -430,7 +430,7 @@
     const config = parseRecord(configText);
     const dataset = parseRecord(datasetText);
     if (!config) {
-      fileError = "Correggi prima il JSON della configurazione per modificare gli attributi.";
+      fileError = "Fix the configuration JSON first to edit the attributes.";
       fileErrorDetails = "";
       return;
     }
@@ -438,9 +438,9 @@
       const updated = updateGraphAttributeMapping(config, dataset, scope, alias, path);
       onConfigTextChange(JSON.stringify(updated, null, 2));
       clearFileError();
-      fileMessage = "Attributo aggiornato. Applica il grafo per ricalcolare le analisi.";
+      fileMessage = "Attribute updated. Apply the graph to recompute the analyses.";
     } catch (error) {
-      fileError = error instanceof Error ? error.message : "Attributo non aggiornato.";
+      fileError = error instanceof Error ? error.message : "Attribute not updated.";
       fileErrorDetails = "";
     }
   }
@@ -449,12 +449,12 @@
     const input = event.currentTarget as HTMLInputElement;
     const config = parseRecord(configText);
     if (!input.validity.valid) {
-      fileError = "Inserisci un limite di calcolo compreso tra 1 e 300 secondi.";
+      fileError = "Enter a computation limit between 1 and 300 seconds.";
       fileErrorDetails = "";
       return;
     }
     if (!config) {
-      fileError = "Correggi prima il JSON della configurazione per modificare il limite di calcolo.";
+      fileError = "Fix the configuration JSON first to edit the computation limit.";
       fileErrorDetails = "";
       return;
     }
@@ -462,9 +462,9 @@
       const updated = setSolverTaskTimeoutSeconds(config, input.valueAsNumber);
       onConfigTextChange(JSON.stringify(updated, null, 2));
       clearFileError();
-      fileMessage = "Limite di calcolo aggiornato. Applica il grafo per usarlo.";
+      fileMessage = "Computation limit updated. Apply the graph to use it.";
     } catch (error) {
-      fileError = error instanceof Error ? error.message : "Limite di calcolo non aggiornato.";
+      fileError = error instanceof Error ? error.message : "Computation limit not updated.";
       fileErrorDetails = "";
     }
   }
@@ -473,7 +473,7 @@
     const alias = scope === "node" ? nodeAttributeAlias : edgeAttributeAlias;
     const path = scope === "node" ? nodeAttributePath : edgeAttributePath;
     if (!path) {
-      fileError = "Scegli un campo JSON da associare all'attributo.";
+      fileError = "Choose a JSON field to map to the attribute.";
       fileErrorDetails = "";
       return;
     }
@@ -509,13 +509,13 @@
       const parsed = await readGraphJsonUpload(file, kind);
       if (kind === "dataset") {
         onDatasetTextChange(JSON.stringify(parsed, null, 2), file.name.replace(/\.[^.]+$/, ""));
-        fileMessage = `Dataset caricato da ${file.name}. Applica il grafo per vedere le modifiche.`;
+        fileMessage = `Dataset loaded from ${file.name}. Apply the graph to see the changes.`;
       } else if (kind === "config") {
         onConfigTextChange(JSON.stringify(parsed, null, 2));
-        fileMessage = `Configurazione caricata da ${file.name}. Applica il grafo per vedere le modifiche.`;
+        fileMessage = `Configuration loaded from ${file.name}. Apply the graph to see the changes.`;
       } else {
         onLoadProject(parsed);
-        fileMessage = `Progetto caricato da ${file.name}.`;
+        fileMessage = `Project loaded from ${file.name}.`;
         // Loading a project remounts the keyed GraphApp. Wait for its global
         // status listener before announcing the result.
         await tick();
@@ -525,13 +525,13 @@
       }
     } catch (error) {
       if (error instanceof SyntaxError) {
-        fileError = "Il file selezionato non contiene JSON valido. Correggi la sintassi e riprova.";
+        fileError = "The selected file does not contain valid JSON. Fix the syntax and try again.";
         fileErrorDetails = error.message;
       } else if (error instanceof GraphJsonUploadReadError) {
         fileError = error.message;
         fileErrorDetails = error.technicalDetails;
       } else {
-        fileError = error instanceof Error ? error.message : "Impossibile leggere il file JSON.";
+        fileError = error instanceof Error ? error.message : "Unable to read the JSON file.";
         fileErrorDetails = "";
       }
     } finally {
@@ -558,7 +558,7 @@
     <div class="json-editor-header">
       <div>
         <p class="eyebrow">KLIQUEASP</p>
-        <h1 id="json-editor-heading" tabindex="-1" bind:this={panelHeading}>Dati e configurazione</h1>
+        <h1 id="json-editor-heading" tabindex="-1" bind:this={panelHeading}>Data and configuration</h1>
       </div>
 
       <button
@@ -566,16 +566,16 @@
         type="button"
         on:click={onClose}
       >
-        Chiudi
+        Close
       </button>
     </div>
 
     <div class="json-editor-body">
-      <section class="data-actions" aria-label="Gestisci progetti e dati">
+      <section class="data-actions" aria-label="Manage projects and data">
         <div class="project-management">
           <div class="project-identity">
             <label class="project-name-field" for="workbench-project-name">
-              <span>Nome progetto</span>
+              <span>Project name</span>
               <input
                 id="workbench-project-name"
                 type="text"
@@ -586,25 +586,25 @@
                 on:input={(event) => onProjectNameChange((event.currentTarget as HTMLInputElement).value)}
               />
             </label>
-            <p id="project-name-hint" class="project-name-hint">Nome incluso nel file progetto esportato.</p>
+            <p id="project-name-hint" class="project-name-hint">Name included in the exported project file.</p>
           </div>
-          <div class="project-file-actions" role="group" aria-label="Azioni progetto">
-            <button class="secondary-button" type="button" bind:this={newProjectButton} on:click={requestNewProjectConfirmation}>Nuovo progetto</button>
+          <div class="project-file-actions" role="group" aria-label="Project actions">
+            <button class="secondary-button" type="button" bind:this={newProjectButton} on:click={requestNewProjectConfirmation}>New project</button>
             <label class="file-button">
               <input type="file" accept=".json,application/json" bind:this={projectFileInput} on:change={(event) => loadJsonFile(event, "project")} />
-              Apri progetto
+              Open project
             </label>
-            <button class="secondary-button" type="button" on:click={requestProjectExport}>Esporta progetto</button>
+            <button class="secondary-button" type="button" on:click={requestProjectExport}>Export project</button>
           </div>
         </div>
-        <div class="source-data-actions" role="group" aria-label="Carica dati e configurazione">
+        <div class="source-data-actions" role="group" aria-label="Load data and configuration">
           <label class="file-button">
             <input type="file" accept=".json,application/json" on:change={(event) => loadJsonFile(event, "dataset")} />
-            Carica dataset JSON
+           Load JSON dataset
           </label>
           <label class="file-button">
             <input type="file" accept=".json,application/json" on:change={(event) => loadJsonFile(event, "config")} />
-            Carica configurazione
+           Load configuration
           </label>
         </div>
         {#if showNewProjectConfirmation}
@@ -615,11 +615,11 @@
             aria-describedby="new-project-confirmation-description"
             aria-live="polite"
           >
-            <strong id="new-project-confirmation-title">Creare un progetto vuoto?</strong>
-            <span id="new-project-confirmation-description">Nome, dati e configurazione correnti saranno sostituiti. Esporta il progetto per conservarne una copia.</span>
+            <strong id="new-project-confirmation-title">Create an empty project?</strong>
+            <span id="new-project-confirmation-description">The current name, data, and configuration will be replaced. Export the project to keep a copy.</span>
             <div class="reset-confirmation-actions">
-              <button bind:this={newProjectCancelButton} class="secondary-button" type="button" on:click={cancelNewProjectConfirmation} on:keydown={handleNewProjectConfirmationKeydown}>Annulla</button>
-              <button type="button" on:click={confirmNewProject} on:keydown={handleNewProjectConfirmationKeydown}>Crea progetto vuoto</button>
+              <button bind:this={newProjectCancelButton} class="secondary-button" type="button" on:click={cancelNewProjectConfirmation} on:keydown={handleNewProjectConfirmationKeydown}>Cancel</button>
+              <button type="button" on:click={confirmNewProject} on:keydown={handleNewProjectConfirmationKeydown}>Create empty project</button>
             </div>
           </div>
         {/if}
@@ -642,15 +642,15 @@
             <p role="alert">{fileError}</p>
             {#if fileErrorDetails}
               <details>
-                <summary>Dettagli tecnici</summary>
+                <summary>Technical details</summary>
                 <pre>{fileErrorDetails}</pre>
               </details>
             {/if}
           </div>
         {/if}
-        <p class="file-hint">Un progetto contiene dataset e configurazione JSON. Il caricamento dei file singoli li prepara nell'editor; usa <strong>Applica grafo</strong> per aggiornare la rete.</p>
+        <p class="file-hint">A project contains the dataset and the JSON configuration. Loading individual files prepares them in the editor; use <strong>Apply graph</strong> to update the network.</p>
         <details class="example-list">
-          <summary>Apri un esempio in una nuova scheda</summary>
+          <summary>Open an example in a new tab</summary>
           <div>
             {#each workspaceExamples as example (example.id)}
               <a class="example-link" href={example.href} target="_blank" rel="noopener">
@@ -669,7 +669,7 @@
         aria-labelledby="input-validation-title"
       >
         <div class="validation-heading">
-          <strong id="input-validation-title">Controllo prima dell'applicazione</strong>
+          <strong id="input-validation-title">Check before applying</strong>
           <span
             class="validation-state"
             class:has-message={Boolean(draftValidationPending || draftValidation)}
@@ -679,35 +679,35 @@
             aria-atomic="true"
           >
             {#if draftValidationPending}
-              Controllo in corso…
+              Checking…
             {:else if draftValidation?.status === "ready"}
-              Pronto
+              Ready
             {:else if draftValidation?.status === "warning"}
-              Pronto con avvisi
+              Ready with warnings
             {:else if draftValidation?.status === "error"}
-              Da correggere
+              Needs fixing
             {/if}
           </span>
         </div>
         {#if draftValidationPending}
-          <p>Verifico struttura, mappatura e collegamenti al termine della modifica.</p>
+          <p>Checking structure, mapping, and links once editing stops.</p>
         {:else if draftValidation}
           {#if draftValidation.nodeCount !== null && draftValidation.edgeCount !== null}
-            <p>{draftValidation.nodeCount} nodi e {draftValidation.edgeCount} record d'arco nel dataset.</p>
+            <p>{draftValidation.nodeCount} nodes and {draftValidation.edgeCount} edge records in the dataset.</p>
             <p>
-              Rete {draftValidation.direction === "directed" ? "orientata" : "non orientata"};
-              tipi riconosciuti: {draftValidation.nodeTypeCount} {draftValidation.nodeTypeCount === 1 ? "tipo di nodo" : "tipi di nodo"}
-              e {draftValidation.edgeTypeCount} {draftValidation.edgeTypeCount === 1 ? "tipo di arco" : "tipi di arco"};
+              {draftValidation.direction === "directed" ? "Directed" : "Undirected"} network;
+              recognized types: {draftValidation.nodeTypeCount} {draftValidation.nodeTypeCount === 1 ? "node type" : "node types"}
+              and {draftValidation.edgeTypeCount} {draftValidation.edgeTypeCount === 1 ? "edge type" : "edge types"};
               attributi opzionali mappati: {draftValidation.mappedAttributeCount} {draftValidation.mappedAttributeCount === 1 ? "attributo" : "attributi"}.
             </p>
           {:else}
-            <p>I conteggi saranno disponibili quando entrambi i JSON saranno leggibili.</p>
+            <p>Counts will be available once both JSONs are readable.</p>
           {/if}
           {#if draftValidation.errorCount > 0 || draftValidation.warningCount > 0}
             <p class="validation-counts">
-              {#if draftValidation.errorCount > 0}{draftValidation.errorCount} {draftValidation.errorCount === 1 ? "errore bloccante" : "errori bloccanti"}{/if}
+              {#if draftValidation.errorCount > 0}{draftValidation.errorCount} {draftValidation.errorCount === 1 ? "blocking error" : "blocking errors"}{/if}
               {#if draftValidation.errorCount > 0 && draftValidation.warningCount > 0} · {/if}
-              {#if draftValidation.warningCount > 0}{draftValidation.warningCount} {draftValidation.warningCount === 1 ? "avviso" : "avvisi"}{/if}
+              {#if draftValidation.warningCount > 0}{draftValidation.warningCount} {draftValidation.warningCount === 1 ? "warning" : "warnings"}{/if}
             </p>
             <ul class="validation-list">
               {#each draftValidation.diagnostics.slice(0, 6) as diagnostic}
@@ -721,7 +721,7 @@
             </ul>
             {#if additionalDraftDiagnostics.length > 0}
               <details class="more-diagnostics" bind:open={showAllDraftDiagnostics}>
-                <summary>Mostra altre {additionalDraftDiagnostics.length} diagnosi</summary>
+                <summary>Show {additionalDraftDiagnostics.length} more diagnostics</summary>
                 {#if showAllDraftDiagnostics}
                   <ul class="validation-list">
                     {#each visibleAdditionalDraftDiagnostics as diagnostic}
@@ -737,20 +737,20 @@
                     total={additionalDraftDiagnostics.length}
                     visible={visibleAdditionalDraftDiagnostics.length}
                     pageSize={DRAFT_DIAGNOSTICS_PAGE_SIZE}
-                    label="diagnosi aggiuntive"
+                    label="additional diagnostics"
                     showMore={showMoreDraftDiagnostics}
                   />
                 {/if}
               </details>
             {/if}
           {:else}
-            <p>Struttura e riferimenti del grafo sono validi.</p>
+            <p>The graph structure and references are valid.</p>
           {/if}
           {#if draftValidation.status !== "error" && draftValidation.nodeCount !== null}
             {#if draftValidation.nodeCount > 0}
               <figure class="draft-preview">
-                <figcaption>{draftPreview.totalNodeCount > draftPreview.nodes.length ? "Anteprima orientativa del draft" : "Anteprima della rete da applicare"}</figcaption>
-                <svg viewBox="0 0 600 212" role="img" aria-label={`Anteprima del draft: ${draftPreview.nodes.length} nodi e ${draftPreviewLinks.length} archi mostrati su ${draftPreview.totalNodeCount} nodi e ${draftPreview.datasetEdgeCount} record d'arco`}>
+                <figcaption>{draftPreview.totalNodeCount > draftPreview.nodes.length ? "Approximate draft preview" : "Preview of the network to apply"}</figcaption>
+                <svg viewBox="0 0 600 212" role="img" aria-label={`Draft preview: ${draftPreview.nodes.length} nodes and ${draftPreviewLinks.length} edges shown out of ${draftPreview.totalNodeCount} nodes and ${draftPreview.datasetEdgeCount} edge records`}>
                   <defs>
                     <marker id="draft-preview-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="strokeWidth">
                       <path d="M 0 0 L 8 4 L 0 8 z" fill="#75859a" />
@@ -770,7 +770,7 @@
                         stroke-opacity="0.7"
                         marker-end={link.directed ? "url(#draft-preview-arrow)" : undefined}
                       >
-                        <title>{[link.type, link.id].filter(Boolean).join(" · ") || "Arco"}</title>
+                        <title>{[link.type, link.id].filter(Boolean).join(" · ") || "Edge"}</title>
                       </line>
                     {/if}
                   {/each}
@@ -785,15 +785,15 @@
                     </g>
                   {/each}
                 </svg>
-                {#if draftPreviewNodes.length > 18}<small>Etichette nascoste per mantenere leggibile la preview; passa sui nodi per leggere i dettagli.</small>{/if}
+                {#if draftPreviewNodes.length > 18}<small>Labels hidden to keep the preview readable; hover over nodes to read the details.</small>{/if}
                 {#if draftPreview.totalNodeCount > draftPreview.nodes.length}
-                  <small>Campione deterministico distribuito lungo i record: {draftPreview.nodes.length} nodi su {draftPreview.totalNodeCount}; non rappresenta la rete completa.</small>
+                  <small>Deterministic sample distributed across the records: {draftPreview.nodes.length} nodes out of {draftPreview.totalNodeCount}; it does not represent the complete network.</small>
                 {/if}
                 {#if draftPreview.sampleLinkCount > draftPreviewLinks.length}
-                  <small>Mostrati {draftPreviewLinks.length} di {draftPreview.sampleLinkCount} archi fra i nodi campionati.</small>
+                  <small>Showing {draftPreviewLinks.length} of {draftPreview.sampleLinkCount} edges between the sampled nodes.</small>
                 {/if}
                 {#if draftPreview.totalNodeCount > draftPreview.nodes.length || draftPreview.datasetEdgeCount !== draftPreview.sampleLinkCount}
-                  <small>Il dataset contiene {draftPreview.datasetEdgeCount} record d'arco; la rete attiva non cambia finché non applichi il draft.</small>
+                  <small>The dataset contains {draftPreview.datasetEdgeCount} edge records; the active network does not change until you apply the draft.</small>
                 {/if}
               </figure>
             {/if}
@@ -802,144 +802,144 @@
       </section>
 
       <section class="mapping-section" aria-labelledby="mapping-title">
-        <h2 id="mapping-title">Mappatura rapida</h2>
-        <p>Associa i campi JSON più comuni. Gli altri attributi restano modificabili nell'editor avanzato.</p>
+        <h2 id="mapping-title">Quick mapping</h2>
+        <p>Map the most common JSON fields. Other attributes remain editable in the advanced editor.</p>
         <div class="mapping-grid">
-          <label>ID nodo
-            <SearchableFieldSelect id="mapping-node-id" value={nodeMapping.idField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo ID nodo" emptyOptionLabel="Automatico / radice" on:change={(event) => updateMappingField("node", "idField", event.detail.value)} />
+          <label>Node ID
+            <SearchableFieldSelect id="mapping-node-id" value={nodeMapping.idField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node ID field" emptyOptionLabel="Automatic / root" on:change={(event) => updateMappingField("node", "idField", event.detail.value)} />
           </label>
-          <label>Etichetta nodo
-            <SearchableFieldSelect id="mapping-node-label" value={nodeMapping.labelField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo etichetta nodo" emptyOptionLabel="ID nodo" on:change={(event) => updateMappingField("node", "labelField", event.detail.value)} />
+          <label>Node label
+            <SearchableFieldSelect id="mapping-node-label" value={nodeMapping.labelField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node label field" emptyOptionLabel="Node ID" on:change={(event) => updateMappingField("node", "labelField", event.detail.value)} />
           </label>
-          <label>Tipo nodo
-            <SearchableFieldSelect id="mapping-node-type" value={nodeMapping.typeField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo tipo nodo" emptyOptionLabel="Nessun tipo" on:change={(event) => updateMappingField("node", "typeField", event.detail.value)} />
+          <label>Node type
+            <SearchableFieldSelect id="mapping-node-type" value={nodeMapping.typeField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node type field" emptyOptionLabel="No type" on:change={(event) => updateMappingField("node", "typeField", event.detail.value)} />
           </label>
-          <label>Gruppo nodo
-            <SearchableFieldSelect id="mapping-node-group" value={nodeMapping.groupFields?.[0] ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo gruppo nodo" emptyOptionLabel="Nessun gruppo" on:change={(event) => updateMappingField("node", "groupFields", event.detail.value)} />
+          <label>Node group
+            <SearchableFieldSelect id="mapping-node-group" value={nodeMapping.groupFields?.[0] ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node group field" emptyOptionLabel="No group" on:change={(event) => updateMappingField("node", "groupFields", event.detail.value)} />
           </label>
-          <label>Origine arco
-            <SearchableFieldSelect id="mapping-edge-source" value={edgeMapping.sourceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo origine arco" emptyOptionLabel="Campo origine" on:change={(event) => updateMappingField("edge", "sourceField", event.detail.value)} />
+          <label>Edge source
+            <SearchableFieldSelect id="mapping-edge-source" value={edgeMapping.sourceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge source field" emptyOptionLabel="Source field" on:change={(event) => updateMappingField("edge", "sourceField", event.detail.value)} />
           </label>
-          <label>Destinazione arco
-            <SearchableFieldSelect id="mapping-edge-target" value={edgeMapping.targetField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo destinazione arco" emptyOptionLabel="Campo destinazione" on:change={(event) => updateMappingField("edge", "targetField", event.detail.value)} />
+          <label>Edge target
+            <SearchableFieldSelect id="mapping-edge-target" value={edgeMapping.targetField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge target field" emptyOptionLabel="Target field" on:change={(event) => updateMappingField("edge", "targetField", event.detail.value)} />
           </label>
-          <label>ID record arco
-            <SearchableFieldSelect id="mapping-edge-id" value={edgeMapping.idField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo ID record arco" emptyOptionLabel="Genera ID locali" on:change={(event) => updateMappingField("edge", "idField", event.detail.value)} />
+          <label>Edge record ID
+            <SearchableFieldSelect id="mapping-edge-id" value={edgeMapping.idField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge record ID field" emptyOptionLabel="Generate local IDs" on:change={(event) => updateMappingField("edge", "idField", event.detail.value)} />
           </label>
-          <label>Tipo arco
-            <SearchableFieldSelect id="mapping-edge-type" value={edgeMapping.typeField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo tipo arco" emptyOptionLabel="Nessun tipo" on:change={(event) => updateMappingField("edge", "typeField", event.detail.value)} />
+          <label>Edge type
+            <SearchableFieldSelect id="mapping-edge-type" value={edgeMapping.typeField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge type field" emptyOptionLabel="No type" on:change={(event) => updateMappingField("edge", "typeField", event.detail.value)} />
           </label>
-          <label>Direzione
+          <label>Direction
             <select id="mapping-edge-direction" value={edgeMapping.direction ?? "undirected"} on:change={(event) => updateMappingField("edge", "direction", (event.currentTarget as HTMLSelectElement).value)}>
-              <option value="undirected">Non orientato</option>
-              <option value="directed">Orientato</option>
+              <option value="undirected">Undirected</option>
+              <option value="directed">Directed</option>
             </select>
           </label>
-          <label>Archi paralleli
+          <label>Parallel edges
             <select id="mapping-edge-identity" value={edgeMapping.identity ?? "simple"} on:change={(event) => updateMappingField("edge", "identity", (event.currentTarget as HTMLSelectElement).value)}>
-              <option value="simple">Semplifica per coppia</option>
-              <option value="multigraph">Mantieni ogni record</option>
+              <option value="simple">Simplify per pair</option>
+              <option value="multigraph">Keep every record</option>
             </select>
           </label>
         </div>
         {#if inspectedDatasetText !== datasetText}
-          <small class="mapping-status">Rilevamento dei campi…</small>
+          <small class="mapping-status">Detecting fields…</small>
         {:else}
-          <small class="mapping-status">Trovati {nodeFieldPaths.length} campi nodo e {edgeFieldPaths.length} campi arco.</small>
+          <small class="mapping-status">Found {nodeFieldPaths.length} node fields and {edgeFieldPaths.length} edge fields.</small>
         {/if}
         {#if inspectedDatasetText === datasetText && (fieldDiscoveryStats.nodeSampleCount < fieldDiscoveryStats.nodeRecordCount || fieldDiscoveryStats.edgeSampleCount < fieldDiscoveryStats.edgeRecordCount)}
           <small class="mapping-warning">
-            Rilevamento distribuito su {fieldDiscoveryStats.nodeSampleCount}/{fieldDiscoveryStats.nodeRecordCount} nodi e {fieldDiscoveryStats.edgeSampleCount}/{fieldDiscoveryStats.edgeRecordCount} archi. Un campo presente solo fuori campione si può associare nell'editor JSON avanzato.
+            Detection sampled across {fieldDiscoveryStats.nodeSampleCount}/{fieldDiscoveryStats.nodeRecordCount} nodes and {fieldDiscoveryStats.edgeSampleCount}/{fieldDiscoveryStats.edgeRecordCount} edges. A field present only outside the sample can be mapped in the advanced JSON editor.
           </small>
         {/if}
         {#if multigraphNeedsId}
-          <small class="mapping-warning">Mappa un ID univoco per arco per conservare i record paralleli in modalità multigrafo.</small>
+          <small class="mapping-warning">Map a unique ID per edge to keep parallel records in multigraph mode.</small>
         {/if}
         <details id="advanced-mapping" class="advanced-mapping">
-          <summary id="advanced-mapping-summary" tabindex="-1">Campi opzionali e attributi</summary>
+          <summary id="advanced-mapping-summary" tabindex="-1">Optional fields and attributes</summary>
           <div class="advanced-mapping-body">
-            <p>Mappa qui i campi usati da analisi, vincoli e scenari. Mantieni gli alias richiesti dalla configurazione esistente.</p>
+            <p>Map here the fields used by analyses, constraints, and scenarios. Keep the aliases required by the existing configuration.</p>
             <div class="mapping-grid">
-              <label>Ruolo nodo
-                <SearchableFieldSelect id="mapping-node-role" value={nodeMapping.roleField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo ruolo nodo" emptyOptionLabel="Nessun ruolo" on:change={(event) => updateMappingField("node", "roleField", event.detail.value)} />
+              <label>Node role
+                <SearchableFieldSelect id="mapping-node-role" value={nodeMapping.roleField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node role field" emptyOptionLabel="No role" on:change={(event) => updateMappingField("node", "roleField", event.detail.value)} />
               </label>
-              <label>Costo rimozione nodo
-                <SearchableFieldSelect id="mapping-node-removal-cost" value={nodeMapping.removalCostField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Cerca il campo costo rimozione nodo" emptyOptionLabel="Nessun costo" on:change={(event) => updateMappingField("node", "removalCostField", event.detail.value)} />
+              <label>Node removal cost
+                <SearchableFieldSelect id="mapping-node-removal-cost" value={nodeMapping.removalCostField ?? ""} options={nodeFieldSearchOptions} ariaLabel="Search for the node removal cost field" emptyOptionLabel="No cost" on:change={(event) => updateMappingField("node", "removalCostField", event.detail.value)} />
               </label>
-              <label>Peso arco
-                <SearchableFieldSelect id="mapping-edge-weight" value={edgeMapping.weightField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo peso arco" emptyOptionLabel="Nessun peso" on:change={(event) => updateMappingField("edge", "weightField", event.detail.value)} />
+              <label>Edge weight
+                <SearchableFieldSelect id="mapping-edge-weight" value={edgeMapping.weightField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge weight field" emptyOptionLabel="No weight" on:change={(event) => updateMappingField("edge", "weightField", event.detail.value)} />
               </label>
-              <label>Confidenza arco
-                <SearchableFieldSelect id="mapping-edge-confidence" value={edgeMapping.confidenceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo confidenza arco" emptyOptionLabel="Nessuna confidenza" on:change={(event) => updateMappingField("edge", "confidenceField", event.detail.value)} />
+              <label>Edge confidence
+                <SearchableFieldSelect id="mapping-edge-confidence" value={edgeMapping.confidenceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge confidence field" emptyOptionLabel="No confidence" on:change={(event) => updateMappingField("edge", "confidenceField", event.detail.value)} />
               </label>
-              <label>Fonte dell'arco
-                <SearchableFieldSelect id="mapping-edge-provenance" value={edgeMapping.provenanceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo fonte arco" emptyOptionLabel="Nessuna fonte" on:change={(event) => updateMappingField("edge", "provenanceField", event.detail.value)} />
+              <label>Edge source (provenance)
+                <SearchableFieldSelect id="mapping-edge-provenance" value={edgeMapping.provenanceField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge provenance field" emptyOptionLabel="No source" on:change={(event) => updateMappingField("edge", "provenanceField", event.detail.value)} />
               </label>
-              <label>Costo rimozione arco
-                <SearchableFieldSelect id="mapping-edge-removal-cost" value={edgeMapping.removalCostField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo costo rimozione arco" emptyOptionLabel="Nessun costo" on:change={(event) => updateMappingField("edge", "removalCostField", event.detail.value)} />
+              <label>Edge removal cost
+                <SearchableFieldSelect id="mapping-edge-removal-cost" value={edgeMapping.removalCostField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge removal cost field" emptyOptionLabel="No cost" on:change={(event) => updateMappingField("edge", "removalCostField", event.detail.value)} />
               </label>
-              <label>Inizio validità arco
-                <SearchableFieldSelect id="mapping-edge-validity-from" value={edgeMapping.validity?.fromField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo inizio validità arco" emptyOptionLabel="Nessun inizio" on:change={(event) => updateMappingField("edge", "validity.fromField", event.detail.value)} />
+              <label>Edge validity start
+                <SearchableFieldSelect id="mapping-edge-validity-from" value={edgeMapping.validity?.fromField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge validity start field" emptyOptionLabel="No start" on:change={(event) => updateMappingField("edge", "validity.fromField", event.detail.value)} />
               </label>
-              <label>Fine validità arco
-                <SearchableFieldSelect id="mapping-edge-validity-to" value={edgeMapping.validity?.toField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Cerca il campo fine validità arco" emptyOptionLabel="Nessuna fine" on:change={(event) => updateMappingField("edge", "validity.toField", event.detail.value)} />
+              <label>Edge validity end
+                <SearchableFieldSelect id="mapping-edge-validity-to" value={edgeMapping.validity?.toField ?? ""} options={edgeFieldSearchOptions} ariaLabel="Search for the edge validity end field" emptyOptionLabel="No end" on:change={(event) => updateMappingField("edge", "validity.toField", event.detail.value)} />
               </label>
-              <label>Unità numerica degli intervalli
+              <label>Numeric unit of intervals
                 <select value={edgeMapping.validity?.numericUnit ?? ""} on:change={(event) => updateMappingField("edge", "validity.numericUnit", (event.currentTarget as HTMLSelectElement).value)}>
-                  <option value="">Rileva / date ISO</option>
-                  <option value="milliseconds">Millisecondi</option>
-                  <option value="seconds">Secondi</option>
-                  <option value="minutes">Minuti</option>
-                  <option value="hours">Ore</option>
-                  <option value="days">Giorni</option>
+                  <option value="">Detect / ISO dates</option>
+                  <option value="milliseconds">Milliseconds</option>
+                  <option value="seconds">Seconds</option>
+                  <option value="minutes">Minutes</option>
+                  <option value="hours">Hours</option>
+                  <option value="days">Days</option>
                 </select>
               </label>
             </div>
 
-            <section class="attribute-mappings" aria-label="Attributi mappati">
-              <h3>Attributi nodo</h3>
+            <section class="attribute-mappings" aria-label="Mapped attributes">
+              <h3>Node attributes</h3>
               {#each visibleNodeAttributeEntries as [alias, path], attributeIndex (alias)}
                 <div class="attribute-row">
                   <span title={alias}>{alias}</span>
-                  <SearchableFieldSelect id={`mapping-node-attribute-${attributeIndex}`} value={String(path ?? "")} options={nodeFieldSearchOptions} ariaLabel={`Campo per attributo nodo ${alias}`} emptyOptionLabel="Rimuovi mappatura" on:change={(event) => updateAttributeMapping("node", alias, event.detail.value)} />
-                  <button type="button" class="remove-attribute" aria-label={`Rimuovi attributo nodo ${alias}`} title={`Rimuovi attributo nodo ${alias}`} on:click={() => updateAttributeMapping("node", alias, "")}>×</button>
+                  <SearchableFieldSelect id={`mapping-node-attribute-${attributeIndex}`} value={String(path ?? "")} options={nodeFieldSearchOptions} ariaLabel={`Field for node attribute ${alias}`} emptyOptionLabel="Remove mapping" on:change={(event) => updateAttributeMapping("node", alias, event.detail.value)} />
+                  <button type="button" class="remove-attribute" aria-label={`Remove node attribute ${alias}`} title={`Remove node attribute ${alias}`} on:click={() => updateAttributeMapping("node", alias, "")}>×</button>
                 </div>
               {/each}
               <ResultListPager
                 total={nodeAttributeEntries.length}
                 visible={visibleNodeAttributeEntries.length}
                 pageSize={ATTRIBUTE_MAPPING_PAGE_SIZE}
-                label="attributi nodo"
+                label="node attributes"
                 showMore={showMoreNodeAttributeMappings}
               />
               <div class="attribute-add">
-                <input aria-label="Nome del nuovo attributo nodo" placeholder="Nome attributo" bind:value={nodeAttributeAlias} required />
-                <SearchableFieldSelect id="mapping-node-new-attribute-path" bind:value={nodeAttributePath} options={nodeFieldSearchOptions} ariaLabel="Campo JSON per il nuovo attributo nodo" emptyOptionLabel="Scegli campo JSON" required />
-                <button type="button" aria-describedby={nodeAttributeAddBlocker ? "mapping-node-add-blocker" : undefined} on:click={() => addAttributeMapping("node")} disabled={Boolean(nodeAttributeAddBlocker)}>Aggiungi attributo nodo</button>
+                <input aria-label="Name of the new node attribute" placeholder="Attribute name" bind:value={nodeAttributeAlias} required />
+                <SearchableFieldSelect id="mapping-node-new-attribute-path" bind:value={nodeAttributePath} options={nodeFieldSearchOptions} ariaLabel="JSON field for the new node attribute" emptyOptionLabel="Choose JSON field" required />
+                <button type="button" aria-describedby={nodeAttributeAddBlocker ? "mapping-node-add-blocker" : undefined} on:click={() => addAttributeMapping("node")} disabled={Boolean(nodeAttributeAddBlocker)}>Add node attribute</button>
                 {#if nodeAttributeAddBlocker}<small id="mapping-node-add-blocker" class="field-note" role="status" aria-live="polite">{nodeAttributeAddBlocker}</small>{/if}
               </div>
             </section>
 
-            <section class="attribute-mappings" aria-label="Attributi arco">
-              <h3>Attributi arco</h3>
+            <section class="attribute-mappings" aria-label="Edge attributes">
+              <h3>Edge attributes</h3>
               {#each visibleEdgeAttributeEntries as [alias, path], attributeIndex (alias)}
                 <div class="attribute-row">
                   <span title={alias}>{alias}</span>
-                  <SearchableFieldSelect id={`mapping-edge-attribute-${attributeIndex}`} value={String(path ?? "")} options={edgeFieldSearchOptions} ariaLabel={`Campo per attributo arco ${alias}`} emptyOptionLabel="Rimuovi mappatura" on:change={(event) => updateAttributeMapping("edge", alias, event.detail.value)} />
-                  <button type="button" class="remove-attribute" aria-label={`Rimuovi attributo arco ${alias}`} title={`Rimuovi attributo arco ${alias}`} on:click={() => updateAttributeMapping("edge", alias, "")}>×</button>
+                  <SearchableFieldSelect id={`mapping-edge-attribute-${attributeIndex}`} value={String(path ?? "")} options={edgeFieldSearchOptions} ariaLabel={`Field for edge attribute ${alias}`} emptyOptionLabel="Remove mapping" on:change={(event) => updateAttributeMapping("edge", alias, event.detail.value)} />
+                  <button type="button" class="remove-attribute" aria-label={`Remove edge attribute ${alias}`} title={`Remove edge attribute ${alias}`} on:click={() => updateAttributeMapping("edge", alias, "")}>×</button>
                 </div>
               {/each}
               <ResultListPager
                 total={edgeAttributeEntries.length}
                 visible={visibleEdgeAttributeEntries.length}
                 pageSize={ATTRIBUTE_MAPPING_PAGE_SIZE}
-                label="attributi arco"
+                label="edge attributes"
                 showMore={showMoreEdgeAttributeMappings}
               />
               <div class="attribute-add">
-                <input aria-label="Nome del nuovo attributo arco" placeholder="Nome attributo" bind:value={edgeAttributeAlias} required />
-                <SearchableFieldSelect id="mapping-edge-new-attribute-path" bind:value={edgeAttributePath} options={edgeFieldSearchOptions} ariaLabel="Campo JSON per il nuovo attributo arco" emptyOptionLabel="Scegli campo JSON" required />
-                <button type="button" aria-describedby={edgeAttributeAddBlocker ? "mapping-edge-add-blocker" : undefined} on:click={() => addAttributeMapping("edge")} disabled={Boolean(edgeAttributeAddBlocker)}>Aggiungi attributo arco</button>
+                <input aria-label="Name of the new edge attribute" placeholder="Attribute name" bind:value={edgeAttributeAlias} required />
+                <SearchableFieldSelect id="mapping-edge-new-attribute-path" bind:value={edgeAttributePath} options={edgeFieldSearchOptions} ariaLabel="JSON field for the new edge attribute" emptyOptionLabel="Choose JSON field" required />
+                <button type="button" aria-describedby={edgeAttributeAddBlocker ? "mapping-edge-add-blocker" : undefined} on:click={() => addAttributeMapping("edge")} disabled={Boolean(edgeAttributeAddBlocker)}>Add edge attribute</button>
                 {#if edgeAttributeAddBlocker}<small id="mapping-edge-add-blocker" class="field-note" role="status" aria-live="polite">{edgeAttributeAddBlocker}</small>{/if}
               </div>
             </section>
@@ -948,9 +948,9 @@
       </section>
 
       <details class="compute-options">
-        <summary>Opzioni di calcolo</summary>
+        <summary>Computation options</summary>
         <div class="compute-options-body">
-          <label for="solver-task-timeout">Tempo massimo per ogni analisi</label>
+          <label for="solver-task-timeout">Maximum time per analysis</label>
           <div class="timeout-input-row">
             <input
               id="solver-task-timeout"
@@ -962,17 +962,17 @@
               aria-describedby="solver-task-timeout-help"
               on:change={updateSolverTaskTimeout}
             />
-            <span>secondi</span>
+            <span>seconds</span>
           </div>
-          <p id="solver-task-timeout-help">Da 1 a 300 secondi. Se il limite scade, il risultato viene indicato come incompleto.</p>
+          <p id="solver-task-timeout-help">From 1 to 300 seconds. If the limit expires, the result is marked as incomplete.</p>
         </div>
       </details>
 
       <section class="json-editor-section">
-        <label for="graph-config">Configurazione JSON</label>
+        <label for="graph-config">JSON configuration</label>
         <JsonCodeEditor
           id="graph-config"
-          ariaLabel="Configurazione JSON"
+          ariaLabel="JSON configuration"
           value={configText}
           invalid={errorInput === "configurazione"}
           describedBy={errorInput === "configurazione" ? "graph-apply-error" : undefined}
@@ -981,10 +981,10 @@
       </section>
 
       <section class="json-editor-section">
-        <label for="graph-dataset">Dati del grafo (JSON)</label>
+        <label for="graph-dataset">Graph data (JSON)</label>
         <JsonCodeEditor
           id="graph-dataset"
-          ariaLabel="Dati del grafo (JSON)"
+          ariaLabel="Graph data (JSON)"
           value={datasetText}
           invalid={errorInput === "dataset"}
           describedBy={errorInput === "dataset" ? "graph-apply-error" : undefined}
@@ -994,11 +994,11 @@
 
       {#if errorMessage}
         <div id="graph-apply-error" class="error-box" role="alert">
-          <strong>Il grafo non è stato applicato</strong>
+          <strong>The graph was not applied</strong>
           <span>{errorMessage}</span>
           {#if errorTechnicalDetails}
             <details>
-              <summary>Dettagli tecnici</summary>
+              <summary>Technical details</summary>
               <pre>{errorTechnicalDetails}</pre>
             </details>
           {/if}
@@ -1008,7 +1008,7 @@
 
     <div class="json-editor-actions">
       <button type="button" on:click={onApply}>
-        Applica grafo
+        Apply graph
       </button>
 
       <button
@@ -1027,11 +1027,11 @@
           aria-describedby="reset-example-description"
           aria-live="polite"
         >
-          <strong id="reset-example-title">Sostituire la rete corrente?</strong>
-          <span id="reset-example-description">Dataset e configurazione saranno sostituiti con l'esempio iniziale. Esporta il progetto per conservarne una copia.</span>
+          <strong id="reset-example-title">Replace the current network?</strong>
+          <span id="reset-example-description">The dataset and configuration will be replaced with the initial example. Export the project to keep a copy.</span>
           <div class="reset-confirmation-actions">
-            <button bind:this={resetCancelButton} class="secondary-button" type="button" on:click={cancelResetConfirmation} on:keydown={handleResetConfirmationKeydown}>Annulla</button>
-            <button type="button" on:click={confirmResetExample} on:keydown={handleResetConfirmationKeydown}>Sostituisci con l'esempio</button>
+            <button bind:this={resetCancelButton} class="secondary-button" type="button" on:click={cancelResetConfirmation} on:keydown={handleResetConfirmationKeydown}>Cancel</button>
+            <button type="button" on:click={confirmResetExample} on:keydown={handleResetConfirmationKeydown}>Replace with the example</button>
           </div>
         </div>
       {/if}

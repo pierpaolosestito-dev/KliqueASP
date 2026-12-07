@@ -24,5 +24,5 @@ test("project downloads announce the requested filename through a live status", 
   assert.match(graphApp, /<span class="project-name-control desktop-toolbar-control"[\s\S]*?jsonEditorProps\?\.projectName[\s\S]*?<\/span>/);
   assert.doesNotMatch(graphApp, /class="toolbar-export-status[^\"]*"[^>]*>Modifiche da esportare/);
   assert.doesNotMatch(graphApp, /project-name-control[^>]*on:click/);
-  assert.match(graphApp, /jsonEditorProps\?\.projectName\?\.trim\(\) \|\| "Progetto senza nome"/);
+  assert.match(graphApp, /jsonEditorProps\?\.projectName\?\.trim\(\) \|\| "Untitled project"/);
 });

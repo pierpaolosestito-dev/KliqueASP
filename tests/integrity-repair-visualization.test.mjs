@@ -52,29 +52,29 @@ test("projects every integrity repair action onto its source node or edge in an 
   assert.equal(result.hasWitness, true);
   assert.deepEqual(result.nodeIds.sort(), ["n1", "n2", "n3"]);
   assert.deepEqual(result.edgeIds.sort(), ["source:e-1", "source:e-2", "source:e-3", "source:e-4"]);
-  assert.equal(result.resultLabel, "Proposta minima di riparazione · 8 azioni visibili");
-  assert.equal(result.completionLabel, "Ottimo di costo provato · una proposta tra eventuali pari merito · costo 16 · dati invariati");
+  assert.equal(result.resultLabel, "Minimal repair proposal · 8 visible actions");
+  assert.equal(result.completionLabel, "Cost optimum proven · one proposal among any tied · cost 16 · data unchanged");
   assert.match(result.nodeAnnotations.n1, /settore = \"clinica\"/);
   assert.match(result.nodeAnnotations.n1, /citta: \"Roma\" → \"Milano\"/);
   assert.match(result.nodeAnnotations.n2, /persona → ente/);
-  assert.equal(result.edgeAnnotations["source:e-1"].label, "Rimozione e modifica proposte");
+  assert.equal(result.edgeAnnotations["source:e-1"].label, "Proposed removal and modification");
   assert.equal(result.edgeAnnotations["source:e-1"].dashPattern, "dotted");
   assert.equal(result.edgeAnnotations["source:e-2"].dashPattern, "dashed");
-  assert.match(result.edgeAnnotations["source:e-1"].description, /costo 3/);
-  assert.match(result.edgeAnnotations["source:e-1"].description, /Assegnare fiducia = 1 · costo 1/);
-  assert.match(result.edgeAnnotations["source:e-1"].description, /Fonte dichiarata: \[\"survey-A & <lab>\",\"survey-B\"\]/);
-  assert.match(result.edgeAnnotations["source:e-2"].description, /anno: 2010 → 2011 · costo 1/);
-  assert.match(result.edgeAnnotations["source:e-3"].description, /collega → mentore · costo 2/);
-  assert.match(result.edgeAnnotations["source:e-4"].description, /\[2020, 2021\] → \[2021, 2022\] · costo 2/);
+  assert.match(result.edgeAnnotations["source:e-1"].description, /cost 3/);
+  assert.match(result.edgeAnnotations["source:e-1"].description, /Assign fiducia = 1 · cost 1/);
+  assert.match(result.edgeAnnotations["source:e-1"].description, /Declared source: \[\"survey-A & <lab>\",\"survey-B\"\]/);
+  assert.match(result.edgeAnnotations["source:e-2"].description, /Replace anno: 2010 → 2011 · cost 1/);
+  assert.match(result.edgeAnnotations["source:e-3"].description, /Fix the type: collega → mentore · cost 2/);
+  assert.match(result.edgeAnnotations["source:e-4"].description, /\[2020, 2021\] → \[2021, 2022\] · cost 2/);
   assert.match(result.edgeAnnotations["source:e-4"].description, /registro temporale/);
   assert.ok(scene.links.find((link) => link.id === "e-1").directed);
-  assert.match(svg, /Proposta minima di riparazione · 8 azioni visibili/);
-  assert.match(svg, /dati invariati/);
-  assert.match(svg, /Rimozione e modifica proposte/);
+  assert.match(svg, /Minimal repair proposal · 8 visible actions/);
+  assert.match(svg, /data unchanged/);
+  assert.match(svg, /Proposed removal and modification/);
   assert.match(svg, /stroke-dasharray="2 4"/);
   assert.match(svg, /stroke-dasharray="5 4"/);
   assert.match(svg, /settore = &quot;clinica&quot;/);
-  assert.match(svg, /Fonte dichiarata: \[&quot;survey-A &amp; &lt;lab&gt;&quot;,&quot;survey-B&quot;\]/);
+  assert.match(svg, /Declared source: \[&quot;survey-A &amp; &lt;lab&gt;&quot;,&quot;survey-B&quot;\]/);
 });
 
 test("reports when a repair target is outside the current graph projection", () => {
@@ -87,8 +87,8 @@ test("reports when a repair target is outside the current graph projection", () 
   assert.equal(result.hasWitness, false);
   assert.deepEqual(result.nodeIds, []);
   assert.deepEqual(result.edgeIds, []);
-  assert.equal(result.resultLabel, "Proposta di riparazione · nessun target visibile nella proiezione corrente");
-  assert.equal(result.completionLabel, "Ottimo di costo provato · una proposta tra eventuali pari merito · costo 2 · dati invariati");
+  assert.equal(result.resultLabel, "Repair proposal · no visible target in the current projection");
+  assert.equal(result.completionLabel, "Cost optimum proven · one proposal among any tied · cost 2 · data unchanged");
 });
 
 test("maps a node-only repair by its current ID and reports the actions hidden by projection", () => {
@@ -102,7 +102,7 @@ test("maps a node-only repair by its current ID and reports the actions hidden b
   assert.deepEqual(result.nodeIds, ["n2"]);
   assert.deepEqual(result.edgeIds, []);
   assert.match(result.nodeAnnotations.n2, /persona → ente/);
-  assert.equal(result.resultLabel, "Proposta minima di riparazione · 1 azione visibile · 1 fuori proiezione");
+  assert.equal(result.resultLabel, "Minimal repair proposal · 1 visible action · 1 outside projection");
 });
 
 test("preserves inherited JSON node IDs as data through repair annotations and the 2D SVG", () => {

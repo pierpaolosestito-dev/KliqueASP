@@ -80,16 +80,16 @@ const DEFAULT_MINIMUM_SIZE = 3;
 
 function requireStringList(values: readonly string[], path: string): string[] {
   if (!Array.isArray(values) || values.length === 0 || values.some((value) => typeof value !== "string" || value.trim() === "")) {
-    throw new TypeError(`${path} deve contenere stringhe non vuote`);
+    throw new TypeError(`${path} must contain non-empty strings`);
   }
   const normalized = values.map((value) => value.trim());
-  if (new Set(normalized).size !== normalized.length) throw new TypeError(`${path} non deve contenere duplicati`);
+  if (new Set(normalized).size !== normalized.length) throw new TypeError(`${path} must not contain duplicates`);
   return normalized;
 }
 
 export function validateContextualCliqueConfig(input: unknown): ContextualCliqueConfig {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
-    throw new TypeError("graphAnalysis.contextualClique deve essere un oggetto");
+    throw new TypeError("graphAnalysis.contextualClique must be an object");
   }
   const config = input as Record<string, unknown>;
   const focusNodeTypes = requireStringList(config.focusNodeTypes as string[], "focusNodeTypes");
@@ -97,7 +97,7 @@ export function validateContextualCliqueConfig(input: unknown): ContextualClique
   const edgeTypes = requireStringList(config.edgeTypes as string[], "edgeTypes");
   const minimumSize = config.minimumSize === undefined ? DEFAULT_MINIMUM_SIZE : config.minimumSize;
   if (!Number.isSafeInteger(minimumSize) || (minimumSize as number) < 2) {
-    throw new RangeError("minimumSize deve essere un intero sicuro maggiore o uguale a 2");
+    throw new RangeError("minimumSize must be a safe integer greater than or equal to 2");
   }
   return { focusNodeTypes, contextNodeTypes, edgeTypes, minimumSize: minimumSize as number };
 }
@@ -108,11 +108,11 @@ export function buildContextualCliqueProgram(
   options: ContextualCliqueProgramOptions = {}
 ): string {
   if (graphDirection !== "undirected") {
-    throw new Error("Il gruppo contestuale pairwise richiede una proiezione non orientata esplicita.");
+    throw new Error("The pairwise contextual group requires an explicit undirected projection.");
   }
   const config = validateContextualCliqueConfig(configInput);
   if (options.selectedGroup !== undefined && typeof options.selectedGroup !== "string") {
-    throw new TypeError("selectedGroup deve essere una stringa");
+    throw new TypeError("selectedGroup must be a string");
   }
   const lines = [
     ...config.focusNodeTypes.map((type) => `contextual_focus_type(${escapeAspString(type)}).`),

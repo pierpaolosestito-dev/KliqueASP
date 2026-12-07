@@ -179,7 +179,7 @@
       if (attempt === graphAppLoadAttempt) GraphAppComponent = graphAppModule.default;
     } catch {
       if (attempt === graphAppLoadAttempt) {
-        graphAppLoadError = "Non è stato possibile caricare l’area di lavoro. Controlla la connessione e riprova.";
+        graphAppLoadError = "The workspace could not be loaded. Check your connection and try again.";
       }
     } finally {
       if (attempt === graphAppLoadAttempt) graphAppLoading = false;
@@ -228,7 +228,7 @@
     window.addEventListener("pagehide", flushSessionBeforeLeaving);
     if (startAction === "example") {
       sessionPersistenceEnabled = false;
-      sessionStatus = "Esempio aperto in una scheda isolata. Esporta il progetto per conservarne una copia.";
+      sessionStatus = "Example opened in an isolated tab. Export the project to keep a copy.";
       void loadWorkspaceExample(exampleId).finally(() => {
         sessionReady = true;
       });
@@ -288,7 +288,7 @@
 
     onOpen: () => {
       if (bitcoinLoadStatus === "loading" || bitcoinLoadStatus === "failed") {
-        bitcoinLoadNotice = "Dati e progetto si sbloccano quando termina il caricamento.";
+        bitcoinLoadNotice = "Data and project unlock when loading finishes.";
         return;
       }
       editorOpen = true;
@@ -323,8 +323,8 @@
         errorTechnicalDetails = error.technicalDetails;
         errorInput = error.input;
       } else {
-        errorMessage = "Impossibile applicare il grafo. Verifica i dati e riprova.";
-        errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+        errorMessage = "Unable to apply the graph. Check the data and try again.";
+        errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
         errorInput = "";
       }
     }
@@ -346,13 +346,13 @@
       errorInput = "";
       throw new GraphJsonUploadReadError(message, technicalDetails);
     }
-    projectName = parsedProject.name ?? "Progetto importato";
+    projectName = parsedProject.name ?? "Imported project";
     projectDirty = false;
     editorOpen = false;
   }
 
   function createNewProject() {
-    projectName = "Nuovo progetto";
+    projectName = "New project";
     configText = DEFAULT_CONFIG_TEXT;
     datasetText = JSON.stringify({ nodes: [], edges: [] }, null, 2);
     applyJson();
@@ -361,7 +361,7 @@
 
   function saveProject() {
     if (bitcoinLoadStatus === "loading" || bitcoinLoadStatus === "failed") {
-      return "Attendi il caricamento completo di Bitcoin OTC prima di esportare il progetto.";
+      return "Wait for Bitcoin OTC to finish loading before exporting the project.";
     }
     try {
       const project = buildKliqueAspProject(JSON.parse(configText), JSON.parse(datasetText), projectName);
@@ -381,8 +381,8 @@
       projectDirty = false;
       return `Richiesta di download inviata al browser: ${anchor.download}`;
     } catch (error: any) {
-      errorMessage = "Il progetto non è stato esportato. Verifica configurazione e dataset, poi riprova.";
-      errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+      errorMessage = "The project was not exported. Check the configuration and dataset, then try again.";
+      errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
       errorInput = "";
     }
   }
@@ -471,7 +471,7 @@
   async function loadFullInVSExample() {
     try {
       const response = await fetch(`${base}/examples/sociopatterns-invs-full.json`);
-      if (!response.ok) throw new Error(`HTTP ${response.status} caricando il dataset InVS completo.`);
+      if (!response.ok) throw new Error(`HTTP ${response.status} while loading the full InVS dataset.`);
       const fullDataset = await response.json();
       projectName = "SocioPatterns InVS completo";
       configText = JSON.stringify(invsFullConfig, null, 2);
@@ -479,8 +479,8 @@
       applyJson();
       projectDirty = true;
     } catch (error: any) {
-      errorMessage = "Impossibile caricare il dataset InVS completo. Controlla la connessione e riprova.";
-      errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
+      errorMessage = "Unable to load the full InVS dataset. Check your connection and try again.";
+      errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
       errorInput = "";
     }
   }
@@ -502,11 +502,11 @@
       bitcoinLoadNotice = "";
       bitcoinEdges = [];
       const response = await fetch(`${base}/examples/${bitcoinOtcManifest.bootstrapPath}`);
-      if (!response.ok) throw new Error(`HTTP ${response.status} caricando il periodo iniziale Bitcoin OTC.`);
+      if (!response.ok) throw new Error(`HTTP ${response.status} while loading the initial Bitcoin OTC period.`);
       const bootstrap = await response.json();
       if (bootstrap?.nodes?.length !== bitcoinOtcManifest.nodeCount ||
         bootstrap?.edges?.length !== bitcoinOtcManifest.initialWindowEdgeCount) {
-        throw new Error("Il pacchetto iniziale Bitcoin OTC non corrisponde al manifest.");
+        throw new Error("The initial Bitcoin OTC chunk does not match the manifest.");
       }
       projectName = "Bitcoin OTC · SNAP";
       configText = JSON.stringify(bitcoinOtcConfig, null, 2);
@@ -518,8 +518,8 @@
       void continueBitcoinOtcLoading(0);
     } catch (error: any) {
       bitcoinLoadStatus = "failed";
-      bitcoinLoadError = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
-      errorMessage = "Impossibile caricare il dataset Bitcoin OTC. Controlla la connessione e riprova.";
+      bitcoinLoadError = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
+      errorMessage = "Unable to load the Bitcoin OTC dataset. Check your connection and try again.";
       errorTechnicalDetails = bitcoinLoadError;
       errorInput = "";
     }
@@ -543,10 +543,10 @@
       for (let index = startIndex; index < bitcoinOtcManifest.shards.length; index += 1) {
         const shard = bitcoinOtcManifest.shards[index];
         const response = await fetch(`${base}/examples/${shard.path}`);
-        if (!response.ok) throw new Error(`HTTP ${response.status} caricando il pacchetto ${index + 1} di Bitcoin OTC.`);
+        if (!response.ok) throw new Error(`HTTP ${response.status} while loading Bitcoin OTC chunk ${index + 1}.`);
         const payload = await response.json();
         if (!Array.isArray(payload?.edges) || payload.edges.length !== shard.edgeCount) {
-          throw new Error(`Il pacchetto ${index + 1} di Bitcoin OTC è incompleto.`);
+          throw new Error(`Bitcoin OTC chunk ${index + 1} is incomplete.`);
         }
         bitcoinEdges = [...bitcoinEdges, ...payload.edges];
         bitcoinFailedShardIndex = index + 1;
@@ -555,7 +555,7 @@
       }
 
       if (bitcoinEdges.length !== bitcoinOtcManifest.edgeCount) {
-        throw new Error("Il numero totale dei rating Bitcoin OTC non corrisponde al manifest.");
+        throw new Error("The total number of Bitcoin OTC ratings does not match the manifest.");
       }
       const fullEdges = [...bitcoinEdges].sort((left, right) => Number(left.validFrom) - Number(right.validFrom));
       const fullDataset = { ...graphData, edges: fullEdges };
@@ -567,8 +567,8 @@
       bitcoinLoadNotice = "";
     } catch (error: unknown) {
       bitcoinLoadStatus = "failed";
-      bitcoinLoadError = error instanceof Error ? error.message : String(error ?? "Errore non specificato.");
-      errorMessage = "Il periodo iniziale è pronto, ma il resto del dataset Bitcoin OTC non è stato caricato.";
+      bitcoinLoadError = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
+      errorMessage = "The initial period is ready, but the rest of the Bitcoin OTC dataset was not loaded.";
       errorTechnicalDetails = bitcoinLoadError;
       errorInput = "";
     }
@@ -628,7 +628,7 @@
         navigationHistory = snapshot.history;
         graphKey += 1;
         skipNextSessionSave = true;
-        sessionStatus = `Ripristinata dal browser · ${new Date(snapshot.savedAt).toLocaleString("it-IT")}`;
+        sessionStatus = `Restored from the browser · ${new Date(snapshot.savedAt).toLocaleString("en-US")}`;
         if (snapshot === exitBackup) {
           void saveWorkbenchSession(snapshot)
             .then(() => clearExitSessionBackupThrough(snapshot.savedAt))
@@ -638,10 +638,10 @@
         }
       } else {
         if (storageError) throw storageError;
-        sessionStatus = "La sessione si salva automaticamente in questo browser.";
+        sessionStatus = "The session is saved automatically in this browser.";
       }
     } catch (error: any) {
-      sessionStatus = `Ripristino non riuscito: ${error?.message ?? "sessione locale non disponibile"}`;
+      sessionStatus = `Restore failed: ${error?.message ?? "local session unavailable"}`;
     } finally {
       sessionReady = true;
     }
@@ -653,14 +653,14 @@
       return;
     }
     if (sessionSaveTimer) clearTimeout(sessionSaveTimer);
-    sessionStatus = "Salvataggio sessione…";
+    sessionStatus = "Saving session…";
     sessionSaveTimer = setTimeout(async () => {
       try {
         await saveWorkbenchSession(snapshot);
         clearExitSessionBackupThrough(snapshot.savedAt);
-        sessionStatus = `Salvata nel browser · ${new Date(snapshot.savedAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}`;
+        sessionStatus = `Saved in the browser · ${new Date(snapshot.savedAt).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit" })}`;
       } catch (error: any) {
-        sessionStatus = `Salvataggio locale non riuscito: ${error?.message ?? "spazio non disponibile"}`;
+        sessionStatus = `Local save failed: ${error?.message ?? "storage unavailable"}`;
       }
     }, 700);
   }
@@ -726,7 +726,7 @@
   <title>KliqueASP Sandbox</title>
   <meta
     name="description"
-    content="Carica, configura e analizza i tuoi grafi con KliqueASP."
+    content="Load, configure, and analyze your graphs with KliqueASP."
   />
 </svelte:head>
 
@@ -734,9 +734,9 @@
   {#if graphAppLoadError}
     <main class="workspace-load-error" role="alert">
       <div>
-        <h1>Area di lavoro non disponibile</h1>
+        <h1>Workspace unavailable</h1>
         <p>{graphAppLoadError}</p>
-        <button type="button" onclick={loadGraphApp}>Riprova</button>
+        <button type="button" onclick={loadGraphApp}>Try again</button>
       </div>
     </main>
   {:else if sessionReady && GraphAppComponent}
@@ -768,11 +768,11 @@
     {/key}
   {:else}
     <div class="session-loading" role="status" aria-live="polite">
-      {sessionReady ? "Caricamento dell’area di lavoro…" : "Ripristino della sessione…"}
+      {sessionReady ? "Loading the workspace…" : "Restoring the session…"}
     </div>
   {/if}
   {#if bitcoinLoadStatus === "loading" || bitcoinLoadStatus === "failed"}
-    <section class="bitcoin-load-banner" aria-label="Caricamento del dataset Bitcoin OTC">
+    <section class="bitcoin-load-banner" aria-label="Loading the Bitcoin OTC dataset">
       <div class="bitcoin-load-copy">
         <strong>Bitcoin OTC</strong>
         <p role="status" aria-live="polite" aria-atomic="true">
@@ -780,22 +780,22 @@
             {bitcoinLoadNotice}
           {:else if bitcoinLoadStatus === "failed"}
             {bitcoinEdges.length > 0
-              ? `Il periodo iniziale è pronto; caricati ${bitcoinLoadedEdges.toLocaleString("it-IT")} di ${bitcoinOtcManifest.edgeCount.toLocaleString("it-IT")} rating.`
-              : "Non è stato caricato il pacchetto iniziale."}
+              ? `The initial period is ready; loaded ${bitcoinLoadedEdges.toLocaleString("en-US")} of ${bitcoinOtcManifest.edgeCount.toLocaleString("en-US")} ratings.`
+              : "The initial chunk was not loaded."}
           {:else if bitcoinLoadedEdges < bitcoinOtcManifest.initialWindowEdgeCount}
-            Preparazione della finestra iniziale…
+            Preparing the initial window…
           {:else}
-            Finestra iniziale pronta · scaricati {bitcoinLoadedEdges.toLocaleString("it-IT")} di {bitcoinOtcManifest.edgeCount.toLocaleString("it-IT")} rating
+            Initial window ready · downloaded {bitcoinLoadedEdges.toLocaleString("en-US")} of {bitcoinOtcManifest.edgeCount.toLocaleString("en-US")} ratings
           {/if}
         </p>
       </div>
       <progress
         max={bitcoinOtcManifest.edgeCount}
         value={bitcoinLoadedEdges}
-        aria-label="Avanzamento caricamento Bitcoin OTC"
+        aria-label="Bitcoin OTC loading progress"
       ></progress>
       {#if bitcoinLoadStatus === "failed"}
-        <button type="button" onclick={retryBitcoinOtcLoading}>Riprendi</button>
+        <button type="button" onclick={retryBitcoinOtcLoading}>Resume</button>
       {/if}
     </section>
   {/if}

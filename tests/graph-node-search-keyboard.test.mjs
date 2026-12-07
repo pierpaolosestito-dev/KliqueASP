@@ -54,12 +54,12 @@ test("i suggerimenti mostrano l'ID sorgente quando serve a distinguere i nodi", 
   assert.equal(getGraphSearchSuggestionLabel({ id: "node-17", label: "Alice Rossi" }), "Alice Rossi · node-17");
   assert.equal(getGraphSearchSuggestionLabel({ id: "Alice Rossi", label: "Alice Rossi" }), "Alice Rossi");
   assert.equal(getGraphSearchSuggestionLabel({ id: "node-17", label: "" }), "node-17");
-  assert.match(graphApp, /aria-label="Cerca un nodo per nome o ID"/);
-  assert.match(graphApp, /placeholder="Nome o ID del nodo…"/);
+  assert.match(graphApp, /aria-label="Search for a node by name or ID"/);
+  assert.match(graphApp, /placeholder="Node name or ID…"/);
 });
 
 test("la ricerca del grafo espone il modello accessibile combobox e listbox", () => {
-  assert.match(graphApp, /aria-label="Cerca un nodo per nome o ID"[\s\S]*?role="combobox"/);
+  assert.match(graphApp, /aria-label="Search for a node by name or ID"[\s\S]*?role="combobox"/);
   assert.match(graphApp, /aria-autocomplete="list"/);
   assert.match(graphApp, /aria-expanded=\{showSuggestions\}/);
   assert.match(graphApp, /aria-controls="graph-node-search-options"/);

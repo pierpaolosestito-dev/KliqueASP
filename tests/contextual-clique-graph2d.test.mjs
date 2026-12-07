@@ -61,11 +61,11 @@ test("un risultato clingo contestuale diventa un export 2D con soli nodi e archi
   assert.deepEqual(scene.links.map(({ id }) => id).sort(), expectedEdgeIds);
   assert.equal(scene.nodes.some(({ label }) => label === "Persona esclusa"), false);
   assert.ok(scene.nodes.filter(({ id }) => result.nodeIds.includes(id))
-    .every(({ annotation }) => annotation.includes("Nodo focale del gruppo contestuale")));
+    .every(({ annotation }) => annotation.includes("Focal node of the contextual group")));
   assert.ok(scene.nodes.filter(({ id }) => result.pairWitnesses.some((pair) => pair.contextNodeId === id))
-    .every(({ annotation }) => annotation.includes("Contesto che sostiene una coppia")));
+    .every(({ annotation }) => annotation.includes("Context supporting a pair")));
   assert.ok(scene.links.every(({ selected, type, annotation }) =>
-    selected && type === "person-place" && annotation?.label === "Relazione di supporto contestuale"));
+    selected && type === "person-place" && annotation?.label === "Contextual support relation"));
 
   const svg = buildGraph2DSvg(scene, {
     showLabels: true,
@@ -73,13 +73,13 @@ test("un risultato clingo contestuale diventa un export 2D con soli nodi e archi
     showAnnotations: true,
     showLegend: true,
     resultLabel: overlay.resultLabel,
-    completionLabel: "Ottimo provato · enumerazione degli ottimi completa"
+    completionLabel: "Optimum proven · complete enumeration of the optima"
   });
-  assert.match(svg, /Gruppo contestuale · 3 nodi focali/);
-  assert.match(svg, /enumerazione degli ottimi completa/);
+  assert.match(svg, /Contextual group · 3 focal nodes/);
+  assert.match(svg, /complete enumeration of the optima/);
   assert.match(svg, /Persona 1/);
   assert.match(svg, /Luogo A/);
-  assert.match(svg, /Relazione di supporto contestuale/);
+  assert.match(svg, /Contextual support relation/);
   assert.doesNotMatch(svg, /Persona esclusa/);
 });
 
@@ -95,8 +95,8 @@ test("un nodo che ha entrambi i ruoli mantiene tutte le annotazioni", () => {
       supportingEdges: []
     }]
   }, []);
-  assert.match(overlay.nodeAnnotations.n1, /Nodo focale del gruppo contestuale/);
-  assert.match(overlay.nodeAnnotations.n1, /Contesto che sostiene una coppia/);
+  assert.match(overlay.nodeAnnotations.n1, /Focal node of the contextual group/);
+  assert.match(overlay.nodeAnnotations.n1, /Context supporting a pair/);
 });
 
 test("il comando contestuale collega l'evidenza alla vista 2D e all'export", () => {
@@ -110,7 +110,7 @@ test("il comando contestuale collega l'evidenza alla vista 2D e all'export", () 
   assert.match(handler, /buildContextualCliqueGraph2DOverlay\(result, data\?\.links \?\? \[\]\)/);
   assert.match(handler, /showGraph2DExportPanel\s*=\s*true/);
   assert.match(handler, /graph2DOverlayResultLabel\s*=\s*overlay\.resultLabel/);
-  assert.match(panel, /Evidenzia in 3D e apri la vista 2D/);
+  assert.match(panel, /Highlight in 3D and open the 2D view/);
   assert.match(panel, /aria-pressed=\{selectedResultKey === pairWitnessKey\(result\)\}/);
   assert.match(panel, /selectedResultKey = pairWitnessKey\(result\);\s+dispatch\("highlight", result\)/);
   assert.match(panel, /if \(results !== previousResults\)[\s\S]*?selectedResultKey = null/);
@@ -129,7 +129,7 @@ test("cambiare i criteri contestuali scarta i risultati e il witness della ricer
   assert.match(panel, /bind:value=\{selectedGroup\}[^>]*on:change=\{criteriaChanged\}/);
   assert.match(panel, /bind:checked=\{enumerateAllOptima\}[^>]*on:change=\{criteriaChanged\}/);
   assert.match(panel, /if \(hasRun \|\| results\.length > 0\) criteriaChangedAfterRun = true/);
-  assert.match(panel, /Criteri modificati: rilancia la ricerca per aggiornare il risultato/);
+  assert.match(panel, /Criteria changed: run the search again to update the result/);
   assert.match(panel, /criteriaChangedAfterRun = false;\s+expandedResultKey = null;\s+selectedResultKey = null;\s+dispatch\("run"/);
   assert.match(motifPanel, /on:criteriaChange=\{\(\) => dispatch\("clearContextualClique"\)\}/);
   assert.match(graphApp, /on:clearContextualClique=\{clearContextualCliqueResultAndFocus\}/);

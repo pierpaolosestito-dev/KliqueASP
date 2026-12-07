@@ -95,9 +95,9 @@ test("reserved attribute names remain ordinary JSON keys and never alter object 
 });
 
 test("mapping updates reject unsupported scopes and field names", () => {
-  assert.throws(() => updateGraphFieldMapping({}, dataset, "node", "__proto__", "polluted"), /non è supportato/);
-  assert.throws(() => updateGraphFieldMapping({}, dataset, "node", "constructor", "polluted"), /non è supportato/);
-  assert.throws(() => updateGraphFieldMapping({}, dataset, "edge", "validity.__proto__", "polluted"), /non è supportato/);
-  assert.throws(() => updateGraphFieldMapping({}, dataset, "__proto__", "idField", "$.id"), /mappatura valida/);
+  assert.throws(() => updateGraphFieldMapping({}, dataset, "node", "__proto__", "polluted"), /is not supported/);
+  assert.throws(() => updateGraphFieldMapping({}, dataset, "node", "constructor", "polluted"), /is not supported/);
+  assert.throws(() => updateGraphFieldMapping({}, dataset, "edge", "validity.__proto__", "polluted"), /is not supported/);
+  assert.throws(() => updateGraphFieldMapping({}, dataset, "__proto__", "idField", "$.id"), /valid mapping/);
   assert.equal(Object.prototype.polluted, undefined);
 });

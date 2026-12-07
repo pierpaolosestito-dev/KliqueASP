@@ -6,15 +6,15 @@ import { describeKPlexMissingTieAllowance } from "../src/lib/kliqueasp/graph/kpl
 test("describes the clique boundary and singular/plural non-adjacency limits clearly", () => {
   assert.equal(
     describeKPlexMissingTieAllowance(1),
-    "Ogni membro deve essere adiacente a tutti gli altri."
+    "Every member must be adjacent to all the others."
   );
   assert.equal(
     describeKPlexMissingTieAllowance(2),
-    "Ogni membro può avere al massimo 1 altro membro non adiacente."
+    "Each member may have at most 1 other non-adjacent member."
   );
   assert.equal(
     describeKPlexMissingTieAllowance(4),
-    "Ogni membro può avere al massimo 3 altri membri non adiacenti."
+    "Each member may have at most 3 other non-adjacent members."
   );
 });
 

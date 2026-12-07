@@ -548,7 +548,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       ? `${record.edgeIdGenerated ? "chiave locale" : "ID sorgente"} ${record.edgeId}`
       : sourceIdByEdgeId[record.edgeIdentity] ?? "estremi legacy";
     const provenance = edgeProvenanceById[record.edgeIdentity];
-    return provenance ? `${label} (fonte dichiarata: ${provenance})` : label;
+    return provenance ? `${label} (declared source: ${provenance})` : label;
   }
 
   function kcoreSupportPairKey(pair: KCoreSupportingPair): string {
@@ -601,32 +601,32 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
   }
 
   $: taskLabel = task === "kPlex"
-    ? "k-plex massimo"
+    ? "maximum k-plex"
     : task === "maximalKPlex"
-      ? "k-plex massimali per inclusione"
+      ? "inclusion-maximal k-plexes"
     : task === "kCore"
       ? "k-core"
       : task === "components"
-        ? "componenti connesse"
+        ? "connected components"
         : task === "weakComponents"
-          ? "componenti debolmente connesse"
+          ? "weakly connected components"
         : task === "strongComponents"
-          ? "componenti fortemente connesse"
+          ? "strongly connected components"
         : task === "dominatingSet"
-          ? "insieme dominante minimo"
+          ? "minimum dominating set"
           : task === "minimumNodeSeparator"
-            ? "separatore minimo di nodi"
+            ? "minimum node separator"
             : task === "minimumCostNodeSeparator"
-              ? "separatore di nodi a costo minimo"
+              ? "minimum-cost node separator"
             : task === "minimumEdgeSeparator"
-              ? "taglio minimo di archi"
+              ? "minimum edge cut"
               : task === "minimumCostEdgeSeparator"
-                ? "taglio a costo minimo di archi"
+                ? "minimum-cost edge cut"
               : task === "communities"
-                ? "comunità modulari"
+                ? "modular communities"
                 : task === "typedPath"
-                  ? "cammino con sequenza tipizzata"
-                : "cammino minimo";
+                  ? "typed-sequence path"
+                : "shortest path";
   $: taskQuestion = getStructuralTaskQuestion({
     task,
     parameter,
@@ -644,25 +644,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
     enumerateAllOptima,
     enumerateAllMaximalKPlex
   });
-  $: parameterLabel = task === "kPlex" || task === "maximalKPlex" ? "s" : task === "kCore" ? "k" : "max archi";
+  $: parameterLabel = task === "kPlex" || task === "maximalKPlex" ? "s" : task === "kCore" ? "k" : "max edges";
   $: kCoreNeighborLabel = !directedGraph
-    ? "vicini"
+    ? "neighbors"
     : kCoreMode === "in"
       ? "predecessori"
       : kCoreMode === "out"
         ? "successori"
         : kCoreMode === "mutual"
-          ? "vicini reciproci"
-          : "vicini";
+          ? "mutual neighbors"
+          : "neighbors";
   $: kCoreNeighborSingularLabel = !directedGraph
-    ? "vicino"
+    ? "neighbor"
     : kCoreMode === "in"
       ? "predecessore"
       : kCoreMode === "out"
         ? "successore"
         : kCoreMode === "mutual"
-          ? "vicino reciproco"
-          : "vicino";
+          ? "mutual neighbor"
+          : "neighbor";
   $: emptyKcorePeeling = kCorePeelingBySet[""] ?? [];
   $: if (emptyKcorePeeling !== previousEmptyKcorePeeling) {
     previousEmptyKcorePeeling = emptyKcorePeeling;
@@ -769,7 +769,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       } catch (error) {
         kPlexMembershipAcrossOptimaError = error instanceof Error
           ? error.message
-          : "L'enumerazione dei k-plex massimi non è verificabile.";
+          : "The enumeration of maximum k-plexes cannot be verified.";
       }
     }
     kPlexMembershipEnumerationConflict = Boolean(
@@ -813,7 +813,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       try {
         communityCoassignmentSummary = summarizeCommunityCoassignment(communityPartitions, selectedCommunityStabilityNodeId);
       } catch (error) {
-        communityStabilityError = error instanceof Error ? error.message : "Impossibile calcolare il riepilogo di co-appartenenza.";
+        communityStabilityError = error instanceof Error ? error.message : "Unable to compute the co-membership summary.";
       }
     }
   }
@@ -996,7 +996,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
     dispatch("highlightCounterfactual", {
       proposal: { totalCost: counterfactual.totalCost, addedEdges: counterfactual.selectedEdges },
       nodeIds,
-      title: "Appartenenza al k-plex: aggiunte ipotetiche"
+      title: "k-plex membership: hypothetical additions"
     });
   }
 
@@ -1398,7 +1398,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       summary: communityCoassignmentSummary,
       sourceIdByNodeId,
       nodeLabels: nodeLabelById,
-      selectedGroup: selectedGroup || "Tutti i nodi",
+      selectedGroup: selectedGroup || "All nodes",
       resolution: communityResolution,
       resolutionNumerator: communityResolutionNumerator,
       resolutionDenominator: communityResolutionDenominator,
@@ -1412,7 +1412,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       result: communityPairMembershipResult,
       sourceIdByNodeId,
       nodeLabels: nodeLabelById,
-      selectedGroup: selectedGroup || "Tutti i nodi",
+      selectedGroup: selectedGroup || "All nodes",
       resolution: communityResolution,
       resolutionNumerator: communityResolutionNumerator,
       resolutionDenominator: communityResolutionDenominator,
@@ -1436,7 +1436,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       result: communityTopologyCounterfactualResult,
       sourceIdByNodeId,
       nodeLabels: nodeLabelById,
-      selectedGroup: selectedGroup || "Tutti i nodi",
+      selectedGroup: selectedGroup || "All nodes",
       resolution: communityResolution,
       weighted: communityUsesEdgeWeights
     }));
@@ -1447,15 +1447,15 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
   }
 
   function communityConstraintLabel(constraint: CommunityConstraintRelaxationSpec): string {
-    if (constraint.kind === "minimumCommunityCount") return `Numero minimo di comunità: ${constraint.count}`;
-    if (constraint.kind === "maximumCommunityCount") return `Numero massimo di comunità: ${constraint.count}`;
+    if (constraint.kind === "minimumCommunityCount") return `Minimum number of communities: ${constraint.count}`;
+    if (constraint.kind === "maximumCommunityCount") return `Maximum number of communities: ${constraint.count}`;
     if (constraint.kind === "mustLink" || constraint.kind === "cannotLink") {
       const pair = constraint.nodeIds ?? [];
-      const relationship = constraint.kind === "mustLink" ? "Insieme obbligatorio" : "Separazione obbligatoria";
+      const relationship = constraint.kind === "mustLink" ? "Must be together" : "Must be separate";
       return `${relationship}: ${pair.map(resultNodeLabel).join(" ↔ ") || constraint.pair.join(" ↔ ")}`;
     }
-    if (constraint.kind !== "attributeBound") return "Vincolo di comunità";
-    return `Composizione per ${constraint.attributeName ?? "attributo"}=${JSON.stringify(constraint.attributeValue)}${constraint.minPerCommunity !== undefined ? `, minimo ${constraint.minPerCommunity}` : ""}${constraint.maxPerCommunity !== undefined ? `, massimo ${constraint.maxPerCommunity}` : ""} nodi per comunità`;
+    if (constraint.kind !== "attributeBound") return "Community constraint";
+    return `Composition by ${constraint.attributeName ?? "attribute"}=${JSON.stringify(constraint.attributeValue)}${constraint.minPerCommunity !== undefined ? `, minimum ${constraint.minPerCommunity}` : ""}${constraint.maxPerCommunity !== undefined ? `, maximum ${constraint.maxPerCommunity}` : ""} nodes per community`;
   }
 
   function exportCommunityConstraintDiagnoses() {
@@ -1464,7 +1464,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       diagnoses: communityConstraintDiagnoses,
       sourceIdByNodeId,
       nodeLabels: nodeLabelById,
-      selectedGroup: selectedGroup || "Tutti i nodi"
+      selectedGroup: selectedGroup || "All nodes"
     }));
   }
 
@@ -1762,17 +1762,17 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
   >
     <header>
       <div>
-        <h3 id="structural-panel-title">Analisi strutturale</h3>
+        <h3 id="structural-panel-title">Structural analysis</h3>
         <p class="panel-description">{taskQuestion}</p>
         {#if graphNodesCount !== undefined && graphLinksCount !== undefined}
           <div class="panel-context">
-            <span>{graphNodesCount} nodi · {graphLinksCount} archi nella proiezione</span>
-            {#if selectedGroup && selectedGroupAppliesToTask}<span>Gruppo: {selectedGroup}</span>{/if}
+            <span>{graphNodesCount} nodes · {graphLinksCount} edges in the projection</span>
+            {#if selectedGroup && selectedGroupAppliesToTask}<span>Group: {selectedGroup}</span>{/if}
             {#if task === "dominatingSet" && selectedTargetGroup}<span>Obiettivo: {selectedTargetGroup}</span>{/if}
           </div>
         {/if}
       </div>
-      <button type="button" class="close" aria-label="Chiudi analisi strutturale" title="Chiudi analisi strutturale" on:click={() => dispatch("close")}>×</button>
+      <button type="button" class="close" aria-label="Close structural analysis" title="Close structural analysis" on:click={() => dispatch("close")}>×</button>
     </header>
 
     <AnalysisProjectionScopeSummary scope={analysisScope} />
@@ -1781,74 +1781,74 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       <label class="analysis-task-label">
         Domanda
         <select bind:value={task} aria-describedby={structuralTaskSelectionDescriptionIds}>
-          <optgroup label="Gruppi densi">
-            <option value="kPlex">k-plex di cardinalità massima</option>
-            <option value="maximalKPlex">k-plex massimali per inclusione</option>
+          <optgroup label="Dense groups">
+            <option value="kPlex">Maximum-cardinality k-plex</option>
+            <option value="maximalKPlex">inclusion-maximal k-plexes</option>
             <option value="kCore">k-core</option>
           </optgroup>
-          <optgroup label="Connessione e percorsi">
-            <option value="components">Componenti connesse</option>
+          <optgroup label="Connectivity and paths">
+            <option value="components">Connected components</option>
             {#if directedGraph}
-              <option value="weakComponents" disabled={!weakComponentsAvailable}>Componenti debolmente connesse</option>
-              <option value="strongComponents" disabled={!strongComponentsAvailable}>Componenti fortemente connesse</option>
+              <option value="weakComponents" disabled={!weakComponentsAvailable}>Weakly connected components</option>
+              <option value="strongComponents" disabled={!strongComponentsAvailable}>Strongly connected components</option>
             {/if}
-            <option value="path">Cammino minimo vincolato</option>
-            <option value="typedPath">Cammino con sequenza di tipi d'arco</option>
-            <option value="minimumNodeSeparator">Separatore minimo di nodi</option>
-            <option value="minimumCostNodeSeparator">Separatore di nodi a costo minimo</option>
-            <option value="minimumEdgeSeparator">Taglio minimo di archi</option>
-            <option value="minimumCostEdgeSeparator">Taglio a costo minimo di archi</option>
+            <option value="path">Constrained shortest path</option>
+            <option value="typedPath">Path with an edge-type sequence</option>
+            <option value="minimumNodeSeparator">Minimum node separator</option>
+            <option value="minimumCostNodeSeparator">Minimum-cost node separator</option>
+            <option value="minimumEdgeSeparator">Minimum edge cut</option>
+            <option value="minimumCostEdgeSeparator">Minimum-cost edge cut</option>
           </optgroup>
-          <optgroup label="Copertura">
-            <option value="dominatingSet">Insieme dominante minimo</option>
+          <optgroup label="Coverage">
+            <option value="dominatingSet">Minimum dominating set</option>
           </optgroup>
-          <optgroup label="Comunità">
-            <option value="communities">Comunità per modularità</option>
+          <optgroup label="Communities">
+            <option value="communities">Communities by modularity</option>
           </optgroup>
         </select>
       </label>
       {#if taskContract}
         <details class="task-contract">
-          <summary>Semantica e contratto del risultato</summary>
+          <summary>Semantics and result contract</summary>
           <p>{taskContract.querySemantics}</p>
           <p><strong>Enumerazione:</strong> {taskEnumerationDescription}.</p>
-          <p><strong>Predicati ASP di ingresso:</strong> {taskContract.inputPredicates.join(", ")} (unione delle modalità; alcuni sono condizionali).</p>
-          <p><strong>Atomi del testimone ASP:</strong> {taskContract.witnessPredicates.join(", ")}.</p>
-          <p><strong>Campi interpretati:</strong> {taskContract.resultFields.join(", ")}.</p>
+          <p><strong>ASP input predicates:</strong> {taskContract.inputPredicates.join(", ")} (union of the modes; some are conditional).</p>
+          <p><strong>ASP witness atoms:</strong> {taskContract.witnessPredicates.join(", ")}.</p>
+          <p><strong>Interpreted fields:</strong> {taskContract.resultFields.join(", ")}.</p>
           <small>Encoding ASP `{taskContract.aspEncoding}` v{taskContract.encodingVersion}; parser `{taskContract.parser}`.</small>
           {#each taskContract.supportingQueries ?? [] as supportingQuery}
             <hr />
             <p><strong>Query ausiliaria ASP: {supportingQuery.id}</strong></p>
             <p>{supportingQuery.querySemantics}</p>
             <p><strong>Enumerazione:</strong> {supportingQuery.supportedEnumeration.join(" / ")}.</p>
-            <p><strong>Dati di ingresso:</strong> {supportingQuery.inputPredicates.join(", ")}.</p>
-            <p><strong>Testimone:</strong> {supportingQuery.witnessPredicates.join(", ")}.</p>
-            <p><strong>Campi interpretati:</strong> {supportingQuery.resultFields.join(", ")}.</p>
+            <p><strong>Input data:</strong> {supportingQuery.inputPredicates.join(", ")}.</p>
+            <p><strong>Witness:</strong> {supportingQuery.witnessPredicates.join(", ")}.</p>
+            <p><strong>Interpreted fields:</strong> {supportingQuery.resultFields.join(", ")}.</p>
             <small>Encoding ASP `{supportingQuery.aspEncoding}` v{supportingQuery.encodingVersion}; parser `{supportingQuery.parser}`. {supportingQuery.visualization}</small>
           {/each}
         </details>
       {/if}
       {#if !taskRequirementsAvailable}
         <div id="structural-task-readiness" class="task-readiness-card" role="status" aria-live="polite">
-          <strong>Questa analisi richiede altri campi</strong>
+          <strong>This analysis requires other fields</strong>
           <div class="task-requirement-reasons">
-            <ProgressiveList items={taskRequirementReasons} label="requisiti mancanti per questa analisi" let:item>
+            <ProgressiveList items={taskRequirementReasons} label="missing requirements for this analysis" let:item>
               <div>{item}</div>
             </ProgressiveList>
           </div>
-          <button type="button" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+          <button type="button" on:click={() => dispatch("openData")}>Open Data and mapping</button>
         </div>
       {/if}
       {#if directedGraph && (!weakComponentsAvailable || !strongComponentsAvailable)}
         <div class="task-readiness-card" role="status">
-          <strong>Componenti orientate</strong>
+          <strong>Directed components</strong>
           {#if !weakComponentsAvailable}
             <p id="weak-component-scenario-readiness"><b>Debolmente connesse:</b> {weakComponentsRequirementReasons.join(" ")}</p>
           {/if}
           {#if !strongComponentsAvailable}
             <p id="strong-component-scenario-readiness"><b>Fortemente connesse:</b> {strongComponentsRequirementReasons.join(" ")}</p>
           {/if}
-          <button type="button" on:click={() => dispatch("openData")}>Apri Dati e mappatura</button>
+          <button type="button" on:click={() => dispatch("openData")}>Open Data and mapping</button>
         </div>
       {/if}
       {#if parameterizedTask}
@@ -1876,8 +1876,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             id="structural-start-node"
             bind:value={startNodeId}
             options={availableNodeSearchOptions}
-            ariaLabel="Cerca il nodo iniziale"
-            placeholder="Cerca nodo iniziale…"
+            ariaLabel="Search for the start node"
+            placeholder="Search for the start node…"
             required
           />
         </label>
@@ -1887,8 +1887,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             id="structural-goal-node"
             bind:value={goalNodeId}
             options={availableNodeSearchOptions}
-            ariaLabel="Cerca il nodo finale"
-            placeholder="Cerca nodo finale…"
+            ariaLabel="Search for the end node"
+            placeholder="Search for the end node…"
             required
           />
         </label>
@@ -1898,48 +1898,48 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       {/if}
       {#if task === "typedPath"}
         <div class="path-type-sequence">
-          <strong>Sequenza ordinata dei tipi d'arco</strong>
+          <strong>Ordered sequence of edge types</strong>
           {#each pathEdgeTypeSequence as edgeType, index}
             <div class="path-type-step">
               <label>
-                Passo {index + 1}
+                Step {index + 1}
                 <SearchableNodeSelect
                   id={`typed-path-edge-type-${index}`}
                   value={edgeType}
                   options={availableEdgeTypeSearchOptions}
-                  ariaLabel={`Cerca il tipo d'arco per il passo ${index + 1}`}
-                  placeholder="Scegli o cerca un tipo d'arco..."
+                  ariaLabel={`Search for the edge type for step ${index + 1}`}
+                  placeholder="Choose or search for an edge type..."
                   includeEmptyOption
-                  emptyOptionLabel="Scegli un tipo"
-                  emptyMessage="Nessun tipo d'arco disponibile."
-                  noResultsMessage="Nessun tipo d'arco corrisponde alla ricerca."
-                  singularResultLabel="tipo d'arco trovato"
-                  pluralResultLabel="tipi d'arco trovati"
+                  emptyOptionLabel="Choose a type"
+                  emptyMessage="No edge types available."
+                  noResultsMessage="No edge types match the search."
+                  singularResultLabel="edge type found"
+                  pluralResultLabel="edge types found"
                   on:change={(event) => updatePathTypeStep(index, event.detail.value)}
                 />
               </label>
               {#if pathEdgeTypeSequence.length > 1}
-                <button type="button" aria-label={`Rimuovi passo ${index + 1}`} title={`Rimuovi passo ${index + 1}`} on:click={() => removePathTypeStep(index)}>Rimuovi passo</button>
+                <button type="button" aria-label={`Remove step ${index + 1}`} title={`Remove step ${index + 1}`} on:click={() => removePathTypeStep(index)}>Remove step</button>
               {/if}
             </div>
           {/each}
-          <button type="button" on:click={addPathTypeStep} aria-describedby={typedPathStepAdditionBlocker ? "typed-path-add-step-blocker" : undefined} disabled={Boolean(typedPathStepAdditionBlocker)}>Aggiungi passo</button>
+          <button type="button" on:click={addPathTypeStep} aria-describedby={typedPathStepAdditionBlocker ? "typed-path-add-step-blocker" : undefined} disabled={Boolean(typedPathStepAdditionBlocker)}>Add step</button>
           {#if typedPathStepAdditionBlocker}
             <small id="typed-path-add-step-blocker" class="field-note scenario-readiness-note" role="status" aria-live="polite">{typedPathStepAdditionBlocker}</small>
           {/if}
-          <small>Ogni passo usa esattamente il tipo scelto nell'ordine indicato. Il cammino è semplice e limitato a 100 archi; sui grafi diretti si rispetta il verso.</small>
+          <small>Each step uses exactly the chosen type in the given order. The path is simple and limited to 100 edges; on directed graphs the direction is respected.</small>
           <label>
             Semantica temporale
             <select bind:value={pathTemporalSemantics}>
               <option value="static">Statica (predefinita)</option>
-              <option value="coValid">Tutti gli archi validi allo stesso istante</option>
-              <option value="orderedByStart">Inizi di validità in ordine</option>
+              <option value="coValid">All edges valid at the same instant</option>
+              <option value="orderedByStart">Validity start times in order</option>
             </select>
           </label>
           {#if pathTemporalSemantics === "coValid"}
-            <small>Gli intervalli sono chiusi: il cammino deve esistere insieme a un istante comune. Il risultato riporta il primo istante comune e tutti i record d'arco attivi in quell'istante.</small>
+            <small>Intervals are closed: the path must exist together at a common instant. The result reports the first common instant and all edge records active at that instant.</small>
           {:else if pathTemporalSemantics === "orderedByStart"}
-            <small>Gli inizi di validità dei record scelti sono non decrescenti lungo il percorso; gli intervalli possono sovrapporsi.</small>
+            <small>The validity start times of the chosen records are non-decreasing along the path; intervals may overlap.</small>
             <label class="checkbox-label">
               <span>Ordine stretto</span>
               <span><input type="checkbox" bind:checked={pathStrictTemporalOrder} /> Richiedi inizi strettamente crescenti</span>
@@ -1952,10 +1952,10 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           <summary>Altre opzioni {#if explainPathMinimality} · certificato attivo{/if}</summary>
           <label class="checkbox-label">
           <span>Certificazione</span>
-          <span><input type="checkbox" bind:checked={explainPathMinimality} /> Certifica minimalità e assenza entro il limite</span>
+          <span><input type="checkbox" bind:checked={explainPathMinimality} />Certify minimality and absence within the limit</span>
         </label>
         {#if explainPathMinimality}
-          <small class="field-note">Se non trova un cammino entro L−1 archi, verifica la raggiungibilità fino al limite scelto. Questo controllo aggiuntivo può aumentare tempo e memoria.</small>
+          <small class="field-note">If no path is found within L−1 edges, it checks reachability up to the chosen limit. This additional check may increase time and memory.</small>
         {/if}
         </details>
       {/if}
@@ -1964,13 +1964,13 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           <summary>Altre opzioni {#if explainTypedPathNoRoute} · diagnosi attiva{/if}</summary>
           <label class="checkbox-label">
           <span>Diagnosi</span>
-          <span><input type="checkbox" bind:checked={explainTypedPathNoRoute} /> Mostra perché non c'è un cammino tipizzato</span>
+          <span><input type="checkbox" bind:checked={explainTypedPathNoRoute} />Show why there is no typed path</span>
         </label>
         {#if explainTypedPathNoRoute}
           {#if pathTemporalSemantics === "static"}
-            <small class="field-note">Se non trova un cammino semplice, mostra i nodi raggiungibili dopo ogni prefisso. Così distingue un prefisso bloccato da un cammino tipizzato che raggiunge la meta solo rivisitando nodi.</small>
+            <small class="field-note">If no simple path is found, it shows the nodes reachable after each prefix. This distinguishes a blocked prefix from a typed path that reaches the goal only by revisiting nodes.</small>
           {:else}
-            <small class="field-note">Se non trova un cammino semplice, cerca il cammino temporale più lungo compatibile e mostra il vincolo che ne blocca l'estensione oppure le visite ripetute che impediscono un cammino semplice. Usa lo stesso limite di calcolo.</small>
+            <small class="field-note">If no simple path is found, it looks for the longest compatible temporal path and shows the constraint that blocks its extension or the repeated visits that prevent a simple path. It uses the same computation limit.</small>
           {/if}
         {/if}
         </details>
@@ -2003,7 +2003,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             on:highlightCounterfactual={(event) => dispatch("highlightCounterfactual", event.detail)}
           />
         {:else}
-          <small class="field-note">La diagnosi temporale considera solo gli archi osservati; il controfattuale temporale usa separatamente gli intervalli e i costi dichiarati per gli archi candidati.</small>
+          <small class="field-note">The temporal diagnosis considers only observed edges; the temporal counterfactual separately uses the intervals and costs declared for candidate edges.</small>
           <TypedPathCounterfactualPanel
             running={running}
             enabled={typedPathCounterfactualEnabled}
@@ -2037,69 +2037,69 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       {/if}
       {#if task !== "minimumEdgeSeparator" && task !== "minimumCostEdgeSeparator"}
         <label>
-        {task === "dominatingSet" ? "Gruppo candidati" : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "Gruppo rimovibile" : "Gruppo"}
+        {task === "dominatingSet" ? "Candidate group" : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "Removable group" : "Group"}
         <SearchableNodeSelect
           id="structural-analysis-group"
           bind:value={selectedGroup}
           options={availableGroupSearchOptions}
-          ariaLabel="Cerca il gruppo da analizzare"
-          placeholder="Tutti i nodi"
+          ariaLabel="Search for the group to analyze"
+          placeholder="All nodes"
         />
         </label>
       {/if}
       {#if provenanceScenarioCount > 1 && (task === "components" || task === "weakComponents" || task === "strongComponents")}
         <label>
-          Nodo di riferimento per il confronto
+          Reference node for the comparison
           <SearchableNodeSelect
             id="component-scenario-reference-node"
             bind:value={componentScenarioTargetNodeId}
             options={componentScenarioSearchOptions}
-            ariaLabel="Cerca il nodo di riferimento per il confronto"
-            placeholder="Cerca nodo di riferimento…"
+            ariaLabel="Search for the reference node for the comparison"
+            placeholder="Search for a reference node…"
             required
           />
         </label>
         {#if !componentScenarioTargetNodeId}
-          <small id="component-scenario-reference-readiness" class="field-note scenario-readiness-note">Scegli il nodo di riferimento per abilitare il confronto delle componenti.</small>
+          <small id="component-scenario-reference-readiness" class="field-note scenario-readiness-note">Choose the reference node to enable the component comparison.</small>
         {/if}
       {/if}
       {#if task === "dominatingSet"}
         <label>
-          Nodi obiettivo
+          Target nodes
           <SearchableNodeSelect
             id="dominating-target-group"
             bind:value={selectedTargetGroup}
             options={availableGroupSearchOptions}
-            ariaLabel="Cerca il gruppo dei nodi obiettivo"
-            placeholder="Tutti i nodi visibili"
+            ariaLabel="Search for the target node group"
+            placeholder="All visible nodes"
           />
         </label>
       {/if}
       {#if task === "minimumNodeSeparator"}
-        <small class="field-note">Il gruppo selezionato limita i nodi rimovibili; i due terminali restano protetti. {directedGraph ? "I cammini seguono gli archi nel verso dichiarato." : "I legami sono non orientati."}</small>
+        <small class="field-note">The selected group limits the removable nodes; the two terminals stay protected. {directedGraph ? "Paths follow edges in the declared direction." : "Ties are undirected."}</small>
       {/if}
       {#if task === "minimumCostNodeSeparator"}
-        <small class="field-note">Assegna in Dati → Mappatura avanzata un costo intero positivo a ogni nodo rimovibile; i terminali restano protetti.</small>
+        <small class="field-note">In Data → Advanced mapping, assign a positive integer cost to each removable node; the terminals stay protected.</small>
         <details class="field-note separator-configuration-details">
-          <summary>Dettagli sui costi</summary>
-          <p>Il risultato minimizza la somma dei costi, entro il limite numerico sicuro. Il costo non sostituisce gli attributi descrittivi. {directedGraph ? "I cammini seguono gli archi nel verso dichiarato." : "I legami sono non orientati."}</p>
+          <summary>Cost details</summary>
+          <p>The result minimizes the sum of the costs, within the safe numeric limit. The cost does not replace descriptive attributes. {directedGraph ? "Paths follow edges in the declared direction." : "Ties are undirected."}</p>
         </details>
       {/if}
       {#if task === "minimumEdgeSeparator"}
-        <small class="field-note">Il task rimuove il minor numero di record d'arco. {directedGraph ? "I cammini seguono il verso dichiarato." : "Ogni record non orientato si può attraversare in entrambi i versi."} Gli archi paralleli contano come record distinti; il peso non viene interpretato come costo di rimozione.</small>
+        <small class="field-note">The task removes the fewest edge records. {directedGraph ? "Paths follow the declared direction." : "Each undirected record can be traversed in both directions."} Parallel edges count as distinct records; the weight is not interpreted as a removal cost.</small>
       {/if}
       {#if task === "minimumCostEdgeSeparator"}
-        <small class="field-note">Minimizza la somma dei costi di rimozione degli archi. In Dati, apri Mappatura avanzata e associa "Costo rimozione arco" a un campo con un intero positivo per ogni arco. Il costo resta distinto dal peso della relazione. {directedGraph ? "I cammini seguono il verso dichiarato." : "Ogni record non orientato si può attraversare in entrambi i versi."}</small>
+        <small class="field-note">Minimizes the sum of the edge removal costs. In Data, open Advanced mapping and map "Edge removal cost" to a field with a positive integer for each edge. The cost remains distinct from the relationship weight. {directedGraph ? "Paths follow the declared direction." : "Each undirected record can be traversed in both directions."}</small>
       {/if}
       {#if task === "communities"}
         <label class="community-count-field">
-          Numero minimo di comunità
+          Minimum number of communities
           <input type="number" min="0" step="1" bind:value={minimumCommunityCount}
             aria-invalid={communityCountBlocker ? "true" : undefined}
             aria-describedby={communityCountBlocker && !running ? "community-count-blocker" : undefined} />
         </label>
         <label class="community-count-field">
-          Numero massimo di comunità
+          Maximum number of communities
           <input type="number" min="0" step="1" bind:value={maximumCommunityCount}
             aria-invalid={communityCountBlocker ? "true" : undefined}
             aria-describedby={communityCountBlocker && !running ? "community-count-blocker" : undefined} />
@@ -2107,87 +2107,87 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
         {#if communityCountBlocker && !running}
           <small id="community-count-blocker" class="field-note field-error" role="status" aria-live="polite">{communityCountBlocker}</small>
         {/if}
-        <small class="field-note">0 significa nessun limite. Vincoli di coppia configurati (insieme o separate): {configuredCommunityPairCount}. {communityUsesEdgeWeights ? "Modularità pesata con i valori mappati sugli archi." : "Modularità non pesata."} Gli archi devono essere non orientati.</small>
+        <small class="field-note">0 means no limit. Configured pair constraints (together or separate):  {configuredCommunityPairCount}. {communityUsesEdgeWeights ? "Weighted modularity with the values mapped onto edges." : "Unweighted modularity."} Edges must be undirected.</small>
         {#if configuredCommunityAttributeBoundCount > 0}
-          <small class="field-note">Limiti di composizione attivi per attributo: {configuredCommunityAttributeBoundCount}. Ogni vincolo conta il valore mappato nella singola comunità; i valori mancanti non contano.</small>
+          <small class="field-note">Active composition limits per attribute:  {configuredCommunityAttributeBoundCount}. Each constraint counts the mapped value in a single community; missing values do not count.</small>
         {/if}
         <details class="optional-task-options">
           <summary>Altre opzioni {#if explainCommunityContributions && explainCommunityInfeasibility} · 2 attive{:else if explainCommunityContributions || explainCommunityInfeasibility} · 1 attiva{/if}</summary>
           <label class="checkbox-label">
           <span>Spiegazioni</span>
-          <span><input type="checkbox" bind:checked={explainCommunityContributions} /> Scomponi il contributo di ogni comunità</span>
+          <span><input type="checkbox" bind:checked={explainCommunityContributions} />Break down the contribution of each community</span>
         </label>
         {#if explainCommunityContributions}
-          <small class="field-note">Mostra archi interni, volume e contributo intero per comunità; il risultato spiega il punteggio della partizione, non la sua interpretazione nel dominio.</small>
+          <small class="field-note">Shows internal edges, volume, and the full contribution per community; the result explains the partition's score, not its interpretation in the domain.</small>
         {/if}
         <label class="checkbox-label">
-          <span>Infeasibilità</span>
-          <span><input type="checkbox" bind:checked={explainCommunityInfeasibility} /> Diagnosi minima dei vincoli</span>
+          <span>Infeasibility</span>
+          <span><input type="checkbox" bind:checked={explainCommunityInfeasibility} />Minimal constraint diagnosis</span>
         </label>
         {#if explainCommunityInfeasibility}
-          <small class="field-note">Solo se i vincoli non ammettono partizioni, una seconda ricerca individua il minor numero di regole da sospendere. Mantiene fissi grafo e dati; ogni alternativa è una proposta non applicata. “Tutti gli ottimi” mostra anche le diagnosi equivalenti.</small>
+          <small class="field-note">Only if the constraints admit no partitions, a second search identifies the fewest rules to suspend. It keeps the graph and data fixed; each alternative is an unapplied proposal. “All optima” also shows equivalent diagnoses.</small>
         {/if}
         </details>
       {/if}
       {#if task === "kCore"}
         {#if directedGraph}
           <label>
-            Semantica del k-core diretto
+            Directed k-core semantics
             <select bind:value={kCoreMode} required
               aria-invalid={kCoreModeBlocker ? "true" : undefined}
               aria-describedby={kCoreModeBlocker && !running ? "k-core-mode-blocker" : undefined}>
               <option value="" disabled>Scegli la semantica</option>
               <option value="in">Grado entrante</option>
               <option value="out">Grado uscente</option>
-              <option value="mutual">Vicini reciproci</option>
+              <option value="mutual">Mutual neighbors</option>
             </select>
           </label>
           {#if kCoreModeBlocker && !running}
             <small id="k-core-mode-blocker" class="field-note field-error" role="status" aria-live="polite">{kCoreModeBlocker}</small>
           {/if}
           <small class="field-note">
-            Entrante conta i predecessori, uscente i successori; reciproco conta un vicino solo se esistono entrambi gli archi.
+            Incoming counts predecessors, outgoing counts successors; mutual counts a neighbor only if both edges exist.
           </small>
         {/if}
         <details class="optional-task-options">
           <summary>Altre opzioni {#if includeKCoreNumbers && explainKCoreExclusions} · 2 attive{:else if includeKCoreNumbers || explainKCoreExclusions} · 1 attiva{/if}</summary>
           <label class="checkbox-label">
           <span>Profilo</span>
-          <span><input type="checkbox" bind:checked={includeKCoreNumbers} /> Numero di core per nodo</span>
+          <span><input type="checkbox" bind:checked={includeKCoreNumbers} />Core number per node</span>
         </label>
         {#if includeKCoreNumbers}
-          <small class="field-note">Indica la soglia massima k a cui ogni nodo appartiene. Il profilo si calcola sulla proiezione e sul gruppo selezionati; resta distinto dal k-core a soglia qui richiesto.</small>
+          <small class="field-note">Indicates the maximum threshold k each node belongs to. The profile is computed on the selected projection and group; it remains distinct from the threshold k-core requested here.</small>
         {/if}
         <label class="checkbox-label">
           <span>Spiegazioni</span>
-          <span><input type="checkbox" bind:checked={explainKCoreExclusions} /> Mostra perché i nodi vengono rimossi</span>
+          <span><input type="checkbox" bind:checked={explainKCoreExclusions} />Show why nodes are removed</span>
         </label>
         {#if explainKCoreExclusions}
-          <small class="field-note">Mostra per ogni nodo rimosso il turno e i vicini rimasti nel sottografo. Il costo cresce con il numero di turni.</small>
+          <small class="field-note">Shows, for each removed node, the round and the neighbors remaining in the subgraph. The cost grows with the number of rounds.</small>
         {/if}
         </details>
       {/if}
       {#if task === "kPlex" || task === "dominatingSet" || task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" || task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" || task === "communities"}
         <label class="checkbox-label">
           <span>Soluzioni</span>
-          <span><input type="checkbox" bind:checked={enumerateAllOptima} /> Tutti gli ottimi (può richiedere molto tempo)</span>
+          <span><input type="checkbox" bind:checked={enumerateAllOptima} />All optima (may take a long time)</span>
         </label>
       {/if}
       {#if task === "maximalKPlex"}
         <label class="checkbox-label">
           <span>Soluzioni</span>
-          <span><input type="checkbox" bind:checked={enumerateAllMaximalKPlex} /> Tutti i k-plex massimali (può richiedere molto tempo)</span>
+          <span><input type="checkbox" bind:checked={enumerateAllMaximalKPlex} />All maximal k-plexes (may take a long time)</span>
         </label>
-        <small class="field-note">Ogni k-plex soddisfa il vincolo e non si può estendere aggiungendo un altro nodo candidato. La cardinalità non viene massimizzata.</small>
+        <small class="field-note">Each k-plex satisfies the constraint and cannot be extended by adding another candidate node. Cardinality is not maximized.</small>
       {/if}
       <button type="button" class="run" on:click={requestRun} aria-describedby={structuralRunDescriptionIds} disabled={running || !taskRequirementsAvailable || invalidParameter || invalidKCoreMode || invalidCommunityCounts || invalidTypedPath || (task === "minimumCostNodeSeparator" && !costNodeSeparatorRequirementsAvailable) || (task === "minimumCostEdgeSeparator" && !costEdgeSeparatorRequirementsAvailable) || (task === "communities" && Boolean(communityConfigurationError)) || ((task === "path" || task === "typedPath" || task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" || task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator") && (!startNodeId || !goalNodeId || ((task === "typedPath" || task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" || task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator") && startNodeId === goalNodeId)))}>
-        {running ? "Calcolo in corso…" : `Esegui ${taskLabel}`}
+        {running ? "Computing…" : `Run ${taskLabel}`}
       </button>
       {#if provenanceScenarioCount < 2 && ["kCore", "kPlex", "components", "weakComponents", "strongComponents", "dominatingSet"].includes(task)}
         <small class="field-note scenario-readiness-note">{provenanceScenarioCount === 0
-          ? "Definisci almeno due scenari di provenienza per confrontare questa analisi."
-          : "Per confrontare questa analisi, dichiara almeno un secondo scenario di provenienza."}</small>
-        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configura scenari</button>
+          ? "Define at least two provenance scenarios to compare this analysis."
+          : "To compare this analysis, declare at least a second provenance scenario."}</small>
+        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Configure scenarios</button>
       {/if}
       {#if task === "kCore" && provenanceScenarioCount > 1}
         <button
@@ -2198,9 +2198,9 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           aria-describedby={structuralScenarioComparisonDescriptionIds}
           disabled={running || !taskRequirementsAvailable || invalidParameter || invalidKCoreMode}
         >
-          {pendingScenarioComparison === "kCore" ? "Confronto in corso…" : "Confronta il k-core su tutti gli scenari"}
+          {pendingScenarioComparison === "kCore" ? "Comparison in progress…" : "Compare the k-core across all scenarios"}
         </button>
-        <small class="field-note">Esegue lo stesso k, gruppo e semantica direzionale su ogni scenario dichiarato; usa anche i filtri, la timeline e la soglia di confidenza correnti.</small>
+        <small class="field-note">Runs the same k, group, and directional semantics on every declared scenario; it also uses the current filters, timeline, and confidence threshold.</small>
       {/if}
       {#if task === "kPlex" && provenanceScenarioCount > 1}
         <button
@@ -2211,12 +2211,12 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           aria-describedby={structuralScenarioComparisonDescriptionIds}
           disabled={running || !taskRequirementsAvailable || invalidParameter || !enumerateAllOptima}
         >
-          {pendingScenarioComparison === "kPlex" ? "Confronto in corso…" : "Confronta i k-plex massimi su tutti gli scenari"}
+          {pendingScenarioComparison === "kPlex" ? "Comparison in progress…" : "Compare the maximum k-plexes across all scenarios"}
         </button>
-        <small id="kplex-scenario-optima-readiness" class="field-note">{#if !enumerateAllOptima}Attiva “Tutti gli ottimi” per abilitare il confronto. {/if}Confronta i k-plex di cardinalità massima in ogni scenario, con gli stessi parametri.</small>
+        <small id="kplex-scenario-optima-readiness" class="field-note">{#if !enumerateAllOptima}Turn on “All optima” to enable the comparison. {/if}Compares the maximum-cardinality k-plexes in each scenario, with the same parameters.</small>
         <details class="field-note scenario-comparison-details">
-          <summary>Dettagli del confronto</summary>
-          <p>Usa lo stesso k, gruppo, direzione, filtri, intervallo temporale e soglia di confidenza. Il limite di calcolo è condiviso e il confronto può richiedere tempo.</p>
+          <summary>Comparison details</summary>
+          <p>Uses the same k, group, direction, filters, time range, and confidence threshold. The computation limit is shared and the comparison may take time.</p>
         </details>
       {/if}
       {#if provenanceScenarioCount > 1 && (task === "components" || task === "weakComponents" || task === "strongComponents")}
@@ -2231,9 +2231,9 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             (task === "weakComponents" && !weakComponentsAvailable) ||
             (task === "strongComponents" && !strongComponentsAvailable)}
         >
-          {pendingScenarioComparison === "components" ? "Confronto in corso…" : "Confronta la componente del nodo in tutti gli scenari"}
+          {pendingScenarioComparison === "components" ? "Comparison in progress…" : "Compare the node's component across all scenarios"}
         </button>
-        <small class="field-note">Ricalcola le componenti con la stessa direzione, gruppo, filtri, finestra temporale e soglia di confidenza. Un nodo non eleggibile in uno scenario resta distinto da un nodo presente ma separato.</small>
+        <small class="field-note">Recomputes the components with the same direction, group, filters, time window, and confidence threshold. A node that is not eligible in a scenario remains distinct from a node that is present but separate.</small>
       {/if}
       {#if task === "dominatingSet" && provenanceScenarioCount > 1}
         <button
@@ -2244,30 +2244,30 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           aria-describedby={structuralScenarioComparisonDescriptionIds}
           disabled={running || !taskRequirementsAvailable || !enumerateAllOptima}
         >
-          {pendingScenarioComparison === "dominatingSet" ? "Confronto in corso…" : "Confronta le coperture minime su tutti gli scenari"}
+          {pendingScenarioComparison === "dominatingSet" ? "Comparison in progress…" : "Compare the minimum coverings across all scenarios"}
         </button>
-        <small id="dominating-set-scenario-optima-readiness" class="field-note">{#if !enumerateAllOptima}Attiva “Tutti gli ottimi” per abilitare il confronto. {/if}Confronta gli insiemi dominanti minimi in tutti gli scenari, con gli stessi parametri.</small>
+        <small id="dominating-set-scenario-optima-readiness" class="field-note">{#if !enumerateAllOptima}Turn on “All optima” to enable the comparison. {/if}Compares the minimum dominating sets across all scenarios, with the same parameters.</small>
         <details class="field-note scenario-comparison-details">
-          <summary>Dettagli del confronto</summary>
-          <p>Usa gli stessi gruppi candidati e obiettivo, filtri, intervallo temporale e soglia di confidenza. Se uno scenario non ha una copertura o la ricerca non è completa, non mostra confronti parziali. Un gruppo obiettivo vuoto ha copertura minima di taglia zero.</p>
+          <summary>Comparison details</summary>
+          <p>Uses the same candidate and target groups, filters, time range, and confidence threshold. If a scenario has no covering or the search is incomplete, it shows no partial comparisons. An empty target group has a minimum covering of size zero.</p>
         </details>
       {/if}
     </fieldset>
 
     {#if task === "kCore"}
       <StructuralCompletionCounterfactualPanel
-        title="Appartenenza controfattuale a un k-core"
+        title="Counterfactual membership in a k-core"
         bind:target={kCoreMembershipCompletionTarget}
         bind:targetNodeId={kCoreMembershipTargetNodeId}
         targetNodeSelection={true}
-        targetNodeFieldLabel="Nodo obiettivo"
+        targetNodeFieldLabel="Target node"
         targetNodeOptions={kCoreMembershipNodeOptions}
         running={running}
-        contextText="Cerca il costo minimo di archi ipotetici che rende questo nodo parte di un k-core nel dominio candidato corrente."
-        targetLabel="Soglia k"
+        contextText="Finds the minimum cost of hypothetical edges that makes this node part of a k-core in the current candidate domain."
+        targetLabel="Threshold k"
         minimumTarget={Number(parameter)}
         maximumTarget={undefined}
-        targetHelp={`Il gruppo mostrato contiene almeno k vicini distinti per nodo. Per impostazione iniziale, k coincide con la soglia dell'analisi. Puoi aggiungere solo archi candidati configurati con entrambi gli estremi nel gruppo; questa verifica è non orientata e non considera tipo o intervalli di validità.`}
+        targetHelp={`The group shown contains at least k distinct neighbors per node. By default, k matches the analysis threshold. You can add only configured candidate edges with both endpoints in the group; this check is undirected and does not consider type or validity intervals.`}
         unavailableReason={kCoreCounterfactualUnavailableReason}
         candidateEnabled={kCoreCounterfactualEnabled && !directedGraph}
         candidateCount={kCoreCounterfactualCandidateCount}
@@ -2305,9 +2305,9 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
       <AnalysisErrorMessage message={error} />
     {/if}
     {#if task === "dominatingSet" && dominatingSetUncoverableTargetNodeIds.length > 0}
-      <section class="dominating-explanation" aria-label="Diagnosi della copertura non possibile">
-        <strong>Perché la copertura è impossibile</strong>
-        <p>Questi nodi obiettivo non possono essere coperti né selezionandoli né tramite un nodo candidato adiacente nella proiezione non orientata corrente.</p>
+      <section class="dominating-explanation" aria-label="Diagnosis of the impossible covering">
+        <strong>Why the covering is impossible</strong>
+        <p>These target nodes cannot be covered either by selecting them or through an adjacent candidate node in the current undirected projection.</p>
         <ul>
           {#each visibleUncoverableTargetIds as nodeId (nodeId)}
             <li>
@@ -2321,32 +2321,32 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={dominatingSetUncoverableTargetNodeIds.length}
           visible={visibleUncoverableTargetIds.length}
           pageSize={certificatePageSize}
-          label="nodi obiettivo non coperti"
+          label="uncovered target nodes"
           showMore={() => visibleUncoverableTargetLimit += certificatePageSize}
         />
-        <button type="button" on:click={exportDominatingSetWhyNot}>Esporta diagnosi CSV</button>
-        <small>Il certificato descrive un limite strutturale dei gruppi e degli archi selezionati; non suggerisce modifiche ai dati.</small>
+        <button type="button" on:click={exportDominatingSetWhyNot}>Export diagnosis CSV</button>
+        <small>The certificate describes a structural limit of the selected groups and edges; it does not suggest changes to the data.</small>
       </section>
     {/if}
     {#if provenanceKCoreComparisonRunning}
-      <div class="scenario-status" role="status">{provenanceKCoreComparisonProgress || "Calcolo del k-core negli scenari dichiarati…"}</div>
+      <div class="scenario-status" role="status">{provenanceKCoreComparisonProgress || "Computing the k-core across the declared scenarios…"}</div>
     {/if}
     {#if provenanceKCoreComparisonError}
       <AnalysisErrorMessage message={provenanceKCoreComparisonError} />
     {/if}
     {#if provenanceKCoreComparison}
-      <section class="scenario-comparison" aria-label="Stabilità del k-core tra scenari di provenienza">
+      <section class="scenario-comparison" aria-label="Stability of the k-core across provenance scenarios">
         <div class="scenario-summary" role="status">
           {#if provenanceKCoreComparison.worldAssumption === "finite-exhaustive-worlds"}
-            <strong>{provenanceKCoreComparison.stableNodeIds.length}</strong> presenti in tutti i k-core ·
-            <strong>{provenanceKCoreBraveOnlyCount}</strong> presenti solo in alcuni ·
-            <strong>{provenanceKCoreNotBraveCount}</strong> candidati mai presenti ·
+            <strong>{provenanceKCoreComparison.stableNodeIds.length}</strong> present in all k-cores · 
+            <strong>{provenanceKCoreBraveOnlyCount}</strong> present in only some · 
+            <strong>{provenanceKCoreNotBraveCount}</strong> candidates never present · 
           {:else}
-            <strong>{provenanceKCoreComparison.stableNodeIds.length}</strong> nodi presenti in tutti gli scenari ·
-            <strong>{provenanceKCoreBraveOnlyCount}</strong> presenti ma non universali ·
-            <strong>{provenanceKCoreNotBraveCount}</strong> candidati mai selezionati ·
+            <strong>{provenanceKCoreComparison.stableNodeIds.length}</strong> nodes present in all scenarios · 
+            <strong>{provenanceKCoreBraveOnlyCount}</strong> present but not universal · 
+            <strong>{provenanceKCoreNotBraveCount}</strong> candidates never selected · 
           {/if}
-          {provenanceKCoreComparison.scenarioCount} scenari · k={provenanceKCoreComparison.k}
+          {provenanceKCoreComparison.scenarioCount} scenarios · k={provenanceKCoreComparison.k}
           {#if provenanceKCoreComparison.degreeMode !== "undirected"}
             · grado {provenanceKCoreComparison.degreeMode === "in" ? "entrante" : provenanceKCoreComparison.degreeMode === "out" ? "uscente" : "mutuo"}
           {/if}
@@ -2355,7 +2355,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           {#each visibleProvenanceKCoreScenarios as scenario (scenario.scenarioId)}
             <div class="scenario-row">
               <strong>{scenario.scenarioLabel}</strong>
-              <span>{scenario.nodesCount} nodi proiettati · {scenario.candidateNodeCount} candidati · {scenario.linksCount} archi · core {scenario.coreSize}</span>
+              <span>{scenario.nodesCount} projected nodes · {scenario.candidateNodeCount} candidates · {scenario.linksCount} edges · core {scenario.coreSize}</span>
               <small>{formatItalianNumber(scenario.timeMs, 1)} ms</small>
             </div>
           {/each}
@@ -2364,21 +2364,21 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={provenanceKCoreComparison.scenarios.length}
           visible={visibleProvenanceKCoreScenarios.length}
           pageSize={scenarioSummaryPageSize}
-          label="scenari del k-core"
+          label="k-core scenarios"
           showMore={() => visibleKCoreScenarioLimit += scenarioSummaryPageSize}
         />
         <small class="scenario-semantics">
-          Gruppo: {provenanceKCoreSelectedGroup || "tutti"} · confidenza minima: {provenanceKCoreConfidenceThreshold ?? "non attiva"}
-          {#if provenanceKCoreTimelineWindow} · finestra: {provenanceKCoreTimelineWindow}{/if}
+          Group: {provenanceKCoreSelectedGroup || "all"} · minimum confidence: {provenanceKCoreConfidenceThreshold ?? "inactive"}
+          {#if provenanceKCoreTimelineWindow} · time window: {provenanceKCoreTimelineWindow}{/if}
         </small>
         <GraphFilterSummary types={provenanceKCoreViewFilters.types} groups={provenanceKCoreViewFilters.groups} degreeFilters={provenanceKCoreViewFilters.degreeFilters} />
         <div class="scenario-membership-heading">
-          <strong>Nodi nei k-core</strong>
-          <button type="button" on:click={exportScenarioKCoreComparison}>Esporta CSV</button>
+          <strong>Nodes in k-cores</strong>
+          <button type="button" on:click={exportScenarioKCoreComparison}>Export CSV</button>
         </div>
         {#if provenanceKCoreComparison.memberships.length === 0}
-          <p class="empty">Nessun nodo compare nel k-core di uno scenario.</p>
-          <small class="empty-next-step">Se te lo aspettavi, riduci k o rivedi gruppo, filtri e finestra temporale, poi ripeti il confronto.</small>
+          <p class="empty">No node appears in a scenario's k-core.</p>
+          <small class="empty-next-step">If you expected it, reduce k or review the group, filters, and time window, then repeat the comparison.</small>
         {:else}
           <ul class="scenario-memberships">
             {#each visibleProvenanceKCoreMemberships as membership (membership.nodeId)}
@@ -2386,20 +2386,20 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 <button type="button" class:stable={membership.stableAcrossEveryScenario} on:click={() => dispatch("highlightScenarioMembership", { kind: "kCore", nodeId: membership.nodeId })}>
                   <span>{resultNodeLabel(membership.nodeId)}</span>
                   <small>ID: {membership.nodeId}</small>
-                  <span>Candidato in {membership.candidateScenarioSupportCount}/{provenanceKCoreComparison.scenarioCount} scenari · nel k-core in {membership.scenarioSupportCount}/{provenanceKCoreComparison.scenarioCount}</span>
+                  <span>Candidate in {membership.candidateScenarioSupportCount}/{provenanceKCoreComparison.scenarioCount} scenarios · in the k-core in {membership.scenarioSupportCount}/{provenanceKCoreComparison.scenarioCount}</span>
                   <strong>{provenanceKCoreComparison.worldAssumption === "finite-exhaustive-worlds"
                     ? membership.stableAcrossEveryScenario
-                      ? "Presente in tutti i k-core degli scenari"
+                      ? "Present in all scenario k-cores"
                       : membership.scenarioSupportCount === 0
-                        ? "Candidato ma mai presente in un k-core"
-                        : "Presente in almeno un k-core, ma non in tutti"
+                        ? "Candidate but never present in a k-core"
+                        : "Present in at least one k-core, but not in all"
                     : membership.stableAcrossEveryScenario
-                      ? "Presente in tutti gli scenari"
+                      ? "Present in all scenarios"
                       : membership.scenarioSupportCount === 0
-                        ? "Mai selezionato nel k-core"
+                        ? "Never selected in the k-core"
                         : membership.stableAcrossEveryEligibleScenario
-                          ? "Presente ogni volta che è eleggibile"
-                          : "Presente solo in alcuni scenari"}</strong>
+                          ? "Present whenever eligible"
+                          : "Present only in some scenarios"}</strong>
                 </button>
               </li>
             {/each}
@@ -2408,40 +2408,40 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={provenanceKCoreComparison.memberships.length}
             visible={visibleProvenanceKCoreMemberships.length}
             pageSize={scenarioMembershipPageSize}
-            label="nodi"
+            label="nodes"
             showMore={() => visibleKCoreMembershipLimit += scenarioMembershipPageSize}
           />
         {/if}
         <small class="scenario-semantics">{provenanceKCoreComparison.worldAssumption === "finite-exhaustive-worlds"
-          ? "Il k-core è unico per scenario. “Presente in almeno uno” indica che il nodo compare in un k-core; “presente in tutti” richiede che compaia in ogni scenario elencato. I candidati mai presenti restano visibili; i nodi fuori da tutti i domini candidati non fanno parte del confronto. L'esito presuppone che gli scenari elencati siano esaustivi e non assegna probabilità o affidabilità alle fonti."
-          : "Il k-core è unico per ogni proiezione. “Presente in tutti” indica l’intersezione dei k-core degli scenari configurati; “mai selezionato” identifica i candidati assenti da tutti i core. “Nel dominio” indica che il nodo è candidato; “presente ogni volta che è eleggibile” indica che appartiene al core in tutti gli scenari in cui può partecipare. È un confronto deterministico, non una probabilità né una conclusione epistemica."}</small>
+          ? "The k-core is unique per scenario. “Present in at least one” means the node appears in a k-core; “present in all” requires it to appear in every listed scenario. Candidates never present remain visible; nodes outside all candidate domains are not part of the comparison. The outcome presupposes that the listed scenarios are exhaustive and assigns no probability or reliability to the sources."
+          : "The k-core is unique for each projection. “Present in all” indicates the intersection of the k-cores of the configured scenarios; “never selected” identifies candidates absent from all cores. “In the domain” indicates that the node is a candidate; “present whenever eligible” indicates that it belongs to the core in all scenarios in which it can participate. This is a deterministic comparison, not a probability or an epistemic conclusion."}</small>
       </section>
     {/if}
     {#if provenanceKPlexComparisonRunning}
-      <div class="scenario-status" role="status">{provenanceKPlexComparisonProgress || "Calcolo dei k-plex massimi negli scenari dichiarati…"}</div>
+      <div class="scenario-status" role="status">{provenanceKPlexComparisonProgress || "Computing the maximum k-plexes across the declared scenarios…"}</div>
     {/if}
     {#if provenanceKPlexComparisonError}
       <AnalysisErrorMessage message={provenanceKPlexComparisonError} />
     {/if}
     {#if provenanceKPlexComparison}
-      <section class="scenario-comparison" aria-label="Stabilità dei k-plex massimi tra scenari di provenienza">
+      <section class="scenario-comparison" aria-label="Stability of the maximum k-plexes across provenance scenarios">
         <div class="scenario-summary" role="status">
           {#if provenanceKPlexComparison.worldAssumption === "finite-exhaustive-worlds"}
-            <strong>{provenanceKPlexComparison.stableNodeIds.length}</strong> presenti in tutti i k-plex massimi ·
-            <strong>{provenanceKPlexBraveOnlyCount}</strong> presenti in alcuni ·
-            <strong>{provenanceKPlexNotBraveCount}</strong> candidati mai selezionati ·
+            <strong>{provenanceKPlexComparison.stableNodeIds.length}</strong> present in all maximum k-plexes · 
+            <strong>{provenanceKPlexBraveOnlyCount}</strong> present in some · 
+            <strong>{provenanceKPlexNotBraveCount}</strong> candidates never selected · 
           {:else}
-            <strong>{provenanceKPlexComparison.stableNodeIds.length}</strong> presenti in tutti i k-plex massimi ·
-            <strong>{provenanceKPlexComparison.nonUniversalNodeIds.length}</strong> non presenti in tutti ·
+            <strong>{provenanceKPlexComparison.stableNodeIds.length}</strong> present in all maximum k-plexes · 
+            <strong>{provenanceKPlexComparison.nonUniversalNodeIds.length}</strong> not present in all · 
           {/if}
-          {provenanceKPlexComparison.scenarioCount} scenari · s={provenanceKPlexComparison.s} ·
-          {provenanceKPlexComparison.totalOptimalAnswerSetCount} k-plex massimi calcolati
+          {provenanceKPlexComparison.scenarioCount} scenarios · s={provenanceKPlexComparison.s} · 
+          {provenanceKPlexComparison.totalOptimalAnswerSetCount} maximum k-plexes computed
         </div>
         <div class="scenario-list">
           {#each visibleProvenanceKPlexScenarios as scenario (scenario.scenarioId)}
             <div class="scenario-row">
               <strong>{scenario.scenarioLabel}</strong>
-              <span>{scenario.nodesCount} nodi visibili · {scenario.candidateNodeCount} candidati · {scenario.linksCount} archi · taglia massima {scenario.maximumKPlexSize} ({scenario.maximumKPlexCount} soluzioni a pari merito)</span>
+              <span>{scenario.nodesCount} visible nodes · {scenario.candidateNodeCount} candidates · {scenario.linksCount} edges · maximum size {scenario.maximumKPlexSize} ({scenario.maximumKPlexCount} tied solutions)</span>
               <small>{formatItalianNumber(scenario.timeMs, 1)} ms</small>
             </div>
           {/each}
@@ -2450,21 +2450,21 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={provenanceKPlexComparison.scenarios.length}
           visible={visibleProvenanceKPlexScenarios.length}
           pageSize={scenarioSummaryPageSize}
-          label="scenari dei k-plex"
+          label="k-plex scenarios"
           showMore={() => visibleKPlexScenarioLimit += scenarioSummaryPageSize}
         />
         <small class="scenario-semantics">
-          Gruppo: {provenanceKPlexSelectedGroup || "tutti"} · confidenza minima: {provenanceKPlexConfidenceThreshold ?? "non attiva"}
-          {#if provenanceKPlexTimelineWindow} · finestra: {provenanceKPlexTimelineWindow}{/if}
+          Group: {provenanceKPlexSelectedGroup || "all"} · minimum confidence: {provenanceKPlexConfidenceThreshold ?? "inactive"}
+          {#if provenanceKPlexTimelineWindow} · time window: {provenanceKPlexTimelineWindow}{/if}
         </small>
         <GraphFilterSummary types={provenanceKPlexViewFilters.types} groups={provenanceKPlexViewFilters.groups} degreeFilters={provenanceKPlexViewFilters.degreeFilters} />
         <div class="scenario-membership-heading">
-          <strong>Nodi nei k-plex massimi</strong>
-          <button type="button" on:click={exportScenarioKPlexComparison}>Esporta CSV</button>
+          <strong>Nodes in maximum k-plexes</strong>
+          <button type="button" on:click={exportScenarioKPlexComparison}>Export CSV</button>
         </div>
         {#if provenanceKPlexComparison.memberships.length === 0}
-          <p class="empty">Nessun nodo candidato negli scenari confrontati.</p>
-          <small class="empty-next-step">Se ti aspettavi nodi confrontabili, allarga il gruppo candidato o rivedi filtri e soglia s, poi ripeti il confronto.</small>
+          <p class="empty">No candidate node in the compared scenarios.</p>
+          <small class="empty-next-step">If you expected comparable nodes, widen the candidate group or review the filters and threshold s, then repeat the comparison.</small>
         {:else}
           <ul class="scenario-memberships">
             {#each visibleProvenanceKPlexMemberships as membership (membership.nodeId)}
@@ -2476,16 +2476,16 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 >
                   <span>{resultNodeLabel(membership.nodeId)}</span>
                   <small>ID: {membership.nodeId}</small>
-                  <span>Candidato in {membership.candidateScenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} scenari · presente in {membership.scenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} · in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} k-plex massimi calcolati</span>
+                  <span>Candidate in {membership.candidateScenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} scenarios · present in {membership.scenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} · in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} maximum k-plexes computed</span>
                   <strong>{provenanceKPlexComparison.worldAssumption === "finite-exhaustive-worlds"
                     ? membership.stableAcrossEveryOptimalAnswerSet
-                      ? "Presente in tutti i k-plex massimi di ogni scenario"
+                      ? "Present in all maximum k-plexes of every scenario"
                       : membership.optimalAnswerSetCount === 0
-                        ? "Mai presente in un k-plex massimo"
-                        : "Presente in almeno un k-plex massimo, ma non in tutti"
+                        ? "Never present in a maximum k-plex"
+                        : "Present in at least one maximum k-plex, but not in all"
                     : membership.stableAcrossEveryOptimalAnswerSet
-                      ? "Presente in tutti i k-plex massimi"
-                      : membership.optimalAnswerSetCount === 0 ? "Mai selezionato in un k-plex massimo" : "Non presente in tutti i k-plex massimi"}</strong>
+                      ? "Present in all maximum k-plexes"
+                      : membership.optimalAnswerSetCount === 0 ? "Never selected in a maximum k-plex" : "Not present in all maximum k-plexes"}</strong>
                 </button>
               </li>
             {/each}
@@ -2494,39 +2494,39 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={provenanceKPlexComparison.memberships.length}
             visible={visibleProvenanceKPlexMemberships.length}
             pageSize={scenarioMembershipPageSize}
-            label="nodi"
+            label="nodes"
             showMore={() => visibleKPlexMembershipLimit += scenarioMembershipPageSize}
           />
         {/if}
         <small class="scenario-semantics">{provenanceKPlexComparison.worldAssumption === "finite-exhaustive-worlds"
-          ? "Per ogni scenario vengono confrontati tutti i k-plex di cardinalità massima, inclusi quelli a pari merito. “Presente in tutti” richiede che il nodo compaia in ogni massimo di ogni scenario; “mai presente” indica candidati che non compaiono in nessuno. Il risultato presuppone che gli scenari elencati siano esaustivi e non assegna probabilità o affidabilità alle fonti. Se la ricerca non è completa, il confronto non viene mostrato."
-          : "Per ogni scenario vengono confrontati tutti i k-plex di cardinalità massima. “Presente in tutti” richiede la presenza in ogni massimo; “mai selezionato” indica candidati assenti da tutti. Il numero di massimi non è una probabilità. Se la ricerca non termina o non è completa, il confronto non mostra risultati parziali."}</small>
+          ? "For each scenario, all maximum-cardinality k-plexes are compared, including tied ones. “Present in all” requires the node to appear in every maximum of every scenario; “never present” indicates candidates that appear in none. The result presupposes that the listed scenarios are exhaustive and assigns no probability or reliability to the sources. If the search is not complete, the comparison is not shown."
+          : "For each scenario, all maximum-cardinality k-plexes are compared. “Present in all” requires presence in every maximum; “never selected” indicates candidates absent from all. The number of maxima is not a probability. If the search does not finish or is not complete, the comparison shows no partial results."}</small>
       </section>
     {/if}
     {#if provenanceComponentComparisonRunning}
-      <div class="scenario-status" role="status">{provenanceComponentComparisonProgress || "Calcolo delle componenti negli scenari dichiarati…"}</div>
+      <div class="scenario-status" role="status">{provenanceComponentComparisonProgress || "Computing the components across the declared scenarios…"}</div>
     {/if}
     {#if provenanceComponentComparisonError}
       <AnalysisErrorMessage message={provenanceComponentComparisonError} />
     {/if}
     {#if provenanceComponentComparison}
-      <section class="scenario-comparison" aria-label="Stabilità della componente tra scenari di provenienza">
+      <section class="scenario-comparison" aria-label="Stability of the component across provenance scenarios">
         <div class="scenario-summary" role="status">
-          Nodo di riferimento: <strong>{resultNodeLabel(provenanceComponentComparison.targetNodeId)}</strong> ·
-          eleggibile in <strong>{provenanceComponentComparison.targetEligibleScenarioCount}/{provenanceComponentComparison.scenarioCount}</strong> scenari ·
+          Reference node: <strong>{resultNodeLabel(provenanceComponentComparison.targetNodeId)}</strong> ·
+          eligible in <strong>{provenanceComponentComparison.targetEligibleScenarioCount}/{provenanceComponentComparison.scenarioCount}</strong> scenarios · 
           {#if provenanceComponentComparison.worldAssumption === "finite-exhaustive-worlds"}
-            stessa componente in tutti gli scenari: <strong>{provenanceComponentComparison.universallySameComponentNodeIds.length}</strong> · in alcuni scenari: <strong>{provenanceComponentBraveOnlyCount}</strong> · mai nella stessa componente: <strong>{provenanceComponentNotBraveCount}</strong> · non definita: <strong>{provenanceComponentUndefinedCount}</strong>
+            same component in all scenarios: <strong>{provenanceComponentComparison.universallySameComponentNodeIds.length}</strong> · in some scenarios: <strong>{provenanceComponentBraveOnlyCount}</strong> · never in the same component: <strong>{provenanceComponentNotBraveCount}</strong> · undefined: <strong>{provenanceComponentUndefinedCount}</strong>
           {:else}
-            stessa componente in tutti gli scenari: <strong>{provenanceComponentComparison.universallySameComponentNodeIds.length}</strong> nodi ·
-            stabile nei soli scenari comparabili: <strong>{provenanceComponentComparison.conditionallySameComponentNodeIds.length}</strong>
+            same component in all scenarios: <strong>{provenanceComponentComparison.universallySameComponentNodeIds.length}</strong> nodes · 
+            stable in comparable scenarios only:  <strong>{provenanceComponentComparison.conditionallySameComponentNodeIds.length}</strong>
           {/if}
         </div>
         <div class="scenario-list">
           {#each visibleProvenanceComponentScenarios as scenario (scenario.scenarioId)}
             <div class="scenario-row">
               <strong>{scenario.scenarioLabel}</strong>
-              <span>{scenario.projectedNodeCount} nodi proiettati · {scenario.candidateNodeCount} candidati · {scenario.linksCount} archi · {scenario.componentCount} componenti</span>
-              <span>{scenario.targetEligible ? `Nodo di riferimento nella componente di taglia ${scenario.targetComponentSize}` : "Nodo di riferimento non eleggibile nella proiezione/gruppo"}</span>
+              <span>{scenario.projectedNodeCount} projected nodes · {scenario.candidateNodeCount} candidates · {scenario.linksCount} edges · {scenario.componentCount} components</span>
+              <span>{scenario.targetEligible ? `Reference node in a component of size ${scenario.targetComponentSize}` : "Reference node not eligible in the projection/group"}</span>
               <small>{formatItalianNumber(scenario.timeMs, 1)} ms</small>
             </div>
           {/each}
@@ -2535,22 +2535,22 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={provenanceComponentComparison.scenarios.length}
           visible={visibleProvenanceComponentScenarios.length}
           pageSize={scenarioSummaryPageSize}
-          label="scenari delle componenti"
+          label="component scenarios"
           showMore={() => visibleComponentScenarioLimit += scenarioSummaryPageSize}
         />
         <small class="scenario-semantics">
-          Tipo di componente: {provenanceComponentComparison.task === "components" ? "connessa non orientata" : provenanceComponentComparison.task === "weakComponents" ? "debolmente connessa" : "fortemente connessa"} ·
-          gruppo: {provenanceComponentSelectedGroup || "tutti"} · confidenza minima: {provenanceComponentConfidenceThreshold ?? "non attiva"}
-          {#if provenanceComponentTimelineWindow} · finestra: {provenanceComponentTimelineWindow}{/if}
+          Component type:  {provenanceComponentComparison.task === "components" ? "undirected connected" : provenanceComponentComparison.task === "weakComponents" ? "weakly connected" : "strongly connected"} ·
+          group: {provenanceComponentSelectedGroup || "all"} · minimum confidence: {provenanceComponentConfidenceThreshold ?? "inactive"}
+          {#if provenanceComponentTimelineWindow} · time window: {provenanceComponentTimelineWindow}{/if}
         </small>
         <GraphFilterSummary types={provenanceComponentViewFilters.types} groups={provenanceComponentViewFilters.groups} degreeFilters={provenanceComponentViewFilters.degreeFilters} />
         <div class="scenario-membership-heading">
-          <strong>Nodi nella componente di riferimento</strong>
-          <button type="button" on:click={exportScenarioComponentComparison}>Esporta CSV</button>
+          <strong>Nodes in the reference component</strong>
+          <button type="button" on:click={exportScenarioComponentComparison}>Export CSV</button>
         </div>
         {#if provenanceComponentComparison.memberships.length === 0}
-          <p class="empty">Non ci sono altri nodi candidati negli scenari confrontati.</p>
-          <small class="empty-next-step">Se ti aspettavi altri nodi, rivedi riferimento, gruppo candidato e filtri degli scenari, poi ripeti il confronto.</small>
+          <p class="empty">There are no other candidate nodes in the compared scenarios.</p>
+          <small class="empty-next-step">If you expected other nodes, review the reference, the candidate group, and the scenario filters, then repeat the comparison.</small>
         {:else}
           <ul class="scenario-memberships">
             {#each visibleProvenanceComponentMemberships as membership (membership.nodeId)}
@@ -2562,29 +2562,29 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 >
                   <span>{resultNodeLabel(membership.nodeId)}</span>
                   <small>ID: {membership.nodeId}</small>
-                  <span>Nel dominio: {membership.candidateScenarioCount}/{provenanceComponentComparison.scenarioCount} · confrontabile: {membership.comparableScenarioCount}/{provenanceComponentComparison.scenarioCount} · stessa componente: {membership.sameComponentScenarioCount}/{membership.comparableScenarioCount}</span>
+                  <span>In the domain: {membership.candidateScenarioCount}/{provenanceComponentComparison.scenarioCount} · comparable: {membership.comparableScenarioCount}/{provenanceComponentComparison.scenarioCount} · same component: {membership.sameComponentScenarioCount}/{membership.comparableScenarioCount}</span>
                   <strong>{provenanceComponentComparison.worldAssumption === "finite-exhaustive-worlds"
                     ? membership.sameComponentInEveryDeclaredScenario
-                      ? "Stessa componente in ogni scenario"
+                      ? "Same component in every scenario"
                       : membership.sameComponentScenarioCount > 0
-                        ? "Stessa componente in almeno uno scenario"
+                        ? "Same component in at least one scenario"
                         : membership.comparableScenarioCount === 0
-                          ? "Non confrontabile: i nodi non sono candidati insieme"
-                          : "Mai nella stessa componente"
+                          ? "Not comparable: the nodes are not candidates together"
+                          : "Never in the same component"
                     : membership.sameComponentInEveryDeclaredScenario
-                      ? "Stessa componente in ogni scenario"
+                      ? "Same component in every scenario"
                       : membership.sameComponentInEveryComparableScenario
-                        ? "Stessa componente quando entrambi eleggibili"
+                        ? "Same component when both are eligible"
                         : membership.comparableScenarioCount === 0
-                          ? "Nessuno scenario confrontabile"
+                          ? "No comparable scenario"
                           : membership.sameComponentScenarioCount === 0
-                            ? "Mai nella stessa componente"
-                            : "Componente variabile"}</strong>
+                            ? "Never in the same component"
+                            : "Variable component"}</strong>
                 </button>
                 {#if membership.separateComponentScenarioIds.length > 0}
                   <details class="scenario-membership-evidence">
-                    <summary>Scenari con componenti diverse · {membership.separateComponentScenarioIds.length}</summary>
-                    <ProgressiveList items={membership.separateComponentScenarioIds} resetKey={membership} label="scenari con componenti diverse" let:item>
+                    <summary>Scenarios with different components ·  {membership.separateComponentScenarioIds.length}</summary>
+                    <ProgressiveList items={membership.separateComponentScenarioIds} resetKey={membership} label="scenarios with different components" let:item>
                       <span>{item}</span>
                     </ProgressiveList>
                   </details>
@@ -2596,25 +2596,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={provenanceComponentComparison.memberships.length}
             visible={visibleProvenanceComponentMemberships.length}
             pageSize={scenarioMembershipPageSize}
-            label="nodi"
+            label="nodes"
             showMore={() => visibleComponentMembershipLimit += scenarioMembershipPageSize}
           />
         {/if}
         <small class="scenario-semantics">{provenanceComponentComparison.worldAssumption === "finite-exhaustive-worlds"
-          ? "“Nella stessa componente in almeno uno scenario” richiede che entrambi i nodi siano candidati e condividano la componente in un caso. “In tutti” richiede la stessa relazione in ogni scenario. Se il riferimento non è eleggibile in uno scenario, la relazione è non definita e non equivale a essere in componenti diverse. L'esito presuppone che l'elenco sia esaustivo e non assegna probabilità alle fonti."
-          : "Il confronto richiede una componente calcolata per ciascuno scenario. Un caso è confrontabile solo se entrambi i nodi sono candidati; un nodo assente, escluso dai filtri o fuori dal gruppo non viene contato come separato. “In tutti” richiede l'eleggibilità congiunta in ogni scenario. I conteggi sono deterministici, non probabilità o affidabilità delle fonti."}</small>
+          ? "“In the same component in at least one scenario” requires both nodes to be candidates and to share the component in one case. “In all” requires the same relationship in every scenario. If the reference is not eligible in a scenario, the relationship is undefined and is not equivalent to being in different components. The outcome presupposes that the list is exhaustive and assigns no probability to the sources."
+          : "The comparison requires a component computed for each scenario. A case is comparable only if both nodes are candidates; a node that is absent, excluded by the filters, or outside the group is not counted as separate. “In all” requires joint eligibility in every scenario. The counts are deterministic, not probabilities or reliability of the sources."}</small>
       </section>
     {/if}
     {#if provenanceDominatingSetComparisonRunning}
-      <div class="scenario-status" role="status">{provenanceDominatingSetComparisonProgress || "Calcolo delle coperture minime negli scenari dichiarati…"}</div>
+      <div class="scenario-status" role="status">{provenanceDominatingSetComparisonProgress || "Computing the minimum coverings across the declared scenarios…"}</div>
     {/if}
     {#if provenanceDominatingSetComparisonError}
       <AnalysisErrorMessage message={provenanceDominatingSetComparisonError} />
     {/if}
     {#if provenanceDominatingSetScenarioWhyNot}
-      <section class="dominating-explanation" aria-label="Diagnosi della copertura nello scenario">
-        <strong>Nodi obiettivo non coperti nello scenario: {provenanceDominatingSetScenarioWhyNot.scenarioLabel}</strong>
-        <p>Nessun nodo del gruppo candidato copre questi nodi nello scenario selezionato.</p>
+      <section class="dominating-explanation" aria-label="Diagnosis of the covering in the scenario">
+        <strong>Target nodes not covered in the scenario:  {provenanceDominatingSetScenarioWhyNot.scenarioLabel}</strong>
+        <p>No node of the candidate group covers these nodes in the selected scenario.</p>
         <ul>
           {#each visibleScenarioUncoverableTargetIds as nodeId (nodeId)}
             <li>
@@ -2628,13 +2628,13 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={provenanceDominatingSetScenarioWhyNot.uncoverableTargetNodeIds.length}
           visible={visibleScenarioUncoverableTargetIds.length}
           pageSize={certificatePageSize}
-          label="nodi obiettivo non coperti"
+          label="uncovered target nodes"
           showMore={() => visibleScenarioUncoverableTargetLimit += certificatePageSize}
         />
         <small>
-          ID scenario: {provenanceDominatingSetScenarioWhyNot.scenarioId} · fonti dichiarate: {provenanceDominatingSetScenarioWhyNot.scenarioSources.length || "nessuna"} · candidati: {provenanceDominatingSetScenarioWhyNot.candidateGroup || "tutti"} · obiettivi: {provenanceDominatingSetScenarioWhyNot.targetGroup || "tutti"}
-          {#if provenanceDominatingSetScenarioWhyNot.confidenceThreshold !== null} · confidenza minima: {provenanceDominatingSetScenarioWhyNot.confidenceThreshold}{/if}
-          {#if provenanceDominatingSetScenarioWhyNot.timelineWindow} · finestra: {provenanceDominatingSetScenarioWhyNot.timelineWindow}{/if}
+          Scenario ID: {provenanceDominatingSetScenarioWhyNot.scenarioId} · declared sources: {provenanceDominatingSetScenarioWhyNot.scenarioSources.length || "none"} · candidates: {provenanceDominatingSetScenarioWhyNot.candidateGroup || "all"} · targets: {provenanceDominatingSetScenarioWhyNot.targetGroup || "all"}
+          {#if provenanceDominatingSetScenarioWhyNot.confidenceThreshold !== null} · minimum confidence: {provenanceDominatingSetScenarioWhyNot.confidenceThreshold}{/if}
+          {#if provenanceDominatingSetScenarioWhyNot.timelineWindow} · time window: {provenanceDominatingSetScenarioWhyNot.timelineWindow}{/if}
         </small>
         <GraphFilterSummary
           types={provenanceDominatingSetScenarioWhyNot.viewFilters.types}
@@ -2643,35 +2643,35 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
         />
         {#if provenanceDominatingSetScenarioWhyNot.scenarioSources.length > 0}
           <details class="scenario-source-evidence">
-            <summary>Fonti dello scenario</summary>
-            <ProgressiveList items={provenanceDominatingSetScenarioWhyNot.scenarioSources} resetKey={provenanceDominatingSetScenarioWhyNot} label="fonti dello scenario" let:item>
+            <summary>Scenario sources</summary>
+            <ProgressiveList items={provenanceDominatingSetScenarioWhyNot.scenarioSources} resetKey={provenanceDominatingSetScenarioWhyNot} label="scenario sources" let:item>
               <span>{item}</span>
             </ProgressiveList>
           </details>
         {/if}
-        <button type="button" on:click={exportScenarioDominatingSetWhyNot}>Esporta diagnosi dello scenario CSV</button>
-        <small>La comparazione complessiva resta scartata; questo certificato descrive soltanto il motivo verificato dello scenario che ha bloccato il confronto.</small>
+        <button type="button" on:click={exportScenarioDominatingSetWhyNot}>Export scenario diagnosis CSV</button>
+        <small>The overall comparison remains discarded; this certificate describes only the verified reason for the scenario that blocked the comparison.</small>
       </section>
     {/if}
     {#if provenanceDominatingSetComparison}
-      <section class="scenario-comparison" aria-label="Confronto delle coperture minime tra scenari di provenienza">
+      <section class="scenario-comparison" aria-label="Comparison of minimum coverings across provenance scenarios">
         <div class="scenario-summary" role="status">
-          Scenari: <strong>{provenanceDominatingSetComparison.scenarioCount}</strong> ·
-          la taglia minima è riportata per ogni scenario nell'elenco sotto ·
+          Scenarios: <strong>{provenanceDominatingSetComparison.scenarioCount}</strong> · 
+          the minimum size is reported for each scenario in the list below · 
           {#if provenanceDominatingSetComparison.worldAssumption === "finite-exhaustive-worlds"}
-            selezionati in tutte le coperture minime: <strong>{provenanceDominatingSetComparison.universallySelectedNodeIds.length}</strong> ·
-            in alcune ma non tutte: <strong>{provenanceDominatingSetBraveOnlyCount}</strong> · mai selezionati: <strong>{provenanceDominatingSetNotBraveCount}</strong> ·
+            selected in all minimum coverings:  <strong>{provenanceDominatingSetComparison.universallySelectedNodeIds.length}</strong> ·
+            in some but not all:  <strong>{provenanceDominatingSetBraveOnlyCount}</strong> · never selected:  <strong>{provenanceDominatingSetNotBraveCount}</strong> ·
           {:else}
-            nodi selezionati in tutte le coperture minime di ogni scenario: <strong>{provenanceDominatingSetComparison.universallySelectedNodeIds.length}</strong> ·
+            nodes selected in all minimum coverings of every scenario:  <strong>{provenanceDominatingSetComparison.universallySelectedNodeIds.length}</strong> ·
           {/if}
-          coperture minime confrontate: <strong>{provenanceDominatingSetComparison.totalMinimumSetCount}</strong>
+          minimum coverings compared:  <strong>{provenanceDominatingSetComparison.totalMinimumSetCount}</strong>
         </div>
         <div class="scenario-list">
           {#each visibleProvenanceDominatingScenarios as scenario (scenario.scenarioId)}
             <div class="scenario-row">
               <strong>{scenario.scenarioLabel}</strong>
-              <span>{scenario.projectedNodeCount} nodi proiettati · {scenario.candidateNodeCount} candidati · {scenario.targetNodeCount} obiettivi · {scenario.linksCount} archi</span>
-              <span>{scenario.targetNodeCount === 0 ? "Nessun obiettivo: copertura vuota" : `Coperture minime: ${scenario.minimumSetCount} di taglia ${scenario.minimumSetSize}`}</span>
+              <span>{scenario.projectedNodeCount} projected nodes · {scenario.candidateNodeCount} candidates · {scenario.targetNodeCount} targets · {scenario.linksCount} edges</span>
+              <span>{scenario.targetNodeCount === 0 ? "No target: empty covering" : `Minimum coverings: ${scenario.minimumSetCount} of size ${scenario.minimumSetSize}`}</span>
               <small>{formatItalianNumber(scenario.timeMs, 1)} ms</small>
             </div>
           {/each}
@@ -2680,21 +2680,21 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           total={provenanceDominatingSetComparison.scenarios.length}
           visible={visibleProvenanceDominatingScenarios.length}
           pageSize={scenarioSummaryPageSize}
-          label="scenari delle coperture"
+          label="covering scenarios"
           showMore={() => visibleDominatingScenarioLimit += scenarioSummaryPageSize}
         />
         <small class="scenario-semantics">
-          Gruppo candidati: {provenanceDominatingSetCandidateGroup || "tutti"} · gruppo obiettivo: {provenanceDominatingSetTargetGroup || "tutti"} · confidenza minima: {provenanceDominatingSetConfidenceThreshold ?? "non attiva"}
-          {#if provenanceDominatingSetTimelineWindow} · finestra: {provenanceDominatingSetTimelineWindow}{/if}
+          Candidate group: {provenanceDominatingSetCandidateGroup || "all"} · target group: {provenanceDominatingSetTargetGroup || "all"} · minimum confidence: {provenanceDominatingSetConfidenceThreshold ?? "inactive"}
+          {#if provenanceDominatingSetTimelineWindow} · time window: {provenanceDominatingSetTimelineWindow}{/if}
         </small>
         <GraphFilterSummary types={provenanceDominatingSetViewFilters.types} groups={provenanceDominatingSetViewFilters.groups} degreeFilters={provenanceDominatingSetViewFilters.degreeFilters} />
         <div class="scenario-membership-heading">
-          <strong>Nodi nelle coperture minime</strong>
-          <button type="button" on:click={exportScenarioDominatingSetComparison}>Esporta CSV</button>
+          <strong>Nodes in the minimum coverings</strong>
+          <button type="button" on:click={exportScenarioDominatingSetComparison}>Export CSV</button>
         </div>
         {#if provenanceDominatingSetComparison.memberships.length === 0}
-          <p class="empty">Non ci sono nodi eleggibili come candidati in almeno uno scenario.</p>
-          <small class="empty-next-step">Rivedi gruppo candidato, gruppo obiettivo e filtri degli scenari, poi ripeti il confronto.</small>
+          <p class="empty">There are no nodes eligible as candidates in at least one scenario.</p>
+          <small class="empty-next-step">Review the candidate group, the target group, and the scenario filters, then repeat the comparison.</small>
         {:else}
           <ul class="scenario-memberships">
             {#each visibleProvenanceDominatingMemberships as membership (membership.nodeId)}
@@ -2706,25 +2706,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 >
                   <span>{resultNodeLabel(membership.nodeId)}</span>
                   <small>ID: {membership.nodeId}</small>
-                  <span>Candidato in {membership.candidateScenarioCount}/{provenanceDominatingSetComparison.scenarioCount} scenari · selezionato in {membership.selectedMinimumSetCount}/{membership.totalComparableMinimumSetCount} coperture minime confrontabili</span>
+                  <span>Candidate in {membership.candidateScenarioCount}/{provenanceDominatingSetComparison.scenarioCount} scenarios · selected in {membership.selectedMinimumSetCount}/{membership.totalComparableMinimumSetCount} comparable minimum coverings</span>
                   <strong>{provenanceDominatingSetComparison.worldAssumption === "finite-exhaustive-worlds"
                     ? membership.selectedInEveryScenarioMinimumSet
-                      ? "Selezionato in tutte le coperture minime di ogni scenario"
+                      ? "Selected in all minimum coverings of every scenario"
                       : membership.selectedMinimumSetCount === 0
-                        ? "Mai selezionato in una copertura minima"
-                        : "Selezionato in almeno una copertura minima, ma non in tutte"
+                        ? "Never selected in a minimum covering"
+                        : "Selected in at least one minimum covering, but not in all"
                     : membership.selectedInEveryScenarioMinimumSet
-                      ? "In ogni copertura minima di ogni scenario"
+                      ? "In every minimum covering of every scenario"
                       : membership.selectedInEveryComparableMinimumSet
-                        ? "In ogni copertura minima quando candidato"
+                        ? "In every minimum covering when a candidate"
                         : membership.selectedMinimumSetCount === 0
-                          ? "Mai selezionato in una copertura minima"
-                          : "Selezione variabile tra coperture minime"}</strong>
+                          ? "Never selected in a minimum covering"
+                          : "Selection varies across minimum coverings"}</strong>
                 </button>
                 {#if membership.optimalScenarioIds.length > 0}
                   <details class="scenario-membership-evidence">
-                    <summary>Scenari con una copertura minima che include il nodo · {membership.optimalScenarioIds.length}</summary>
-                    <ProgressiveList items={membership.optimalScenarioIds} resetKey={membership} label="scenari con copertura minima" let:item>
+                    <summary>Scenarios with a minimum covering that includes the node ·  {membership.optimalScenarioIds.length}</summary>
+                    <ProgressiveList items={membership.optimalScenarioIds} resetKey={membership} label="scenarios with a minimum covering" let:item>
                       <span>{item}</span>
                     </ProgressiveList>
                   </details>
@@ -2736,111 +2736,111 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={provenanceDominatingSetComparison.memberships.length}
             visible={visibleProvenanceDominatingMemberships.length}
             pageSize={scenarioMembershipPageSize}
-            label="nodi"
+            label="nodes"
             showMore={() => visibleDominatingMembershipLimit += scenarioMembershipPageSize}
           />
         {/if}
         <small class="scenario-semantics">{provenanceDominatingSetComparison.worldAssumption === "finite-exhaustive-worlds"
-          ? "Il confronto include tutte le coperture minime di ogni scenario. “Selezionato in almeno una” indica che il nodo compare in almeno una soluzione; “in tutte” richiede la presenza in ogni copertura minima di ogni scenario. I nodi fuori dai domini candidati non fanno parte del confronto. L'esito presuppone che l'elenco sia esaustivo e non assegna probabilità alle fonti. Se manca una copertura fattibile o la ricerca non è completa, non viene mostrato alcun risultato."
-          : "“In ogni scenario” richiede che il nodo sia candidato in tutti gli scenari e appartenga a ogni copertura minima. “Quando candidato” esclude i casi in cui il gruppo o la proiezione non lo rendono selezionabile. I conteggi descrivono la struttura delle soluzioni, non probabilità, importanza o raccomandazioni. Ogni soluzione è verificata rispetto ai candidati, ai nodi obiettivo e agli archi dello scenario; se un calcolo è incompleto, il confronto viene scartato."}</small>
+          ? "The comparison includes all minimum coverings of every scenario. “Selected in at least one” means the node appears in at least one solution; “in all” requires presence in every minimum covering of every scenario. Nodes outside the candidate domains are not part of the comparison. The outcome presupposes that the list is exhaustive and assigns no probability to the sources. If a feasible covering is missing or the search is incomplete, no result is shown."
+          : "“In every scenario” requires the node to be a candidate in all scenarios and to belong to every minimum covering. “When a candidate” excludes cases in which the group or the projection do not make it selectable. The counts describe the structure of the solutions, not probability, importance, or recommendations. Each solution is verified against the candidates, the target nodes, and the edges of the scenario; if a computation is incomplete, the comparison is discarded."}</small>
       </section>
     {/if}
     {#if task === "path" && pathNoRouteCertificate}
       <div class="path-minimality-explanation" aria-live="polite">
-        <strong>Perché non esiste un cammino entro {pathNoRouteCertificate.maximumLength} {countForm(pathNoRouteCertificate.maximumLength, "arco", "archi")}</strong>
-        <p>La destinazione non è raggiungibile dalla sorgente entro il limite nella proiezione e nel gruppo selezionati.</p>
+        <strong>Why no path exists within {pathNoRouteCertificate.maximumLength} {countForm(pathNoRouteCertificate.maximumLength, "edge", "edges")}</strong>
+        <p>The destination is not reachable from the source within the limit in the selected projection and group.</p>
         <details>
-          <summary>Nodi raggiungibili per ciascun limite</summary>
+          <summary>Reachable nodes for each limit</summary>
           <ol>
             {#each pathNoRouteCertificate.reachableByDepth as layer}
               <li>
-                <strong>≤ {layer.depth} · {layer.nodeIds.length} nodi raggiungibili</strong>
-                <ProgressiveList items={layer.nodeIds} resetKey={layer} label={`nodi raggiungibili entro ${layer.depth} archi`} let:item>
+                <strong>≤ {layer.depth} · {layer.nodeIds.length} reachable nodes</strong>
+                <ProgressiveList items={layer.nodeIds} resetKey={layer} label={`nodes reachable within ${layer.depth} edges`} let:item>
                   <span>{resultNodeLabel(item)}</span>
                 </ProgressiveList>
               </li>
             {/each}
           </ol>
         </details>
-        <small>La raggiungibilità è calcolata sui nodi ammessi, rispettando il verso dichiarato e il limite massimo.</small>
-        <button type="button" on:click={exportPathNoRouteCSV}>Esporta diagnosi del cammino CSV</button>
+        <small>Reachability is computed on the allowed nodes, respecting the declared direction and the maximum limit.</small>
+        <button type="button" on:click={exportPathNoRouteCSV}>Export path diagnosis CSV</button>
       </div>
     {/if}
     {#if task === "typedPath" && typedPathNoRouteCertificate}
       <div class="path-minimality-explanation" aria-live="polite">
         {#if "temporalSemantics" in typedPathNoRouteCertificate}
-          <strong>Perché non esiste il cammino temporale tipizzato semplice</strong>
+          <strong>Why no simple typed temporal path exists</strong>
           {#if typedPathNoRouteCertificate.goalReachableAsWalk}
-            <p>Un cammino temporale completo raggiunge la meta rivisitando {typedPathNoRouteCertificate.repeatedNodeIds.length} nodi. Una verifica separata conferma che non esiste un cammino semplice con la stessa semantica.</p>
+            <p>A complete temporal path reaches the goal by revisiting {typedPathNoRouteCertificate.repeatedNodeIds.length} nodes. A separate check confirms that no simple path with the same semantics exists.</p>
             {#if typedPathNoRouteCertificate.repeatedNodeIds.length > 0}
               <div class="path-sequence">
-                <strong>Nodi rivisitati · {typedPathNoRouteCertificate.repeatedNodeIds.length}</strong>
-                <ProgressiveList items={typedPathNoRouteCertificate.repeatedNodeIds} resetKey={typedPathNoRouteCertificate} label="nodi rivisitati" let:item>
+                <strong>Revisited nodes ·  {typedPathNoRouteCertificate.repeatedNodeIds.length}</strong>
+                <ProgressiveList items={typedPathNoRouteCertificate.repeatedNodeIds} resetKey={typedPathNoRouteCertificate} label="revisited nodes" let:item>
                   <span>{resultNodeLabel(item)}</span>
                 </ProgressiveList>
               </div>
             {/if}
           {:else if typedPathNoRouteCertificate.firstBlockedStep !== undefined}
-            <p>Il cammino temporale con ripetizioni più lungo copre {typedPathNoRouteCertificate.maximumPrefixLength} {typedPathNoRouteCertificate.maximumPrefixLength === 1 ? "passo" : "passi"}; il passo {typedPathNoRouteCertificate.firstBlockedStep} ({typedPathNoRouteCertificate.edgeTypeSequence[typedPathNoRouteCertificate.firstBlockedStep - 1]}) non si estende sotto i vincoli temporali selezionati.</p>
+            <p>The longest temporal path with repetitions covers {typedPathNoRouteCertificate.maximumPrefixLength} {typedPathNoRouteCertificate.maximumPrefixLength === 1 ? "step" : "steps"}; step {typedPathNoRouteCertificate.firstBlockedStep} ({typedPathNoRouteCertificate.edgeTypeSequence[typedPathNoRouteCertificate.firstBlockedStep - 1]}) does not extend under the selected temporal constraints.</p>
           {:else}
-            <p>La sequenza completa è percorribile come cammino temporale con ripetizioni, ma non raggiunge il terminale finale {resultNodeLabel(goalNodeId)}.</p>
+            <p>The complete sequence can be traversed as a temporal path with repetitions, but it does not reach the final terminal {resultNodeLabel(goalNodeId)}.</p>
           {/if}
           {#if typedPathNoRouteCertificate.temporalSemantics === "coValid" && typedPathNoRouteCertificate.commonTimeValue !== undefined}
-            <p>Istante comune del testimone: {displayMappedTime(typedPathNoRouteCertificate.commonTimeValue)}.</p>
+            <p>Common instant of the witness:  {displayMappedTime(typedPathNoRouteCertificate.commonTimeValue)}.</p>
           {:else if typedPathNoRouteCertificate.temporalSemantics === "orderedByStart"}
             {@const orderedStartTimes = typedPathNoRouteCertificate.startTimeValuesByStep ?? []}
             {#if orderedStartTimes.length > 0}
               <details class="path-sequence">
-                <summary>Inizi di validità per passo · {orderedStartTimes.length}</summary>
-                <ProgressiveList items={orderedStartTimes} resetKey={typedPathNoRouteCertificate} label="inizi di validità nel testimone" let:item let:index>
-                  <span>Passo {index + 1}: {displayMappedTime(item)}</span>
+                <summary>Validity start times per step ·  {orderedStartTimes.length}</summary>
+                <ProgressiveList items={orderedStartTimes} resetKey={typedPathNoRouteCertificate} label="validity start times in the witness" let:item let:index>
+                  <span>Step {index + 1}:  {displayMappedTime(item)}</span>
                 </ProgressiveList>
               </details>
             {:else}
-              <p>Il testimone temporale non contiene passi.</p>
+              <p>The temporal witness contains no steps.</p>
             {/if}
           {/if}
           <ol>
             {#each typedPathNoRouteCertificate.walk.edgeIdsByStep as edgeIds, step}
               <li>
                 <strong>{resultNodeLabel(typedPathNoRouteCertificate.walk.nodeIds[step])} → {resultNodeLabel(typedPathNoRouteCertificate.walk.nodeIds[step + 1])} · {typedPathNoRouteCertificate.edgeTypeSequence[step]}</strong>
-                <ProgressiveList items={edgeIds} resetKey={typedPathNoRouteCertificate} label={`record d'arco del passo ${step + 1}`} let:item>
+                <ProgressiveList items={edgeIds} resetKey={typedPathNoRouteCertificate} label={`edge records of step ${step + 1}`} let:item>
                   <span>{sourceIdByEdgeId[item] ?? item}</span>
                 </ProgressiveList>
               </li>
             {/each}
           </ol>
-          <small>È una spiegazione del cammino temporale con ripetizioni di lunghezza massima nella proiezione, nella direzione, nel gruppo e con la semantica dichiarati. Gli intervalli non rappresentano necessariamente date di eventi.</small>
-          <button type="button" on:click={highlightTypedPathNoRouteWitness}>Evidenzia il testimone temporale nel grafo</button>
+          <small>This is an explanation of the longest temporal path with repetitions in the declared projection, direction, group, and semantics. The intervals do not necessarily represent event dates.</small>
+          <button type="button" on:click={highlightTypedPathNoRouteWitness}>Highlight the temporal witness in the graph</button>
         {:else}
-          <strong>Perché non esiste il cammino tipizzato semplice</strong>
+          <strong>Why no simple typed path exists</strong>
           {#if typedPathNoRouteCertificate.goalReachableAsWalk}
-            <p>La sequenza raggiunge il terminale finale se si ammettono ripetizioni. La ricerca non ha trovato un cammino semplice: ogni cammino tipizzato che collega questi terminali deve quindi rivisitare almeno un nodo.</p>
+            <p>The sequence reaches the final terminal if repetitions are allowed. The search did not find a simple path: every typed path connecting these terminals must therefore revisit at least one node.</p>
           {:else if typedPathNoRouteCertificate.firstEmptyStep !== undefined}
-            <p>Nessun nodo è raggiungibile dopo il passo {typedPathNoRouteCertificate.firstEmptyStep} ({typedPathNoRouteCertificate.edgeTypeSequence[typedPathNoRouteCertificate.firstEmptyStep - 1]}). I livelli precedenti mostrano i prefissi percorribili.</p>
+            <p>No node is reachable after step {typedPathNoRouteCertificate.firstEmptyStep} ({typedPathNoRouteCertificate.edgeTypeSequence[typedPathNoRouteCertificate.firstEmptyStep - 1]}). The previous levels show the traversable prefixes.</p>
           {:else}
-            <p>La sequenza non raggiunge il terminale finale; l’ultimo livello mostra dove termina la raggiungibilità per prefissi.</p>
+            <p>The sequence does not reach the final terminal; the last level shows where prefix reachability ends.</p>
           {/if}
           <details>
-            <summary>Nodi raggiungibili dopo ogni prefisso</summary>
+            <summary>Nodes reachable after each prefix</summary>
             <ol>
               {#each typedPathNoRouteCertificate.reachableByStep as layer}
                 <li>
-                  <strong>{layer.step === 0 ? "Inizio" : `Dopo il passo ${layer.step} (${typedPathNoRouteCertificate.edgeTypeSequence[layer.step - 1]})`} · {layer.nodeIds.length} nodi</strong>
+                  <strong>{layer.step === 0 ? "Start" : `After step ${layer.step} (${typedPathNoRouteCertificate.edgeTypeSequence[layer.step - 1]})`} · {layer.nodeIds.length} nodes</strong>
                   {#if layer.nodeIds.length > 0}
-                    <ProgressiveList items={layer.nodeIds} resetKey={typedPathNoRouteCertificate} label={`nodi raggiungibili dopo il passo ${layer.step}`} let:item>
+                    <ProgressiveList items={layer.nodeIds} resetKey={typedPathNoRouteCertificate} label={`nodes reachable after step ${layer.step}`} let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
                   {:else}
-                    <span>nessun nodo</span>
+                    <span>no nodes</span>
                   {/if}
                 </li>
               {/each}
             </ol>
           </details>
-          <small>La ricerca ricorsiva segue i tipi nell’ordine dichiarato, il verso del grafo e il gruppo candidato; permette ripetizioni solo per verificare se la semplicità è l'unico ostacolo.</small>
+          <small>The recursive search follows the types in the declared order, the graph direction, and the candidate group; it allows repetitions only to check whether simplicity is the only obstacle.</small>
         {/if}
-        <button type="button" on:click={exportTypedPathNoRouteCSV}>Esporta diagnosi del cammino tipizzato CSV</button>
+        <button type="button" on:click={exportTypedPathNoRouteCSV}>Export typed path diagnosis CSV</button>
       </div>
     {/if}
     {#if task === "communities" && communityConfigurationError}
@@ -2848,25 +2848,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
     {/if}
     {#if task === "communities" && (communityConstraintDiagnoses.length > 0 || communityConstraintDiagnosisError)}
       <section class="community-constraint-diagnosis" aria-labelledby="community-diagnosis-title">
-        <h3 id="community-diagnosis-title">Diagnosi dei vincoli di comunità</h3>
-        <p>Elenca le sospensioni di costo totale minimo per categoria (peso predefinito 1). Non modifica i dati e non stabilisce quali vincoli siano errati.</p>
+        <h3 id="community-diagnosis-title">Diagnosis of community constraints</h3>
+        <p>Lists the suspensions of minimum total cost per category (default weight 1). It does not modify the data and does not establish which constraints are wrong.</p>
         {#if communityConstraintDiagnosisError}
-          <AnalysisErrorMessage message={"Diagnosi non disponibile: " + communityConstraintDiagnosisError} />
+          <AnalysisErrorMessage message={"Diagnosis unavailable: " + communityConstraintDiagnosisError} />
         {/if}
         {#if communityConstraintDiagnoses.length > 0}
-          <small>{communityConstraintDiagnosesAllEnumerated ? "Sono mostrate tutte le diagnosi minime a parità di costo totale configurato." : "È mostrata una diagnosi a costo minimo; possono esistere alternative equivalenti. Attiva Tutti gli ottimi per mostrarle."}</small>
+          <small>{communityConstraintDiagnosesAllEnumerated ? "All minimum diagnoses with equal configured total cost are shown." : "One minimum-cost diagnosis is shown; equivalent alternatives may exist. Turn on All optima to show them."}</small>
           {#each visibleCommunityConstraintDiagnoses as diagnosis, diagnosisIndex}
             {@const visibleConstraints = diagnosis.relaxedConstraints.slice(0, visibleRelaxedConstraintLimits[diagnosisIndex] ?? certificatePageSize)}
             {@const visibleDiagnosisCommunities = diagnosis.partition.communities.slice(0, visibleDiagnosisPartitionLimits[diagnosisIndex] ?? certificatePageSize)}
             <div class="community-constraint-diagnosis-item">
-              <strong>Alternativa {diagnosisIndex + 1} · costo totale {diagnosis.relaxationCost} · sospendere {diagnosis.relaxedConstraintCount} {countForm(diagnosis.relaxedConstraintCount, "regola", "regole")}</strong>
+              <strong>Alternative {diagnosisIndex + 1} · total cost {diagnosis.relaxationCost} · suspend {diagnosis.relaxedConstraintCount} {countForm(diagnosis.relaxedConstraintCount, "rule", "rules")}</strong>
               <ul>
                 {#each visibleConstraints as constraint (constraint.id)}
                   <li>
                     {#if (constraint.nodeIds ?? []).length > 0}
-                      <button type="button" on:click={() => dispatch("highlight", constraint.nodeIds ?? [])}>{communityConstraintLabel(constraint)} (costo {constraint.relaxationCost})</button>
+                      <button type="button" on:click={() => dispatch("highlight", constraint.nodeIds ?? [])}>{communityConstraintLabel(constraint)} (cost {constraint.relaxationCost})</button>
                     {:else}
-                      {communityConstraintLabel(constraint)} (costo {constraint.relaxationCost})
+                      {communityConstraintLabel(constraint)} (cost {constraint.relaxationCost})
                     {/if}
                   </li>
                 {/each}
@@ -2879,14 +2879,14 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 showMore={() => showMoreRelaxedConstraints(diagnosisIndex)}
               />
               <details>
-                <summary>Partizione fattibile di esempio dopo la sospensione</summary>
+                <summary>Example feasible partition after the suspension</summary>
                 <ol>
                   {#each visibleDiagnosisCommunities as community, communityIndex}
                     <li>
-                      <button type="button" on:click={() => dispatch("highlight", community)}>Comunità {communityIndex + 1} · {community.length} nodi</button>
+                      <button type="button" on:click={() => dispatch("highlight", community)}>Community {communityIndex + 1} · {community.length} nodes</button>
                       <details>
-                        <summary>Elenco dei nodi</summary>
-                        <ProgressiveList items={community} resetKey={diagnosis} label="nodi della partizione proposta" let:item>
+                        <summary>Node list</summary>
+                        <ProgressiveList items={community} resetKey={diagnosis} label="nodes of the proposed partition" let:item>
                           <span>{resultNodeLabel(item)}</span>
                         </ProgressiveList>
                       </details>
@@ -2897,7 +2897,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   total={diagnosis.partition.communities.length}
                   visible={visibleDiagnosisCommunities.length}
                   pageSize={certificatePageSize}
-                  label="comunità"
+                  label="communities"
                   showMore={() => showMoreDiagnosisCommunities(diagnosisIndex)}
                 />
               </details>
@@ -2910,8 +2910,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             label="diagnosi"
             showMore={() => visibleCommunityDiagnosisLimit += communityDiagnosisPageSize}
           />
-          <button type="button" on:click={exportCommunityConstraintDiagnoses}>Esporta diagnosi CSV</button>
-          <small>La diagnosi riguarda esclusivamente i vincoli dichiarati e l’esistenza di una partizione. Non valuta la correttezza dei vincoli nel dominio e non è una raccomandazione di modifica.</small>
+          <button type="button" on:click={exportCommunityConstraintDiagnoses}>Export diagnosis CSV</button>
+          <small>The diagnosis concerns only the declared constraints and the existence of a partition. It does not assess the correctness of the constraints in the domain and is not a recommendation to change them.</small>
         {/if}
       </section>
     {/if}
@@ -2919,110 +2919,110 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
     {#if resultSets.length > 0 || (task === "communities" && communityPartitions.length > 0)}
       <div class="summary">
         {#if task === "communities"}
-          <strong>{communityPartitions.length}</strong> {countForm(communityPartitions.length, "partizione ottima", "partizioni ottime")} ·
+          <strong>{communityPartitions.length}</strong> {countForm(communityPartitions.length, "optimal partition", "optimal partitions")} ·
           <strong>Qγ = {formatItalianNumber(modularity, 4)}</strong>
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>{communityPartitions[0]?.communities.length ?? 0} comunità sulla proiezione non orientata di {graphNodesCount ?? 0} {countForm(graphNodesCount ?? 0, "nodo", "nodi")} e {graphLinksCount ?? 0} {countForm(graphLinksCount ?? 0, "arco", "archi")}.</small>
-          <small>Massimizzazione esatta della modularità con γ={communityResolution} {communityResolutionNumerator}/{communityResolutionDenominator}, {communityUsesEdgeWeights ? "pesata con i valori mappati sugli archi" : "non pesata"}; possono esserci molte partizioni a pari modularità.</small>
-          <small>{enumerateAllOptima ? "Sono mostrate tutte le partizioni ottime." : "È mostrata una partizione ottima."}</small>
+          <small>{communityPartitions[0]?.communities.length ?? 0} communities on the undirected projection of {graphNodesCount ?? 0} {countForm(graphNodesCount ?? 0, "node", "nodes")} and {graphLinksCount ?? 0} {countForm(graphLinksCount ?? 0, "edge", "edges")}.</small>
+          <small>Exact modularity maximization with γ={communityResolution} {communityResolutionNumerator}/{communityResolutionDenominator}, {communityUsesEdgeWeights ? "weighted with the values mapped onto edges" : "unweighted"}; there may be many partitions with equal modularity.</small>
+          <small>{enumerateAllOptima ? "All optimal partitions are shown." : "One optimal partition is shown."}</small>
         {:else if task === "typedPath"}
-          <strong>Cammino di {pathEdgeTypeSequence.length} {countForm(pathEdgeTypeSequence.length, "arco", "archi")}</strong>
+          <strong>Path of {pathEdgeTypeSequence.length} {countForm(pathEdgeTypeSequence.length, "edge", "edges")}</strong>
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
           <details class="path-sequence">
-            <summary>Tipi d'arco per passo · {pathEdgeTypeSequence.length}</summary>
-            <ProgressiveList items={pathEdgeTypeSequence} resetKey={pathEdgeTypeSequence} label="tipi d'arco del cammino" let:item let:index>
-              <span>Passo {index + 1}: {item}</span>
+            <summary>Edge types per step ·  {pathEdgeTypeSequence.length}</summary>
+            <ProgressiveList items={pathEdgeTypeSequence} resetKey={pathEdgeTypeSequence} label="path edge types" let:item let:index>
+              <span>Step {index + 1}:  {item}</span>
             </ProgressiveList>
           </details>
           {#if pathTemporalSemantics === "static"}
-            <small>I record elencati sotto possono testimoniare i singoli passi tra i nodi restituiti.</small>
+            <small>The records listed below can witness the individual steps between the returned nodes.</small>
           {:else if pathTemporalSemantics === "coValid"}
-            <small>Tutti gli archi sono validi insieme dal primo istante comune: {pathCommonTimeValue !== undefined ? displayMappedTime(pathCommonTimeValue) : "non disponibile"}.</small>
+            <small>All edges are valid together from the first common instant:  {pathCommonTimeValue !== undefined ? displayMappedTime(pathCommonTimeValue) : "unavailable"}.</small>
           {:else}
-            <small>Gli inizi di validità dei record scelti sono {pathStrictTemporalOrder ? "strettamente crescenti" : "non decrescenti"}.</small>
+            <small>The validity start times of the chosen records are {pathStrictTemporalOrder ? "strictly increasing" : "non-decreasing"}.</small>
           {/if}
         {:else if task === "components"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "componente connessa", "componenti connesse")}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "connected component", "connected components")}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>Partizione del grafo indotto non orientato; ogni gruppo contiene i nodi raggiungibili tra loro.</small>
+          <small>Partition of the induced undirected graph; each group contains the nodes reachable from one another.</small>
         {:else if task === "weakComponents"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "componente debolmente connessa", "componenti debolmente connesse")}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "weakly connected component", "weakly connected components")}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>Partizione del grafo diretto ottenuta ignorando il verso degli archi; ogni gruppo è connesso sul grafo sottostante.</small>
+          <small>Partition of the directed graph obtained by ignoring edge direction; each group is connected on the underlying graph.</small>
         {:else if task === "strongComponents"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "componente fortemente connessa", "componenti fortemente connesse")}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "strongly connected component", "strongly connected components")}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>Partizione per raggiungibilità reciproca nel grafo diretto indotto; all'interno di ogni gruppo ogni nodo raggiunge tutti gli altri seguendo gli archi dichiarati.</small>
+          <small>Partition by mutual reachability in the induced directed graph; within each group every node reaches all the others following the declared edges.</small>
         {:else if task === "path"}
-          <strong>Cammino di {Math.max(0, resultSize - 1)} {countForm(Math.max(0, resultSize - 1), "arco", "archi")}</strong>
+          <strong>Path of {Math.max(0, resultSize - 1)} {countForm(Math.max(0, resultSize - 1), "edge", "edges")}</strong>
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>Un cammino semplice di lunghezza minima tra i nodi scelti, entro il limite di {parameter} {countForm(parameter, "arco", "archi")}. In caso di pari merito ne mostra uno{explainPathMinimality ? "; la verifica di minimalità è inclusa" : ""}.</small>
+          <small>A simple path of minimum length between the chosen nodes, within the limit of {parameter} {countForm(parameter, "edge", "edges")}. In case of ties it shows one{explainPathMinimality ? "; the minimality check is included" : ""}.</small>
         {:else if task === "dominatingSet"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "soluzione minima", "soluzioni minime")} ·
-          <strong>{resultSize}</strong> {countForm(resultSize, "nodo selezionato", "nodi selezionati")}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, "minimum solution", "minimum solutions")} · 
+          <strong>{resultSize}</strong> {countForm(resultSize, "selected node", "selected nodes")}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>L'insieme domina {coverageTargetCount ?? 0} {countForm(coverageTargetCount ?? 0, "nodo visibile", "nodi visibili")}{selectedTargetGroup ? ` del gruppo ${selectedTargetGroup}` : ""}; candidati: {selectedGroup || "tutti i nodi"}.</small>
-          <small>{enumerateAllOptima ? "Sono mostrate tutte le soluzioni minime." : "È mostrata una soluzione minima."}</small>
+          <small>The set dominates {coverageTargetCount ?? 0} {countForm(coverageTargetCount ?? 0, "visible node", "visible nodes")}{selectedTargetGroup ? ` of group ${selectedTargetGroup}` : ""}; candidates: {selectedGroup || "all nodes"}.</small>
+          <small>{enumerateAllOptima ? "All minimum solutions are shown." : "One minimum solution is shown."}</small>
         {:else if task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "minimumCostNodeSeparator" ? "soluzione a costo minimo" : "soluzione minima", task === "minimumCostNodeSeparator" ? "soluzioni a costo minimo" : "soluzioni minime")} ·
-          <strong>{resultSize}</strong> {countForm(resultSize, "nodo rimosso nel testimone", "nodi rimossi nel testimone")}
-          {#if task === "minimumCostNodeSeparator"}<strong> · costo totale {minimumNodeRemovalCost ?? "n/d"}</strong>{/if}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "minimumCostNodeSeparator" ? "minimum-cost solution" : "minimum solution", task === "minimumCostNodeSeparator" ? "minimum-cost solutions" : "minimum solutions")} ·
+          <strong>{resultSize}</strong> {countForm(resultSize, "node removed in the witness", "nodes removed in the witness")}
+          {#if task === "minimumCostNodeSeparator"}<strong> · total cost {minimumNodeRemovalCost ?? "n/a"}</strong>{/if}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>{task === "minimumCostNodeSeparator" ? `Minimizza la somma dei costi di rimozione mappati; dominio candidati: ${selectedGroup ? `gruppo ${selectedGroup}` : "tutti i nodi visibili"}. I terminali restano protetti. ${directedGraph ? "La raggiungibilità segue il verso degli archi." : "La proiezione è non orientata."}` : `Minimizza il numero di nodi rimossi; dominio candidati: ${selectedGroup ? `gruppo ${selectedGroup}` : "tutti i nodi visibili"}. I terminali restano protetti. ${directedGraph ? "La raggiungibilità segue il verso degli archi." : "La proiezione è non orientata."}`}</small>
-          <small>{enumerateAllOptima ? "Sono mostrate tutte le soluzioni minime." : "È mostrata una soluzione minima."}</small>
+          <small>{task === "minimumCostNodeSeparator" ? `Minimizes the sum of the mapped removal costs; candidate domain: ${selectedGroup ? `group ${selectedGroup}` : "all visible nodes"}. The terminals stay protected. ${directedGraph ? "Reachability follows edge direction." : "The projection is undirected."}` : `Minimizes the number of removed nodes; candidate domain: ${selectedGroup ? `group ${selectedGroup}` : "all visible nodes"}. The terminals stay protected. ${directedGraph ? "Reachability follows edge direction." : "The projection is undirected."}`}</small>
+          <small>{enumerateAllOptima ? "All minimum solutions are shown." : "One minimum solution is shown."}</small>
         {:else if task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator"}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "minimumCostEdgeSeparator" ? "soluzione a costo minimo" : "soluzione minima", task === "minimumCostEdgeSeparator" ? "soluzioni a costo minimo" : "soluzioni minime")} ·
-          <strong>{resultSize}</strong> {countForm(resultSize, "arco rimosso nel testimone", "archi rimossi nel testimone")}
-          {#if task === "minimumCostEdgeSeparator"}<strong> · costo totale {minimumCutCost ?? "n/d"}</strong>{/if}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "minimumCostEdgeSeparator" ? "minimum-cost solution" : "minimum solution", task === "minimumCostEdgeSeparator" ? "minimum-cost solutions" : "minimum solutions")} ·
+          <strong>{resultSize}</strong> {countForm(resultSize, "edge removed in the witness", "edges removed in the witness")}
+          {#if task === "minimumCostEdgeSeparator"}<strong> · total cost {minimumCutCost ?? "n/a"}</strong>{/if}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-          <small>{task === "minimumCostEdgeSeparator" ? `Il costo è la somma dei costi di rimozione mappati; la cardinalità degli archi è secondaria. ${directedGraph ? "La raggiungibilità segue il verso degli archi." : "Ogni record d'arco si percorre in entrambi i versi."}` : `Il taglio separa i terminali rimuovendo il minor numero di record d'arco dalla proiezione ${directedGraph ? "diretta corrente, seguendo il verso degli archi" : "non orientata corrente"}.`}</small>
-          <small>{enumerateAllOptima ? "Sono mostrate tutte le soluzioni minime." : "È mostrata una soluzione minima."}</small>
+          <small>{task === "minimumCostEdgeSeparator" ? `The cost is the sum of the mapped removal costs; the number of edges is secondary. ${directedGraph ? "Reachability follows edge direction." : "Each edge record can be traversed in both directions."}` : `The cut separates the terminals by removing the fewest edge records from the ${directedGraph ?  "current directed projection, following edge direction" : "current undirected projection"}.`}</small>
+          <small>{enumerateAllOptima ? "All minimum solutions are shown." : "One minimum solution is shown."}</small>
         {:else}
-          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "maximalKPlex" ? "k-plex massimale" : "soluzione ottima", task === "maximalKPlex" ? "k-plex massimali" : "soluzioni ottime")} ·
-          <strong>{resultSize}</strong> {countForm(resultSize, "nodo", "nodi")}
+          <strong>{resultSets.length}</strong> {countForm(resultSets.length, task === "maximalKPlex" ? "maximal k-plex" : "optimal solution", task === "maximalKPlex" ? "maximal k-plexes" : "optimal solutions")} ·
+          <strong>{resultSize}</strong> {countForm(resultSize, "node", "nodes")}
           {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
           {#if task === "kPlex"}
             <small>{describeKPlexMissingTieAllowance(Number(parameter))}</small>
-            <small>Le non adiacenze valgono per la proiezione corrente. {describeNonAdjacencyScope()}</small>
-            <small>{enumerateAllOptima ? "Sono mostrate tutte le soluzioni di cardinalità massima." : "È mostrata una soluzione di cardinalità massima."}</small>
+            <small>Non-adjacencies hold for the current projection. {describeNonAdjacencyScope()}</small>
+            <small>{enumerateAllOptima ? "All maximum-cardinality solutions are shown." : "One maximum-cardinality solution is shown."}</small>
           {:else if task === "maximalKPlex"}
             <small>{describeKPlexMissingTieAllowance(Number(parameter))}</small>
-            <small>Le non adiacenze valgono per la proiezione corrente. {describeNonAdjacencyScope()}</small>
-            <small>Il testimone è massimale per inclusione: nessun altro nodo candidato può essere aggiunto mantenendo la proprietà. Questo non garantisce la cardinalità massima.</small>
+            <small>Non-adjacencies hold for the current projection. {describeNonAdjacencyScope()}</small>
+            <small>The witness is inclusion-maximal: no other candidate node can be added while keeping the property. This does not guarantee maximum cardinality.</small>
             {#if enumerateAllMaximalKPlex}
-              <small>Sono mostrati tutti i k-plex massimali per inclusione.</small>
+              <small>All inclusion-maximal k-plexes are shown.</small>
             {:else}
-              <small>Il testimone è proposto con una costruzione greedy deterministica e poi verificato per validità e massimalità. È un risultato euristico, non il k-plex di cardinalità massima; l'ordine dei nodi può influire sulla scelta.</small>
+              <small>The witness is proposed by a deterministic greedy construction and then verified for validity and maximality. It is a heuristic result, not the maximum-cardinality k-plex; the order of the nodes may influence the choice.</small>
             {/if}
           {:else}
-            <small>Ogni membro ha almeno {parameter} {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)} {countForm(parameter, "interno", "interni")}; il k-core è il sottografo indotto massimo che soddisfa il vincolo.</small>
+            <small>Each member has at least {parameter} internal {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)}; the k-core is the maximal induced subgraph that satisfies the constraint.</small>
           {/if}
         {/if}
         <AnalysisCompletionStatus label={completionLabel} />
         {#if graphNodesCount !== undefined && graphLinksCount !== undefined}
-          <div>Proiezione: {graphNodesCount} {countForm(graphNodesCount, "nodo", "nodi")}, {graphLinksCount} {countForm(graphLinksCount, "arco", "archi")}</div>
+          <div>Projection: {graphNodesCount} {countForm(graphNodesCount, "node", "nodes")}, {graphLinksCount} {countForm(graphLinksCount, "edge", "edges")}</div>
         {/if}
         {#if selectedGroup && selectedGroupAppliesToTask}
-          <div>Filtro gruppo: {selectedGroup} · {selectedGroupNodeCount ?? 0} {countForm(selectedGroupNodeCount ?? 0, "nodo visibile", "nodi visibili")}</div>
+          <div>Group filter: {selectedGroup} · {selectedGroupNodeCount ?? 0} {countForm(selectedGroupNodeCount ?? 0, "visible node", "visible nodes")}</div>
         {/if}
         {#if task === "kCore" && includeKCoreNumbers && kCoreNumbers}
           <details class="kcore-profile">
-            <summary>Numero di core {Object.keys(kCoreNumbers).length === 1 ? "del nodo candidato" : `dei ${Object.keys(kCoreNumbers).length} nodi candidati`}{#if kCoreProfileTimeMs !== undefined} · {formatItalianNumber(kCoreProfileTimeMs, 1)} ms{/if}</summary>
-            <small>{#if directedGraph}Nel digrafo, il profilo usa la modalità {kCoreMode === "in" ? "entrante" : kCoreMode === "out" ? "uscente" : "reciproca"} selezionata.{:else}Nel grafo non orientato, il profilo conta i vicini interni.{/if}</small>
+            <summary>Core number {Object.keys(kCoreNumbers).length === 1 ? "of the candidate node" : `of the ${Object.keys(kCoreNumbers).length} candidate nodes`}{#if kCoreProfileTimeMs !== undefined} · {formatItalianNumber(kCoreProfileTimeMs, 1)} ms{/if}</summary>
+            <small>{#if directedGraph}In the directed graph, the profile uses the selected {kCoreMode === "in" ? "incoming" : kCoreMode === "out" ? "outgoing" : "mutual"} mode.{:else}In the undirected graph, the profile counts internal neighbors.{/if}</small>
             {#each visibleKCoreProfileLevels as level}
               <div class="kcore-profile-level">
                 <div class="kcore-profile-level-heading">
-                  <strong>Numero di core {level.coreNumber} · {level.nodeIds.length} {countForm(level.nodeIds.length, "nodo", "nodi")}</strong>
+                  <strong>Core number {level.coreNumber} · {level.nodeIds.length} {countForm(level.nodeIds.length, "node", "nodes")}</strong>
                   <button type="button" aria-pressed={isCurrentHighlightedWitness(getKCoreNodeIdsAtThreshold(level.coreNumber))} on:click={() => highlightKCoreProfile(level.coreNumber)}>
-                    Evidenzia {level.coreNumber}-core ({getKCoreNodeIdsAtThreshold(level.coreNumber).length} {countForm(getKCoreNodeIdsAtThreshold(level.coreNumber).length, "nodo", "nodi")})
+                    Highlight {level.coreNumber}-core ({getKCoreNodeIdsAtThreshold(level.coreNumber).length} {countForm(getKCoreNodeIdsAtThreshold(level.coreNumber).length, "node", "nodes")})
                   </button>
                 </div>
-                <span>{(visibleKCoreProfileNodesByNumber[String(level.coreNumber)] ?? []).map((nodeId: string) => resultNodeLabel(nodeId)).join(", ") || "nessun nodo"}</span>
+                <span>{(visibleKCoreProfileNodesByNumber[String(level.coreNumber)] ?? []).map((nodeId: string) => resultNodeLabel(nodeId)).join(", ") || "no nodes"}</span>
                 <ResultListPager
                   total={level.nodeIds.length}
                   visible={(visibleKCoreProfileNodesByNumber[String(level.coreNumber)] ?? []).length}
                   pageSize={certificatePageSize}
-                  label="nodi nel livello"
+                  label="nodes in the level"
                   showMore={() => visibleKCoreProfileLimits = {
                     ...visibleKCoreProfileLimits,
                     [String(level.coreNumber)]: (visibleKCoreProfileLimits[String(level.coreNumber)] ?? certificatePageSize) + certificatePageSize
@@ -3034,10 +3034,10 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
               total={kCoreProfileLevels.length}
               visible={visibleKCoreProfileLevels.length}
               pageSize={certificatePageSize}
-              label="livelli di core"
+              label="core levels"
               showMore={() => visibleKCoreProfileLevelLimit += certificatePageSize}
             />
-            <button type="button" on:click={exportKCoreNumbers}>Esporta numeri di core (CSV)</button>
+            <button type="button" on:click={exportKCoreNumbers}>Export core numbers (CSV)</button>
           </details>
         {/if}
         <SolverDiagnosticsDetails
@@ -3056,25 +3056,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           aria-labelledby="kplex-membership-diagnosis-title"
         >
           <summary id="kplex-membership-diagnosis-title">Appartenenza e aggiunte possibili</summary>
-          <p>Confronta la taglia del miglior k-plex che contiene il nodo con quella del massimo nella rete. Un gap pari a zero indica che il nodo compare in almeno un gruppo massimo; un gap positivo indica che resta fuori da tutti gli ottimi. Il confronto mantiene gli stessi parametri, filtri e gruppo. Se scegli «Tutti gli ottimi», l'appartenenza viene verificata sull'elenco completo.</p>
+          <p>Compares the size of the best k-plex containing the node with that of the maximum in the network. A gap of zero means the node appears in at least one maximum group; a positive gap means it stays outside all optima. The comparison keeps the same parameters, filters, and group. If you choose “All optima”, membership is checked against the complete list.</p>
           {#if kPlexMembershipDiagnosisRunning}
-            <small id="kplex-membership-diagnosis-in-progress" class="scenario-status" role="status" aria-live="polite">Verifica dell'appartenenza in corso; attendi prima di modificare il nodo o avviare un'altra ricerca.</small>
+            <small id="kplex-membership-diagnosis-in-progress" class="scenario-status" role="status" aria-live="polite">Membership check in progress; wait before changing the node or starting another search.</small>
           {/if}
           {#if kPlexMembershipCounterfactualRunning}
-            <small id="kplex-membership-counterfactual-in-progress" class="scenario-status" role="status" aria-live="polite">Ricerca delle aggiunte ipotetiche in corso; attendi prima di modificare il nodo o avviare un'altra ricerca.</small>
+            <small id="kplex-membership-counterfactual-in-progress" class="scenario-status" role="status" aria-live="polite">Search for hypothetical additions in progress; wait before changing the node or starting another search.</small>
           {/if}
           {#if kPlexMembershipNodes.length > 0 && kPlexMembershipBlocker && !running && !kPlexMembershipAnalysisRunning}
             <small id="kplex-membership-prerequisite" class="scenario-readiness-note" role="status" aria-live="polite">{kPlexMembershipBlocker}</small>
           {/if}
           {#if kPlexMembershipNodes.length > 0}
             <label>
-              Nodo da spiegare
+              Node to explain
               <SearchableNodeSelect
                 id="kplex-membership-node"
                 bind:value={kPlexMembershipTargetNodeId}
                 options={kPlexMembershipSearchOptions}
-                ariaLabel="Cerca il nodo da spiegare"
-                placeholder="Cerca nodo…"
+                ariaLabel="Search for the node to explain"
+                placeholder="Search nodes…"
                 disabledDescriptionId={kPlexMembershipAnalysisDescriptionIds}
                 disabled={running || kPlexMembershipAnalysisRunning}
                 on:change={() => dispatch("clearKPlexMembershipDiagnosis")}
@@ -3090,46 +3090,46 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
               {kPlexMembershipDiagnosisRunning ? "Verifica in corso…" : "Spiega l'appartenenza"}
             </button>
           {:else}
-            <small class="empty-next-step" role="status">Nessun nodo appartiene al dominio candidato del gruppo corrente. Se ti aspettavi nodi, rivedi il gruppo e i filtri, poi ricalcola il k-plex massimo.</small>
+            <small class="empty-next-step" role="status">No node belongs to the candidate domain of the current group. If you expected nodes, review the group and the filters, then recompute the maximum k-plex.</small>
           {/if}
           {#if kPlexMembershipDiagnosisError}
-            <AnalysisErrorMessage message={"Diagnosi non disponibile: " + kPlexMembershipDiagnosisError} />
+            <AnalysisErrorMessage message={"Diagnosis unavailable: " + kPlexMembershipDiagnosisError} />
           {/if}
           {#if kPlexMembershipDiagnosis && kPlexMembershipDiagnosis.targetNodeId === kPlexMembershipTargetNodeId}
             <div class="membership-diagnosis-result" role="status" aria-live="polite">
               {#if kPlexMembershipAcrossOptimaError}
-                <AnalysisErrorMessage message={"Appartenenza non classificata: " + kPlexMembershipAcrossOptimaError} />
+                <AnalysisErrorMessage message={"Membership not classified: " + kPlexMembershipAcrossOptimaError} />
               {:else if kPlexMembershipEnumerationConflict}
-                <div class="error" role="alert">I calcoli non concordano; per sicurezza non mostro una conclusione sull'appartenenza.</div>
+                <div class="error" role="alert">The computations disagree; to be safe, no conclusion about membership is shown.</div>
               {:else}
                 <strong>{#if enumerateAllOptima && kPlexMembershipAcrossOptima}
                   {#if kPlexMembershipAcrossOptima.status === "all"}
-                    Il nodo compare in tutti i k-plex massimi.
+                    The node appears in all maximum k-plexes.
                   {:else if kPlexMembershipAcrossOptima.status === "some"}
-                    Il nodo compare solo in una parte dei k-plex massimi.
+                    The node appears in only some of the maximum k-plexes.
                   {:else}
-                    Il nodo non compare in alcun k-plex massimo.
+                    The node does not appear in any maximum k-plex.
                   {/if}
                 {:else if kPlexMembershipDiagnosis.outcome === "included-in-maximum"}
-                  Il nodo compare in almeno un k-plex di cardinalità massima.
+                  The node appears in at least one maximum-cardinality k-plex.
                 {:else}
-                  Il nodo non compare in alcun k-plex di cardinalità massima.
+                  The node does not appear in any maximum-cardinality k-plex.
                 {/if}</strong>
                 {#if enumerateAllOptima && kPlexMembershipAcrossOptima}
-                  <span>Presenza nei k-plex massimi: {kPlexMembershipAcrossOptima.targetOptimalKplexes}/{kPlexMembershipAcrossOptima.totalOptimalKplexes}; il conteggio è strutturale, non probabilistico.</span>
+                  <span>Presence in maximum k-plexes:  {kPlexMembershipAcrossOptima.targetOptimalKplexes}/{kPlexMembershipAcrossOptima.totalOptimalKplexes}; the count is structural, not probabilistic.</span>
                 {/if}
-                <span>Ottimo globale: {kPlexMembershipDiagnosis.globalMaximumSize} nodi · massimo che include il nodo: {kPlexMembershipDiagnosis.maximumContainingSize} · differenza: {kPlexMembershipDiagnosis.sizeGap}{#if kPlexMembershipDiagnosisTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipDiagnosisTimeMs, 1)} ms{/if}</span>
+                <span>Global optimum: {kPlexMembershipDiagnosis.globalMaximumSize} nodes · maximum including the node: {kPlexMembershipDiagnosis.maximumContainingSize} · difference: {kPlexMembershipDiagnosis.sizeGap}{#if kPlexMembershipDiagnosisTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipDiagnosisTimeMs, 1)} ms{/if}</span>
                 <button type="button" on:click={() => dispatch("highlight", kPlexMembershipDiagnosis?.witnessNodeIds ?? [])}>
-                  Evidenzia il testimone · {kPlexMembershipDiagnosis.witnessNodeIds.length} nodi
+                  Highlight the witness · {kPlexMembershipDiagnosis.witnessNodeIds.length} nodes
                 </button>
                 <details class="membership-witness">
-                  <summary>Elenco dei nodi del testimone</summary>
-                  <ProgressiveList items={kPlexMembershipDiagnosis.witnessNodeIds} resetKey={kPlexMembershipDiagnosis} label="nodi del testimone k-plex" let:item>
+                  <summary>List of witness nodes</summary>
+                  <ProgressiveList items={kPlexMembershipDiagnosis.witnessNodeIds} resetKey={kPlexMembershipDiagnosis} label="k-plex witness nodes" let:item>
                     <span>{resultNodeLabel(item)}</span>
                   </ProgressiveList>
                 </details>
                 {#if kPlexMembershipDiagnosis.missingPairs.length > 0}
-                  <small>Coppie non adiacenti ammesse nel testimone, con al massimo {Math.max(0, parameter - 1)} mancanti per nodo:</small>
+                  <small>Non-adjacent pairs allowed in the witness, with at most {Math.max(0, parameter - 1)} missing per node:</small>
                   <ul>
                     {#each visibleMembershipMissingPairs as [left, right]}
                       <li>{resultNodeLabel(left)} — {resultNodeLabel(right)}</li>
@@ -3139,23 +3139,23 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                     total={kPlexMembershipDiagnosis.missingPairs.length}
                     visible={visibleMembershipMissingPairs.length}
                     pageSize={certificatePageSize}
-                    label="coppie non adiacenti"
+                    label="non-adjacent pairs"
                     showMore={() => visibleMembershipMissingPairLimit += certificatePageSize}
                   />
                 {:else}
-                  <small>Il testimone non contiene coppie mancanti: è una clique.</small>
+                  <small>The witness contains no missing pairs: it is a clique.</small>
                 {/if}
-                <button type="button" on:click={exportKPlexMaximumMembershipDiagnosis}>Esporta diagnosi CSV</button>
+                <button type="button" on:click={exportKPlexMaximumMembershipDiagnosis}>Export diagnosis CSV</button>
               {/if}
             </div>
           {/if}
           <section class="kplex-membership-counterfactual" aria-labelledby="kplex-membership-counterfactual-title">
-            <h4 id="kplex-membership-counterfactual-title">Quali aggiunte renderebbero il nodo parte di un k-plex massimo?</h4>
-            <p>La ricerca considera gli archi candidati e i relativi costi. Una proposta è sufficiente se, dopo le aggiunte ipotetiche, il nodo entra in un k-plex della stessa cardinalità massima del risultato complessivo. Le modifiche non vengono applicate ai dati.</p>
+            <h4 id="kplex-membership-counterfactual-title">Which additions would make the node part of a maximum k-plex?</h4>
+            <p>The search considers the candidate edges and their costs. A proposal is sufficient if, after the hypothetical additions, the node enters a k-plex of the same maximum cardinality as the overall result. The changes are not applied to the data.</p>
             {#if kPlexMembershipCounterfactualEnabled}
-              <small>{kPlexMembershipCounterfactualConfiguredCount} archi dichiarati; al massimo {MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} candidati eleggibili per ricerca, dopo filtri e gruppo.</small>
+              <small>{kPlexMembershipCounterfactualConfiguredCount} declared edges; at most {MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} eligible candidates per search, after filters and group.</small>
               {#if kPlexMembershipCounterfactualTimeMs !== undefined}
-                <small>Ultima proiezione valutata: {kPlexMembershipCounterfactualCandidateCount} candidati eleggibili.</small>
+                <small>Last projection evaluated: {kPlexMembershipCounterfactualCandidateCount} eligible candidates.</small>
               {/if}
               <button
                 type="button"
@@ -3164,162 +3164,162 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 aria-describedby={kPlexMembershipAnalysisDescriptionIds || (kPlexMembershipBlocker ? "kplex-membership-prerequisite" : undefined)}
                 disabled={running || kPlexMembershipAnalysisRunning || resultSets.length === 0 || !kPlexMembershipTargetNodeId}
               >
-                {kPlexMembershipCounterfactualRunning ? "Valutazione dei grafi ipotetici…" : "Cerca aggiunte minime"}
+                {kPlexMembershipCounterfactualRunning ? "Evaluating hypothetical graphs…" : "Find minimum additions"}
               </button>
             {:else}
               <CounterfactualConfigHint
-                description="Aggiungi archi candidati e i relativi costi nella configurazione del grafo per attivare questa ricerca."
+                description="Add candidate edges and their costs in the graph configuration to enable this search."
                 on:openData={() => dispatch("openData")}
               />
             {/if}
             {#if kPlexMembershipCounterfactualError}
-              <AnalysisErrorMessage message={"Ricerca non disponibile: " + kPlexMembershipCounterfactualError} />
+              <AnalysisErrorMessage message={"Search unavailable: " + kPlexMembershipCounterfactualError} />
             {/if}
             {#if kPlexMembershipCounterfactual?.status === "found"}
               {@const counterfactual = kPlexMembershipCounterfactual.result}
               <div class="membership-diagnosis-result" role="status" aria-live="polite">
                 {#if counterfactual.selectedEdges.length === 0}
-                  <strong>Non serve alcuna aggiunta: il nodo appartiene già a un k-plex massimo.</strong>
+                  <strong>No addition is needed: the node already belongs to a maximum k-plex.</strong>
                 {:else}
-                  <strong>Il costo minimo trovato è {counterfactual.totalCost}; il nodo entra in un k-plex massimo di {counterfactual.globalMaximumSize} nodi.</strong>
+                  <strong>The minimum cost found is {counterfactual.totalCost}; the node enters a maximum k-plex of {counterfactual.globalMaximumSize} nodes.</strong>
                 {/if}
-                <span>Ottimo globale e massimo che include il nodo: {counterfactual.globalMaximumSize} e {counterfactual.maximumContainingSize}. Sottoinsiemi candidati valutati: {counterfactual.testedCandidateSets}/{counterfactual.candidateCount === 0 ? 1 : 2 ** counterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
+                <span>Global optimum and maximum including the node: {counterfactual.globalMaximumSize} and {counterfactual.maximumContainingSize}. Candidate subsets evaluated:  {counterfactual.testedCandidateSets}/{counterfactual.candidateCount === 0 ? 1 : 2 ** counterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
                 {#if counterfactual.selectedEdges.length > 0}
-                  <h5>Aggiunte candidate selezionate</h5>
+                  <h5>Selected candidate additions</h5>
                   <div class="selected-edit-list">
-                    <ProgressiveList items={counterfactual.selectedEdges} resetKey={counterfactual} pageSize={certificatePageSize} label="aggiunte candidate selezionate" let:item={edge}>
-                      <div class="selected-edit-item">{resultNodeLabel(edge.sourceNodeId)} — {resultNodeLabel(edge.targetNodeId)} · {edge.edgeType} · costo {edge.cost}</div>
+                    <ProgressiveList items={counterfactual.selectedEdges} resetKey={counterfactual} pageSize={certificatePageSize} label="selected candidate additions" let:item={edge}>
+                      <div class="selected-edit-item">{resultNodeLabel(edge.sourceNodeId)} — {resultNodeLabel(edge.targetNodeId)} · {edge.edgeType} · cost {edge.cost}</div>
                     </ProgressiveList>
                   </div>
                 {/if}
                 <button type="button" on:click={() => visualizeKPlexMembershipCounterfactual(counterfactual)}>
                   Visualizza modifiche in 2D
                 </button>
-                <button type="button" on:click={exportKPlexMaximumMembershipCounterfactual}>Esporta controfattuale CSV</button>
-                <small>La vista 3D evidenzia i nodi, ma conserva la topologia osservata; gli archi aggiunti sono mostrati qui come ipotesi. Il risultato vale solo per questo insieme finito di candidati, questa proiezione, s e gruppo.</small>
+                <button type="button" on:click={exportKPlexMaximumMembershipCounterfactual}>Export counterfactual CSV</button>
+                <small>The 3D view highlights the nodes but preserves the observed topology; the added edges are shown here as hypotheses. The result holds only for this finite set of candidates, this projection, s, and group.</small>
               </div>
             {:else if kPlexMembershipCounterfactual?.status === "not-found"}
               <div class="membership-diagnosis-result" role="status" aria-live="polite">
-                <strong>Nessun insieme tra i candidati dichiarati rende il nodo parte di un k-plex massimo.</strong>
-                <span>Combinazioni provate: {kPlexMembershipCounterfactual.testedCandidateSets}; archi eleggibili: {kPlexMembershipCounterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
-                <small>Il risultato vale per gli archi candidati e i costi configurati. Aggiungili o rivedili in Dati, poi ripeti la ricerca.</small>
-                <button type="button" on:click={() => dispatch("openData")}>Rivedi archi candidati in Dati</button>
+                <strong>No set among the declared candidates makes the node part of a maximum k-plex.</strong>
+                <span>Combinations tried: {kPlexMembershipCounterfactual.testedCandidateSets}; eligible edges:  {kPlexMembershipCounterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatItalianNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
+                <small>The result holds for the configured candidate edges and costs. Add or review them in Data, then repeat the search.</small>
+                <button type="button" on:click={() => dispatch("openData")}>Review candidate edges in Data</button>
               </div>
             {/if}
           </section>
-          <small>Il confronto riguarda la proiezione filtrata dai controlli attivi e il dominio candidato selezionato; il focus temporaneo del nodo modifica solo la vista. È una spiegazione strutturale, non una causa sociale o storica.</small>
+          <small>The comparison concerns the projection filtered by the active controls and the selected candidate domain; the temporary node focus changes only the view. This is a structural explanation, not a social or historical cause.</small>
         </details>
       {/if}
 
       {#if task === "communities"}
         <div class="results">
           <div class="results-heading">
-            <strong>Partizioni ottime e comunità</strong>
-            <button type="button" on:click={exportResults}>Esporta CSV</button>
+            <strong>Optimal partitions and communities</strong>
+            <button type="button" on:click={exportResults}>Export CSV</button>
           </div>
           {#if enumerateAllOptima && communityPartitions.length > 0}
             <section class="community-optimum-stability" aria-labelledby="community-stability-title">
-              <h3 id="community-stability-title">Stabilità di co-appartenenza</h3>
-              <p>Confronto esatto fra tutte le {communityPartitions.length} partizioni ottime per la proiezione, la risoluzione e i vincoli correnti. I conteggi non sono probabilità e non descrivono incertezza sui dati o causalità.</p>
+              <h3 id="community-stability-title">Co-membership stability</h3>
+              <p>Exact comparison among all {communityPartitions.length} optimal partitions for the current projection, resolution, and constraints. The counts are not probabilities and do not describe uncertainty in the data or causality.</p>
               {#if communityStabilityError}
-                <AnalysisErrorMessage message={"Il riepilogo non è disponibile: " + communityStabilityError} />
+                <AnalysisErrorMessage message={"The summary is unavailable: " + communityStabilityError} />
               {:else if communityCoassignmentSummary}
                 <label class="community-stability-node">
-                  Nodo di riferimento
+                  Reference node
                   <SearchableNodeSelect
                     id="community-stability-reference-node"
                     bind:value={selectedCommunityStabilityNodeId}
                     options={communityStabilitySearchOptions}
-                    ariaLabel="Cerca il nodo di riferimento per la stabilità"
-                    placeholder="Cerca nodo…"
+                    ariaLabel="Search for the reference node for stability"
+                    placeholder="Search nodes…"
                   />
                 </label>
                 {#if communityCoassignmentSummary.entries.length === 0}
-                  <small>Il dominio contiene un solo nodo, quindi non ci sono altri nodi da confrontare.</small>
+                  <small>The domain contains a single node, so there are no other nodes to compare.</small>
                 {:else}
                   <details>
-                    <summary>Sempre nella stessa comunità ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "always").length})</summary>
+                    <summary>Always in the same community ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "always").length})</summary>
                     <ul>
                       {#each visibleCommunityCoassignmentEntries.always as entry}
                         <li>{resultNodeLabel(entry.nodeId)} · {entry.sameCommunityOptima}/{entry.totalOptima}</li>
                       {:else}
-                        <li>Nessun nodo.</li>
+                        <li>No nodes.</li>
                       {/each}
                     </ul>
                     <ResultListPager
                       total={communityCoassignmentEntries.always.length}
                       visible={visibleCommunityCoassignmentEntries.always.length}
                       pageSize={50}
-                      label="nodi"
+                      label="nodes"
                       showMore={() => communityCoassignmentVisibleLimit += 50}
                     />
                   </details>
                   <details>
-                    <summary>Talvolta nella stessa comunità ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "sometimes").length})</summary>
+                    <summary>Sometimes in the same community ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "sometimes").length})</summary>
                     <ul>
                       {#each visibleCommunityCoassignmentEntries.sometimes as entry}
                         <li>{resultNodeLabel(entry.nodeId)} · {entry.sameCommunityOptima}/{entry.totalOptima}</li>
                       {:else}
-                        <li>Nessun nodo.</li>
+                        <li>No nodes.</li>
                       {/each}
                     </ul>
                     <ResultListPager
                       total={communityCoassignmentEntries.sometimes.length}
                       visible={visibleCommunityCoassignmentEntries.sometimes.length}
                       pageSize={50}
-                      label="nodi"
+                      label="nodes"
                       showMore={() => communityCoassignmentVisibleLimit += 50}
                     />
                   </details>
                   <details>
-                    <summary>Mai nella stessa comunità ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "never").length})</summary>
+                    <summary>Never in the same community ({communityCoassignmentSummary.entries.filter((entry) => entry.relation === "never").length})</summary>
                     <ul>
                       {#each visibleCommunityCoassignmentEntries.never as entry}
                         <li>{resultNodeLabel(entry.nodeId)} · {entry.sameCommunityOptima}/{entry.totalOptima}</li>
                       {:else}
-                        <li>Nessun nodo.</li>
+                        <li>No nodes.</li>
                       {/each}
                     </ul>
                     <ResultListPager
                       total={communityCoassignmentEntries.never.length}
                       visible={visibleCommunityCoassignmentEntries.never.length}
                       pageSize={50}
-                      label="nodi"
+                      label="nodes"
                       showMore={() => communityCoassignmentVisibleLimit += 50}
                     />
                   </details>
                 {/if}
-                <button type="button" on:click={exportCommunityCoassignment}>Esporta co-appartenenza CSV</button>
+                <button type="button" on:click={exportCommunityCoassignment}>Export co-membership CSV</button>
               {/if}
             </section>
 
           {/if}
           {#if communityPartitions.length > 0}
             <section class="community-optimum-stability" aria-labelledby="community-pair-membership-title">
-              <h3 id="community-pair-membership-title">Co-appartenenza di una coppia negli ottimi</h3>
-              <p>Verifica se esistono partizioni ottime con i due nodi insieme e con i due nodi separati. Usa la stessa proiezione, risoluzione e gli stessi vincoli della modularità appena calcolata.</p>
+              <h3 id="community-pair-membership-title">Co-membership of a pair across optima</h3>
+              <p>Checks whether optimal partitions exist with the two nodes together and with the two nodes separate. It uses the same projection, resolution, and constraints as the modularity just computed.</p>
               <div class="community-pair-controls">
                 <label>
-                  Primo nodo
+                  First node
                   <SearchableNodeSelect
                     id="community-pair-first-node"
                     bind:value={selectedCommunityPairLeftNodeId}
                     options={communityStabilitySearchOptions}
-                    ariaLabel="Cerca il primo nodo della coppia"
-                    placeholder="Cerca primo nodo…"
+                    ariaLabel="Search for the first node of the pair"
+                    placeholder="Search for the first node…"
                     disabledDescriptionId={communityPairAnalysisDescriptionIds}
                     disabled={running || communityPairAnalysisRunning}
                     on:change={clearCommunityPairMembershipResult}
                   />
                 </label>
                 <label>
-                  Secondo nodo
+                  Second node
                   <SearchableNodeSelect
                     id="community-pair-second-node"
                     bind:value={selectedCommunityPairRightNodeId}
                     options={communityPairRightSearchOptions}
-                    ariaLabel="Cerca il secondo nodo della coppia"
-                    placeholder="Cerca secondo nodo…"
+                    ariaLabel="Search for the second node of the pair"
+                    placeholder="Search for the second node…"
                     disabledDescriptionId={communityPairAnalysisDescriptionIds}
                     disabled={running || communityPairAnalysisRunning}
                     on:change={clearCommunityPairMembershipResult}
@@ -3333,14 +3333,14 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                     !selectedCommunityPairLeftNodeId || !selectedCommunityPairRightNodeId ||
                     selectedCommunityPairLeftNodeId === selectedCommunityPairRightNodeId}
                 >
-                  Verifica la relazione della coppia
+                  Check the pair's relationship
                 </button>
               </div>
               {#if !running && !communityPairAnalysisRunning && communityPairMembershipBlocker}
                 <small id="community-pair-membership-blocker" class="field-note" role="status" aria-live="polite">{communityPairMembershipBlocker}</small>
               {/if}
               {#if communityPairMembershipRunning}
-                <div id="community-pair-membership-in-progress" class="scenario-status" role="status">Confronta le migliori partizioni con i due nodi insieme e separati entro il limite di calcolo.</div>
+                <div id="community-pair-membership-in-progress" class="scenario-status" role="status">Compares the best partitions with the two nodes together and separate within the computation limit.</div>
               {/if}
               {#if communityPairMembershipError}
                   <AnalysisErrorMessage message={communityPairMembershipError} />
@@ -3348,51 +3348,51 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
               {#if communityPairMembershipResult}
                 <div class="scenario-summary" role="status">
                   {#if communityPairMembershipResult.relation === "always"}
-                    {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} e {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} sono nella stessa comunità in ogni ottimo.
+                    {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} and {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} are in the same community in every optimum.
                   {:else if communityPairMembershipResult.relation === "sometimes"}
-                    La coppia {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} e {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} è insieme in alcuni ottimi e separata in altri.
+                    The pair {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} and {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} is together in some optima and separate in others.
                   {:else}
-                    La coppia {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} e {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} è separata in ogni ottimo.
+                    The pair {resultNodeLabel(communityPairMembershipResult.nodeIds[0])} and {resultNodeLabel(communityPairMembershipResult.nodeIds[1])} is separate in every optimum.
                   {/if}
-                  {#if communityPairMembershipTimeMs !== undefined}<span>Tempo di calcolo: {formatItalianNumber(communityPairMembershipTimeMs, 1)} ms</span>{/if}
+                  {#if communityPairMembershipTimeMs !== undefined}<span>Computation time:  {formatItalianNumber(communityPairMembershipTimeMs, 1)} ms</span>{/if}
                 </div>
                 <details class="field-note community-pair-score-details">
-                  <summary>Dettagli dei punteggi</summary>
-                  <p>Punteggio ottimo globale (valore intero esatto): {communityPairMembershipResult.globalScaledScore}.</p>
+                  <summary>Score details</summary>
+                  <p>Global optimal score (exact integer value):  {communityPairMembershipResult.globalScaledScore}.</p>
                   <p>
-                    Imposta la coppia nella stessa comunità:
+                    Force the pair into the same community: 
                     {#if communityPairMembershipResult.togetherScaledScore === null}
-                      nessuna partizione ammissibile.
+                      no feasible partition.
                     {:else}
-                      punteggio {communityPairMembershipResult.togetherScaledScore} (scarto {communityPairObjectiveLosses?.togetherScaledLoss ?? "non disponibile"}).
+                      score {communityPairMembershipResult.togetherScaledScore} (loss {communityPairObjectiveLosses?.togetherScaledLoss ?? "unavailable"}).
                     {/if}
                   </p>
                   <p>
-                    Imposta la coppia in comunità separate:
+                    Force the pair into separate communities: 
                     {#if communityPairMembershipResult.separateScaledScore === null}
-                      nessuna partizione ammissibile.
+                      no feasible partition.
                     {:else}
-                      punteggio {communityPairMembershipResult.separateScaledScore} (scarto {communityPairObjectiveLosses?.separateScaledLoss ?? "non disponibile"}).
+                      score {communityPairMembershipResult.separateScaledScore} (loss {communityPairObjectiveLosses?.separateScaledLoss ?? "unavailable"}).
                     {/if}
                   </p>
-                  <small>Gli scarti sono differenze esatte dell'obiettivo intero per la stessa proiezione, risoluzione e vincoli. Descrivono la sensibilità all'imposizione del vincolo sulla coppia; non sono costi d'intervento, probabilità o causalità.</small>
+                  <small>The losses are exact differences of the integer objective for the same projection, resolution, and constraints. They describe the sensitivity to imposing the constraint on the pair; they are not intervention costs, probabilities, or causality.</small>
                 </details>
-                <button type="button" on:click={exportCommunityPairMembership}>Esporta verifica della coppia CSV</button>
+                <button type="button" on:click={exportCommunityPairMembership}>Export pair check CSV</button>
               {/if}
             </section>
             {#if communityTopologyEdgeEdits.length > 0}
               <section class="community-topology-counterfactual" aria-labelledby="community-topology-counterfactual-title">
-                <h3 id="community-topology-counterfactual-title">Modifiche topologiche ipotetiche per la coppia</h3>
+                <h3 id="community-topology-counterfactual-title">Hypothetical topological changes for the pair</h3>
                 <p>
-                  Valuta le modifiche agli archi candidate nel progetto per ottenere la relazione richiesta tra i nodi. Il loro costo è distinto dal punteggio di modularità; il grafo originale resta invariato.
+                  Evaluates the candidate edge changes in the project to obtain the required relationship between the nodes. Their cost is distinct from the modularity score; the original graph remains unchanged.
                 </p>
                 <div class="community-pair-controls">
                   <label>
-                    Relazione obiettivo
+                    Target relationship
                     <select bind:value={selectedCommunityTopologyTarget} on:change={clearCommunityPairMembershipResult} aria-describedby={communityPairAnalysisDescriptionIds} disabled={running || communityPairAnalysisRunning}>
-                      <option value="always">Sempre insieme in ogni ottimo</option>
-                      <option value="sometimes">Insieme in alcuni ottimi</option>
-                      <option value="never">Separati in ogni ottimo</option>
+                      <option value="always">Always together in every optimum</option>
+                      <option value="sometimes">Together in some optima</option>
+                      <option value="never">Separate in every optimum</option>
                     </select>
                   </label>
                   <button
@@ -3403,14 +3403,14 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                       !selectedCommunityPairLeftNodeId || !selectedCommunityPairRightNodeId ||
                       selectedCommunityPairLeftNodeId === selectedCommunityPairRightNodeId}
                   >
-                    Cerca modifiche a costo minimo
+                    Find minimum-cost changes
                   </button>
                   {#if !running && !communityPairAnalysisRunning && communityTopologyCounterfactualBlocker}
                     <small id="community-topology-counterfactual-blocker" class="field-note" role="status" aria-live="polite">{communityTopologyCounterfactualBlocker}</small>
                   {/if}
                 </div>
                 {#if communityTopologyCounterfactualRunning}
-                  <div id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">La ricerca valuta le modifiche in ordine di costo. Per ogni grafo ipotetico confronta i migliori punteggi di modularità con i due nodi insieme e separati, entro il limite di calcolo.</div>
+                  <div id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">The search evaluates changes in order of cost. For each hypothetical graph, it compares the best modularity scores with the two nodes together and separate, within the computation limit.</div>
                 {/if}
                 {#if communityTopologyCounterfactualError}
                   <AnalysisErrorMessage message={communityTopologyCounterfactualError} />
@@ -3420,53 +3420,53 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   <div class="community-topology-result">
                     <AnalysisCompletionStatus
                       label={result.selectedEdits.length === 0
-                        ? "Relazione già verificata · nessuna modifica necessaria"
-                        : "Costo minimo provato · una proposta tra eventuali pareggi"}
+                        ? "Relationship already satisfied · no change needed"
+                        : "Minimum cost proven · one proposal among any ties"}
                     />
                     <p class="community-topology-relation" role="status" aria-live="polite">
                       {#if result.selectedEdits.length === 0}
-                        La relazione richiesta vale già nel grafo corrente: non servono modifiche (costo 0).
+                        The required relationship already holds in the current graph: no changes are needed (cost 0).
                       {:else}
-                        Relazione verificata: <strong>{result.relation === "always" ? "sempre insieme" : result.relation === "sometimes" ? "insieme in alcuni ottimi" : "sempre separati"}</strong> con costo totale {result.totalEditCost}.
+                        Relationship verified: <strong>{result.relation === "always" ? "always together" : result.relation === "sometimes" ? "together in some optima" : "always separate"}</strong> with total cost {result.totalEditCost}.
                       {/if}
                     </p>
                     <small class="field-note">
-                      Minimo fra {result.candidateCount} candidati configurati applicabili, dopo {result.testedEditSets} grafi provati.
+                      Minimum among {result.candidateCount} applicable configured candidates, after {result.testedEditSets} graphs tried.
                       {#if communityTopologyCounterfactualTimeMs !== undefined} · {formatItalianNumber(communityTopologyCounterfactualTimeMs, 1)} ms{/if}
                     </small>
                     <details class="field-note">
-                      <summary>Valori esatti della modularità</summary>
+                      <summary>Exact modularity values</summary>
                       <p>
                         Ottimo globale Qγ: {result.globalScaledScore}/{result.modularityDenominator}.
-                        Con i nodi insieme: {result.togetherScaledScore ?? "non ammissibile"}/{result.modularityDenominator}.
-                        Con i nodi separati: {result.separateScaledScore ?? "non ammissibile"}/{result.modularityDenominator}.
+                        With the nodes together: {result.togetherScaledScore ?? "not feasible"}/{result.modularityDenominator}.
+                        With the nodes separate: {result.separateScaledScore ?? "not feasible"}/{result.modularityDenominator}.
                       </p>
                     </details>
                     {#if result.selectedEdits.length > 0}
                       <div class="selected-edit-list">
-                        <ProgressiveList items={result.selectedEdits} resetKey={result} pageSize={certificatePageSize} label="modifiche selezionate" let:item={edit}>
+                        <ProgressiveList items={result.selectedEdits} resetKey={result} pageSize={certificatePageSize} label="selected changes" let:item={edit}>
                           <div class="selected-edit-item">
-                            <strong>{edit.id}</strong> · costo {edit.cost} ·
+                            <strong>{edit.id}</strong> · cost {edit.cost} · 
                             {#if edit.action === "add"}
-                              aggiunge {edit.sourceNodeId} — {edit.targetNodeId}{communityUsesEdgeWeights ? ` (peso ${edit.weight})` : ""}
+                              adds {edit.sourceNodeId} — {edit.targetNodeId}{communityUsesEdgeWeights ? ` (weight ${edit.weight})` : ""}
                             {:else}
-                              rimuove il record arco {edit.edgeId}
+                              removes edge record {edit.edgeId}
                             {/if}
                           </div>
                         </ProgressiveList>
                       </div>
                     {/if}
-                    <small class="field-note">Il risultato restituisce una soluzione fra eventuali minimi a pari costo. I candidati sono ipotesi configurate; l’esito non è una raccomandazione relazionale o causale.</small>
+                    <small class="field-note">The result returns one solution among any minimum-cost ties. Candidates are configured hypotheses; the outcome is not a relational or causal recommendation.</small>
                   </div>
-                  <button type="button" on:click={exportCommunityTopologyCounterfactual}>Esporta il controfattuale CSV</button>
+                  <button type="button" on:click={exportCommunityTopologyCounterfactual}>Export the counterfactual CSV</button>
                   <button type="button" on:click={() => dispatch("highlightCommunityTopologyCounterfactual", result)}>Visualizza modifiche in 2D</button>
                 {/if}
               </section>
             {:else}
-              <section class="community-topology-counterfactual" aria-label="Controfattuale della topologia di comunità">
-                <strong>Modifiche topologiche ipotetiche per la coppia</strong>
-                <p>Per confrontare l'effetto di aggiunte o rimozioni, configura le modifiche candidate e i relativi costi nel progetto.</p>
-                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Apri Dati e configurazione</button>
+              <section class="community-topology-counterfactual" aria-label="Counterfactual of the community topology">
+                <strong>Hypothetical topological changes for the pair</strong>
+                <p>To compare the effect of additions or removals, configure the candidate changes and their costs in the project.</p>
+                <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and configuration</button>
               </section>
             {/if}
           {/if}
@@ -3476,22 +3476,22 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
               visiblePartitionCommunityLimits[partitionIndex] ?? certificatePageSize
             )}
             <div class="community-partition">
-              <strong>Partizione {partitionIndex + 1} · {partition.communities.length} comunità</strong>
+              <strong>Partition {partitionIndex + 1} · {partition.communities.length} communities</strong>
               {#each visibleCommunities as community, communityIndex}
                 {@const attributeBounds = communityAttributeBoundsFor(community, partition)}
                 <div class="community-result">
                     <button type="button" class="result" aria-pressed={isCurrentHighlightedWitness(community)} on:click={() => highlightCommunity(community, partition, partitionIndex, communityIndex)}>
-                    <span>{communityIndex + 1}. {community.length} nodi · {community.slice(0, 5).map((nodeId) => resultNodeLabel(nodeId)).join(", ")}{community.length > 5 ? ` · +${community.length - 5} altri` : ""}</span>
+                    <span>{communityIndex + 1}. {community.length} nodes · {community.slice(0, 5).map((nodeId) => resultNodeLabel(nodeId)).join(", ")}{community.length > 5 ? ` · +${community.length - 5} more` : ""}</span>
                     <span class="size">{community.length}</span>
                   </button>
                   <details
                     open={communityDetailsOpen(partitionIndex, communityIndex)}
                     on:toggle={(event) => setCommunityDetailsOpen(partitionIndex, communityIndex, event.currentTarget.open)}
                   >
-                    <summary>Elenco nodi · {community.length}</summary>
+                    <summary>Node list · {community.length}</summary>
                     {#if communityDetailsOpen(partitionIndex, communityIndex)}
                       <div class="community-node-list">
-                        <ProgressiveList items={community} resetKey={community} label="nodi della comunità" let:item>
+                        <ProgressiveList items={community} resetKey={community} label="community nodes" let:item>
                           <span>{resultNodeLabel(item)}</span>
                         </ProgressiveList>
                       </div>
@@ -3500,8 +3500,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 </div>
                 {#if attributeBounds.length > 0}
                   <div class="community-attribute-bounds">
-                    <ProgressiveList items={attributeBounds} resetKey={`${partitionIndex}:${communityIndex}`} label={`valori degli attributi della comunità ${communityIndex + 1}`} let:item={bound}>
-                      <small class="field-note">{bound.attribute}={JSON.stringify(bound.value)}: {bound.count} nodi{bound.minimum !== undefined ? ` (min ${bound.minimum})` : ""}{bound.maximum !== undefined ? ` (max ${bound.maximum})` : ""}</small>
+                    <ProgressiveList items={attributeBounds} resetKey={`${partitionIndex}:${communityIndex}`} label={`attribute values of community ${communityIndex + 1}`} let:item={bound}>
+                      <small class="field-note">{bound.attribute}={JSON.stringify(bound.value)}: {bound.count} nodes{bound.minimum !== undefined ? ` (min ${bound.minimum})` : ""}{bound.maximum !== undefined ? ` (max ${bound.maximum})` : ""}</small>
                     </ProgressiveList>
                   </div>
                 {/if}
@@ -3510,7 +3510,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 total={partition.communities.length}
                 visible={visibleCommunities.length}
                 pageSize={certificatePageSize}
-                label="comunità nella partizione"
+                label="communities in the partition"
                 showMore={() => visiblePartitionCommunityLimits = {
                   ...visiblePartitionCommunityLimits,
                   [partitionIndex]: (visiblePartitionCommunityLimits[partitionIndex] ?? certificatePageSize) + certificatePageSize
@@ -3522,7 +3522,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   visiblePartitionContributionLimits[partitionIndex] ?? certificatePageSize
                 )}
                 <div class="community-explanation" aria-live="polite">
-                  <small>Per ogni comunità C, il contributo intero è 4·M·q·{communityUsesEdgeWeights ? "Lw(C)" : "L(C)"} − p·{communityUsesEdgeWeights ? "Dw(C)" : "D(C)"}², con γ=p/q={communityResolutionNumerator}/{communityResolutionDenominator}. {#if communityUsesEdgeWeights}Per garantire precisione, le quantità sono espresse in unità 1/{communityWeightScaleFactor}; M_s={communityScaledTotalWeight ?? 0}, corrispondente al totale reale M={communityDisplayTotalWeight ?? communityScaledTotalWeight ?? 0}.{:else}M={communityScaledTotalWeight ?? graphLinksCount ?? 0}.{/if} La somma è {partition.scaledScore} e Qγ = {partition.scaledScore} / (4·{communityUsesEdgeWeights ? "M_s" : "M"}²·q).</small>
+                  <small>For each community C, the integer contribution is  4·M·q·{communityUsesEdgeWeights ? "Lw(C)" : "L(C)"} − p·{communityUsesEdgeWeights ? "Dw(C)" : "D(C)"}², with γ=p/q={communityResolutionNumerator}/{communityResolutionDenominator}.  {#if communityUsesEdgeWeights}To guarantee precision, the quantities are expressed in units of 1/{communityWeightScaleFactor}; M_s={communityScaledTotalWeight ?? 0}, corresponding to the real total M={communityDisplayTotalWeight ?? communityScaledTotalWeight ?? 0}.{:else}M={communityScaledTotalWeight ?? graphLinksCount ?? 0}.{/if} The sum is {partition.scaledScore} and  Qγ = {partition.scaledScore} / (4·{communityUsesEdgeWeights ? "M_s" : "M"}²·q).</small>
                   <ul>
                     {#each visibleContributions as contribution}
                       {@const contributionKey = `${partitionIndex}:${contribution.communityId}`}
@@ -3534,10 +3534,10 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                       {@const members = partition.communities.find((community) => community.includes(contribution.communityId)) ?? []}
                       <li>
                         <button type="button" aria-pressed={isCurrentHighlightedWitness(members)} on:click={() => highlightCommunity(members, partition, partitionIndex, partition.communities.indexOf(members))}>
-                          {resultNodeLabel(contribution.communityId)}: {communityUsesEdgeWeights ? `peso interno scalato=${contribution.internalEdgeWeight}, volume pesato scalato=${contribution.volume}${communityWeightScaleFactor > 1 ? ` (unità 1/${communityWeightScaleFactor})` : ""}` : `l=${contribution.internalEdgeCount}, d=${contribution.volume}`}, contributo={contribution.scaledContribution}
+                          {resultNodeLabel(contribution.communityId)}: {communityUsesEdgeWeights ? `scaled internal weight=${contribution.internalEdgeWeight}, scaled weighted volume=${contribution.volume}${communityWeightScaleFactor > 1 ? ` (unit 1/${communityWeightScaleFactor})` : ""}` : `l=${contribution.internalEdgeCount}, d=${contribution.volume}`}, contribution={contribution.scaledContribution}
                         </button>
                         <details>
-                          <summary>{contribution.internalEdgeCount} record d'arco interni</summary>
+                          <summary>{contribution.internalEdgeCount} internal edge records</summary>
                           {#if supportingEdgeIds.length > 0}
                             <ul>
                               {#each visibleSupportingEdgeIds as edgeId}
@@ -3546,8 +3546,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                                   {sourceIdByEdgeId[edgeId] ?? edgeId}
                                   {#if supportingEdgeProvenance.length > 0}
                                     <details class="result-evidence">
-                                      <summary>Fonti dichiarate · {supportingEdgeProvenance.length}</summary>
-                                      <ProgressiveList items={supportingEdgeProvenance} resetKey={edgeId} label="riferimenti di provenienza" let:item>
+                                      <summary>Declared sources ·  {supportingEdgeProvenance.length}</summary>
+                                      <ProgressiveList items={supportingEdgeProvenance} resetKey={edgeId} label="provenance references" let:item>
                                         <span>{item.provenance}</span>
                                       </ProgressiveList>
                                     </details>
@@ -3559,14 +3559,14 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                               total={supportingEdgeIds.length}
                               visible={visibleSupportingEdgeIds.length}
                               pageSize={certificatePageSize}
-                              label="record d'arco"
+                              label="edge records"
                               showMore={() => visibleCommunityContributionEdgeLimits = {
                                 ...visibleCommunityContributionEdgeLimits,
                                 [contributionKey]: (visibleCommunityContributionEdgeLimits[contributionKey] ?? certificatePageSize) + certificatePageSize
                               }}
                             />
                           {:else}
-                            <small>Nessun ID di record visibile per questa comunità.</small>
+                            <small>No visible record IDs for this community.</small>
                           {/if}
                         </details>
                       </li>
@@ -3576,17 +3576,17 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                     total={partition.communityContributions.length}
                     visible={visibleContributions.length}
                     pageSize={certificatePageSize}
-                    label="contributi di comunità"
+                    label="community contributions"
                     showMore={() => visiblePartitionContributionLimits = {
                       ...visiblePartitionContributionLimits,
                       [partitionIndex]: (visiblePartitionContributionLimits[partitionIndex] ?? certificatePageSize) + certificatePageSize
                     }}
                   />
-                  <button type="button" on:click={() => exportCommunityCertificate(partition, partitionIndex)}>Esporta certificato CSV</button>
+                  <button type="button" on:click={() => exportCommunityCertificate(partition, partitionIndex)}>Export certificate CSV</button>
                 </div>
               {/if}
               {#if explainCommunityContributions && !partition.communityContributions}
-                <small>Il certificato non era attivo quando è stata calcolata questa partizione. Esegui di nuovo l'analisi con l'opzione attiva.</small>
+                <small>The certificate was not active when this partition was computed. Run the analysis again with the option turned on.</small>
               {/if}
             </div>
           {/each}
@@ -3594,39 +3594,39 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={communityPartitions.length}
             visible={visibleCommunityPartitions.length}
             pageSize={communityPartitionPageSize}
-            label="partizioni ottime"
+            label="optimal partitions"
             showMore={() => visibleCommunityPartitionLimit += communityPartitionPageSize}
           />
         </div>
       {:else if resultSets[0].length === 0}
-        <p class="empty">{task === "dominatingSet" ? "Non ci sono nodi selezionati: il dominio obiettivo è vuoto." : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "I terminali erano già disconnessi: non occorre rimuovere nodi." : task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "I terminali erano già disconnessi: non occorre rimuovere archi." : task === "kCore" ? "Il k-core è vuoto per questa soglia." : "Nessun nodo è stato restituito nel testimone."}</p>
+        <p class="empty">{task === "dominatingSet" ? "There are no selected nodes: the target domain is empty." : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "The terminals were already disconnected: no nodes need to be removed." : task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "The terminals were already disconnected: no edges need to be removed." : task === "kCore" ? "The k-core is empty for this threshold." : "No node was returned in the witness."}</p>
         {#if task === "dominatingSet"}
-          <small class="empty-next-step">Se ti aspettavi nodi da coprire, rivedi il gruppo obiettivo e i filtri in Vista, oppure controlla la mappatura dei gruppi in Dati.</small>
-          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi i gruppi in Dati</button>
+          <small class="empty-next-step">If you expected nodes to cover, review the target group and the filters in View, or check the group mapping in Data.</small>
+          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review the groups in Data</button>
         {/if}
         {#if task === "kPlex" || task === "maximalKPlex"}
-          <small class="empty-next-step">Il dominio candidato non contiene nodi. Se ti aspettavi nodi, cambia il gruppo o rimuovi i filtri; se il gruppo atteso non compare, verifica la mappatura in Dati.</small>
-          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Rivedi i gruppi in Dati</button>
+          <small class="empty-next-step">The candidate domain contains no nodes. If you expected nodes, change the group or remove the filters; if the expected group does not appear, check the mapping in Data.</small>
+          <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review the groups in Data</button>
         {/if}
         {#if task === "kCore"}
-          <small class="empty-next-step">Rivedi il valore di k, il gruppo e i filtri della proiezione, poi ricalcola.</small>
+          <small class="empty-next-step">Review the value of k, the group, and the projection filters, then recompute.</small>
         {/if}
         {#if task === "kCore" && explainKCoreExclusions}
           <div class="kcore-peeling" aria-live="polite">
-          <strong>Rimozioni successive dei nodi fuori dal {parameter}-core</strong>
-            <p>In ogni turno simultaneo si rimuovono i nodi candidati con meno di {parameter} {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)} ancora attivi. L'ordine e i vicini elencati coincidono con il peeling indipendente.</p>
+          <strong>Successive removals of nodes outside the {parameter}-core</strong>
+            <p>In each simultaneous round, the candidate nodes with fewer than {parameter} {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)} still active are removed. The order and the neighbors listed match the independent peeling.</p>
             {#if !Object.prototype.hasOwnProperty.call(kCorePeelingBySet, "")}
-              <small>Per questo risultato non è stato richiesto il certificato. Esegui di nuovo il k-core con l'opzione attiva.</small>
+              <small>The certificate was not requested for this result. Run the k-core again with the option turned on.</small>
             {:else if emptyKcorePeeling.length > 0}
               <ol>
                 {#each visibleEmptyKcorePeeling as step}
                   <li>
                     <button type="button" aria-pressed={isCurrentHighlightedWitness([step.nodeId, ...step.survivingNeighborIds])} on:click={() => highlightKCorePeelingStep(step)}>
-                      Turno {step.round}: {resultNodeLabel(step.nodeId)} ({step.survivingNeighborIds.length} &lt; {parameter})
+                      Round {step.round}:  {resultNodeLabel(step.nodeId)} ({step.survivingNeighborIds.length} &lt; {parameter})
                     </button>
                     {#if step.survivingNeighborIds.length > 0}
                       <div class="kcore-supporting-pair-list">
-                        <ProgressiveList items={step.supportingPairs} resetKey={step} pageSize={certificatePageSize} label={`vicini nel turno ${step.round}`} let:item={pair}>
+                        <ProgressiveList items={step.supportingPairs} resetKey={step} pageSize={certificatePageSize} label={`neighbors in round ${step.round}`} let:item={pair}>
                           {@const neighborId = pair.sourceNodeId === step.nodeId ? pair.targetNodeId : pair.sourceNodeId}
                           {@const visibleKcoreRecords = visibleKcoreSupportRecords(pair)}
                           <div class="kcore-supporting-pair">
@@ -3636,17 +3636,17 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                                 total={pair.supportingRecords.length}
                                 visible={visibleKcoreRecords.length}
                                 pageSize={certificatePageSize}
-                                label="record d'arco"
+                                label="edge records"
                                 showMore={() => showMoreKcoreSupportRecords(pair)}
                               />
                             {:else}
-                              adiacenza senza record sorgente risolto
+                              adjacency without a resolved source record
                             {/if}
                           </div>
                         </ProgressiveList>
                       </div>
                     {:else}
-                      <small>Nessun vicino distinto era ancora attivo.</small>
+                      <small>No distinct neighbor was still active.</small>
                     {/if}
                   </li>
                 {/each}
@@ -3655,19 +3655,19 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 total={emptyKcorePeeling.length}
                 visible={visibleEmptyKcorePeeling.length}
                 pageSize={certificatePageSize}
-                label="passi di rimozione"
+                label="removal steps"
                 showMore={() => visibleEmptyKcorePeelingLimit += certificatePageSize}
               />
-              <button type="button" on:click={exportKcorePeelingExplanation}>Esporta peeling CSV</button>
+              <button type="button" on:click={exportKcorePeelingExplanation}>Export peeling CSV</button>
             {:else}
-              <small>Il certificato non contiene turni di rimozione nel dominio candidato.</small>
+              <small>The certificate contains no removal rounds in the candidate domain.</small>
             {/if}
           </div>
         {/if}
         {#if separatorTask && selectedSeparatorReachable.length > 0}
           <div class="separator-explanation" aria-live="polite">
-            <strong>Lato raggiungibile dal terminale iniziale</strong>
-            <p>{resultNodeLabel(startNodeId)} raggiunge i nodi elencati; il terminale finale {resultNodeLabel(goalNodeId)} resta fuori da questo lato.</p>
+            <strong>Side reachable from the start terminal</strong>
+            <p>{resultNodeLabel(startNodeId)} reaches the nodes listed; the final terminal {resultNodeLabel(goalNodeId)} stays outside this side.</p>
             <ul>
               {#each visibleSeparatorReachable as nodeId}
                 <li>{resultNodeLabel(nodeId)}</li>
@@ -3677,24 +3677,24 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
               total={selectedSeparatorReachable.length}
               visible={visibleSeparatorReachable.length}
               pageSize={certificatePageSize}
-              label="nodi raggiungibili"
+              label="reachable nodes"
               showMore={() => visibleSeparatorReachableLimit += certificatePageSize}
             />
-            <small>Il lato è ricalcolato sul grafo dopo le rimozioni. La separazione si controlla da questa partizione; il numero di rimozioni è minimo secondo il criterio dell'analisi.</small>
-            <button type="button" on:click={highlightSeparatorReachableSide}>Evidenzia lato sorgente</button>
-            <button type="button" on:click={exportSeparatorCertificate}>Esporta certificato CSV</button>
+            <small>The side is recomputed on the graph after the removals. Separation is checked from this partition; the number of removals is minimal according to the analysis criterion.</small>
+            <button type="button" on:click={highlightSeparatorReachableSide}>Highlight source side</button>
+            <button type="button" on:click={exportSeparatorCertificate}>Export certificate CSV</button>
           </div>
         {/if}
       {:else}
         <div class="results">
           <div class="results-heading">
-            <strong>{task === "kPlex" ? "k-plex di cardinalità massima" : task === "maximalKPlex" ? "k-plex massimali per inclusione" : task === "kCore" ? "Nodi del k-core" : task === "components" ? "Nodi per componente" : task === "weakComponents" ? "Nodi per componente debolmente connessa" : task === "strongComponents" ? "Nodi per componente fortemente connessa" : task === "dominatingSet" ? "Nodi selezionati" : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "Nodi rimossi" : task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "Archi rimossi" : task === "typedPath" ? "Cammino e passi tipizzati" : "Cammino minimo"}</strong>
-            <button type="button" on:click={exportResults}>Esporta CSV</button>
+            <strong>{task === "kPlex" ? "Maximum-cardinality k-plex" : task === "maximalKPlex" ? "Inclusion-maximal k-plexes" : task === "kCore" ? "k-core nodes" : task === "components" ? "Nodes per component" : task === "weakComponents" ? "Nodes per weakly connected component" : task === "strongComponents" ? "Nodes per strongly connected component" : task === "dominatingSet" ? "Selected nodes" : task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" ? "Removed nodes" : task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "Removed edges" : task === "typedPath" ? "Typed path and steps" : "Shortest path"}</strong>
+            <button type="button" on:click={exportResults}>Export CSV</button>
             {#if task === "path"}
-              <button type="button" on:click={exportPathWitnessCSV}>Esporta archi testimoni CSV</button>
+              <button type="button" on:click={exportPathWitnessCSV}>Export witness edges CSV</button>
             {/if}
             {#if separatorTask}
-              <button type="button" on:click={exportSeparatorCertificate}>Esporta certificato CSV</button>
+              <button type="button" on:click={exportSeparatorCertificate}>Export certificate CSV</button>
             {/if}
           </div>
           {#each visibleResultSets as nodeSet, index}
@@ -3712,7 +3712,7 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   nodeIds: nodeSet,
                   edgeIds: pathEdgeIdsByStep.flat(),
                   edgeIdsByStep: pathEdgeIdsByStep,
-                  resultLabel: task === "path" ? "Cammino minimo selezionato" : "Cammino tipizzato selezionato",
+                  resultLabel: task === "path" ? "Selected shortest path" : "Selected typed path",
                   completionLabel
                 })
               : task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? highlightEdgeSeparatorSet(nodeSet) : highlightNodeSet(nodeSet)}>
@@ -3725,23 +3725,23 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             </button>
             {#if task === "typedPath" || task === "path"}
               <details class="result-evidence">
-                <summary>Elenco dei nodi del cammino · {nodeSet.length}</summary>
-                <ProgressiveList items={nodeSet} resetKey={resultSignature} label="nodi del cammino" let:item let:index>
+                <summary>Path node list ·  {nodeSet.length}</summary>
+                <ProgressiveList items={nodeSet} resetKey={resultSignature} label="path nodes" let:item let:index>
                   <span>{index + 1}. {displayNodeResultLabel(item, nodeLabelById, sourceIdByNodeId)}</span>
                 </ProgressiveList>
               </details>
             {:else if task === "minimumNodeSeparator" || task === "minimumCostNodeSeparator" || task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator"}
               <details class="result-evidence">
-                <summary>{task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "Elenco degli archi rimossi" : "Elenco dei nodi rimossi"} · {nodeSet.length}</summary>
-                <ProgressiveList items={nodeSet} resetKey={resultSignature} label={task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "archi rimossi" : "nodi rimossi"} let:item>
+                <summary>{task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "List of removed edges" : "List of removed nodes"} · {nodeSet.length}</summary>
+                <ProgressiveList items={nodeSet} resetKey={resultSignature} label={task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? "removed edges" : "removed nodes"} let:item>
                   <span>{task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator" ? sourceIdByEdgeId[item] ?? item : resultNodeLabel(item)}</span>
                 </ProgressiveList>
               </details>
             {/if}
             {#if (task === "minimumEdgeSeparator" || task === "minimumCostEdgeSeparator") && resultProvenanceEntries.length > 0}
               <details class="result-evidence">
-                <summary>Fonti dichiarate · {resultProvenanceEntries.length} record d'arco</summary>
-                <ProgressiveList items={resultProvenanceEntries} resetKey={resultSignature} label="fonti dichiarate degli archi" let:item>
+                <summary>Declared sources ·  {resultProvenanceEntries.length} edge records</summary>
+                <ProgressiveList items={resultProvenanceEntries} resetKey={resultSignature} label="declared sources of the edges" let:item>
                   <span><code>{item.label}</code>: {item.provenance}</span>
                 </ProgressiveList>
               </details>
@@ -3752,16 +3752,16 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   {@const stepProvenanceEntries = edgeProvenanceEntries(pathEdgeIdsByStep[step] ?? [])}
                   <li>
                     <strong>{edgeType}</strong>
-                    <ProgressiveList items={pathEdgeIdsByStep[step] ?? []} resetKey={resultSignature} label={`record d'arco di ${edgeType}`} let:item>
+                    <ProgressiveList items={pathEdgeIdsByStep[step] ?? []} resetKey={resultSignature} label={`edge records of ${edgeType}`} let:item>
                       <span>{sourceIdByEdgeId[item] ?? item}</span>
                     </ProgressiveList>
                     {#if pathTemporalSemantics === "orderedByStart" && pathStartTimeValuesByStep[step] !== undefined}
-                      <small> · inizio validità: {displayMappedTime(pathStartTimeValuesByStep[step])}</small>
+                      <small> · validity start:  {displayMappedTime(pathStartTimeValuesByStep[step])}</small>
                     {/if}
                     {#if stepProvenanceEntries.length > 0}
                       <details class="result-evidence">
-                        <summary>Fonti dichiarate · {stepProvenanceEntries.length} record</summary>
-                        <ProgressiveList items={stepProvenanceEntries} resetKey={resultSignature} label="fonti dichiarate del passo" let:item>
+                        <summary>Declared sources · {stepProvenanceEntries.length} records</summary>
+                        <ProgressiveList items={stepProvenanceEntries} resetKey={resultSignature} label="declared sources of the step" let:item>
                           <span><code>{item.label}</code>: {item.provenance}</span>
                         </ProgressiveList>
                       </details>
@@ -3775,13 +3775,13 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   {@const stepProvenanceEntries = edgeProvenanceEntries(edgeIds)}
                   <li>
                     <strong>{resultNodeLabel(nodeSet[step])} → {resultNodeLabel(nodeSet[step + 1])}</strong>
-                    <ProgressiveList items={edgeIds} resetKey={resultSignature} label="record d'arco del passo" let:item>
+                    <ProgressiveList items={edgeIds} resetKey={resultSignature} label="edge records of the step" let:item>
                       <span>{sourceIdByEdgeId[item] ?? item}</span>
                     </ProgressiveList>
                     {#if stepProvenanceEntries.length > 0}
                       <details class="result-evidence">
-                        <summary>Fonti dichiarate · {stepProvenanceEntries.length} record</summary>
-                        <ProgressiveList items={stepProvenanceEntries} resetKey={resultSignature} label="fonti dichiarate del passo" let:item>
+                        <summary>Declared sources · {stepProvenanceEntries.length} records</summary>
+                        <ProgressiveList items={stepProvenanceEntries} resetKey={resultSignature} label="declared sources of the step" let:item>
                           <span><code>{item.label}</code>: {item.provenance}</span>
                         </ProgressiveList>
                       </details>
@@ -3792,18 +3792,18 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             {/if}
             {#if task === "path" && pathMinimality}
               <div class="path-minimality-explanation" aria-live="polite">
-                <strong>Certificato di minimalità</strong>
+                <strong>Minimality certificate</strong>
                 {#if pathMinimality.pathLength === 0}
-                  <p>Il cammino ha lunghezza zero; non esistono cammini di lunghezza non negativa inferiore.</p>
+                  <p>The path has length zero; there are no paths of lower non-negative length.</p>
                 {:else}
-                  <p>La destinazione non è raggiungibile dalla sorgente con al più {pathMinimality.pathLength - 1} {countForm(pathMinimality.pathLength - 1, "arco", "archi")} nella proiezione e nel gruppo selezionati.</p>
+                  <p>The destination is not reachable from the source with at most {pathMinimality.pathLength - 1} {countForm(pathMinimality.pathLength - 1, "edge", "edges")} in the selected projection and group.</p>
                   <details>
-                    <summary>Insiemi raggiungibili per ciascun limite</summary>
+                    <summary>Reachable sets for each limit</summary>
                     <ol>
                       {#each pathMinimality.reachableByDepth as layer}
                         <li>
-                          <strong>≤ {layer.depth} · {layer.nodeIds.length} nodi raggiungibili</strong>
-                          <ProgressiveList items={layer.nodeIds} resetKey={pathMinimality} label={`nodi raggiungibili entro ${layer.depth} archi`} let:item>
+                          <strong>≤ {layer.depth} · {layer.nodeIds.length} reachable nodes</strong>
+                          <ProgressiveList items={layer.nodeIds} resetKey={pathMinimality} label={`nodes reachable within ${layer.depth} edges`} let:item>
                             <span>{resultNodeLabel(item)}</span>
                           </ProgressiveList>
                         </li>
@@ -3811,8 +3811,8 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                     </ol>
                   </details>
                 {/if}
-                <small>La chiusura mostra perché non esiste una soluzione più corta; il cammino e i suoi record d'arco mostrano che la lunghezza restituita è realizzabile.</small>
-                <button type="button" on:click={exportPathMinimalityCSV}>Esporta certificato CSV</button>
+                <small>The closure shows why no shorter solution exists; the path and its edge records show that the returned length is achievable.</small>
+                <button type="button" on:click={exportPathMinimalityCSV}>Export certificate CSV</button>
               </div>
             {/if}
           {/each}
@@ -3820,13 +3820,13 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
             total={resultSets.length}
             visible={visibleResultSets.length}
             pageSize={resultSetPageSize}
-            label="testimoni"
+            label="witnesses"
             showMore={() => visibleResultSetLimit += resultSetPageSize}
           />
           {#if separatorTask && selectedSeparatorReachable.length > 0}
             <div class="separator-explanation" aria-live="polite">
-              <strong>Lato raggiungibile dal terminale iniziale</strong>
-              <p>{resultNodeLabel(startNodeId)} raggiunge i nodi elencati; il terminale finale {resultNodeLabel(goalNodeId)} resta fuori da questo lato.</p>
+              <strong>Side reachable from the start terminal</strong>
+              <p>{resultNodeLabel(startNodeId)} reaches the nodes listed; the final terminal {resultNodeLabel(goalNodeId)} stays outside this side.</p>
               <ul>
                 {#each visibleSeparatorReachable as nodeId}
                   <li>{resultNodeLabel(nodeId)}</li>
@@ -3836,25 +3836,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 total={selectedSeparatorReachable.length}
                 visible={visibleSeparatorReachable.length}
                 pageSize={certificatePageSize}
-                label="nodi raggiungibili"
+                label="reachable nodes"
                 showMore={() => visibleSeparatorReachableLimit += certificatePageSize}
               />
-              <small>Il certificato verifica che le rimozioni separino i terminali e rispettino l'obiettivo minimo selezionato.</small>
+              <small>The certificate verifies that the removals separate the terminals and respect the selected minimum objective.</small>
               <details class="field-note separator-certificate-details">
-                <summary>Come viene verificata la separazione</summary>
-                <p>Il lato raggiungibile è ricalcolato sul grafo dopo le rimozioni. In un taglio di archi, ogni record che attraversa i due lati deve essere rimosso; in un separatore di nodi, ogni arco attraversante deve toccare un nodo rimosso. L'obiettivo selezionato minimizza il numero o il costo delle rimozioni.</p>
+                <summary>How the separation is verified</summary>
+                <p>The reachable side is recomputed on the graph after the removals. In an edge cut, every record crossing the two sides must be removed; in a node separator, every crossing edge must touch a removed node. The selected objective minimizes the number or cost of the removals.</p>
               </details>
-              <button type="button" on:click={highlightSeparatorReachableSide}>Evidenzia lato sorgente</button>
+              <button type="button" on:click={highlightSeparatorReachableSide}>Highlight source side</button>
             </div>
           {/if}
           {#if (task === "kPlex" || task === "maximalKPlex") && selectedKplexSignature}
             <div class="kplex-explanation" aria-live="polite">
               <strong>Certificato del {parameter}-plex</strong>
               {#if task === "maximalKPlex"}
-                <p>Nessun nodo del dominio candidato esterno può essere aggiunto mantenendo la proprietà; la massimalità per inclusione non afferma che questo sia il k-plex più grande.</p>
+                <p>No node of the external candidate domain can be added while keeping the property; inclusion-maximality does not claim that this is the largest k-plex.</p>
                 {#if selectedKplexMaximality}
                   {#if selectedKplexMaximality.candidateNodeIds.length > 0}
-                    <strong>Un vincolo che blocca l’aggiunta di ciascun candidato</strong>
+                    <strong>One constraint blocking the addition of each candidate</strong>
                     <ul>
                       {#each visibleMaximalityCandidateIds as candidateNodeId}
                         {@const blocker = selectedKplexMaximality.blockers.find((item) => item.candidateNodeId === candidateNodeId)}
@@ -3863,9 +3863,9 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                           {#if blocker}
                             <ul>
                               {#if blocker.reason === "candidate_degree"}
-                                <li>ha {blocker.candidateMissingDegree} non-vicini nel gruppo selezionato (servirebbero meno di {parameter}).</li>
+                                <li>has {blocker.candidateMissingDegree} non-neighbors in the selected group (fewer than {parameter} would be needed).</li>
                               {:else}
-                                <li>non è adiacente a {resultNodeLabel(blocker.blockingNodeId)}, che ha già {blocker.blockingNodeMissingDegree} non-vicini (il limite è {Math.max(0, Number(parameter) - 1)}).</li>
+                                <li>is not adjacent to {resultNodeLabel(blocker.blockingNodeId)}, which already has {blocker.blockingNodeMissingDegree} non-neighbors (the limit is {Math.max(0, Number(parameter) - 1)}).</li>
                               {/if}
                             </ul>
                           {/if}
@@ -3876,15 +3876,15 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                       total={selectedKplexMaximality.candidateNodeIds.length}
                       visible={visibleMaximalityCandidateIds.length}
                       pageSize={certificatePageSize}
-                      label="candidati esclusi"
+                      label="excluded candidates"
                       showMore={() => visibleMaximalityCandidateLimit += certificatePageSize}
                     />
                   {:else}
-                    <small>Non ci sono altri nodi eleggibili nel dominio di ricerca: la massimalità vale rispetto a questo dominio.</small>
+                    <small>There are no other eligible nodes in the search domain: maximality holds with respect to this domain.</small>
                   {/if}
                 {/if}
               {/if}
-              <p>Le coppie seguenti non sono adiacenti; ogni nodo compare in non più di {Math.max(0, Number(parameter) - 1)} {countForm(Math.max(0, Number(parameter) - 1), "coppia", "coppie")}.</p>
+              <p>The following pairs are not adjacent; each node appears in no more than {Math.max(0, Number(parameter) - 1)} {countForm(Math.max(0, Number(parameter) - 1), "pair", "pairs")}.</p>
               {#if selectedKplexMissingPairs.length > 0}
                 <ul>
                   {#each visibleSelectedKplexMissingPairs as [first, second]}
@@ -3895,25 +3895,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   total={selectedKplexMissingPairs.length}
                   visible={visibleSelectedKplexMissingPairs.length}
                   pageSize={certificatePageSize}
-                  label="coppie non adiacenti"
+                  label="non-adjacent pairs"
                   showMore={() => visibleSelectedKplexMissingPairLimit += certificatePageSize}
                 />
               {:else}
-                <small>Non ci sono coppie mancanti: questa soluzione è una clique.</small>
+                <small>There are no missing pairs: this solution is a clique.</small>
               {/if}
               {#if task === "maximalKPlex" && !selectedKplexMaximality}
-                <small id="kplex-maximality-export-blocker" class="field-note scenario-readiness-note" role="status">La massimalità di questa soluzione non è verificata; la spiegazione CSV non è disponibile.</small>
+                <small id="kplex-maximality-export-blocker" class="field-note scenario-readiness-note" role="status">The maximality of this solution is not verified; the CSV explanation is not available.</small>
               {/if}
-              <button type="button" aria-describedby={task === "maximalKPlex" && !selectedKplexMaximality ? "kplex-maximality-export-blocker" : undefined} disabled={task === "maximalKPlex" && !selectedKplexMaximality} on:click={exportKplexExplanation}>Esporta spiegazione CSV</button>
+              <button type="button" aria-describedby={task === "maximalKPlex" && !selectedKplexMaximality ? "kplex-maximality-export-blocker" : undefined} disabled={task === "maximalKPlex" && !selectedKplexMaximality} on:click={exportKplexExplanation}>Export explanation CSV</button>
               <StructuralCompletionCounterfactualPanel
                 bind:target={kPlexCompletionTargetS}
                 running={running}
-                contextText={`Fissa i nodi di questa soluzione e cerca archi ipotetici per renderla un t-plex.`}
-                targetLabel="Valore richiesto t"
+                contextText={`Fixes the nodes of this solution and looks for hypothetical edges to make it a t-plex.`}
+                targetLabel="Required value t"
                 minimumTarget={1}
                 maximumTarget={Number(parameter)}
-                targetHelp={`Il gruppo corrente è un ${parameter}-plex; il valore richiesto deve essere compreso tra 1 e ${parameter}. Entrambi gli estremi di ogni arco candidato devono appartenere al gruppo. Tipo e intervalli di validità sono ignorati in questa verifica statica.`}
-                unavailableReason={directedGraph ? "Il completamento k-plex richiede una proiezione non orientata." : ""}
+                targetHelp={`The current group is a ${parameter}-plex; the required value must be between 1 and ${parameter}. Both endpoints of each candidate edge must belong to the group. Type and validity intervals are ignored in this static check.`}
+                unavailableReason={directedGraph ? "K-plex completion requires an undirected projection." : ""}
                 candidateEnabled={kPlexCounterfactualEnabled && !directedGraph}
                 candidateCount={kPlexCounterfactualCandidateCount}
                 proposals={kPlexCounterfactualProposals}
@@ -3938,21 +3938,21 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           {/if}
           {#if task === "kCore" && selectedKcoreSignature}
             <div class="kcore-explanation" aria-live="polite">
-              <strong>Certificato di grado per il {parameter}-core</strong>
+              <strong>Degree certificate for the {parameter}-core</strong>
               <label>
-                Nodo da verificare
+                Node to check
                 <SearchableNodeSelect
                   id="kcore-certificate-node"
                   bind:value={selectedKcoreNodeId}
                   options={selectedKcoreSearchOptions}
-                  ariaLabel="Cerca il nodo da verificare nel k-core"
-                  placeholder="Cerca nodo nel k-core…"
+                  ariaLabel="Search for the node to check in the k-core"
+                  placeholder="Search for a node in the k-core…"
                 />
               </label>
               {#if Number(parameter) === 0}
-                <p>Con k=0 il vincolo di grado è soddisfatto da ogni nodo candidato; il risultato include tutti i candidati per massimizzare la cardinalità.</p>
+                <p>With k=0 the degree constraint is satisfied by every candidate node; the result includes all candidates to maximize cardinality.</p>
               {:else}
-                <p>Il nodo ha {selectedKcoreNeighborIds.length} {countForm(selectedKcoreNeighborIds.length, kCoreNeighborSingularLabel, kCoreNeighborLabel)} {countForm(selectedKcoreNeighborIds.length, "distinto", "distinti")} nel core; il requisito è almeno {parameter}.</p>
+                <p>The node has {selectedKcoreNeighborIds.length} distinct {countForm(selectedKcoreNeighborIds.length, kCoreNeighborSingularLabel, kCoreNeighborLabel)} in the core; the requirement is at least {parameter}.</p>
               {/if}
               {#if selectedKcoreNeighborIds.length > 0}
                 <ul>
@@ -3966,11 +3966,11 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                           total={pair.supportingRecords.length}
                           visible={visibleKcoreRecords.length}
                           pageSize={certificatePageSize}
-                          label="record d'arco"
+                          label="edge records"
                           showMore={() => showMoreKcoreSupportRecords(pair)}
                         />
                       {:else}
-                        coppia verificata, record sorgente non risolto
+                        pair verified, source record not resolved
                       {/if}
                     </li>
                   {/each}
@@ -3979,32 +3979,32 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                   total={selectedKcoreNodePairs.length}
                   visible={visibleSelectedKcorePairs.length}
                   pageSize={certificatePageSize}
-                  label="vicini"
+                  label="neighbors"
                   showMore={() => visibleSelectedKcorePairLimit += certificatePageSize}
                 />
               {:else}
-                <small>Questo nodo non ha vicini nel risultato; è valido solo con k=0.</small>
+                <small>This node has no neighbors in the result; it is valid only with k=0.</small>
               {/if}
-              <small>La testimonianza verifica il vincolo di grado per il nodo selezionato. {explainKCoreExclusions ? "Il certificato di rimozione spiega separatamente le esclusioni nel dominio candidato." : "Per default non viene calcolata una spiegazione dei nodi esclusi."} Non è una spiegazione causale degli archi.</small>
-              <button type="button" on:click={exportKcoreExplanation}>Esporta certificato CSV</button>
-              <button type="button" on:click={exportCompactKcoreExplanation}>Esporta CSV compatto (v2)</button>
-              <small>Il formato v2 registra l'appartenenza al core una sola volta; il CSV precedente resta disponibile nel formato storico.</small>
+              <small>The witness verifies the degree constraint for the selected node.  {explainKCoreExclusions ? "The removal certificate separately explains the exclusions in the candidate domain." : "By default, no explanation of excluded nodes is computed."} It is not a causal explanation of the edges.</small>
+              <button type="button" on:click={exportKcoreExplanation}>Export certificate CSV</button>
+              <button type="button" on:click={exportCompactKcoreExplanation}>Export CSV compatto (v2)</button>
+              <small>Format v2 records core membership only once; the previous CSV remains available in the legacy format.</small>
               {#if explainKCoreExclusions}
                 <div class="kcore-peeling" aria-live="polite">
-                  <strong>Rimozioni successive dei nodi fuori dal {parameter}-core</strong>
-                  <p>In ogni turno simultaneo si rimuovono i nodi candidati con meno di {parameter} {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)} ancora attivi. L'ordine e i vicini elencati coincidono con il peeling indipendente.</p>
+                  <strong>Successive removals of nodes outside the {parameter}-core</strong>
+                  <p>In each simultaneous round, the candidate nodes with fewer than {parameter} {countForm(parameter, kCoreNeighborSingularLabel, kCoreNeighborLabel)} still active are removed. The order and the neighbors listed match the independent peeling.</p>
                   {#if !Object.prototype.hasOwnProperty.call(kCorePeelingBySet, selectedKcoreSignature)}
-                    <small>Per questo risultato non è stato richiesto il certificato. Esegui di nuovo il k-core con l'opzione attiva.</small>
+                    <small>The certificate was not requested for this result. Run the k-core again with the option turned on.</small>
                   {:else if selectedKcorePeeling.length > 0}
                     <ol>
                       {#each visibleSelectedKcorePeeling as step}
                         <li>
                           <button type="button" aria-pressed={isCurrentHighlightedWitness([step.nodeId, ...step.survivingNeighborIds])} on:click={() => highlightKCorePeelingStep(step)}>
-                            Turno {step.round}: {resultNodeLabel(step.nodeId)} ({step.survivingNeighborIds.length} &lt; {parameter})
+                            Round {step.round}:  {resultNodeLabel(step.nodeId)} ({step.survivingNeighborIds.length} &lt; {parameter})
                           </button>
                           {#if step.survivingNeighborIds.length > 0}
                             <div class="kcore-supporting-pair-list">
-                              <ProgressiveList items={step.supportingPairs} resetKey={step} pageSize={certificatePageSize} label={`vicini nel turno ${step.round}`} let:item={pair}>
+                              <ProgressiveList items={step.supportingPairs} resetKey={step} pageSize={certificatePageSize} label={`neighbors in round ${step.round}`} let:item={pair}>
                                 {@const neighborId = pair.sourceNodeId === step.nodeId ? pair.targetNodeId : pair.sourceNodeId}
                                 {@const visibleKcoreRecords = visibleKcoreSupportRecords(pair)}
                                 <div class="kcore-supporting-pair">
@@ -4014,17 +4014,17 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                                       total={pair.supportingRecords.length}
                                       visible={visibleKcoreRecords.length}
                                       pageSize={certificatePageSize}
-                                      label="record d'arco"
+                                      label="edge records"
                                       showMore={() => showMoreKcoreSupportRecords(pair)}
                                     />
                                   {:else}
-                                    adiacenza senza record sorgente risolto
+                                    adjacency without a resolved source record
                                   {/if}
                                 </div>
                               </ProgressiveList>
                             </div>
                           {:else}
-                            <small>Nessun vicino distinto era ancora attivo.</small>
+                            <small>No distinct neighbor was still active.</small>
                           {/if}
                         </li>
                       {/each}
@@ -4033,25 +4033,25 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                       total={selectedKcorePeeling.length}
                       visible={visibleSelectedKcorePeeling.length}
                       pageSize={certificatePageSize}
-                      label="passi di rimozione"
+                      label="removal steps"
                       showMore={() => visibleSelectedKcorePeelingLimit += certificatePageSize}
                     />
-                    <button type="button" on:click={exportKcorePeelingExplanation}>Esporta peeling CSV</button>
+                    <button type="button" on:click={exportKcorePeelingExplanation}>Export peeling CSV</button>
                   {:else}
-                    <small>Tutti i nodi candidati appartengono al core; non ci sono esclusioni da spiegare.</small>
+                    <small>All candidate nodes belong to the core; there are no exclusions to explain.</small>
                   {/if}
                 </div>
               {/if}
               <StructuralCompletionCounterfactualPanel
-                title="Completamento controfattuale del k-core"
+                title="Counterfactual completion of the k-core"
                 bind:target={kCoreCompletionTarget}
                 bind:enumerateAllOptima={kCoreCompletionEnumerateAllOptima}
                 running={running}
-                contextText="Mantieni fissi i nodi selezionati e cerca archi ipotetici per portare il grado interno di ciascuno alla soglia k."
-                targetLabel="Soglia k"
+                contextText="Keep the selected nodes fixed and look for hypothetical edges to bring each one's internal degree up to the threshold k."
+                targetLabel="Threshold k"
                 minimumTarget={Number(parameter)}
                 maximumTarget={undefined}
-                targetHelp={`La soglia deve essere almeno ${parameter}. Il gruppo resta fisso e ogni nodo deve avere almeno k vicini distinti al suo interno. Gli estremi degli archi candidati devono appartenere al gruppo; tipo e intervalli di validità sono ignorati in questa verifica statica.`}
+                targetHelp={`The threshold must be at least ${parameter}. The group stays fixed and each node must have at least k distinct neighbors within it. The endpoints of candidate edges must belong to the group; type and validity intervals are ignored in this static check.`}
                 unavailableReason={kCoreCounterfactualUnavailableReason}
                 candidateEnabled={kCoreCounterfactualEnabled && !directedGraph}
                 candidateCount={kCoreCounterfactualCandidateCount}
@@ -4076,15 +4076,15 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
           {/if}
           {#if task === "dominatingSet" && selectedDominatingSignature}
             <div class="dominating-explanation" aria-live="polite">
-              <strong>Copertura dell'obiettivo selezionato</strong>
+              <strong>Coverage of the selected target</strong>
               <label>
-                Nodo obiettivo
+                Target node
                 <SearchableNodeSelect
                   id="dominating-set-target-node"
                   bind:value={selectedDominatingTargetId}
                   options={selectedDominatingTargetSearchOptions}
-                  ariaLabel="Cerca il nodo obiettivo da ispezionare"
-                  placeholder="Cerca nodo obiettivo…"
+                  ariaLabel="Search for the target node to inspect"
+                  placeholder="Search for a target node…"
                   on:change={highlightDominatingTarget}
                 />
               </label>
@@ -4092,9 +4092,9 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 {#each visibleSelectedDominatingTargetCoverage as item (item.coveringNodeId)}
                   <li>
                     {#if item.targetNodeId === item.coveringNodeId}
-                      Coperto da se stesso perché è selezionato.
+                      Covered by itself because it is selected.
                     {:else}
-                      Coperto dal nodo selezionato {resultNodeLabel(item.coveringNodeId)} tramite
+                      Covered by the selected node {resultNodeLabel(item.coveringNodeId)} through
                       {#if item.supportingRecords.length > 0}
                         {@const visibleSupportingRecords = item.supportingRecords.slice(0, visibleDominatingSupportRecordLimits[item.coveringNodeId] ?? certificatePageSize)}
                         {#each visibleSupportingRecords as record, recordIndex}{recordIndex > 0 ? ", " : ""}{edgeRecordDescription(record)}{/each}.
@@ -4102,11 +4102,11 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                           total={item.supportingRecords.length}
                           visible={visibleSupportingRecords.length}
                           pageSize={certificatePageSize}
-                          label={`record d'arco per ${resultNodeLabel(item.coveringNodeId)}`}
+                          label={`edge records for ${resultNodeLabel(item.coveringNodeId)}`}
                           showMore={() => showMoreDominatingSupportRecords(item.coveringNodeId)}
                         />
                       {:else}
-                        un'adiacenza senza record sorgente risolto.
+                        an adjacency without a resolved source record.
                       {/if}
                     {/if}
                   </li>
@@ -4116,11 +4116,11 @@ import type { BoundedPathNoRouteCertificate, DirectedKCoreMode, DominatingSetCov
                 total={selectedDominatingTargetCoverage.length}
                 visible={visibleSelectedDominatingTargetCoverage.length}
                 pageSize={certificatePageSize}
-                label="relazioni di copertura"
+                label="coverage relationships"
                 showMore={showMoreDominatingTargetCoverage}
               />
-              <small>Il dettaglio mostra perché il nodo obiettivo è coperto. Il numero minimo di nodi dipende dal criterio dell'analisi; questo elenco ne spiega la copertura.</small>
-              <button type="button" on:click={exportDominatingSetExplanation}>Esporta certificato CSV</button>
+              <small>The detail shows why the target node is covered. The minimum number of nodes depends on the analysis criterion; this list explains its coverage.</small>
+              <button type="button" on:click={exportDominatingSetExplanation}>Export certificate CSV</button>
             </div>
           {/if}
         </div>

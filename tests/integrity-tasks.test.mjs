@@ -297,7 +297,7 @@ test("le riparazioni ASP sono proposte di rimozione minime e limitate agli archi
   assert.throws(() => buildMinimumEdgeRemovalProgram({
     ...repairConstraints,
     repairSuggestions: { removableEdges: [{ edgeId: "not-in-graph" }] }
-  }, graph.direction, reverseEdgeIndex), /deve corrispondere a un solo record/);
+  }, graph.direction, reverseEdgeIndex), /must match exactly one record present in the graph/);
 });
 
 test("le riparazioni ASP combinano rimozioni e valori candidati di nodo/arco senza sovrascrivere attributi", async () => {
@@ -481,11 +481,11 @@ test("le riparazioni ASP combinano rimozioni e valori candidati di nodo/arco sen
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     ...repairConstraints,
     repairSuggestions: { nodeAttributeValues: [{ nodeId: "unknown", attribute: "email", value: "x" }] }
-  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /non identifica un nodo presente/);
+  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /does not identify an existing node/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     ...repairConstraints,
     repairSuggestions: { nodeAttributeValues: [{ nodeId: "person-a", attribute: "email", value: { invalid: true } }] }
-  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /deve essere una stringa, un numero finito o un booleano/);
+  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /must be a string, a finite number or a boolean/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     repairSuggestions: {
       removableEdges: [
@@ -493,19 +493,19 @@ test("le riparazioni ASP combinano rimozioni e valori candidati di nodo/arco sen
         { edgeId: "edge-remove", cost: 1 }
       ]
     }
-  }, graph.direction, reverseEdgeIndex), /somma massima dei costi.*intero sicuro/);
+  }, graph.direction, reverseEdgeIndex), /maximum sum of candidate costs must remain a safe integer/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     requiredNodeAttributes: [{ nodeType: "person", attributes: ["email"] }],
     repairSuggestions: { nodeAttributeValues: [{ nodeId: "person-a", attribute: "unmapped", value: "x" }] }
-  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /non è mappato in graphMapping.node.attributes/);
+  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes), /is not mapped in graphMapping.node.attributes/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     requiredEdgeAttributes: [{ edgeType: "works_at", attributes: ["since"] }],
     repairSuggestions: { edgeAttributeValues: [{ edgeId: "edge-keep", attribute: "unmapped", value: "x" }] }
-  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes, mappedEdgeAttributes), /non è mappato in graphMapping.edge.attributes/);
+  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes, mappedEdgeAttributes), /is not mapped in graphMapping.edge.attributes/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     requiredEdgeAttributes: [{ edgeType: "works_at", attributes: ["since"] }],
     repairSuggestions: { edgeAttributeValues: [{ edgeId: "unknown", attribute: "since", value: 1950 }] }
-  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes, mappedEdgeAttributes), /deve corrispondere a un solo record/);
+  }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex, mappedNodeAttributes, mappedEdgeAttributes), /must match exactly one record present in the graph/);
 });
 
 test("le riparazioni sostituiscono solo valori attesi espliciti e risolvono unicità di nodi e archi", async () => {
@@ -603,7 +603,7 @@ test("le riparazioni sostituiscono solo valori attesi espliciti e risolvono unic
       }]
     }
   }, graph.direction, asp.reverseEdgeIndex, asp.indexByNodeId, asp.reverseSourceIndex,
-  new Set(Object.keys(graphConfig.graphMapping.node.attributes))), /deve differire da expectedValue/);
+  new Set(Object.keys(graphConfig.graphMapping.node.attributes))), /must differ from expectedValue/);
 });
 
 test("le sostituzioni di tipo ASP rispettano i domini degli estremi e richiedono il tipo atteso", async () => {
@@ -712,34 +712,34 @@ test("le sostituzioni di tipo ASP rispettano i domini degli estremi e richiedono
     repairSuggestions: {
       edgeTypeReplacements: [{ edgeId: "peer", expectedType: "works_at", newType: "unconfigured", cost: 1 }]
     }
-  }, graph.direction, asp.reverseEdgeIndex, asp.indexByNodeId, asp.reverseSourceIndex), /deve appartenere a allowedEdgeTypes/);
+  }, graph.direction, asp.reverseEdgeIndex, asp.indexByNodeId, asp.reverseSourceIndex), /must belong to allowedEdgeTypes/);
   assert.throws(() => buildMinimumIntegrityRepairProgram({
     ...constraints,
     allowedNodeTypes: undefined,
     repairSuggestions: {
       nodeTypeReplacements: [{ nodeId: "institution", expectedType: "place", newType: "institution", cost: 2 }]
     }
-  }, graph.direction, asp.reverseEdgeIndex, asp.indexByNodeId, asp.reverseSourceIndex), /allowedNodeTypes deve essere un array non vuoto/);
+  }, graph.direction, asp.reverseEdgeIndex, asp.indexByNodeId, asp.reverseSourceIndex), /allowedNodeTypes must be a non-empty array/);
 });
 
 test("integrity constraints reject malformed rules and meaningless undirected incidence", () => {
-  assert.throws(() => buildGraphIntegrityProgram({}), /almeno un vincolo/);
-  assert.throws(() => buildGraphIntegrityProgram({ requiredNodeAttributes: "email" }), /deve essere un array/);
+  assert.throws(() => buildGraphIntegrityProgram({}), /at least one constraint/);
+  assert.throws(() => buildGraphIntegrityProgram({ requiredNodeAttributes: "email" }), /must be an array/);
   assert.throws(() => buildGraphIntegrityProgram({
     nodeAttributeDomains: [{ nodeType: "person", attribute: "status", allowedValues: [] }]
-  }), /allowedValues deve essere un array non vuoto/);
+  }), /allowedValues must be a non-empty array/);
   assert.throws(() => validateGraphIntegrityAttributeMappings({
     nodeAttributeDomains: [{ nodeType: "person", attribute: "unmapped", allowedValues: ["valid"] }]
-  }, new Set(), new Set()), /non è mappato/);
+  }, new Set(), new Set()), /is not mapped/);
   assert.throws(() => buildGraphIntegrityProgram({
     cardinalities: [{ nodeType: "person", edgeType: "works_at", incidence: "source", max: 1 }]
-  }, "undirected"), /grafo diretto/);
+  }, "undirected"), /requires a directed graph/);
   assert.throws(() => buildGraphIntegrityProgram({
     cardinalities: [
       { nodeType: "person", edgeType: "works_at", max: 2 },
       { nodeType: "person", edgeType: "works_at", min: 1 }
     ]
-  }), /combina min e max/);
+  }), /combine min and max/);
 });
 
 test("i domini finiti degli attributi nodo/arco diagnosticano e riparano solo valori esplicitamente ammessi", async () => {
@@ -1002,12 +1002,12 @@ test("le sostituzioni temporali rifiutano intervalli invertiti, formati misti e 
     requiredEdgeIntervals: ["works_at"],
     repairSuggestions: { edgeIntervalReplacements: [{ edgeId: "e", expectedFrom: 2024, expectedTo: 2020, ...candidate }] }
   }, graph.direction, reverseEdgeIndex, indexByNodeId, reverseSourceIndex);
-  assert.throws(() => build({ from: 2024, to: 2020 }), /from non può essere successivo/);
+  assert.throws(() => build({ from: 2024, to: 2020 }), /from cannot be later than/);
   assert.doesNotThrow(() => build({ from: "2020", to: 2024 }));
-  assert.throws(() => build({ from: "2020", to: "2024-01-01" }), /non possono mescolare/);
-  assert.throws(() => build({ from: "2024-02-31", to: "2024-03-01" }), /date ISO valide/);
-  assert.throws(() => build({ from: "2024-01-01T12:00:00", to: "2024-01-02T12:00:00" }), /date ISO valide/);
+  assert.throws(() => build({ from: "2020", to: "2024-01-01" }), /cannot mix whole years and ISO dates/);
+  assert.throws(() => build({ from: "2024-02-31", to: "2024-03-01" }), /valid ISO dates/);
+  assert.throws(() => build({ from: "2024-01-01T12:00:00", to: "2024-01-02T12:00:00" }), /valid ISO dates/);
   assert.doesNotThrow(() => build({ from: "2024-01-01T12:00:00+01:00", to: "2024-01-02T12:00:00+01:00" }));
-  assert.throws(() => build({ from: 2020, to: 2024, cost: 0 }), /cost deve essere un intero positivo/);
+  assert.throws(() => build({ from: 2020, to: 2024, cost: 0 }), /cost must be a positive integer/);
 });
 

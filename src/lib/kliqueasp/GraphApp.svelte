@@ -1038,12 +1038,12 @@
     const reasons: string[] = [];
     const constraints = GRAPH_CONFIG.graphIntegrity;
     if (graphSchemaVersion !== 2) {
-      reasons.push("La verifica richiede una configurazione aggiornata del grafo (schema 2) e la mappatura dei campi usati dalle regole.");
+      reasons.push("The check requires an updated graph configuration (schema 2) and the mapping of the fields used by the rules.");
     }
     if (!integrityConfigured) {
-      reasons.push("Aggiungi almeno una regola di qualità dei dati nell'editor JSON avanzato.");
+      reasons.push("Add at least one data-quality rule in the advanced JSON editor.");
     } else if (!constraints || typeof constraints !== "object" || Array.isArray(constraints)) {
-      reasons.push("La configurazione delle regole di qualità dei dati deve essere un oggetto JSON valido.");
+      reasons.push("The data-quality rules configuration must be a valid JSON object.");
     } else {
       const ruleKeys = [
         "requireNodeTypes", "requireEdgeTypes", "allowedNodeTypes", "allowedEdgeTypes",
@@ -1055,7 +1055,7 @@
         const value = (constraints as Record<string, unknown>)[key];
         return typeof value === "boolean" ? value : Array.isArray(value) && value.length > 0;
       });
-      if (!hasRules) reasons.push("Aggiungi almeno una regola di qualità dei dati.");
+      if (!hasRules) reasons.push("Add at least one data-quality rule.");
       try {
         validateGraphIntegrityAttributeMappings(
           constraints,
@@ -1066,7 +1066,7 @@
         reasons.push(error instanceof Error ? error.message : String(error));
       }
     }
-    if (!originalData?.nodes?.length) reasons.push("Il grafo importato deve contenere almeno un nodo.");
+    if (!originalData?.nodes?.length) reasons.push("The imported graph must contain at least one node.");
     reasons.push(...graphDiagnostics
       .filter((diagnostic) => diagnostic.severity === "error")
       .map((diagnostic) => diagnostic.message));
@@ -1106,7 +1106,7 @@
     } catch (error) {
       return {
         missing: ["invalid-config"],
-        reasons: [error instanceof Error ? error.message : "La configurazione del gruppo contestuale non è valida."]
+        reasons: [error instanceof Error ? error.message : "The contextual group configuration is not valid."]
       };
     }
     const nodeTypes = new Set((data?.nodes ?? []).map((node: any) => node.analysis?.type).filter((type: unknown): type is string => typeof type === "string"));
@@ -1115,14 +1115,14 @@
     const missingContext = validatedConfig.contextNodeTypes.filter((type) => !nodeTypes.has(type));
     const missingEdges = validatedConfig.edgeTypes.filter((type) => !edgeTypes.has(type));
     const reasons = [
-      ...(missingFocus.length ? [`Tipi di nodo focali assenti dalla proiezione: ${missingFocus.join(", ")}.`] : []),
-      ...(missingContext.length ? [`Tipi di nodo di contesto assenti dalla proiezione: ${missingContext.join(", ")}.`] : []),
-      ...(missingEdges.length ? [`Tipi di arco assenti dalla proiezione: ${missingEdges.join(", ")}.`] : [])
+      ...(missingFocus.length ? [`Focal node types missing from the projection: ${missingFocus.join(", ")}.`] : []),
+      ...(missingContext.length ? [`Context node types missing from the projection: ${missingContext.join(", ")}.`] : []),
+      ...(missingEdges.length ? [`Edge types missing from the projection: ${missingEdges.join(", ")}.`] : [])
     ];
     return { missing: [...missingFocus, ...missingContext, ...missingEdges], reasons };
   })();
   $: contextualCliqueRequirementReasons = [
-    ...(graphDirection !== "undirected" ? ["Questa query richiede una direzione del grafo esplicitamente non orientata."] : []),
+    ...(graphDirection !== "undirected" ? ["This query requires a graph direction explicitly set to undirected."] : []),
     ...contextualCliqueDataReadiness.reasons,
     ...contextualCliqueTypeReadiness.reasons,
     ...(graphDiagnostics.find((diagnostic) => diagnostic.severity === "error")?.message
@@ -1155,9 +1155,9 @@
     return { available: readiness.available && reasons.length === 0, reasons };
   })();
   $: motifAnalysisButtonLabel = [
-    ...(motifTemplates.length > 0 ? ["Motivi tipizzati"] : []),
-    ...(signedTriadConfig ? ["triadi firmate"] : []),
-    ...(contextualCliqueConfig ? ["gruppi contestuali"] : [])
+    ...(motifTemplates.length > 0 ? ["Typed motifs"] : []),
+    ...(signedTriadConfig ? ["signed triads"] : []),
+    ...(contextualCliqueConfig ? ["contextual groups"] : [])
   ].join(", ") + " ASP";
   $: signedTriadPreparation = prepareSignedTriads(
     signedTriadConfig,
@@ -1176,58 +1176,58 @@
   $: analysisTaskRows = (() => {
     const rows: Array<{ label: string; available: boolean; reasons: string[] }> = [
       { label: activeCliqueTaskLabel, available: cliqueDataReadiness.available, reasons: cliqueDataReadiness.reasons },
-      { label: "k-plex massimo", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
+      { label: "Maximum k-plex", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
       { label: "k-plex massimali", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
       { label: "k-core", available: kCoreDataReadiness.available, reasons: kCoreDataReadiness.reasons },
-      { label: "Insieme dominante", available: dominatingSetDataReadiness.available, reasons: dominatingSetDataReadiness.reasons },
-      { label: "Separatore di nodi", available: nodeSeparatorDataReadiness.available, reasons: nodeSeparatorDataReadiness.reasons },
-      { label: "Separatore di nodi a costo minimo", available: costNodeSeparatorDataReadiness.available, reasons: costNodeSeparatorDataReadiness.reasons },
-      { label: "Taglio di archi", available: edgeSeparatorDataReadiness.available, reasons: edgeSeparatorDataReadiness.reasons },
-      { label: "Taglio di archi a costo minimo", available: costEdgeSeparatorDataReadiness.available, reasons: costEdgeSeparatorDataReadiness.reasons },
-      { label: "Comunità per modularità", available: communitiesDataReadiness.available, reasons: communitiesDataReadiness.reasons },
-      { label: "Controllo di integrità", available: integrityDataReadiness.available, reasons: integrityDataReadiness.reasons }
+      { label: "Dominating set", available: dominatingSetDataReadiness.available, reasons: dominatingSetDataReadiness.reasons },
+      { label: "Node separator", available: nodeSeparatorDataReadiness.available, reasons: nodeSeparatorDataReadiness.reasons },
+      { label: "Minimum-cost node separator", available: costNodeSeparatorDataReadiness.available, reasons: costNodeSeparatorDataReadiness.reasons },
+      { label: "Edge cut", available: edgeSeparatorDataReadiness.available, reasons: edgeSeparatorDataReadiness.reasons },
+      { label: "Minimum-cost edge cut", available: costEdgeSeparatorDataReadiness.available, reasons: costEdgeSeparatorDataReadiness.reasons },
+      { label: "Communities by modularity", available: communitiesDataReadiness.available, reasons: communitiesDataReadiness.reasons },
+      { label: "Integrity check", available: integrityDataReadiness.available, reasons: integrityDataReadiness.reasons }
     ];
 
     if (graphDirection === "directed") {
       rows.push(
-        { label: "Componenti debolmente connesse", available: weakComponentsDataReadiness.available, reasons: weakComponentsDataReadiness.reasons },
-        { label: "Componenti fortemente connesse", available: strongComponentsDataReadiness.available, reasons: strongComponentsDataReadiness.reasons }
+        { label: "Weakly connected components", available: weakComponentsDataReadiness.available, reasons: weakComponentsDataReadiness.reasons },
+        { label: "Strongly connected components", available: strongComponentsDataReadiness.available, reasons: strongComponentsDataReadiness.reasons }
       );
     } else {
-      rows.push({ label: "Componenti connesse", available: componentsDataReadiness.available, reasons: componentsDataReadiness.reasons });
+      rows.push({ label: "Connected components", available: componentsDataReadiness.available, reasons: componentsDataReadiness.reasons });
     }
 
-    if (motifTemplates.length > 0) rows.push({ label: "Motivi tipizzati", available: typedMotifDataReadiness.available, reasons: typedMotifDataReadiness.reasons });
-    if (motifTemplates.some((template) => template.temporal)) rows.push({ label: "Motivi temporali", available: temporalMotifDataReadiness.available, reasons: temporalMotifDataReadiness.reasons });
-    if (signedTriadConfig) rows.push({ label: "Triadi firmate", available: signedTriadPreparation.available, reasons: signedTriadPreparation.reasons });
-    if (contextualCliqueConfig) rows.push({ label: "Gruppo contestuale", available: contextualCliqueAvailable, reasons: contextualCliqueRequirementReasons });
+    if (motifTemplates.length > 0) rows.push({ label: "Typed motifs", available: typedMotifDataReadiness.available, reasons: typedMotifDataReadiness.reasons });
+    if (motifTemplates.some((template) => template.temporal)) rows.push({ label: "Temporal motifs", available: temporalMotifDataReadiness.available, reasons: temporalMotifDataReadiness.reasons });
+    if (signedTriadConfig) rows.push({ label: "Signed triads", available: signedTriadPreparation.available, reasons: signedTriadPreparation.reasons });
+    if (contextualCliqueConfig) rows.push({ label: "Contextual group", available: contextualCliqueAvailable, reasons: contextualCliqueRequirementReasons });
     return rows;
   })();
   $: structuralMenuReadiness = summarizeAnalysisReadiness(analysisTaskRows.filter((row) => [
-    "k-plex massimo", "k-plex massimali", "k-core", "Insieme dominante",
-    "Separatore di nodi", "Separatore di nodi a costo minimo", "Taglio di archi",
-    "Taglio di archi a costo minimo", "Comunità per modularità", "Componenti connesse",
-    "Componenti debolmente connesse", "Componenti fortemente connesse"
+    "Maximum k-plex", "Maximal k-plexes", "k-core", "Dominating set",
+    "Node separator", "Minimum-cost node separator", "Edge cut",
+    "Minimum-cost edge cut", "Communities by modularity", "Connected components",
+    "Weakly connected components", "Strongly connected components"
   ].includes(row.label)));
   $: motifMenuReadiness = summarizeAnalysisReadiness(analysisTaskRows.filter((row) => [
-    "Motivi tipizzati", "Motivi temporali", "Triadi firmate", "Gruppo contestuale"
+    "Typed motifs", "Temporal motifs", "Signed triads", "Contextual group"
   ].includes(row.label)));
   $: integrityRepairDataReadiness = (() => {
     const reasons = [...integrityDataReadiness.reasons];
     if (!repairSuggestionsConfigured) {
-      reasons.push("Aggiungi almeno un'azione candidata per la riparazione nell'editor JSON avanzato.");
+      reasons.push("Add at least one candidate repair action in the advanced JSON editor.");
     } else {
       const suggestions = GRAPH_CONFIG.graphIntegrity?.repairSuggestions;
       const mapping = GRAPH_CONFIG.graphMapping;
       if (suggestions?.nodeTypeReplacements?.length && !mapping?.node?.typeField) {
-        reasons.push("Per sostituire il tipo dei nodi, associa un campo al tipo nella mappatura dei dati.");
+        reasons.push("To replace node types, map a field to the type in the data mapping.");
       }
       if (suggestions?.edgeTypeReplacements?.length && !mapping?.edge?.typeField) {
-        reasons.push("Per sostituire il tipo degli archi, associa un campo al tipo nella mappatura dei dati.");
+        reasons.push("To replace edge types, map a field to the type in the data mapping.");
       }
       if (suggestions?.edgeIntervalReplacements?.length &&
         (!mapping?.edge?.validity?.fromField || !mapping?.edge?.validity?.toField)) {
-        reasons.push("Le sostituzioni d'intervallo richiedono i campi di validità degli archi.");
+        reasons.push("Interval replacements require the edges' validity fields.");
       }
       const mappedNodeAttributes = new Set(Object.keys(mapping?.node?.attributes ?? {}));
       const mappedEdgeAttributes = new Set(Object.keys(mapping?.edge?.attributes ?? {}));
@@ -1326,14 +1326,14 @@
   let lastGraph2DAnalysisKind = "";
   let showProjectionControls = false;
   $: provenanceCliqueComparisonBlocker = provenanceScenarios.length < 2
-    ? "Dichiara almeno due scenari per confrontare le clique massime."
+    ? "Declare at least two scenarios to compare the maximum cliques."
     : graphDirection === "directed"
-      ? "Il confronto delle clique richiede un grafo non orientato."
+      ? "The clique comparison requires an undirected graph."
       : graphDiagnostics.find((diagnostic) => diagnostic.severity === "error")?.message ??
         (!originalData || !Array.isArray(originalData.nodes) || originalData.nodes.length === 0
-          ? "Il grafo di origine non contiene nodi candidati."
+          ? "The source graph contains no candidate nodes."
           : clingoWorkerStatus !== "ready"
-            ? clingoWorkerStatus === "error" ? "Motore di analisi non disponibile." : "Motore di analisi in avvio."
+            ? clingoWorkerStatus === "error" ? "Analysis engine unavailable." : "Analysis engine starting."
             : "");
   let analysisMenuElement: HTMLDetailsElement;
   let viewMenuElement: HTMLDetailsElement;
@@ -1347,14 +1347,14 @@
   let analysisPanelFocusReturnTarget: HTMLElement | null = null;
   let suppressAnalysisPanelFocusRestore = false;
   $: activeProjectionLabels = [
-    ...(selectedTypes.size ? [`${selectedTypes.size} tipi`] : []),
-    ...(selectedGroupsFilter.size ? [`${selectedGroupsFilter.size} gruppi`] : []),
+    ...(selectedTypes.size ? [`${selectedTypes.size} types`] : []),
+    ...(selectedGroupsFilter.size ? [`${selectedGroupsFilter.size} groups`] : []),
     ...(Object.values(nodeDegreeFilters).some(Boolean)
       ? [`grado (${Object.values(nodeDegreeFilters).filter(Boolean).length})`]
       : []),
     ...(minimumEdgeConfidence !== getDefaultEdgeConfidenceThreshold() ? ["confidenza"] : []),
     ...(selectedProvenanceScenarioId ? ["scenario"] : []),
-    ...(timelineControlEnabled && (currentStart !== GRAPH_CONFIG.timeline.start || currentEnd !== GRAPH_CONFIG.timeline.end) ? ["periodo"] : [])
+    ...(timelineControlEnabled && (currentStart !== GRAPH_CONFIG.timeline.start || currentEnd !== GRAPH_CONFIG.timeline.end) ? ["time window"] : [])
   ];
   $: analysisResultsAvailable = Boolean(
     analysisStateHasResult(lastCapturedAnalysisSession?.state ?? {}) ||
@@ -1371,8 +1371,8 @@
     provenanceDominatingSetScenarioComparison || provenanceDominatingSetScenarioComparisonError
   );
   $: graph2DScopeLabel = activeProjectionLabels.length
-    ? `Proiezione corrente · ${activeProjectionLabels.join(", ")}`
-    : "Proiezione completa del dataset";
+    ? `Current projection · ${activeProjectionLabels.join(", ")}`
+    : "Full dataset projection";
   let solverRunning = false;
   $: graph2DActiveAnalysisError = getGraph2DActiveAnalysisError(
     showSolverPanel ? "clique"
@@ -1403,47 +1403,47 @@
   );
   $: graph2DIncompleteSummary = buildGraph2DIncompleteAnalysisSummary(
     graph2DActiveAnalysisError,
-    graph2DOverlayCompletionLabel.startsWith("Infeasibilità provata ·")
+    graph2DOverlayCompletionLabel.startsWith("Infeasibility proven ·")
   );
   $: graph2DAggregateSummary = (() => {
     if (showIntegrityPanel && lastGraph2DAnalysisKind === "integrityRepair") {
       if (integrityRepairOutcomeMessage) {
         return buildGraph2DInfeasibleAnalysisSummary(
-          "Riparazione d'integrità",
-          "nessuna azione autorizzata produce un grafo che soddisfa i vincoli"
+          "Integrity repair",
+          "no authorized action produces a graph that satisfies the constraints"
         );
       }
       if (integrityRepairProposal) {
         return buildGraph2DAnalysisSummary({
-          analysisLabel: "Riparazione minima d'integrità",
-          resultSummary: `costo totale ${integrityRepairProposal.cost}`,
-          completionLabel: "Ottimo di costo provato · proposta non applicata",
+          analysisLabel: "Minimum integrity repair",
+          resultSummary: `total cost ${integrityRepairProposal.cost}`,
+          completionLabel: "Cost optimum proven · proposal not applied",
           kind: "collection"
         });
       }
     }
     if (showIntegrityPanel && lastGraph2DAnalysisKind === "integrity" && integrityHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Integrità del grafo",
-        resultSummary: `${integrityResults.length} violazioni rilevate`,
-        completionLabel: `Enumerazione completa · ${integrityResults.length} violazioni`,
+        analysisLabel: "Graph integrity",
+        resultSummary: `${integrityResults.length} violations detected`,
+        completionLabel: `Complete enumeration · ${integrityResults.length} violations`,
         kind: "aggregate"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "motifCount" && motifCountHasRun && motifCount !== undefined) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: motifTemplates[Number(selectedMotifTemplateIndex)]?.label ?? "Motivo tipizzato",
-        resultSummary: `${motifCount} istanze`,
-        completionLabel: "Conteggio completo",
+        analysisLabel: motifTemplates[Number(selectedMotifTemplateIndex)]?.label ?? "Typed motif",
+        resultSummary: `${motifCount} instances`,
+        completionLabel: "Complete count",
         kind: "aggregate"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "motifCounterfactual" && motifCounterfactualHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Completamento del motivo",
+        analysisLabel: "Motif completion",
         resultSummary: motifCounterfactuals.length
-          ? `${motifCounterfactuals.length} proposte minime · costo minimo ${motifCounterfactuals[0].totalCost}`
-          : "nessun completamento fra i candidati autorizzati",
+          ? `${motifCounterfactuals.length} minimum proposals · minimum cost ${motifCounterfactuals[0].totalCost}`
+          : "no completion among the authorized candidates",
         completionLabel: buildGraph2DOptimizationCompletionLabel({
           optimizationProven: true,
           hasSolution: motifCounterfactuals.length > 0,
@@ -1454,28 +1454,28 @@
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "motifNearMatch" && motifNearMatchHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Corrispondenza di motivo più vicina",
-        resultSummary: `${motifNearMatches.length} configurazioni migliori mostrate`,
-        completionLabel: "Punteggio migliore provato · pari merito non enumerati tutti",
+        analysisLabel: "Closest motif match",
+        resultSummary: `${motifNearMatches.length} best configurations shown`,
+        completionLabel: "Best score proven · ties not all enumerated",
         kind: "collection"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "signedTriads" && signedTriadHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Triadi firmate",
-        resultSummary: `${signedTriadResults.length} triadi classificate`,
-        completionLabel: `Enumerazione completa · ${signedTriadResults.length} triadi`,
+        analysisLabel: "Signed triads",
+        resultSummary: `${signedTriadResults.length} triads classified`,
+        completionLabel: `Complete enumeration · ${signedTriadResults.length} triads`,
         kind: "collection"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "contextualClique" && contextualCliqueHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Gruppi contestuali",
+        analysisLabel: "Contextual groups",
         resultSummary: contextualCliqueResults.length === 1
-          ? "1 gruppo ottimo"
+          ? "1 optimal group"
           : contextualCliqueResults.length > 1
-            ? `${contextualCliqueResults.length} gruppi ottimi`
-            : "nessun gruppo ammissibile",
+            ? `${contextualCliqueResults.length} optimal groups`
+            : "no feasible group",
         completionLabel: buildGraph2DOptimizationCompletionLabel({
           optimizationProven: contextualCliqueHasRun,
           hasSolution: contextualCliqueResults.length > 0,
@@ -1487,65 +1487,65 @@
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "typedMotif" && motifHasRun) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: motifTemplates[Number(selectedMotifTemplateIndex)]?.label ?? "Motivo tipizzato",
-        resultSummary: `${motifMatches.length} istanze`,
-        completionLabel: `Enumerazione completa · ${motifMatches.length} istanze`,
+        analysisLabel: motifTemplates[Number(selectedMotifTemplateIndex)]?.label ?? "Typed motif",
+        resultSummary: `${motifMatches.length} instances`,
+        completionLabel: `Complete enumeration · ${motifMatches.length} instances`,
         kind: "collection"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "motifScenarioComparison" && motifScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: `${motifScenarioComparison.templateLabel} · scenari`,
-        resultSummary: `${motifScenarioComparison.memberships.length} istanze in almeno uno scenario`,
-        completionLabel: `Confronto completo · ${motifScenarioComparison.scenarios.length} scenari`,
+        analysisLabel: `${motifScenarioComparison.templateLabel} · scenarios`,
+        resultSummary: `${motifScenarioComparison.memberships.length} instances in at least one scenario`,
+        completionLabel: `Complete comparison · ${motifScenarioComparison.scenarios.length} scenarios`,
         kind: "aggregate"
       });
     }
     if (showMotifPanel && lastGraph2DAnalysisKind === "signedTriadScenarioComparison" && signedTriadScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Triadi firmate · scenari",
-        resultSummary: `${signedTriadScenarioComparison.memberships.length} triadi classificate in almeno uno scenario`,
-        completionLabel: `Confronto completo · ${signedTriadScenarioComparison.scenarios.length} scenari`,
+        analysisLabel: "Signed triads · scenarios",
+        resultSummary: `${signedTriadScenarioComparison.memberships.length} triads classified in at least one scenario`,
+        completionLabel: `Complete comparison · ${signedTriadScenarioComparison.scenarios.length} scenarios`,
         kind: "aggregate"
       });
     }
     if (showProvenanceScenarioAnalysisPanel && lastGraph2DAnalysisKind === "provenanceClique" && provenanceScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Clique massime · scenari",
-        resultSummary: `${provenanceScenarioComparison.memberships.length} nodi con presenza valutata`,
-        completionLabel: `Enumerazione completa · ${provenanceScenarioComparison.totalOptimalAnswerSetCount} ottimi in ${provenanceScenarioComparison.scenarioCount} scenari`,
+        analysisLabel: "Maximum cliques · scenarios",
+        resultSummary: `${provenanceScenarioComparison.memberships.length} nodes with presence evaluated`,
+        completionLabel: `Complete enumeration · ${provenanceScenarioComparison.totalOptimalAnswerSetCount} optima in ${provenanceScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
       });
     }
     if (showStructuralPanel && lastGraph2DAnalysisKind === "provenanceKCore" && provenanceKCoreScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "k-core · scenari",
-        resultSummary: `${provenanceKCoreScenarioComparison.memberships.length} nodi confrontati`,
-        completionLabel: `Confronto completo · ${provenanceKCoreScenarioComparison.scenarioCount} scenari`,
+        analysisLabel: "k-core · scenarios",
+        resultSummary: `${provenanceKCoreScenarioComparison.memberships.length} nodes compared`,
+        completionLabel: `Complete comparison · ${provenanceKCoreScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
       });
     }
     if (showStructuralPanel && lastGraph2DAnalysisKind === "provenanceKPlex" && provenanceKPlexScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "k-plex massimi · scenari",
-        resultSummary: `${provenanceKPlexScenarioComparison.memberships.length} nodi confrontati`,
-        completionLabel: `Enumerazione completa · ${provenanceKPlexScenarioComparison.totalOptimalAnswerSetCount} ottimi in ${provenanceKPlexScenarioComparison.scenarioCount} scenari`,
+        analysisLabel: "Maximum k-plexes · scenarios",
+        resultSummary: `${provenanceKPlexScenarioComparison.memberships.length} nodes compared`,
+        completionLabel: `Complete enumeration · ${provenanceKPlexScenarioComparison.totalOptimalAnswerSetCount} optima in ${provenanceKPlexScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
       });
     }
     if (showStructuralPanel && lastGraph2DAnalysisKind === "provenanceComponent" && provenanceComponentScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Componenti · scenari",
-        resultSummary: `${provenanceComponentScenarioComparison.memberships.length} nodi confrontati`,
-        completionLabel: `Confronto completo · ${provenanceComponentScenarioComparison.scenarioCount} scenari`,
+        analysisLabel: "Components · scenarios",
+        resultSummary: `${provenanceComponentScenarioComparison.memberships.length} nodes compared`,
+        completionLabel: `Complete comparison · ${provenanceComponentScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
       });
     }
     if (showStructuralPanel && lastGraph2DAnalysisKind === "provenanceDominatingSet" && provenanceDominatingSetScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Coperture minime · scenari",
-        resultSummary: `${provenanceDominatingSetScenarioComparison.memberships.length} nodi confrontati`,
-        completionLabel: `Confronto completo · ${provenanceDominatingSetScenarioComparison.scenarioCount} scenari`,
+        analysisLabel: "Minimum coverings · scenarios",
+        resultSummary: `${provenanceDominatingSetScenarioComparison.memberships.length} nodes compared`,
+        completionLabel: `Complete comparison · ${provenanceDominatingSetScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
       });
     }
@@ -1570,9 +1570,9 @@
       ? {
           resultLabel: graph2DOverlayResultLabel,
           completionLabel: graph2DOverlayCompletionLabel,
-          ...(graph2DOverlayResultLabel.startsWith("Presenza del nodo ") ||
-            graph2DOverlayResultLabel.startsWith("Relazione di componente ") ||
-            graph2DOverlayResultLabel.startsWith("Selezione del nodo ")
+          ...(graph2DOverlayResultLabel.startsWith("Node presence ") ||
+            graph2DOverlayResultLabel.startsWith("Component relationship ") ||
+            graph2DOverlayResultLabel.startsWith("Node selection ")
             ? { kind: "aggregate" as const }
             : {})
         }
@@ -1997,7 +1997,7 @@
   }
 
   function getCommunityPairConstraintLabel(kind: "together" | "separate"): string {
-    return kind === "together" ? "vincolo di co-appartenenza" : "vincolo di separazione";
+    return kind === "together" ? "co-membership constraint" : "separation constraint";
   }
 
   function getNodeById(id: string, nodes = data?.nodes ?? []): any | null {
@@ -2008,7 +2008,7 @@
     if (!node) return null;
 
     return {
-      tipo: node.type ?? "non specificato",
+      tipo: node.type ?? "unspecified",
       titolo: node.label,
       ...node.data
     };
@@ -2326,11 +2326,11 @@
   ): Array<[number, number]> {
     if (configuredPairs === undefined) return [];
     if (!Array.isArray(configuredPairs)) {
-      throw new Error("I vincoli di comunità devono contenere coppie di nodi.");
+      throw new Error("Community constraints must contain pairs of nodes.");
     }
     return configuredPairs.map((pair, index) => {
       if (!Array.isArray(pair) || pair.length !== 2) {
-        throw new Error(`La coppia ${index + 1} dei vincoli di comunità deve contenere due nodi.`);
+        throw new Error(`Pair ${index + 1} of the community constraints must contain two nodes.`);
       }
       const resolveNode = (rawId: unknown) => {
         const requestedId = String(rawId ?? "");
@@ -2343,10 +2343,10 @@
       const leftIndex = left ? indexByNodeId.get(left.id) : undefined;
       const rightIndex = right ? indexByNodeId.get(right.id) : undefined;
       if (!leftIndex || !rightIndex) {
-        throw new Error(`La coppia ${index + 1} dei vincoli di comunità contiene un nodo assente dalla proiezione o dal gruppo selezionato.`);
+        throw new Error(`Pair ${index + 1} of the community constraints contains a node that is absent from the projection or the selected group.`);
       }
       if (leftIndex === rightIndex) {
-        throw new Error(`La coppia ${index + 1} dei vincoli di comunità deve riferirsi a due nodi distinti.`);
+        throw new Error(`Pair ${index + 1} of the community constraints must refer to two distinct nodes.`);
       }
       return [leftIndex, rightIndex];
     });
@@ -2445,7 +2445,7 @@
     refreshLinkVisuals();
     refreshNodeVisuals();
     const focusTarget = window.matchMedia("(max-width: 900px)").matches
-      ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Cerca un nodo per nome o ID"]')
+      ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Search for a node by name or ID"]')
       : viewMenuElement?.querySelector("summary");
     focusTarget?.focus();
   }
@@ -2724,7 +2724,7 @@
     let graph = graphData;
 
     if (forceEasterEgg) {
-      console.info("Caricamento del grafo dimostrativo KliqueASP richiesto esplicitamente.");
+      console.info("Loading of the KliqueASP demo graph explicitly requested.");
       easterEggMode = true;
       graph = getKliqueAspEasterEggGraph();
     } else {
@@ -2795,7 +2795,7 @@
     resetMotifCounterfactual();
     clearSignedTriadAnalysis();
     if (!normalizedGraph.valid) {
-      console.error("[GRAPH] Validazione dei dati o della mappatura non riuscita:", graphDiagnostics);
+      console.error("[GRAPH] Data or mapping validation failed:", graphDiagnostics);
     }
 
     originalData = {
@@ -2841,7 +2841,7 @@
       capabilities: normalizedGraph.capabilities
     };
     if (!normalizedGraph.valid) {
-      console.error("[GRAPH] Validazione dei dati incrementali non riuscita:", graphDiagnostics);
+      console.error("[GRAPH] Incremental data validation failed:", graphDiagnostics);
     }
     // The bootstrap already contains every record in the active initial window.
     // Keep that exact visible projection stable until the archive is complete.
@@ -3355,24 +3355,24 @@
     if (panel === "structural") {
       const task = state.structural?.task;
       const taskLabels: Record<string, string> = {
-        kPlex: "k-plex massimo",
+        kPlex: "maximum k-plex",
         maximalKPlex: "k-plex massimali",
         kCore: "k-core",
-        components: "componenti connesse",
-        weakComponents: "componenti debolmente connesse",
-        strongComponents: "componenti fortemente connesse",
-        path: "cammino minimo",
-        typedPath: "cammino tipizzato",
-        dominatingSet: "insieme dominante",
-        minimumNodeSeparator: "separatore minimo di nodi",
-        minimumCostNodeSeparator: "separatore di nodi a costo minimo",
-        minimumEdgeSeparator: "taglio minimo di archi",
-        minimumCostEdgeSeparator: "taglio di archi a costo minimo",
-        communities: "comunità per modularità"
+        components: "connected components",
+        weakComponents: "weakly connected components",
+        strongComponents: "strongly connected components",
+        path: "shortest path",
+        typedPath: "typed path",
+        dominatingSet: "dominating set",
+        minimumNodeSeparator: "minimum node separator",
+        minimumCostNodeSeparator: "minimum-cost node separator",
+        minimumEdgeSeparator: "minimum edge cut",
+        minimumCostEdgeSeparator: "minimum-cost edge cut",
+        communities: "communities by modularity"
       };
       const label = typeof task === "string" && task
         ? taskLabels[task] ?? task.replaceAll(/[-_]/g, " ")
-        : "analisi strutturale";
+        : "structural analysis";
       const parameter = Number(state.structural?.parameter);
       const parameterLabel = Number.isFinite(parameter) && (task === "kPlex" || task === "maximalKPlex")
         ? ` · s=${parameter}`
@@ -3381,15 +3381,15 @@
           : "";
       return `${label}${parameterLabel}`;
     }
-    if (panel === "integrity") return "Verifica d’integrità";
+    if (panel === "integrity") return "Integrity check";
     if (panel === "motif") {
-      if (state.motif?.signedTriadHasRun) return "Triadi firmate";
-      if (state.motif?.contextualCliqueHasRun) return "Clique contestuale";
+      if (state.motif?.signedTriadHasRun) return "Signed triads";
+      if (state.motif?.contextualCliqueHasRun) return "Contextual clique";
       const template = state.motif?.selectedTemplateIndex;
-      return Number.isInteger(template) ? `Motivo relazionale · configurazione ${template + 1}` : "Motivi relazionali";
+      return Number.isInteger(template) ? `Relational motif · configuration ${template + 1}` : "Relational motifs";
     }
-    if (panel === "provenance") return "Confronto di provenienza";
-    return "Analisi del grafo";
+    if (panel === "provenance") return "Provenance comparison";
+    return "Graph analysis";
   }
 
   function analysisArchiveEntry(snapshot: WorkbenchAnalysisSessionSnapshot | null): WorkbenchAnalysisArchiveEntry | null {
@@ -3478,7 +3478,7 @@
       lastCapturedAnalysisSession = snapshot;
       onAnalysisSessionChange(snapshot);
     } catch (error) {
-      console.warn("[SESSION] L'analisi corrente non può essere salvata:", error);
+      console.warn("[SESSION] The current analysis cannot be saved:", error);
     }
   }
 
@@ -3918,7 +3918,7 @@
     showHistoryPanel = false;
     requestAnimationFrame(() => {
       const focusTarget = window.matchMedia("(max-width: 900px)").matches
-        ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Cerca un nodo per nome o ID"]')
+        ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Search for a node by name or ID"]')
         : viewMenuElement?.querySelector("summary");
       focusTarget?.focus();
     });
@@ -4250,7 +4250,7 @@
         undefined,
         undefined,
         (err) => {
-          console.warn("❌ Texture non caricabile:", safePath, err);
+          console.warn("❌ Texture could not be loaded:", safePath, err);
           failedIconPaths.add(safePath);
           textureCache.delete(safePath);
           rebuildNodeObjects();
@@ -4576,7 +4576,7 @@
   function closeToolbarMenusAndRestoreFocus() {
     closeToolbarMenus();
     const focusTarget = window.matchMedia("(max-width: 900px)").matches
-      ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Cerca un nodo per nome o ID"]')
+      ? document.querySelector<HTMLElement>('.toolbar input[aria-label="Search for a node by name or ID"]')
       : viewMenuElement?.querySelector("summary");
     focusTarget?.focus();
   }
@@ -4585,7 +4585,7 @@
     closeToolbarMenus();
     showProjectionControls = !showProjectionControls;
     if (window.matchMedia("(max-width: 900px)").matches) {
-      document.querySelector<HTMLElement>('.toolbar input[aria-label="Cerca un nodo per nome o ID"]')?.focus();
+      document.querySelector<HTMLElement>('.toolbar input[aria-label="Search for a node by name or ID"]')?.focus();
     } else {
       document.querySelector<HTMLElement>(".projection-action")?.focus();
     }
@@ -4657,7 +4657,7 @@
     if (
       activeAnalysisPanel() === panel &&
       graph2DPanelSummary.resultLabel.trim() &&
-      graph2DPanelSummary.resultLabel !== "Proiezione corrente"
+      graph2DPanelSummary.resultLabel !== "Current projection"
     ) {
       graph2DOverlayResultLabel = graph2DPanelSummary.resultLabel;
       graph2DOverlayCompletionLabel = graph2DPanelSummary.completionLabel ?? "";
@@ -4775,14 +4775,14 @@
     console.log("🎯 FOCUS NODE:", node);
 
     if (!node) {
-      console.warn("❌ Nodo non presente nel grafo filtrato");
+      console.warn("❌ Node not present in the filtered graph");
       return;
     }
 
     console.log("📍 POS:", node.x, node.y, node.z);
 
     if (node.x == null) {
-      console.warn("❌ Nodo SENZA coordinate (simulation non pronta)");
+      console.warn("❌ Node WITHOUT coordinates (simulation not ready)");
       return;
     }
 
@@ -4912,14 +4912,14 @@
 
   function selectSearchResult(node: any) {
     if (!node) {
-      searchMessage = "Nessun nodo trovato";
+      searchMessage = "No node found";
       return;
     }
 
     // Un nodo nascosto da filtri/timeline non può essere selezionato:
     // lo segnaliamo invece di lasciare una selezione invisibile.
     if (!getNodeById(node.id)) {
-      searchMessage = `"${node.label}" è nascosto dai filtri o dalla timeline correnti`;
+      searchMessage = `"${node.label}" is hidden by the current filters or timeline`;
       return;
     }
 
@@ -5130,15 +5130,15 @@
       return;
     }
     if (graphDirection !== "undirected") {
-      provenanceScenarioAnalysisError = "Il confronto delle clique richiede un grafo non orientato.";
+      provenanceScenarioAnalysisError = "The clique comparison requires an undirected graph.";
       return;
     }
     if (!originalData || !Array.isArray(originalData.nodes) || originalData.nodes.length === 0) {
-      provenanceScenarioAnalysisError = "Il grafo di origine non contiene nodi candidati da confrontare.";
+      provenanceScenarioAnalysisError = "The source graph contains no candidate nodes to compare.";
       return;
     }
     if (provenanceScenarios.length < 2) {
-      provenanceScenarioAnalysisError = "Dichiara almeno due scenari di provenienza per confrontare le clique massime.";
+      provenanceScenarioAnalysisError = "Declare at least two provenance scenarios to compare the maximum cliques.";
       return;
     }
 
@@ -5178,8 +5178,8 @@
           : candidateNodes;
         if (eligibleNodes.length === 0) {
           throw new Error(selectedGroup
-            ? `Il gruppo '${selectedGroup}' non contiene nodi visibili in questo scenario con la finestra temporale e i filtri correnti.`
-            : "Questo scenario non produce nodi visibili con la finestra temporale e i filtri correnti.");
+            ? `The group '${selectedGroup}' contains no visible nodes in this scenario with the current time window and filters.`
+            : "This scenario produces no visible nodes with the current time window and filters.");
         }
 
         const candidateNodeIds = new Set(candidateNodes.map((node: any) => normalizeGraphId(node.id)));
@@ -5196,22 +5196,22 @@
         const program = buildCliqueProgram("maximum", selectedGroup);
         const fullProgram = `${facts.trim()}\n\n${program.trim()}\n`;
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(fullProgram, getCliqueModeOptions("maximum"), remainingMs);
         const timeMs = performance.now() - startedAt;
 
         if (result?.Result === "ERROR") {
-          throw new Error(result.Error || "clingo ha restituito un errore");
+          throw new Error(result.Error || "clingo returned an error");
         }
         if (!hasCompleteOptimalModelEnumeration(result)) {
-          throw new Error(`clingo non ha provato e completato l'enumerazione di tutti gli ottimi (${result?.Result ?? "risposta vuota"})`);
+          throw new Error(`clingo did not prove and complete the enumeration of all optima (${result?.Result ?? "empty response"})`);
         }
 
         const witnessedCliques = parseWitnessCliques(result?.Call?.[0]?.Witnesses, reverseIndex, 1);
         const maximumCliques = selectMaximumCliques(witnessedCliques);
         if (maximumCliques.length === 0) {
-          throw new Error("clingo non ha restituito witness di clique ottime completi");
+          throw new Error("clingo did not return complete witnesses of optimal cliques");
         }
 
         scenarioInputs.push({
@@ -5241,7 +5241,7 @@
       provenanceScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
       provenanceScenarioAnalysisError =
-        `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+        `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       provenanceScenarioAnalysisProgress = "";
@@ -5269,11 +5269,11 @@
     provenanceKCoreScenarioComparison = null;
 
     if (!Number.isSafeInteger(request.k) || request.k < 0) {
-      provenanceKCoreScenarioComparisonError = "Il valore k deve essere un intero non negativo.";
+      provenanceKCoreScenarioComparisonError = "The value k must be a non-negative integer.";
       return;
     }
     if (provenanceScenarios.length < 2) {
-      provenanceKCoreScenarioComparisonError = "Il confronto richiede almeno due scenari di provenienza dichiarati.";
+      provenanceKCoreScenarioComparisonError = "The comparison requires at least two declared provenance scenarios.";
       return;
     }
     const requiredCapabilities = getGraphTaskRequirements("kCore", graphDirection) ?? [];
@@ -5284,11 +5284,11 @@
     }
     if (graphDirection === "directed" && request.degreeMode !== "in" &&
       request.degreeMode !== "out" && request.degreeMode !== "mutual") {
-      provenanceKCoreScenarioComparisonError = "Per un grafo diretto scegli esplicitamente il grado entrante, uscente o mutuo.";
+      provenanceKCoreScenarioComparisonError = "For a directed graph, explicitly choose incoming, outgoing, or mutual degree.";
       return;
     }
     if (graphDirection === "undirected" && request.degreeMode !== "undirected") {
-      provenanceKCoreScenarioComparisonError = "Un grafo non orientato richiede la modalità k-core non orientata.";
+      provenanceKCoreScenarioComparisonError = "An undirected graph requires the undirected k-core mode.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -5297,7 +5297,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      provenanceKCoreScenarioComparisonError = "Il grafo di origine non contiene nodi candidati da confrontare.";
+      provenanceKCoreScenarioComparisonError = "The source graph contains no candidate nodes to compare.";
       return;
     }
 
@@ -5362,21 +5362,21 @@
           graphDirection === "directed" ? request.degreeMode as DirectedKCoreMode : undefined
         )}\n`;
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(program, getStructuralSolverOptions("kCore"), remainingMs);
         const timeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          throw new Error(result.Error || "clingo ha restituito un errore");
+          throw new Error(result.Error || "clingo returned an error");
         }
         if (!hasCompleteKCoreScenarioResult(result, eligibleNodes.length)) {
-          throw new Error(`clingo non ha provato e completato l'enumerazione dell'ottimo del k-core; stato: ${result?.Result ?? "risposta vuota"}`);
+          throw new Error(`clingo did not prove and complete the enumeration of the k-core optimum; status: ${result?.Result ?? "empty response"}`);
         }
         const maximumCoreSets = selectMaximumNodeSets(
           parseWitnessNodeSets(result?.Call?.[0]?.Witnesses, reverseIndex)
         );
         if (maximumCoreSets.length !== 1) {
-          throw new Error("Il solver non ha restituito il testimone unico atteso per il k-core.");
+          throw new Error("The solver did not return the expected unique witness for the k-core.");
         }
         scenarioInputs.push({
           scenarioId: scenario.id,
@@ -5407,7 +5407,7 @@
       provenanceKCoreScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
       provenanceKCoreScenarioComparisonError =
-        `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+        `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       provenanceKCoreScenarioComparisonProgress = "";
@@ -5435,15 +5435,15 @@
     provenanceKPlexScenarioComparison = null;
 
     if (!Number.isSafeInteger(request.s) || request.s < 1) {
-      provenanceKPlexScenarioComparisonError = "Il valore s deve essere un intero maggiore o uguale a 1.";
+      provenanceKPlexScenarioComparisonError = "The value s must be an integer greater than or equal to 1.";
       return;
     }
     if (request.enumerateAllOptima !== true) {
-      provenanceKPlexScenarioComparisonError = "Per confrontare l'appartenenza dei nodi, attiva l'enumerazione di tutti i k-plex di cardinalità massima.";
+      provenanceKPlexScenarioComparisonError = "To compare node membership, enable the enumeration of all maximum-cardinality k-plexes.";
       return;
     }
     if (provenanceScenarios.length < 2) {
-      provenanceKPlexScenarioComparisonError = "Il confronto richiede almeno due scenari di provenienza dichiarati.";
+      provenanceKPlexScenarioComparisonError = "The comparison requires at least two declared provenance scenarios.";
       return;
     }
     const requirements = checkGraphTaskRequirements(
@@ -5460,7 +5460,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      provenanceKPlexScenarioComparisonError = "Il grafo di origine non contiene nodi candidati da confrontare.";
+      provenanceKPlexScenarioComparisonError = "The source graph contains no candidate nodes to compare.";
       return;
     }
 
@@ -5500,8 +5500,8 @@
           : candidateNodes;
         if (eligibleNodes.length === 0) {
           throw new Error(request.group
-            ? `Il gruppo '${request.group}' non contiene nodi visibili nello scenario con la finestra temporale e i filtri correnti.`
-            : "Lo scenario non produce nodi visibili con la finestra temporale e i filtri correnti.");
+            ? `Group '${request.group}' contains no visible nodes in the scenario with the current time window and filters.`
+            : "The scenario produces no visible nodes with the current time window and filters.");
         }
 
         const candidateNodeIds = new Set(candidateNodes.map((node: any) => normalizeGraphId(node.id)));
@@ -5516,7 +5516,7 @@
         };
         const { facts, reverseIndex } = buildAppAspFactsFromGraph(graphForScenario);
         if (!facts.trim()) {
-          throw new Error("Non sono stati generati fatti ASP dalla proiezione dello scenario.");
+          throw new Error("No ASP facts were generated from the scenario projection.");
         }
 
         const startedAt = performance.now();
@@ -5537,21 +5537,21 @@
         );
         const timeMs = performance.now() - startedAt;
         if (!search.complete || !search.result || search.maximumSize < 1) {
-          throw new Error(`clingo non ha provato il massimo k-plex entro il budget complessivo; stato: ${search.solverStatus ?? "nessun witness"}`);
+          throw new Error(`clingo did not prove the maximum k-plex within the overall budget; status: ${search.solverStatus ?? "no witness"}`);
         }
         const result = search.result as {
           Models?: { More?: string };
           Call?: Array<{ Witnesses?: unknown }>;
         } | undefined;
         if (result?.Models?.More !== "no") {
-          throw new Error("clingo non conferma che l'enumerazione di tutti i k-plex ottimi sia completa");
+          throw new Error("clingo does not confirm that the enumeration of all optimal k-plexes is complete");
         }
         const maximumKPlexes = selectMaximumNodeSets(
           parseWitnessKPlexExplanations(result.Call?.[0]?.Witnesses, reverseIndex)
             .map((witness) => witness.nodeIds)
         );
         if (maximumKPlexes.length === 0 || maximumKPlexes.some((nodeIds) => nodeIds.length !== search.maximumSize)) {
-          throw new Error("La prova ASP non contiene tutti i witness del k-plex alla cardinalità massima attesa.");
+          throw new Error("The ASP proof does not contain all k-plex witnesses at the expected maximum cardinality.");
         }
 
         scenarioInputs.push({
@@ -5582,7 +5582,7 @@
       provenanceKPlexScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
       provenanceKPlexScenarioComparisonError =
-        `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+        `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       provenanceKPlexScenarioComparisonProgress = "";
@@ -5611,16 +5611,16 @@
 
     const allowedTasks: ProvenanceScenarioComponentTask[] = ["components", "weakComponents", "strongComponents"];
     if (!allowedTasks.includes(request.task)) {
-      provenanceComponentScenarioComparisonError = "Il confronto richiede un task di componenti valido.";
+      provenanceComponentScenarioComparisonError = "The comparison requires a valid components task.";
       return;
     }
     const targetNodeId = typeof request.targetNodeId === "string" ? normalizeGraphId(request.targetNodeId) : "";
     if (!targetNodeId || !originalData?.nodes?.some((node: any) => normalizeGraphId(String(node.id)) === targetNodeId)) {
-      provenanceComponentScenarioComparisonError = "Scegli un nodo di riferimento presente nel grafo importato.";
+      provenanceComponentScenarioComparisonError = "Choose a reference node present in the imported graph.";
       return;
     }
     if (provenanceScenarios.length < 2) {
-      provenanceComponentScenarioComparisonError = "Il confronto richiede almeno due scenari di provenienza dichiarati.";
+      provenanceComponentScenarioComparisonError = "The comparison requires at least two declared provenance scenarios.";
       return;
     }
 
@@ -5639,7 +5639,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      provenanceComponentScenarioComparisonError = "Il grafo di origine non contiene nodi da confrontare.";
+      provenanceComponentScenarioComparisonError = "The source graph contains no nodes to compare.";
       return;
     }
 
@@ -5703,7 +5703,7 @@
             ? buildWeaklyConnectedComponentsProgram(request.group)
             : buildStronglyConnectedComponentsProgram(request.group);
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(
           `${facts.trim()}\n\n${program}\n`,
@@ -5712,10 +5712,10 @@
         );
         const timeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          throw new Error(result.Error || "clingo ha restituito un errore");
+          throw new Error(result.Error || "clingo returned an error");
         }
         if (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result)) {
-          throw new Error(`clingo non ha completato l'enumerazione della partizione; stato: ${result?.Result ?? "risposta vuota"}`);
+          throw new Error(`clingo did not complete the partition enumeration; status: ${result?.Result ?? "empty response"}`);
         }
         const witnesses = result?.Call?.[0]?.Witnesses;
         const components = request.task === "components"
@@ -5753,7 +5753,7 @@
       provenanceComponentScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
       provenanceComponentScenarioComparisonError =
-        `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+        `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       provenanceComponentScenarioComparisonProgress = "";
@@ -5781,7 +5781,7 @@
     provenanceDominatingSetScenarioWhyNot = null;
 
     if (provenanceScenarios.length < 2) {
-      provenanceDominatingSetScenarioComparisonError = "Il confronto richiede almeno due scenari di provenienza dichiarati.";
+      provenanceDominatingSetScenarioComparisonError = "The comparison requires at least two declared provenance scenarios.";
       return;
     }
     const requirements = checkGraphTaskRequirements(
@@ -5798,7 +5798,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      provenanceDominatingSetScenarioComparisonError = "Il grafo di origine non contiene nodi da confrontare.";
+      provenanceDominatingSetScenarioComparisonError = "The source graph contains no nodes to compare.";
       return;
     }
 
@@ -5861,7 +5861,7 @@
         const { facts, reverseIndex } = buildAppAspFactsFromGraph(graphForScenario);
         const program = buildMinimumDominatingSetProgram(candidateGroup, targetGroup);
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(
           `${facts.trim()}\n\n${program}\n`,
@@ -5870,12 +5870,12 @@
         );
         const timeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          throw new Error(result.Error || "clingo ha restituito un errore");
+          throw new Error(result.Error || "clingo returned an error");
         }
         if (result?.Result === "UNSATISFIABLE") {
           const remainingWhyNotMs = getRemainingSolverBudgetMs(deadline, performance.now());
           if (remainingWhyNotMs <= 0) {
-            throw new Error("la copertura è impossibile, ma il budget condiviso è terminato prima del certificato why-not");
+            throw new Error("coverage is impossible, but the shared budget ran out before the why-not certificate");
           }
           const whyNotProgram = buildDominatingSetFeasibilityProgram(candidateGroup, targetGroup);
           const whyNotResult = await callClingo(
@@ -5884,14 +5884,14 @@
             remainingWhyNotMs
           );
           if (whyNotResult?.Result !== "SATISFIABLE") {
-            throw new Error(`la copertura è impossibile, ma il certificato why-not non è stato completato (${whyNotResult?.Result ?? "risposta vuota"})`);
+            throw new Error(`coverage is impossible, but the why-not certificate was not completed (${whyNotResult?.Result ?? "empty response"})`);
           }
           const certificate = parseDominatingSetFeasibilityCertificate(
             whyNotResult?.Call?.[0]?.Witnesses,
             reverseIndex
           );
           if (!certificate) {
-            throw new Error("la copertura è impossibile, ma il solver non ha restituito un certificato why-not interpretabile");
+            throw new Error("coverage is impossible, but the solver returned no interpretable why-not certificate");
           }
 
           const expectedUncoverableTargetIds = verifyDominatingSetFeasibilityCertificate(
@@ -5904,7 +5904,7 @@
             ] as [string, string])
           );
           if (!expectedUncoverableTargetIds) {
-            throw new Error("il certificato why-not ASP non coincide con il controllo indipendente dello scenario ed è stato scartato");
+            throw new Error("the ASP why-not certificate does not match the independent scenario check and was discarded");
           }
 
           provenanceDominatingSetScenarioWhyNot = {
@@ -5918,18 +5918,18 @@
             timelineWindow: timelineControlEnabled ? currentTimelineLabel : "",
             viewFilters: getScenarioViewFilterSnapshot()
           };
-          throw new Error(`la combinazione di candidati e nodi obiettivo non ammette una copertura completa; ${expectedUncoverableTargetIds.length} nodi obiettivo non sono copribili nello scenario`);
+          throw new Error(`the combination of candidates and target nodes admits no complete coverage; ${expectedUncoverableTargetIds.length} target nodes cannot be covered in the scenario`);
         }
         if (result?.Result !== "OPTIMUM FOUND") {
-          throw new Error(`clingo non ha provato tutti gli ottimi; stato: ${result?.Result ?? "risposta vuota"}`);
+          throw new Error(`clingo did not prove all optima; status: ${result?.Result ?? "empty response"}`);
         }
         if (result?.Models?.More !== "no") {
-          throw new Error("l'enumerazione degli insiemi dominanti ottimi è incompleta");
+          throw new Error("the enumeration of optimal dominating sets is incomplete");
         }
         const explanations = parseWitnessDominatingSetExplanations(result?.Call?.[0]?.Witnesses, reverseIndex);
         const minimumDominatingSets = selectMinimumNodeSets(explanations.map(({ nodeIds }) => nodeIds));
         if (minimumDominatingSets.length === 0) {
-          throw new Error("clingo non ha restituito witness di copertura ottima interpretabili");
+          throw new Error("clingo returned no interpretable optimal-coverage witnesses");
         }
 
         const candidateNodeIds = new Set<string>(candidateNodes.map((node: any) => normalizeGraphId(node.id)));
@@ -5944,19 +5944,19 @@
         for (const explanation of explanations) {
           const selected = new Set(explanation.nodeIds);
           if ([...selected].some((nodeId) => !candidateNodeIds.has(nodeId))) {
-            throw new Error("un witness ASP contiene nodi fuori dal dominio candidato");
+            throw new Error("an ASP witness contains nodes outside the candidate domain");
           }
           const coveredTargets = new Set<string>();
           for (const [targetId, coveringId] of explanation.coveragePairs) {
             if (!targetNodeIds.has(targetId) || !selected.has(coveringId) ||
               (targetId !== coveringId && !areAdjacent(targetId, coveringId))) {
-              throw new Error("un witness ASP contiene una coppia di copertura non valida nella proiezione");
+              throw new Error("an ASP witness contains a coverage pair that is invalid in the projection");
             }
             coveredTargets.add(targetId);
           }
           if (coveredTargets.size !== targetNodeIds.size ||
             [...targetNodeIds].some((nodeId) => !coveredTargets.has(nodeId))) {
-            throw new Error("un witness ASP non copre esattamente tutti i nodi obiettivo");
+            throw new Error("an ASP witness does not exactly cover all target nodes");
           }
         }
 
@@ -5992,7 +5992,7 @@
       provenanceDominatingSetScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
       provenanceDominatingSetScenarioComparisonError =
-        `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+        `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       provenanceDominatingSetScenarioComparisonProgress = "";
@@ -6044,11 +6044,11 @@
       const worker = clingoWorkerLease?.worker ?? clingoWorker;
       const readiness = clingoWorkerLease?.readiness;
       if (!worker) {
-        resolve({ Result: "ERROR", Error: "Clingo worker non inizializzato." });
+        resolve({ Result: "ERROR", Error: "Clingo worker not initialized." });
         return;
       }
       if (!readiness) {
-        resolve({ Result: "ERROR", Error: "Clingo worker non inizializzato." });
+        resolve({ Result: "ERROR", Error: "Clingo worker not initialized." });
         return;
       }
 
@@ -6070,7 +6070,7 @@
       const postRunRequest = () => {
         if (settled) return;
         if (clingoWorker !== worker || !readiness.isReady()) {
-          finish({ Result: "ERROR", Error: "Clingo worker non pronto o inizializzazione fallita." });
+          finish({ Result: "ERROR", Error: "Clingo worker not ready or initialization failed." });
           return;
         }
         try {
@@ -6119,7 +6119,7 @@
       };
 
       const onError = (e: ErrorEvent) => {
-        finish({ Result: "ERROR", Error: e.message || "Errore del worker clingo." });
+        finish({ Result: "ERROR", Error: e.message || "clingo worker error." });
         if (clingoWorker === worker) {
           restartClingoWorker();
         }
@@ -6151,7 +6151,7 @@
           }
           resolve({
             Result: "ERROR",
-            Error: `Tempo massimo superato (${Math.ceil(timeoutMs / 1000)} s): il calcolo è stato interrotto prima del risultato completo. Riduci il grafo o aumenta il limite di tempo nelle opzioni avanzate.`
+            Error: `Time limit exceeded (${Math.ceil(timeoutMs / 1000)} s): the computation was stopped before the complete result. Reduce the graph or raise the time limit in the advanced options.`
           });
         }, timeoutMs);
       }
@@ -6182,7 +6182,7 @@
     refreshLinkVisuals();
 
     if (graphDirection === "directed") {
-      solverError = "La ricerca di clique attuale richiede un grafo non orientato. Dichiarare una proiezione non orientata esplicita prima di avviare il solver.";
+      solverError = "The current clique search requires an undirected graph. Declare an explicit undirected projection before starting the solver.";
       showSolverPanel = true;
       return;
     }
@@ -6193,7 +6193,7 @@
     }
 
     if (selectedGroup && !data.nodes.some((node: any) => extractGroups(node).includes(selectedGroup))) {
-      solverError = "Il gruppo selezionato non contiene nodi nella proiezione corrente. Modifica i filtri della proiezione o scegli un gruppo visibile.";
+      solverError = "The selected group contains no nodes in the current projection. Change the projection filters or choose a visible group.";
       showSolverPanel = true;
       return;
     }
@@ -6230,15 +6230,15 @@
       ? hasCompleteOptimalModelEnumeration(result)
       : hasCompleteModelEnumeration(result);
     if (!enumerationComplete) {
-      const status = result?.Result ?? "risposta vuota";
+      const status = result?.Result ?? "empty response";
       const modelCompleteness = result?.Models?.More === "yes"
-        ? "clingo segnala altri modelli non restituiti"
-        : "clingo non conferma l'esaurimento dei modelli";
+        ? "clingo reports further models that were not returned"
+        : "clingo does not confirm that the models are exhausted";
       solverError = result?.Result === "ERROR"
-        ? result.Error || "Errore clingo"
+        ? result.Error || "clingo error"
         : mode === "maximum"
-          ? `La ricerca delle clique massime non è completa (${status}; ${modelCompleteness}). Non vengono mostrati risultati parziali come elenco degli ottimi.`
-          : `L'enumerazione delle clique non è completa (${status}; ${modelCompleteness}). Non vengono mostrati risultati parziali.`;
+          ? `The maximum clique search is not complete (${status}; ${modelCompleteness}). Partial results are not shown as the list of optima.`
+          : `The clique enumeration is not complete (${status}; ${modelCompleteness}). Partial results are not shown.`;
       maximumCliques = [];
       maximumCliqueMembershipCliques = [];
       allCliques = [];
@@ -6267,7 +6267,7 @@
 
     if (result?.Result === "ERROR") {
       console.error("❌ CLINGO ERROR:", result.Error);
-      solverError = result.Error || "Errore del worker clingo.";
+      solverError = result.Error || "clingo worker error.";
     } else if (!explainCliqueSupports) {
       allCliqueWitnesses = parseWitnessCliques(result?.Call?.[0]?.Witnesses, reverseIndex, 1);
       foundCliques = allCliqueWitnesses.filter((clique) => clique.length >= 3);
@@ -6323,10 +6323,10 @@
       periodLabel: timelineControlEnabled ? currentTimelineLabel : undefined,
       cliqueMode: mode,
       completionLabel: mode === "maximum"
-        ? "Ottimo provato · tutte le clique massime enumerate"
+        ? "Optimum proven · all maximum cliques enumerated"
         : mode === "maximal"
-          ? "Enumerazione completa · clique massimali"
-          : "Enumerazione completa · tutte le clique",
+          ? "Complete enumeration · maximal cliques"
+          : "Complete enumeration · all cliques",
       selectedGroup
     };
 
@@ -6344,7 +6344,7 @@
     cliqueMembershipDiagnosis = null;
     cliqueMembershipDiagnosisError = "";
     if (graphDirection === "directed") {
-      cliqueMembershipDiagnosisError = "La diagnosi di clique richiede una proiezione non orientata.";
+      cliqueMembershipDiagnosisError = "The clique diagnosis requires an undirected projection.";
       return;
     }
 
@@ -6355,7 +6355,7 @@
       .filter((node: any) => !analyzedGroup || extractGroups(node).includes(analyzedGroup))
       .map((node: any) => String(node.id));
     if (targetIndex === undefined || !candidateNodeIds.includes(targetNodeId)) {
-      cliqueMembershipDiagnosisError = "Il nodo selezionato non appartiene al gruppo analizzato.";
+      cliqueMembershipDiagnosisError = "The selected node does not belong to the analyzed group.";
       return;
     }
 
@@ -6384,7 +6384,7 @@
     try {
       const result = await callClingo(program, ["--opt-mode=opt"], timeoutMs);
       if (result?.Result === "ERROR") {
-        throw new Error(result.Error || "Errore clingo durante la diagnosi della clique.");
+        throw new Error(result.Error || "clingo error during the clique diagnosis.");
       }
       cliqueMembershipDiagnosis = parseCliqueMaximumMembershipDiagnosis(result, {
         reverseIndex: asp.reverseIndex,
@@ -6396,7 +6396,7 @@
     } catch (error) {
       cliqueMembershipDiagnosisError = error instanceof Error
         ? error.message
-        : "La diagnosi ASP della clique non è disponibile.";
+        : "The ASP clique diagnosis is not available.";
     } finally {
       cliqueMembershipDiagnosisRunning = false;
       solverRunning = false;
@@ -6415,11 +6415,11 @@
     structuralKPlexMembershipDiagnosisTimeMs = undefined;
 
     if (graphDirection !== "undirected") {
-      structuralKPlexMembershipDiagnosisError = "La diagnosi dei k-plex massimi richiede una proiezione non orientata.";
+      structuralKPlexMembershipDiagnosisError = "The maximum k-plex diagnosis requires an undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(structuralParameter) || structuralParameter < 1) {
-      structuralKPlexMembershipDiagnosisError = "Il parametro s del k-plex non è valido.";
+      structuralKPlexMembershipDiagnosisError = "The k-plex parameter s is not valid.";
       return;
     }
 
@@ -6427,7 +6427,7 @@
       .filter((node: any) => !selectedStructuralGroup || extractGroups(node).includes(selectedStructuralGroup))
       .map((node: any) => String(node.id));
     if (!candidateNodeIds.includes(targetNodeId)) {
-      structuralKPlexMembershipDiagnosisError = "Il nodo selezionato non appartiene alla proiezione o al gruppo analizzato.";
+      structuralKPlexMembershipDiagnosisError = "The selected node does not belong to the analyzed projection or group.";
       return;
     }
 
@@ -6435,7 +6435,7 @@
     const targetIndex = asp.indexByNodeId.get(targetNodeId);
     const globalMaximumSize = Math.max(...structuralResults.map((nodeIds) => nodeIds.length));
     if (targetIndex === undefined || globalMaximumSize < 1 || structuralStats.parameter !== structuralParameter) {
-      structuralKPlexMembershipDiagnosisError = "Il risultato massimo corrente non corrisponde ai criteri selezionati.";
+      structuralKPlexMembershipDiagnosisError = "The current maximum result does not match the selected criteria.";
       return;
     }
     const candidateSet = new Set(candidateNodeIds);
@@ -6459,7 +6459,7 @@
     try {
       const result = await callClingo(program, ["--opt-mode=opt"], timeoutMs);
       if (result?.Result === "ERROR") {
-        throw new Error(result.Error || "Errore clingo durante la diagnosi della membership k-plex.");
+        throw new Error(result.Error || "clingo error during the k-plex membership diagnosis.");
       }
       structuralKPlexMembershipDiagnosis = parseKPlexMaximumMembershipDiagnosis(result, {
         reverseIndex: asp.reverseIndex,
@@ -6473,7 +6473,7 @@
     } catch (error) {
       structuralKPlexMembershipDiagnosisError = error instanceof Error
         ? error.message
-        : "La diagnosi ASP della membership k-plex non è disponibile.";
+        : "The ASP k-plex membership diagnosis is not available.";
     } finally {
       structuralKPlexMembershipDiagnosisRunning = false;
       solverRunning = false;
@@ -6493,16 +6493,16 @@
     structuralKPlexMembershipCounterfactualCandidateCount = 0;
 
     if (graphDirection !== "undirected") {
-      structuralKPlexMembershipCounterfactualError = "L'analisi dell'appartenenza controfattuale richiede una proiezione non orientata.";
+      structuralKPlexMembershipCounterfactualError = "The counterfactual membership analysis requires an undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(structuralParameter) || structuralParameter < 1 ||
       structuralStats.parameter !== structuralParameter) {
-      structuralKPlexMembershipCounterfactualError = "Il parametro s del k-plex non corrisponde all'analisi corrente.";
+      structuralKPlexMembershipCounterfactualError = "The k-plex parameter s does not match the current analysis.";
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions) || motifCounterfactualEdgeAdditions.length === 0) {
-      structuralKPlexMembershipCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      structuralKPlexMembershipCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -6515,7 +6515,7 @@
       .filter((node: any) => !selectedStructuralGroup || extractGroups(node).includes(selectedStructuralGroup))
       .map((node: any) => String(node.id));
     if (!candidateNodeIds.includes(targetNodeId)) {
-      structuralKPlexMembershipCounterfactualError = "Il nodo selezionato non appartiene alla proiezione o al gruppo analizzato.";
+      structuralKPlexMembershipCounterfactualError = "The selected node does not belong to the analyzed projection or group.";
       return;
     }
 
@@ -6524,9 +6524,9 @@
     const startedAt = performance.now();
     try {
       const { facts, reverseEdgeIndex, reverseIndex, indexByNodeId } = buildAspFactsFromCurrentData();
-      if (!facts.trim()) throw new Error("La proiezione corrente non ha prodotto fatti ASP.");
+      if (!facts.trim()) throw new Error("The current projection produced no ASP facts.");
       const targetIndex = indexByNodeId.get(targetNodeId);
-      if (targetIndex === undefined) throw new Error("Il nodo selezionato non è riconosciuto nella proiezione corrente.");
+      if (targetIndex === undefined) throw new Error("The selected node is not recognized in the current projection.");
       const { candidatesForCohort, excludedCandidateCount } = resolveStructuralCounterfactualCandidates(
         candidateNodeIds,
         reverseEdgeIndex,
@@ -6535,7 +6535,7 @@
       structuralKPlexMembershipCounterfactualCandidateCount = candidatesForCohort.length;
       if (candidatesForCohort.length > MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES) {
         throw new RangeError(
-          `Sono eleggibili ${candidatesForCohort.length} archi candidati (${excludedCandidateCount} esclusi dalla proiezione); il limite corrente è ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES}. Riduci il numero di candidati o filtra il grafo.`
+          `${candidatesForCohort.length} candidate edges are eligible (${excludedCandidateCount} excluded from the projection); the current limit is ${MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES}. Reduce the number of candidates or filter the graph.`
         );
       }
 
@@ -6552,12 +6552,12 @@
       const runWithinBudget = async (program: string, options: string[] = []) => {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
         if (remainingMs <= 0) {
-          throw new Error(`è scaduto il budget complessivo di ${taskTimeoutMs} ms; il risultato parziale è stato scartato.`);
+          throw new Error(`the overall budget of ${taskTimeoutMs} ms has expired; the partial result was discarded.`);
         }
         const result = await callClingo(program, options, remainingMs);
-        if (result?.Result === "ERROR") throw new Error(result.Error || "Errore del worker clingo.");
+        if (result?.Result === "ERROR") throw new Error(result.Error || "clingo worker error.");
         if (result?.Result === "CANCELLED" || result?.Result === "UNKNOWN") {
-          throw new Error(`il solver si è interrotto nello stato ${result.Result}; nessun risultato parziale è stato conservato.`);
+          throw new Error(`the solver stopped in state ${result.Result}; no partial result was kept.`);
         }
         return result;
       };
@@ -6603,8 +6603,8 @@
         structuralKPlexMembershipCounterfactual = null;
       structuralKPlexMembershipCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
-      ) || "La ricerca sull'appartenenza al k-plex non è disponibile.";
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
+      ) || "The k-plex membership search is not available.";
         structuralKPlexMembershipCounterfactualTimeMs = performance.now() - startedAt;
       }
     } finally {
@@ -6762,17 +6762,17 @@
     indexByNodeId: Map<string, number>
   ): { candidatesForCohort: StructuralEdgeCompletionCandidate[]; excludedCandidateCount: number } {
     if (!Array.isArray(motifCounterfactualEdgeAdditions)) {
-      throw new TypeError("Configura graphAnalysis.counterfactuals.edgeAdditions con candidati e costi espliciti.");
+      throw new TypeError("Configure graphAnalysis.counterfactuals.edgeAdditions with explicit candidates and costs.");
     }
     if (motifCounterfactualEdgeAdditions.length === 0) {
-      throw new TypeError("La configurazione edgeAdditions non contiene candidati.");
+      throw new TypeError("The edgeAdditions configuration contains no candidates.");
     }
     const actualEdgeIds = new Set<string>((originalData.links as any[]).map((link) =>
       String(link.sourceId ?? link.analysis?.id ?? "").trim()
     ).filter(Boolean));
     const resolveConfiguredNode = (value: unknown, path: string) => {
       if ((typeof value !== "string" && typeof value !== "number") || String(value).trim() === "") {
-        throw new TypeError(`${path} deve indicare un ID nodo stringa o numerico.`);
+        throw new TypeError(`${path} must give a string or numeric node ID.`);
       }
       const requestedId = String(value).trim();
       const exact = (originalData.nodes as any[]).filter((node) =>
@@ -6782,8 +6782,8 @@
         ? exact
         : (originalData.nodes as any[]).filter((node) => node.id === normalizeGraphId(requestedId));
       const unique = [...new Map(matches.map((node) => [node.id, node])).values()];
-      if (unique.length === 0) throw new TypeError(`${path} fa riferimento a un nodo inesistente: '${requestedId}'.`);
-      if (unique.length > 1) throw new TypeError(`${path} e ambiguo: '${requestedId}' identifica piu nodi.`);
+      if (unique.length === 0) throw new TypeError(`${path} refers to a nonexistent node: '${requestedId}'.`);
+      if (unique.length > 1) throw new TypeError(`${path} is ambiguous: '${requestedId}' identifies multiple nodes.`);
       return unique[0];
     };
 
@@ -6791,16 +6791,16 @@
     const configuredIds = new Set<string>();
     const resolved = motifCounterfactualEdgeAdditions.map((candidate: any, index: number) => {
       if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) {
-        throw new TypeError(`edgeAdditions[${index}] deve essere un oggetto.`);
+        throw new TypeError(`edgeAdditions[${index}] must be an object.`);
       }
       const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
-      if (!id) throw new TypeError(`edgeAdditions[${index}].id deve essere una stringa non vuota.`);
+      if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
       if (configuredIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
-      if (actualEdgeIds.has(id)) throw new TypeError(`L'ID candidato '${id}' e gia usato da un arco osservato.`);
+      if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
       configuredIds.add(id);
       const source = resolveConfiguredNode(candidate.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
       const target = resolveConfiguredNode(candidate.targetNodeId, `edgeAdditions[${index}].targetNodeId`);
-      if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] non puo essere un cappio.`);
+      if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] cannot be a self-loop.`);
       return { candidate, id, source, target, recordIndex: firstSyntheticRecord + index };
     });
     const candidates = validateKPlexCompletionCandidates(resolved.map(({ candidate, id, source, target, recordIndex }) => ({
@@ -6860,18 +6860,18 @@
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions) || motifCounterfactualEdgeAdditions.length === 0) {
-      structuralTypedPathCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      structuralTypedPathCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     if (!request.startNodeId || !request.goalNodeId || request.startNodeId === request.goalNodeId ||
       !Array.isArray(request.edgeTypeSequence) || request.edgeTypeSequence.length === 0 ||
       request.edgeTypeSequence.some((type) => typeof type !== "string" || type.trim() === "")) {
-      structuralTypedPathCounterfactualError = "Scegli due terminali distinti e una sequenza non vuota di tipi d'arco.";
+      structuralTypedPathCounterfactualError = "Choose two distinct terminals and a non-empty sequence of edge types.";
       return;
     }
     if (request.edgeTypeSequence.length > 100 || request.edgeTypeSequence.some((type) =>
       !availableStructuralEdgeTypes.includes(type.trim()))) {
-      structuralTypedPathCounterfactualError = "La sequenza deve contenere al massimo 100 passi e usare tipi d'arco disponibili nella proiezione.";
+      structuralTypedPathCounterfactualError = "The sequence must contain at most 100 steps and use edge types available in the projection.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -6880,13 +6880,13 @@
       return;
     }
     if (!data?.nodes?.length || !originalData?.nodes?.length) {
-      structuralTypedPathCounterfactualError = "La proiezione corrente non contiene nodi da analizzare.";
+      structuralTypedPathCounterfactualError = "The current projection contains no nodes to analyze.";
       return;
     }
 
     const temporalSemantics = request.temporalSemantics ?? "static";
     if (temporalSemantics !== "static" && temporalSemantics !== "coValid" && temporalSemantics !== "orderedByStart") {
-      structuralTypedPathCounterfactualError = "Scegli una semantica temporale valida per il cammino.";
+      structuralTypedPathCounterfactualError = "Choose a valid temporal semantics for the path.";
       return;
     }
     if (temporalSemantics !== "static" && !typedPathTemporalDataReadiness.available) {
@@ -6903,23 +6903,23 @@
         ]);
       const { facts, reverseIndex, reverseEdgeIndex, indexByNodeId, temporalEncoding } =
         buildAspFactsFromCurrentData(candidateTemporalValues);
-      if (!facts.trim()) throw new Error("Non sono stati generati fatti ASP dalla proiezione corrente.");
+      if (!facts.trim()) throw new Error("No ASP facts were generated from the current projection.");
       const visibleNodeIds = new Set<string>((data.nodes as any[]).map((node) => String(node.id)));
       const nodesInGroup = new Set<string>((data.nodes as any[])
         .filter((node) => !request.group || extractGroups(node).includes(request.group))
         .map((node) => String(node.id)));
       if (!nodesInGroup.has(request.startNodeId) || !nodesInGroup.has(request.goalNodeId)) {
-        throw new Error("I terminali selezionati devono appartenere al gruppo candidato scelto per il cammino.");
+        throw new Error("The selected terminals must belong to the candidate group chosen for the path.");
       }
       if (request.edgeTypeSequence.length + 1 > nodesInGroup.size) {
-        throw new Error("La sequenza richiede più nodi distinti di quanti ne contiene il gruppo selezionato.");
+        throw new Error("The sequence requires more distinct nodes than the selected group contains.");
       }
       const actualEdgeIds = new Set<string>((originalData.links as any[]).map((link) =>
         String(link.sourceId ?? link.analysis?.id ?? "").trim()
       ).filter(Boolean));
       const resolveConfiguredNode = (value: unknown, path: string) => {
         if ((typeof value !== "string" && typeof value !== "number") || String(value).trim() === "") {
-          throw new TypeError(`${path} deve indicare un ID nodo stringa o numerico.`);
+          throw new TypeError(`${path} must give a string or numeric node ID.`);
         }
         const requestedId = String(value).trim();
         const exact = (originalData.nodes as any[]).filter((node) =>
@@ -6929,8 +6929,8 @@
           ? exact
           : (originalData.nodes as any[]).filter((node) => node.id === normalizeGraphId(requestedId));
         const unique = [...new Map(matches.map((node) => [node.id, node])).values()];
-        if (unique.length === 0) throw new TypeError(`${path} fa riferimento a un nodo inesistente: '${requestedId}'.`);
-        if (unique.length > 1) throw new TypeError(`${path} è ambiguo: '${requestedId}' identifica più nodi.`);
+        if (unique.length === 0) throw new TypeError(`${path} refers to a nonexistent node: '${requestedId}'.`);
+        if (unique.length > 1) throw new TypeError(`${path} is ambiguous: '${requestedId}' identifies multiple nodes.`);
         return unique[0];
       };
 
@@ -6938,16 +6938,16 @@
       const candidateIds = new Set<string>();
       const resolved = motifCounterfactualEdgeAdditions.map((candidate: any, index: number) => {
         if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) {
-          throw new TypeError(`edgeAdditions[${index}] deve essere un oggetto.`);
+          throw new TypeError(`edgeAdditions[${index}] must be an object.`);
         }
         const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
-        if (!id) throw new TypeError(`edgeAdditions[${index}].id deve essere una stringa non vuota.`);
+        if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
         if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
-        if (actualEdgeIds.has(id)) throw new TypeError(`L'ID candidato '${id}' è già usato da un arco osservato.`);
+        if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
         candidateIds.add(id);
         const source = resolveConfiguredNode(candidate.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
         const target = resolveConfiguredNode(candidate.targetNodeId, `edgeAdditions[${index}].targetNodeId`);
-        if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] non può essere un cappio.`);
+        if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] cannot be a self-loop.`);
         return { candidate, id, source, target, recordIndex: firstSyntheticRecord + index };
       });
       const validationCandidates = resolved.map(({ candidate, id, source, target, recordIndex }) => ({
@@ -7047,7 +7047,7 @@
       const startedAt = performance.now();
       try {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${taskTimeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${taskTimeoutMs} ms has expired`);
         const result = await callClingo(
           fullProgram,
           getStructuralCounterfactualSolverOptions(request.enumerateAllOptima === true),
@@ -7055,12 +7055,12 @@
         );
         structuralTypedPathCounterfactualTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          structuralTypedPathCounterfactualError = result.Error || "Errore del worker clingo.";
+          structuralTypedPathCounterfactualError = result.Error || "clingo worker error.";
           return;
         }
         if (request.enumerateAllOptima === true && result?.Result !== "UNSATISFIABLE" &&
           !hasCompleteModelEnumeration(result)) {
-          structuralTypedPathCounterfactualError = "clingo non conferma che tutte le proposte ottime siano state enumerate; il risultato parziale è stato scartato.";
+          structuralTypedPathCounterfactualError = "clingo does not confirm that all optimal proposals were enumerated; the partial result was discarded.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
@@ -7076,7 +7076,7 @@
             const whyNotProgram = `${facts.trim()}\n\n${whyNot.program}\n`;
             const whyNotBudgetMs = getRemainingSolverBudgetMs(deadline, performance.now());
             if (whyNotBudgetMs <= 0) {
-              structuralTypedPathCounterfactualWhyNotError = `Il budget complessivo di ${taskTimeoutMs} ms è esaurito prima della diagnosi dei prefissi.`;
+              structuralTypedPathCounterfactualWhyNotError = `The overall budget of ${taskTimeoutMs} ms was exhausted before the prefix diagnosis.`;
             } else {
               const whyNotResult = await callClingo(
                 whyNotProgram,
@@ -7106,23 +7106,23 @@
                     temporalEncoding.decode
                   ) ?? undefined;
                 if (!structuralTypedPathCounterfactualWhyNot) {
-                  structuralTypedPathCounterfactualWhyNotError = "Il witness ASP dei prefissi non coincide con il ricalcolo indipendente.";
+                  structuralTypedPathCounterfactualWhyNotError = "The ASP prefix witness does not match the independent recomputation.";
                 }
               } else {
                 const failureDetail = typeof whyNotResult?.Error === "string" ? whyNotResult.Error.trim() : "";
                 structuralTypedPathCounterfactualWhyNotError =
-                  `La diagnosi why-not non è stata completata (${whyNotResult?.Result ?? "risposta vuota"})${failureDetail ? `: ${failureDetail}` : "."}`;
+                  `The why-not diagnosis was not completed (${whyNotResult?.Result ?? "empty response"})${failureDetail ? `: ${failureDetail}` : "."}`;
               }
             }
           } catch (whyNotError) {
             structuralTypedPathCounterfactualWhyNotError =
-              `La diagnosi why-not non è disponibile: ${whyNotError instanceof Error ? whyNotError.message : String(whyNotError)}`;
+              `The why-not diagnosis is not available: ${whyNotError instanceof Error ? whyNotError.message : String(whyNotError)}`;
           }
           return;
         }
         const emptyCandidateFeasibility = compiled.candidates.length === 0 && result?.Result === "SATISFIABLE";
         if (result?.Result !== "OPTIMUM FOUND" && !emptyCandidateFeasibility) {
-          structuralTypedPathCounterfactualError = `Il solver non ha provato una proposta ottima (${result?.Result ?? "risposta vuota"}).`;
+          structuralTypedPathCounterfactualError = `The solver did not prove an optimal proposal (${result?.Result ?? "empty response"}).`;
           return;
         }
         structuralTypedPathCounterfactuals = parseTypedPathCompletionCounterfactuals(
@@ -7138,7 +7138,7 @@
           }
         );
         if (structuralTypedPathCounterfactuals.length === 0) {
-          structuralTypedPathCounterfactualError = "Il solver ha trovato un ottimo, ma il witness del cammino non ha superato la verifica.";
+          structuralTypedPathCounterfactualError = "The solver found an optimum, but the path witness failed verification.";
           return;
         }
         structuralTypedPathCounterfactualHasRun = true;
@@ -7149,7 +7149,7 @@
       solverRunning = false;
       structuralTypedPathCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
       );
     }
     persistCurrentAnalysisSession(false, true);
@@ -7164,19 +7164,19 @@
     clearGraph2DOverlay();
     clearKPlexCounterfactual();
     if (graphDirection !== "undirected") {
-      structuralKPlexCounterfactualError = "Il completamento k-plex richiede la proiezione non orientata.";
+      structuralKPlexCounterfactualError = "The k-plex completion requires the undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(request.targetS) || request.targetS < 1) {
-      structuralKPlexCounterfactualError = "Il parametro s del k-plex deve essere un intero positivo.";
+      structuralKPlexCounterfactualError = "The k-plex parameter s must be a positive integer.";
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions)) {
-      structuralKPlexCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      structuralKPlexCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     if (motifCounterfactualEdgeAdditions.length === 0) {
-      structuralKPlexCounterfactualError = "Non sono stati dichiarati archi candidati. Aggiungili in Dati e configurazione.";
+      structuralKPlexCounterfactualError = "No candidate edges were declared. Add them in Data and configuration.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -7185,33 +7185,33 @@
       return;
     }
     if (!data?.nodes?.length || !originalData?.nodes?.length) {
-      structuralKPlexCounterfactualError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      structuralKPlexCounterfactualError = "The current visible projection contains no nodes to analyze.";
       return;
     }
     if (!Array.isArray(request.cohortNodeIds)) {
-      structuralKPlexCounterfactualError = "Il testimone k-plex deve essere una lista di nodi.";
+      structuralKPlexCounterfactualError = "The k-plex witness must be a list of nodes.";
       return;
     }
     const cohortNodeIds = [...new Set(request.cohortNodeIds.map(String))];
     if (cohortNodeIds.length === 0 || cohortNodeIds.length !== request.cohortNodeIds.length) {
-      structuralKPlexCounterfactualError = "Seleziona un testimone k-plex non vuoto e privo di nodi duplicati.";
+      structuralKPlexCounterfactualError = "Select a non-empty k-plex witness with no duplicate nodes.";
       return;
     }
     const visibleNodeIds = new Set<string>((data.nodes as any[]).map((node) => String(node.id)));
     if (cohortNodeIds.some((nodeId) => !visibleNodeIds.has(nodeId))) {
-      structuralKPlexCounterfactualError = "Il testimone selezionato non appartiene piu alla proiezione visibile corrente.";
+      structuralKPlexCounterfactualError = "The selected witness no longer belongs to the current visible projection.";
       return;
     }
 
     try {
       const { facts, reverseEdgeIndex, indexByNodeId } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        structuralKPlexCounterfactualError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        structuralKPlexCounterfactualError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const cohortNodeIndices = cohortNodeIds.map((nodeId) => indexByNodeId.get(nodeId));
       if (cohortNodeIndices.some((index) => index === undefined)) {
-        structuralKPlexCounterfactualError = "Non tutti i nodi del testimone sono mappabili in ASP.";
+        structuralKPlexCounterfactualError = "Not all witness nodes can be mapped to ASP.";
         return;
       }
 
@@ -7233,26 +7233,26 @@
       const startedAt = performance.now();
       try {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`e scaduto il limite complessivo di ${taskTimeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${taskTimeoutMs} ms has expired`);
         const result = await callClingo(
           fullProgram,
           getStructuralSolverOptions("kPlex", request.enumerateAllOptima === true),
           remainingMs
         );
         if (result?.Result === "ERROR") {
-          structuralKPlexCounterfactualError = result.Error || "Errore del worker clingo.";
+          structuralKPlexCounterfactualError = result.Error || "clingo worker error.";
           return;
         }
         if (request.enumerateAllOptima === true && result?.Result !== "UNSATISFIABLE" &&
           !hasCompleteModelEnumeration(result)) {
-          structuralKPlexCounterfactualError = "clingo non conferma che tutti i completamenti ottimi siano stati enumerati; il risultato parziale è stato scartato.";
+          structuralKPlexCounterfactualError = "clingo does not confirm that all optimal completions were enumerated; the partial result was discarded.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
           structuralKPlexCounterfactualHasRun = true;
           const whyNotRemainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
           if (whyNotRemainingMs <= 0) {
-            structuralKPlexCounterfactualWhyNotMessage = "Nessun completamento ammissibile con i candidati configurati. Il tempo è terminato prima di individuare i nodi che lo impediscono.";
+            structuralKPlexCounterfactualWhyNotMessage = "No feasible completion with the configured candidates. Time ran out before the nodes blocking it could be identified.";
           } else {
             try {
               const diagnostic = buildKPlexCompletionWhyNotProgram(
@@ -7267,8 +7267,8 @@
               );
               if (diagnosticResult?.Result !== "SATISFIABLE" || diagnosticResult?.Models?.More !== "no") {
                 structuralKPlexCounterfactualWhyNotMessage = diagnosticResult?.Result === "ERROR"
-                  ? "Nessun completamento ammissibile con i candidati configurati. Non è stato possibile completare l'individuazione dei nodi che lo impediscono."
-                  : "Nessun completamento ammissibile con i candidati configurati. La verifica dei nodi che lo impediscono non è stata completata.";
+                  ? "No feasible completion with the configured candidates. The identification of the nodes blocking it could not be completed."
+                  : "No feasible completion with the configured candidates. The verification of the nodes blocking it was not completed.";
               } else {
                 const observedEdges = (data.links as any[]).flatMap((link) => {
                   const sourceNode = indexByNodeId.get(normalizeGraphId(getGraphEndpointId(link.source)));
@@ -7290,7 +7290,7 @@
                 );
               }
             } catch (error) {
-              structuralKPlexCounterfactualWhyNotMessage = "Nessun completamento ammissibile con i candidati configurati. La verifica dei nodi che lo impediscono non è riuscita.";
+              structuralKPlexCounterfactualWhyNotMessage = "No feasible completion with the configured candidates. The verification of the nodes blocking it failed.";
             }
           }
           structuralKPlexCounterfactualTimeMs = performance.now() - startedAt;
@@ -7299,7 +7299,7 @@
         structuralKPlexCounterfactualTimeMs = performance.now() - startedAt;
         const emptyCandidateOptimum = result?.Result === "SATISFIABLE" && compiled.candidates.length === 0;
         if (result?.Result !== "OPTIMUM FOUND" && !emptyCandidateOptimum) {
-          structuralKPlexCounterfactualError = `Il solver non ha provato una proposta ottima (${result?.Result ?? "risposta vuota"}).`;
+          structuralKPlexCounterfactualError = `The solver did not prove an optimal proposal (${result?.Result ?? "empty response"}).`;
           return;
         }
         structuralKPlexCounterfactuals = parseKPlexCompletionCounterfactuals(
@@ -7307,7 +7307,7 @@
           compiled.candidates
         );
         if (structuralKPlexCounterfactuals.length === 0) {
-          structuralKPlexCounterfactualError = "Il risultato non è interpretabile e non è stato mostrato.";
+          structuralKPlexCounterfactualError = "The result is not interpretable and was not shown.";
           return;
         }
         structuralKPlexCounterfactualHasRun = true;
@@ -7318,7 +7318,7 @@
       solverRunning = false;
       structuralKPlexCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
       );
     }
     persistCurrentAnalysisSession(false, true);
@@ -7333,15 +7333,15 @@
     clearGraph2DOverlay();
     clearKCoreCounterfactual();
     if (graphDirection !== "undirected") {
-      structuralKCoreCounterfactualError = "Il completamento k-core e definito qui solo per la proiezione non orientata.";
+      structuralKCoreCounterfactualError = "The k-core completion is defined here only for the undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(request.targetK) || request.targetK < Number(structuralParameter)) {
-      structuralKCoreCounterfactualError = `La soglia k deve essere un intero maggiore o uguale a ${structuralParameter}.`;
+      structuralKCoreCounterfactualError = `The threshold k must be an integer greater than or equal to ${structuralParameter}.`;
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions) || motifCounterfactualEdgeAdditions.length === 0) {
-      structuralKCoreCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      structuralKCoreCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -7350,33 +7350,33 @@
       return;
     }
     if (!data?.nodes?.length || !originalData?.nodes?.length) {
-      structuralKCoreCounterfactualError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      structuralKCoreCounterfactualError = "The current visible projection contains no nodes to analyze.";
       return;
     }
     if (!Array.isArray(request.cohortNodeIds)) {
-      structuralKCoreCounterfactualError = "Il testimone k-core deve essere una lista di nodi.";
+      structuralKCoreCounterfactualError = "The k-core witness must be a list of nodes.";
       return;
     }
     const cohortNodeIds = [...new Set(request.cohortNodeIds.map(String))];
     if (cohortNodeIds.length === 0 || cohortNodeIds.length !== request.cohortNodeIds.length) {
-      structuralKCoreCounterfactualError = "Seleziona un testimone k-core non vuoto e privo di nodi duplicati.";
+      structuralKCoreCounterfactualError = "Select a non-empty k-core witness with no duplicate nodes.";
       return;
     }
     const visibleNodeIds = new Set<string>((data.nodes as any[]).map((node) => String(node.id)));
     if (cohortNodeIds.some((nodeId) => !visibleNodeIds.has(nodeId))) {
-      structuralKCoreCounterfactualError = "Il testimone selezionato non appartiene piu alla proiezione visibile corrente.";
+      structuralKCoreCounterfactualError = "The selected witness no longer belongs to the current visible projection.";
       return;
     }
 
     try {
       const { facts, reverseEdgeIndex, indexByNodeId } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        structuralKCoreCounterfactualError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        structuralKCoreCounterfactualError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const cohortNodeIndices = cohortNodeIds.map((nodeId) => indexByNodeId.get(nodeId));
       if (cohortNodeIndices.some((index) => index === undefined)) {
-        structuralKCoreCounterfactualError = "Non tutti i nodi del testimone sono mappabili in ASP.";
+        structuralKCoreCounterfactualError = "Not all witness nodes can be mapped to ASP.";
         return;
       }
       const { candidatesForCohort, excludedCandidateCount } = resolveStructuralCounterfactualCandidates(
@@ -7397,20 +7397,20 @@
       const startedAt = performance.now();
       try {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`e scaduto il limite complessivo di ${taskTimeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${taskTimeoutMs} ms has expired`);
         const result = await callClingo(
           fullProgram,
           getStructuralCounterfactualSolverOptions(request.enumerateAllOptima === true),
           remainingMs
         );
         if (result?.Result === "ERROR") {
-          structuralKCoreCounterfactualError = result.Error || "Errore del worker clingo.";
+          structuralKCoreCounterfactualError = result.Error || "clingo worker error.";
           structuralKCoreCounterfactualTimeMs = performance.now() - startedAt;
           return;
         }
         if (request.enumerateAllOptima === true && result?.Result !== "UNSATISFIABLE" &&
           !hasCompleteModelEnumeration(result)) {
-          structuralKCoreCounterfactualError = "clingo non conferma che tutti i completamenti ottimi del k-core siano stati enumerati; il risultato parziale è stato scartato.";
+          structuralKCoreCounterfactualError = "clingo does not confirm that all optimal k-core completions were enumerated; the partial result was discarded.";
           structuralKCoreCounterfactualTimeMs = performance.now() - startedAt;
           return;
         }
@@ -7418,7 +7418,7 @@
           structuralKCoreCounterfactualHasRun = true;
           const whyNotRemainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
           if (whyNotRemainingMs <= 0) {
-            structuralKCoreCounterfactualWhyNotMessage = "Nessun completamento ammissibile con i candidati configurati. Il tempo è terminato prima di individuare i nodi che lo impediscono.";
+            structuralKCoreCounterfactualWhyNotMessage = "No feasible completion with the configured candidates. Time ran out before the nodes blocking it could be identified.";
           } else {
             try {
               const diagnostic = buildKCoreCompletionWhyNotProgram(
@@ -7433,8 +7433,8 @@
               );
               if (diagnosticResult?.Result !== "SATISFIABLE" || diagnosticResult?.Models?.More !== "no") {
                 structuralKCoreCounterfactualWhyNotMessage = diagnosticResult?.Result === "ERROR"
-                  ? "Nessun completamento ammissibile con i candidati configurati. Non è stato possibile completare l'individuazione dei nodi che lo impediscono."
-                  : "Nessun completamento ammissibile con i candidati configurati. La verifica dei nodi che lo impediscono non è stata completata.";
+                  ? "No feasible completion with the configured candidates. The identification of the nodes blocking it could not be completed."
+                  : "No feasible completion with the configured candidates. The verification of the nodes blocking it was not completed.";
               } else {
                 const observedEdges = (data.links as any[]).flatMap((link) => {
                   const sourceNode = indexByNodeId.get(normalizeGraphId(getGraphEndpointId(link.source)));
@@ -7456,7 +7456,7 @@
                 );
               }
             } catch (error) {
-              structuralKCoreCounterfactualWhyNotMessage = "Nessun completamento ammissibile con i candidati configurati. La verifica dei nodi che lo impediscono non è riuscita.";
+              structuralKCoreCounterfactualWhyNotMessage = "No feasible completion with the configured candidates. The verification of the nodes blocking it failed.";
             }
           }
           structuralKCoreCounterfactualTimeMs = performance.now() - startedAt;
@@ -7465,7 +7465,7 @@
         structuralKCoreCounterfactualTimeMs = performance.now() - startedAt;
         const emptyCandidateOptimum = result?.Result === "SATISFIABLE" && compiled.candidates.length === 0;
         if (result?.Result !== "OPTIMUM FOUND" && !emptyCandidateOptimum) {
-          structuralKCoreCounterfactualError = `Il solver non ha provato una proposta ottima (${result?.Result ?? "risposta vuota"}).`;
+          structuralKCoreCounterfactualError = `The solver did not prove an optimal proposal (${result?.Result ?? "empty response"}).`;
           return;
         }
         structuralKCoreCounterfactuals = parseKCoreCompletionCounterfactuals(
@@ -7473,7 +7473,7 @@
           compiled.candidates
         );
         if (structuralKCoreCounterfactuals.length === 0) {
-          structuralKCoreCounterfactualError = "Il risultato non è interpretabile e non è stato mostrato.";
+          structuralKCoreCounterfactualError = "The result is not interpretable and was not shown.";
           return;
         }
         structuralKCoreCounterfactualHasRun = true;
@@ -7484,7 +7484,7 @@
       solverRunning = false;
       structuralKCoreCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
       );
     }
     persistCurrentAnalysisSession(false, true);
@@ -7500,15 +7500,15 @@
     clearGraph2DOverlay();
     clearKCoreMembershipCounterfactual();
     if (graphDirection !== "undirected") {
-      structuralKCoreMembershipCounterfactualError = "L'appartenenza controfattuale al k-core richiede una proiezione non orientata.";
+      structuralKCoreMembershipCounterfactualError = "The counterfactual k-core membership requires an undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(request.targetK) || request.targetK < Number(structuralParameter)) {
-      structuralKCoreMembershipCounterfactualError = `La soglia k deve essere un intero maggiore o uguale a ${structuralParameter}.`;
+      structuralKCoreMembershipCounterfactualError = `The threshold k must be an integer greater than or equal to ${structuralParameter}.`;
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions) || motifCounterfactualEdgeAdditions.length === 0) {
-      structuralKCoreMembershipCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      structuralKCoreMembershipCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -7517,39 +7517,39 @@
       return;
     }
     if (!data?.nodes?.length || !originalData?.nodes?.length) {
-      structuralKCoreMembershipCounterfactualError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      structuralKCoreMembershipCounterfactualError = "The current visible projection contains no nodes to analyze.";
       return;
     }
     if (!Array.isArray(request.candidateNodeIds)) {
-      structuralKCoreMembershipCounterfactualError = "Il dominio candidato deve essere una lista di nodi.";
+      structuralKCoreMembershipCounterfactualError = "The candidate domain must be a list of nodes.";
       return;
     }
     const candidateNodeIds = [...new Set(request.candidateNodeIds.map(String))];
     if (candidateNodeIds.length === 0 || candidateNodeIds.length !== request.candidateNodeIds.length) {
-      structuralKCoreMembershipCounterfactualError = "Il dominio candidato deve contenere nodi visibili univoci.";
+      structuralKCoreMembershipCounterfactualError = "The candidate domain must contain unique visible nodes.";
       return;
     }
     const visibleNodeIds = new Set<string>((data.nodes as any[]).map((node) => String(node.id)));
     if (candidateNodeIds.some((nodeId) => !visibleNodeIds.has(nodeId))) {
-      structuralKCoreMembershipCounterfactualError = "Il dominio candidato non appartiene piu alla proiezione visibile corrente.";
+      structuralKCoreMembershipCounterfactualError = "The candidate domain no longer belongs to the current visible projection.";
       return;
     }
     const targetNodeId = String(request.targetNodeId ?? "");
     if (!candidateNodeIds.includes(targetNodeId)) {
-      structuralKCoreMembershipCounterfactualError = "Seleziona un nodo obiettivo appartenente al dominio candidato corrente.";
+      structuralKCoreMembershipCounterfactualError = "Select a target node belonging to the current candidate domain.";
       return;
     }
 
     try {
       const { facts, reverseEdgeIndex, indexByNodeId } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        structuralKCoreMembershipCounterfactualError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        structuralKCoreMembershipCounterfactualError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const candidateNodeIndices = candidateNodeIds.map((nodeId) => indexByNodeId.get(nodeId));
       const targetNodeIndex = indexByNodeId.get(targetNodeId);
       if (targetNodeIndex === undefined || candidateNodeIndices.some((index) => index === undefined)) {
-        structuralKCoreMembershipCounterfactualError = "Il nodo obiettivo o il dominio candidato non sono interamente mappabili in ASP.";
+        structuralKCoreMembershipCounterfactualError = "The target node or the candidate domain cannot be fully mapped to ASP.";
         return;
       }
       const { candidatesForCohort, excludedCandidateCount } = resolveStructuralCounterfactualCandidates(
@@ -7572,20 +7572,20 @@
       const startedAt = performance.now();
       try {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`e scaduto il limite complessivo di ${taskTimeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${taskTimeoutMs} ms has expired`);
         const result = await callClingo(
           fullProgram,
           getKCoreMembershipCounterfactualSolverOptions(request.enumerateAllOptima === true),
           remainingMs
         );
         if (result?.Result === "ERROR") {
-          structuralKCoreMembershipCounterfactualError = result.Error || "Errore del worker clingo.";
+          structuralKCoreMembershipCounterfactualError = result.Error || "clingo worker error.";
           structuralKCoreMembershipCounterfactualTimeMs = performance.now() - startedAt;
           return;
         }
         if (request.enumerateAllOptima === true && result?.Result !== "UNSATISFIABLE" &&
           !hasCompleteModelEnumeration(result)) {
-          structuralKCoreMembershipCounterfactualError = "Non è stato possibile verificare tutte le modifiche a costo minimo per includere il nodo selezionato nel k-core; i risultati parziali non vengono mostrati.";
+          structuralKCoreMembershipCounterfactualError = "Could not verify all minimum-cost changes to include the selected node in the k-core; partial results are not shown.";
           structuralKCoreMembershipCounterfactualTimeMs = performance.now() - startedAt;
           return;
         }
@@ -7593,7 +7593,7 @@
           structuralKCoreMembershipCounterfactualHasRun = true;
           const whyNotRemainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
           if (whyNotRemainingMs <= 0) {
-            structuralKCoreMembershipCounterfactualWhyNotMessage = "Il nodo selezionato non può entrare nel k-core con i candidati configurati. Il tempo è terminato prima di individuare i nodi che lo impediscono.";
+            structuralKCoreMembershipCounterfactualWhyNotMessage = "The selected node cannot enter the k-core with the configured candidates. Time ran out before the nodes blocking it could be identified.";
           } else {
             try {
               const observedEdges = (data.links as any[]).flatMap((link) => {
@@ -7613,14 +7613,14 @@
                 async (roundProgram) => {
                   const remainingRoundMs = getRemainingSolverBudgetMs(deadline, performance.now());
                   if (remainingRoundMs <= 0) {
-                    throw new Error(`e scaduto il limite complessivo di ${taskTimeoutMs} ms`);
+                    throw new Error(`the overall limit of ${taskTimeoutMs} ms has expired`);
                   }
                   return await callClingo(roundProgram, [], remainingRoundMs);
                 },
                 { stopAfterTargetRemoval: true, maxRoundsPerQuery: 4, adaptiveBatching: true }
               );
             } catch (error) {
-              structuralKCoreMembershipCounterfactualWhyNotMessage = "Il nodo selezionato non può entrare nel k-core con i candidati configurati. La verifica dei nodi che lo impediscono non è riuscita.";
+              structuralKCoreMembershipCounterfactualWhyNotMessage = "The selected node cannot enter the k-core with the configured candidates. The verification of the nodes blocking it failed.";
             }
           }
           structuralKCoreMembershipCounterfactualTimeMs = performance.now() - startedAt;
@@ -7629,7 +7629,7 @@
         structuralKCoreMembershipCounterfactualTimeMs = performance.now() - startedAt;
         const emptyCandidateOptimum = result?.Result === "SATISFIABLE" && compiled.candidates.length === 0;
         if (result?.Result !== "OPTIMUM FOUND" && !emptyCandidateOptimum) {
-          structuralKCoreMembershipCounterfactualError = `Il solver non ha provato un completamento ottimo (${result?.Result ?? "risposta vuota"}).`;
+          structuralKCoreMembershipCounterfactualError = `The solver did not prove an optimal completion (${result?.Result ?? "empty response"}).`;
           return;
         }
         structuralKCoreMembershipCounterfactuals = parseKCoreMembershipCompletionCounterfactuals(
@@ -7639,7 +7639,7 @@
           targetNodeId
         );
         if (structuralKCoreMembershipCounterfactuals.length === 0) {
-          structuralKCoreMembershipCounterfactualError = "La proposta non è stata verificata e non è stata mostrata.";
+          structuralKCoreMembershipCounterfactualError = "The proposal was not verified and was not shown.";
           return;
         }
         structuralKCoreMembershipCounterfactualHasRun = true;
@@ -7650,7 +7650,7 @@
       solverRunning = false;
       structuralKCoreMembershipCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
       );
     }
     persistCurrentAnalysisSession(false, true);
@@ -7694,7 +7694,7 @@
       useEdgeWeights: request.task === "communities" && configuredCommunityConstraints?.useEdgeWeights === true
     });
     if (!taskContract) {
-      structuralError = `Il task '${request.task}' non ha un contratto registrato.`;
+      structuralError = `Task '${request.task}' has no registered contract.`;
       return;
     }
     const enumeration = resolveTaskEnumeration(request.task, {
@@ -7702,7 +7702,7 @@
       enumerateAllMaximalKPlex: request.enumerateAllMaximalKPlex
     });
     if (!enumeration) {
-      structuralError = `La modalit\u00e0 di enumerazione richiesta per '${request.task}' non \u00e8 dichiarata nel contratto ASP.`;
+      structuralError = `The enumeration mode requested for '${request.task}' is not declared in the ASP contract.`;
       return;
     }
     const requiredCapabilities = taskContract.requiredCapabilities.slice();
@@ -7730,12 +7730,12 @@
       return;
     }
     if (!data || !data.nodes?.length) {
-      structuralError = "La proiezione corrente non contiene nodi visibili.";
+      structuralError = "The current projection contains no visible nodes.";
       return;
     }
     if ((request.task === "kPlex" || request.task === "maximalKPlex") && request.group &&
       !data.nodes.some((node: any) => extractGroups(node).includes(request.group))) {
-      structuralError = "Il gruppo selezionato non contiene nodi nella proiezione visibile corrente.";
+      structuralError = "The selected group contains no nodes in the current visible projection.";
       return;
     }
     const kPlexTask = request.task === "kPlex" || request.task === "maximalKPlex";
@@ -7743,19 +7743,19 @@
     if (parameterizedTask &&
       (!Number.isInteger(request.parameter) || request.parameter < (kPlexTask ? 1 : 0))) {
       structuralError = kPlexTask
-        ? "Il parametro s del k-plex deve essere un intero maggiore o uguale a 1."
-        : "Il parametro k del k-core deve essere un intero maggiore o uguale a 0.";
+        ? "The k-plex parameter s must be an integer greater than or equal to 1."
+        : "The k-core parameter k must be an integer greater than or equal to 0.";
       return;
     }
     if (request.task === "kCore" && graphDirection === "directed" &&
       request.kCoreMode !== "in" && request.kCoreMode !== "out" && request.kCoreMode !== "mutual") {
-      structuralError = "Per il k-core diretto scegli esplicitamente grado entrante, uscente o vicinanza reciproca.";
+      structuralError = "For the directed k-core, explicitly choose in-degree, out-degree or mutual neighborhood.";
       return;
     }
 
     const { facts, reverseIndex, indexByNodeId, temporalEncoding } = buildAspFactsFromCurrentData();
     if (!facts.trim()) {
-      structuralError = "Non sono stati generati fatti ASP dalla proiezione corrente.";
+      structuralError = "No ASP facts were generated from the current projection.";
       return;
     }
 
@@ -7769,7 +7769,7 @@
       ? indexByNodeId.get(request.goalNodeId)
       : undefined;
     if (terminalTask && (!startIndex || !goalIndex)) {
-      structuralError = "Scegli due nodi presenti nella proiezione visibile corrente.";
+      structuralError = "Choose two nodes present in the current visible projection.";
       return;
     }
     if (request.task === "path" && request.group) {
@@ -7777,14 +7777,14 @@
         .filter((node: any) => extractGroups(node).includes(request.group))
         .map((node: any) => node.id));
       if (!candidateIds.has(request.startNodeId) || !candidateIds.has(request.goalNodeId)) {
-        structuralError = "I terminali selezionati devono appartenere al gruppo candidato scelto per il cammino.";
+        structuralError = "The selected terminals must belong to the candidate group chosen for the path.";
         return;
       }
     }
     if ((request.task === "typedPath" || nodeSeparatorTask || edgeSeparatorTask) && startIndex === goalIndex) {
       structuralError = request.task === "typedPath"
-        ? "Scegli nodi iniziale e finale distinti per il cammino tipizzato."
-        : "Scegli due nodi terminali distinti da separare.";
+        ? "Choose distinct start and end nodes for the typed path."
+        : "Choose two distinct terminal nodes to separate.";
       return;
     }
     const edgeSeparatorFacts = edgeSeparatorTask
@@ -7824,13 +7824,13 @@
           : data.nodes;
         const pathCandidateNodeIds = new Set(pathCandidateNodes.map((node: any) => node.id));
         if (!pathCandidateNodeIds.has(request.startNodeId) || !pathCandidateNodeIds.has(request.goalNodeId)) {
-          throw new Error("I nodi iniziale e finale devono appartenere al gruppo selezionato.");
+          throw new Error("The start and end nodes must belong to the selected group.");
         }
         if (edgeTypeSequence.length + 1 > pathCandidateNodes.length && request.explainTypedPathNoRoute !== true) {
-          throw new Error("La sequenza richiede piu nodi distinti di quanti ne contiene il gruppo selezionato.");
+          throw new Error("The sequence requires more distinct nodes than the selected group contains.");
         }
         if (edgeTypeSequence.some((edgeType) => !availableStructuralEdgeTypes.includes(edgeType))) {
-          throw new Error("Ogni passo del cammino deve usare un tipo d'arco disponibile nella proiezione corrente.");
+          throw new Error("Each step of the path must use an edge type available in the current projection.");
         }
         const temporalSemantics = request.pathTemporalSemantics ?? "static";
         if (temporalSemantics !== "static") {
@@ -7845,7 +7845,7 @@
             const validityFrom = temporalEncoding.encode(link.analysis?.validity?.from);
             const validityTo = temporalEncoding.encode(link.analysis?.validity?.to);
             if (validityFrom === null || validityTo === null) {
-              throw new Error("Ogni arco della proiezione deve avere un intervallo temporale valido e mappato.");
+              throw new Error("Each edge of the projection must have a valid, mapped time interval.");
             }
             temporalTypedPathEdgeRecords.push({
               recordIndex,
@@ -7892,17 +7892,17 @@
         const requestedMaximum = request.maximumCommunityCount ?? 0;
         if (!Number.isInteger(requestedMinimum) || requestedMinimum < 0 ||
           !Number.isInteger(requestedMaximum) || requestedMaximum < 0) {
-          throw new Error("Il numero minimo e massimo di comunità deve essere un intero non negativo.");
+          throw new Error("The minimum and maximum number of communities must be non-negative integers.");
         }
         if (requestedMinimum > 0 && requestedMaximum > 0 && requestedMinimum > requestedMaximum) {
-          throw new Error("Il numero minimo di comunità non può essere maggiore del massimo.");
+          throw new Error("The minimum number of communities cannot exceed the maximum.");
         }
         const candidateNodes = request.group
           ? data.nodes.filter((node: any) => extractGroups(node).includes(request.group))
           : data.nodes;
         communityCandidateNodes = candidateNodes;
         if (candidateNodes.length === 0) {
-          structuralError = "Il gruppo selezionato non contiene nodi candidati nella proiezione visibile.";
+          structuralError = "The selected group contains no candidate nodes in the visible projection.";
           return;
         }
         const candidateNodeIds = new Set(candidateNodes.map((node: any) => node.id));
@@ -7969,11 +7969,11 @@
         }
         communityDomainCount = communityFacts.candidateCount;
         if (communityFacts.edgeCount === 0) {
-          structuralError = "La modularità non è definita per una proiezione senza archi; seleziona un gruppo con almeno un arco.";
+          structuralError = "Modularity is not defined for a projection without edges; select a group with at least one edge.";
           return;
         }
         if (communityFacts.totalWeight === 0) {
-          structuralError = "La modularità pesata non è definita quando il peso totale della proiezione selezionata è zero.";
+          structuralError = "Weighted modularity is not defined when the total weight of the selected projection is zero.";
           return;
         }
 
@@ -8105,7 +8105,7 @@
       performance.now(),
       {
         Result: "ERROR",
-        Error: `Tempo massimo superato (${taskTimeoutMs} ms): il budget del task è esaurito.`
+        Error: `Time limit exceeded (${taskTimeoutMs} ms): the task budget is exhausted.`
       },
       (remainingMs) => callClingo(program, options, remainingMs, modelLimit)
     );
@@ -8135,7 +8135,7 @@
           }
         );
         if (!search.complete || !search.result || search.maximumSize < 1) {
-          structuralError = `Il solver non ha provato la cardinalità massima del k-plex entro il limite complessivo (${taskTimeoutMs} ms); stato: ${search.solverStatus ?? "nessun testimone"}. Non viene mostrato un risultato parziale come ottimo.`;
+          structuralError = `The solver did not prove the maximum k-plex cardinality within the overall limit (${taskTimeoutMs} ms); status: ${search.solverStatus ?? "no witness"}. A partial result is not shown as optimal.`;
           return;
         }
         result = search.result;
@@ -8176,7 +8176,7 @@
         );
       }
       if (result?.Result === "ERROR") {
-        structuralError = result.Error || "Errore del worker clingo.";
+        structuralError = result.Error || "clingo worker error.";
         return;
       }
       if (request.enumerateAllOptima === true && result?.Result !== "UNSATISFIABLE" &&
@@ -8184,25 +8184,25 @@
           ? hasCompleteOptimalModelEnumeration(result)
           : hasCompleteModelEnumeration(result))) {
         structuralError = request.task === "communities"
-          ? "L'ottimo della modularità è stato provato, ma clingo non conferma che tutti gli ottimi siano stati enumerati. Il riepilogo di co-appartenenza non è disponibile."
-          : "clingo non conferma che tutti gli ottimi richiesti siano stati enumerati; il risultato parziale è stato scartato.";
+          ? "The modularity optimum was proven, but clingo does not confirm that all optima were enumerated. The co-membership summary is not available."
+          : "clingo does not confirm that all requested optima were enumerated; the partial result was discarded.";
         return;
       }
       if (request.task === "maximalKPlex" && request.enumerateAllMaximalKPlex === true &&
         (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result))) {
-        structuralError = `clingo non conferma che tutti i k-plex massimali siano stati enumerati (${result?.Result ?? "risposta vuota"}); l'elenco parziale è stato scartato.`;
+        structuralError = `clingo does not confirm that all maximal k-plexes were enumerated (${result?.Result ?? "empty response"}); the partial list was discarded.`;
         return;
       }
       if (request.task === "kCore" && request.explainKCoreExclusions === true) {
         if (result?.Result !== "OPTIMUM FOUND") {
-          structuralError = `Il solver non ha provato il k-core prima di generare il certificato di peeling; stato: ${result?.Result ?? "risposta vuota"}.`;
+          structuralError = `The solver did not prove the k-core before generating the peeling certificate; status: ${result?.Result ?? "empty response"}.`;
           return;
         }
         const coreNodeIds = selectMaximumNodeSets(
           parseWitnessKCoreExplanations(result?.Call?.[0]?.Witnesses, reverseIndex).map((item) => item.nodeIds)
         )[0];
         if (!coreNodeIds) {
-          structuralError = "Il solver non ha restituito un witness leggibile del k-core per verificare il certificato di peeling.";
+          structuralError = "The solver returned no readable k-core witness to verify the peeling certificate.";
           return;
         }
         const candidateNodes = request.group
@@ -8228,12 +8228,12 @@
         while (true) {
           const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
           if (remainingMs <= 0) {
-            structuralError = `Tempo massimo superato durante il certificato ASP di peeling (${taskTimeoutMs} ms complessivi); il risultato non è completo.`;
+            structuralError = `Time limit exceeded during the ASP peeling certificate (${taskTimeoutMs} ms overall); the result is not complete.`;
             return;
           }
           const activeNodeIndices = [...activeNodeIds].map((nodeId) => indexByNodeId.get(nodeId));
           if (activeNodeIndices.some((index) => index === undefined)) {
-            structuralError = "Il dominio attivo del peeling non coincide con gli indici ASP della proiezione corrente.";
+            structuralError = "The active peeling domain does not match the ASP indices of the current projection.";
             return;
           }
           const roundProgram = buildKCorePeelingRoundProgram(
@@ -8255,11 +8255,11 @@
             remainingMs
           );
           if (roundResult?.Result === "ERROR") {
-            structuralError = `Il certificato ASP di peeling non è stato completato: ${roundResult.Error || "errore del worker clingo"}`;
+            structuralError = `The ASP peeling certificate was not completed: ${roundResult.Error || "clingo worker error"}`;
             return;
           }
           if (roundResult?.Result !== "SATISFIABLE") {
-            structuralError = `Il certificato ASP di peeling ha restituito ${roundResult?.Result ?? "una risposta vuota"}.`;
+            structuralError = `The ASP peeling certificate returned ${roundResult?.Result ?? "an empty response"}.`;
             return;
           }
           round += 1;
@@ -8269,42 +8269,42 @@
             round
           );
           if (!roundSteps) {
-            structuralError = `Il solver non ha restituito un witness leggibile per il round ${round} di peeling.`;
+            structuralError = `The solver returned no readable witness for peeling round ${round}.`;
             return;
           }
           if (roundSteps.length === 0) break;
           const activeAtRoundStart = new Set(activeNodeIds);
           for (const step of roundSteps) {
             if (!activeAtRoundStart.has(step.nodeId) || step.survivingNeighborIds.some((neighborId) => !activeAtRoundStart.has(neighborId))) {
-              structuralError = `Il witness ASP del round ${round} include nodi fuori dal dominio attivo.`;
+              structuralError = `The ASP witness of round ${round} includes nodes outside the active domain.`;
               return;
             }
             if (step.survivingNeighborIds.length >= request.parameter) {
-              structuralError = `Il witness ASP del round ${round} non giustifica l'esclusione di ${step.nodeId} con il grado richiesto.`;
+              structuralError = `The ASP witness of round ${round} does not justify excluding ${step.nodeId} at the required degree.`;
               return;
             }
             peelingSteps.push(step);
           }
           for (const step of roundSteps) activeNodeIds.delete(step.nodeId);
           if (round > candidateNodes.length) {
-            structuralError = "Il certificato ASP di peeling non ha raggiunto un punto fisso entro il numero di nodi candidati.";
+            structuralError = "The ASP peeling certificate did not reach a fixed point within the number of candidate nodes.";
             return;
           }
         }
         if ([...activeNodeIds].sort((left, right) => left.localeCompare(right)).join("\u0000") !== sortedCoreNodeIds.join("\u0000")) {
-          structuralError = "Il core derivato dai round ASP non coincide con il k-core ottimo della query principale.";
+          structuralError = "The core derived from the ASP rounds does not match the optimal k-core of the main query.";
           return;
         }
         iterativeKCorePeeling = peelingSteps;
       }
       const elapsed = performance.now() - startedAt;
       if ((request.task === "components" || request.task === "weakComponents" || request.task === "strongComponents") && result?.Result !== "SATISFIABLE") {
-        structuralError = `Il solver non ha restituito una partizione: ${result?.Result ?? "risposta vuota"}.`;
+        structuralError = `The solver returned no partition: ${result?.Result ?? "empty response"}.`;
         return;
       }
       if (request.task === "path" && result?.Result === "UNSATISFIABLE") {
-        structuralOutcomeMessage = `Nessun cammino semplice collega i nodi scelti entro ${formatPathLengthBound(request.parameter)} nella proiezione e nel gruppo selezionati.`;
-        setGraph2DProvenInfeasibility("Cammino minimo", "nessun cammino soddisfa i terminali e il limite di lunghezza");
+        structuralOutcomeMessage = `No simple path connects the chosen nodes within ${formatPathLengthBound(request.parameter)} in the selected projection and group.`;
+        setGraph2DProvenInfeasibility("Shortest path", "no path satisfies the terminals and the length limit");
         if (request.explainPathMinimality === true) {
           const noRouteProgram = buildBoundedPathNoRouteProgram(
             startIndex!, goalIndex!, request.parameter, request.group, graphDirection
@@ -8323,22 +8323,22 @@
             if (certificate) {
               structuralPathNoRouteCertificate = certificate;
             } else {
-              structuralError = "Il cammino è impossibile, ma la diagnosi non è stata verificata: non è stato restituito un certificato completo della raggiungibilità limitata.";
+              structuralError = "The path is impossible, but the diagnosis was not verified: no complete bounded-reachability certificate was returned.";
             }
           } else {
             const failureDetail = typeof noRouteResult?.Error === "string" ? noRouteResult.Error.trim() : "";
-            structuralError = `Il cammino è impossibile, ma la diagnosi non è stata verificata: il certificato di raggiungibilità limitata non è stato completato (${noRouteResult?.Result ?? "risposta vuota"})${failureDetail ? `: ${failureDetail}` : "."}`;
+            structuralError = `The path is impossible, but the diagnosis was not verified: the bounded-reachability certificate was not completed (${noRouteResult?.Result ?? "empty response"})${failureDetail ? `: ${failureDetail}` : "."}`;
           }
         }
         return;
       }
       if (request.task === "typedPath" && result?.Result === "UNSATISFIABLE") {
         structuralOutcomeMessage = request.pathTemporalSemantics === "coValid"
-          ? "Nessun cammino semplice rispetta la sequenza tipizzata con tutti gli archi validi nello stesso istante."
+          ? "No simple path follows the typed sequence with all edges valid at the same instant."
           : request.pathTemporalSemantics === "orderedByStart"
-            ? `Nessun cammino semplice rispetta la sequenza tipizzata con inizi di validità ${request.strictTemporalOrder === true ? "strettamente crescenti" : "non decrescenti"}.`
-            : "Nessun cammino semplice collega i nodi scelti rispettando la sequenza esatta dei tipi d'arco nella proiezione e nel gruppo selezionati.";
-        setGraph2DProvenInfeasibility("Cammino tipizzato", "nessun cammino soddisfa i terminali e i vincoli configurati");
+            ? `No simple path follows the typed sequence with validity starts that are ${request.strictTemporalOrder === true ? "strictly increasing" : "non-decreasing"}.`
+            : "No simple path connects the chosen nodes following the exact sequence of edge types in the selected projection and group.";
+        setGraph2DProvenInfeasibility("Typed path", "no path satisfies the terminals and the configured constraints");
         if (request.explainTypedPathNoRoute === true) {
           const edgeTypeSequence = request.pathEdgeTypeSequence ?? [];
           const temporalSemantics = request.pathTemporalSemantics ?? "static";
@@ -8362,11 +8362,11 @@
                 edgeTypeSequence
               ) ?? undefined;
               if (!structuralTypedPathNoRouteCertificate) {
-                structuralError = "Il cammino è impossibile, ma la diagnosi non è stata verificata: non è stato restituito un certificato completo dei prefissi raggiungibili.";
+                structuralError = "The path is impossible, but the diagnosis was not verified: no complete reachable-prefix certificate was returned.";
               }
             } else {
               const failureDetail = typeof noRouteResult?.Error === "string" ? noRouteResult.Error.trim() : "";
-              structuralError = `Il cammino è impossibile, ma la diagnosi non è stata verificata: il certificato dei prefissi raggiungibili non è stato completato (${noRouteResult?.Result ?? "risposta vuota"})${failureDetail ? `: ${failureDetail}` : "."}`;
+              structuralError = `The path is impossible, but the diagnosis was not verified: the reachable-prefix certificate was not completed (${noRouteResult?.Result ?? "empty response"})${failureDetail ? `: ${failureDetail}` : "."}`;
             }
           } else {
             const temporalOptions = {
@@ -8396,11 +8396,11 @@
                 temporalEncoding.decode
               ) ?? undefined;
               if (!structuralTypedPathNoRouteCertificate) {
-                structuralError = "Il cammino è impossibile, ma la diagnosi non è stata verificata: il certificato temporale non coincide con il controllo indipendente della raggiungibilità.";
+                structuralError = "The path is impossible, but the diagnosis was not verified: the temporal certificate does not match the independent reachability check.";
               }
             } else {
               const failureDetail = typeof noRouteResult?.Error === "string" ? noRouteResult.Error.trim() : "";
-              structuralError = `Il cammino è impossibile, ma la diagnosi non è stata verificata: il certificato temporale non è stato completato (${noRouteResult?.Result ?? "risposta vuota"})${failureDetail ? `: ${failureDetail}` : "."}`;
+              structuralError = `The path is impossible, but the diagnosis was not verified: the temporal certificate was not completed (${noRouteResult?.Result ?? "empty response"})${failureDetail ? `: ${failureDetail}` : "."}`;
             }
           }
         }
@@ -8408,10 +8408,10 @@
       }
       if (request.task === "dominatingSet" && result?.Result === "UNSATISFIABLE") {
         structuralError = "";
-        structuralOutcomeMessage = "Nessun insieme dei candidati selezionati copre tutti i nodi obiettivo.";
+        structuralOutcomeMessage = "No set of the selected candidates covers all target nodes.";
         setGraph2DProvenInfeasibility(
-          "Copertura minima",
-          "nessun insieme di nodi candidato copre tutti i nodi obiettivo selezionati"
+          "Minimum coverage",
+          "no candidate node set covers all selected target nodes"
         );
         const feasibilityProgram = buildDominatingSetFeasibilityProgram(
           request.group,
@@ -8425,7 +8425,7 @@
           const failureDetail = typeof feasibilityResult?.Error === "string"
             ? feasibilityResult.Error.trim()
             : "";
-          structuralError = `La copertura è impossibile, ma la verifica dei nodi non coperti non è stata completata (stato: ${feasibilityResult?.Result ?? "risposta vuota"})${failureDetail ? `: ${failureDetail}` : "."}`;
+          structuralError = `Coverage is impossible, but the verification of the uncovered nodes was not completed (status: ${feasibilityResult?.Result ?? "empty response"})${failureDetail ? `: ${failureDetail}` : "."}`;
           return;
         }
 
@@ -8434,7 +8434,7 @@
           reverseIndex
         );
         if (!certificate) {
-          structuralError = "La copertura è impossibile, ma la verifica dei nodi non coperti non ha prodotto un risultato leggibile.";
+          structuralError = "Coverage is impossible, but the verification of the uncovered nodes produced no readable result.";
           return;
         }
 
@@ -8454,30 +8454,30 @@
           ] as [string, string])
         );
         if (!expectedUncoverableIds) {
-          structuralError = "La copertura è impossibile, ma la verifica dei nodi non coperti non ha superato il controllo indipendente sul grafo attuale.";
+          structuralError = "Coverage is impossible, but the verification of the uncovered nodes failed the independent check on the current graph.";
           return;
         }
 
         structuralDominatingSetUncoverableTargetNodeIds = expectedUncoverableIds;
-        setGraph2DProvenInfeasibility("Copertura minima", "i nodi non coperti sono verificati sulla proiezione corrente");
+        setGraph2DProvenInfeasibility("Minimum coverage", "the uncovered nodes are verified on the current projection");
         return;
       }
       if (request.task === "minimumNodeSeparator" && result?.Result === "UNSATISFIABLE") {
-        structuralOutcomeMessage = "Non esiste un separatore usando soltanto i nodi rimovibili selezionati; per esempio, un arco diretto tra i terminali non può essere interrotto rimuovendo nodi intermedi.";
-        setGraph2DProvenInfeasibility("Separatore di nodi", "nessun insieme consentito separa i terminali");
+        structuralOutcomeMessage = "No separator exists using only the selected removable nodes; for example, a directed edge between the terminals cannot be cut by removing intermediate nodes.";
+        setGraph2DProvenInfeasibility("Node separator", "no permitted set separates the terminals");
         return;
       }
       if (request.task === "minimumCostNodeSeparator" && result?.Result === "UNSATISFIABLE") {
-        structuralOutcomeMessage = "Non esiste un separatore di nodi con i costi e il gruppo rimovibile configurati; un arco diretto tra terminali protetti non può essere interrotto.";
-        setGraph2DProvenInfeasibility("Separatore di nodi a costo minimo", "nessun insieme consentito separa i terminali");
+        structuralOutcomeMessage = "No node separator exists with the configured costs and removable group; a directed edge between protected terminals cannot be cut.";
+        setGraph2DProvenInfeasibility("Minimum-cost node separator", "no permitted set separates the terminals");
         return;
       }
       if (request.task === "communities" && result?.Result === "UNSATISFIABLE") {
-        structuralOutcomeMessage = "I vincoli di comunità configurati non ammettono una partizione del gruppo selezionato.";
-        setGraph2DProvenInfeasibility("Comunità", "i vincoli configurati non ammettono una partizione");
+        structuralOutcomeMessage = "The configured community constraints admit no partition of the selected group.";
+        setGraph2DProvenInfeasibility("Communities", "the configured constraints admit no partition");
         if (request.explainCommunityInfeasibility !== true) return;
         if (!communityConstraintDiagnosisProgram || communityConstraintDiagnosisSpecs.length === 0) {
-          structuralCommunityConstraintDiagnosisError = "Non ci sono vincoli di configurazione rilassabili nella query: controlla proiezione, attributi e prerequisiti del task.";
+          structuralCommunityConstraintDiagnosisError = "There are no relaxable configuration constraints in the query: check the projection, attributes and task prerequisites.";
           return;
         }
         const diagnosisProgram = [communityFacts?.facts.trim(), communityConstraintDiagnosisProgram]
@@ -8490,7 +8490,7 @@
         );
         if (diagnosisResult?.Result !== "OPTIMUM FOUND") {
           structuralCommunityConstraintDiagnosisError = diagnosisResult?.Error ??
-            `La diagnosi non ha provato il minimo rilassamento entro il budget residuo (${diagnosisResult?.Result ?? "risposta vuota"}).`;
+            `The diagnosis did not prove the minimum relaxation within the remaining budget (${diagnosisResult?.Result ?? "empty response"}).`;
           return;
         }
         try {
@@ -8501,7 +8501,7 @@
             { requireAllOptima: request.enumerateAllOptima === true }
           );
           if (structuralCommunityConstraintDiagnoses.length === 0) {
-            structuralCommunityConstraintDiagnosisError = "Il solver non ha restituito una diagnosi minima verificabile.";
+            structuralCommunityConstraintDiagnosisError = "The solver returned no verifiable minimal diagnosis.";
           } else {
             structuralCommunityConstraintDiagnosesAllEnumerated = request.enumerateAllOptima === true;
           }
@@ -8521,9 +8521,9 @@
       if (!componentTask && !shortestPathHasWitness && !typedPathHasWitness && !kPlexHasWitness && !maximalKPlexHasWitness && !String(result?.Result ?? "").includes("OPTIMUM") && !emptyEdgeCutIsTrivial) {
         structuralError = request.task === "maximalKPlex"
           ? request.enumerateAllMaximalKPlex === true
-            ? `Il solver non ha completato l'enumerazione dei k-plex massimali per inclusione: ${result?.Result ?? "risposta vuota"}.`
-            : `Il solver non ha certificato il testimone massimale costruito dalla strategia greedy: ${result?.Result ?? "risposta vuota"}.`
-          : `Il solver non ha provato un optimum: ${result?.Result ?? "risposta vuota"}.`;
+            ? `The solver did not complete the enumeration of inclusion-maximal k-plexes: ${result?.Result ?? "empty response"}.`
+            : `The solver did not certify the maximal witness built by the greedy strategy: ${result?.Result ?? "empty response"}.`
+          : `The solver did not prove an optimum: ${result?.Result ?? "empty response"}.`;
         return;
       }
 
@@ -8541,11 +8541,11 @@
           true
         );
         if (!path) {
-          structuralError = "Il solver non ha restituito un cammino leggibile con record testimone per ogni passo.";
+          structuralError = "The solver returned no readable path with a witness record for each step.";
           return;
         }
         if (request.explainPathMinimality === true && !path.minimalityCertificate) {
-          structuralError = "Il solver non ha restituito il certificato ASP di minimalità richiesto.";
+          structuralError = "The solver did not return the required ASP minimality certificate.";
           return;
         }
         structuralResults = [path.nodeIds];
@@ -8579,7 +8579,7 @@
             request.pathEdgeTypeSequence?.length ?? 0
           );
         if (!typedPath) {
-          structuralError = "Il solver non ha restituito un cammino tipizzato leggibile e verificabile per ogni passo e semantica selezionati.";
+          structuralError = "The solver returned no readable, verifiable typed path for every step and selected semantics.";
           return;
         }
         structuralResults = [typedPath.nodeIds];
@@ -8636,8 +8636,8 @@
       } else if (request.task === "communities") {
         if (result?.Result === "UNSATISFIABLE") {
           structuralError = communityAttributeBoundCount > 0
-            ? "Nessuna partizione soddisfa tutti i vincoli di comunità configurati sulla proiezione candidata."
-            : "Nessuna partizione soddisfa i vincoli di comunità configurati.";
+            ? "No partition satisfies all configured community constraints on the candidate projection."
+            : "No partition satisfies the configured community constraints.";
           return;
         }
         structuralCommunityPartitions = deriveCommunityAttributeBoundCounts(
@@ -8659,7 +8659,7 @@
           structuralEdgeSourceIdById = communityEdgeIdentityFacts.displayIdByEdgeId;
         }
         if (structuralCommunityPartitions.length === 0) {
-          structuralError = "Il solver non ha restituito una partizione comunitaria leggibile.";
+          structuralError = "The solver returned no readable community partition.";
           return;
         }
         if (result?.Result === "OPTIMUM FOUND" && communityFacts && communityOptions) {
@@ -8695,7 +8695,7 @@
         if (request.task === "kPlex") {
           structuralResults = selectMaximumNodeSets(explanations.map((item) => item.nodeIds));
           if (structuralResults.length === 0 || structuralResults.some((nodeIds) => nodeIds.length !== kPlexMaximumSize)) {
-            structuralError = "La prova ASP della cardinalità massima non contiene un testimone completo della taglia attesa.";
+            structuralError = "The ASP proof of the maximum cardinality does not contain a complete witness of the expected size.";
             return;
           }
         } else {
@@ -8703,7 +8703,7 @@
             .map((item) => item.nodeIds)
             .sort((left, right) => getNodeSetSignature(left).localeCompare(getNodeSetSignature(right)));
           if (structuralResults.length === 0 || structuralResults.some((nodeIds) => nodeIds.length === 0)) {
-            structuralError = "Il solver non ha restituito k-plex massimali leggibili nel dominio candidato.";
+            structuralError = "The solver returned no readable maximal k-plexes in the candidate domain.";
             return;
           }
         }
@@ -8821,12 +8821,12 @@
       if (request.task === "minimumNodeSeparator" || request.task === "minimumCostNodeSeparator") {
         graph2DNodeAnnotations = Object.fromEntries(firstWitnessIds.map((nodeId) => [
           nodeId,
-          "Nodo rimosso · separatore"
+          "Removed node · separator"
         ]));
       } else if (request.task === "minimumEdgeSeparator" || request.task === "minimumCostEdgeSeparator") {
         graph2DEdgeAnnotations = Object.fromEntries(firstWitnessIds.map((edgeId) => [
           edgeId,
-          { label: "Arco rimosso", color: "#b4233c", dashPattern: "dotted" }
+          { label: "Removed edge", color: "#b4233c", dashPattern: "dotted" }
         ]));
       }
       if (edgeSeparatorTask) {
@@ -8867,26 +8867,26 @@
     structuralCommunityPairMembershipTimeMs = undefined;
     const context = communityPairMembershipContext;
     if (!context) {
-      structuralCommunityPairMembershipError = "Ricalcola prima la modularità: l'ottimo di riferimento non è più disponibile per la proiezione corrente.";
+      structuralCommunityPairMembershipError = "Recompute the modularity first: the reference optimum is no longer available for the current projection.";
       return;
     }
     if (!Array.isArray(pair) || pair.length !== 2 || pair.some((nodeId) => typeof nodeId !== "string" || !nodeId)) {
-      structuralCommunityPairMembershipError = "Scegli due nodi candidati distinti.";
+      structuralCommunityPairMembershipError = "Choose two distinct candidate nodes.";
       return;
     }
     const [leftNodeId, rightNodeId] = pair;
     if (leftNodeId === rightNodeId) {
-      structuralCommunityPairMembershipError = "Scegli due nodi diversi.";
+      structuralCommunityPairMembershipError = "Choose two different nodes.";
       return;
     }
     if (!context.candidateNodeIds.has(leftNodeId) || !context.candidateNodeIds.has(rightNodeId)) {
-      structuralCommunityPairMembershipError = "Entrambi i nodi devono appartenere al dominio candidato dell'analisi di modularità.";
+      structuralCommunityPairMembershipError = "Both nodes must belong to the candidate domain of the modularity analysis.";
       return;
     }
     const leftNode = context.indexByNodeId.get(leftNodeId);
     const rightNode = context.indexByNodeId.get(rightNodeId);
     if (leftNode === undefined || rightNode === undefined) {
-      structuralCommunityPairMembershipError = "La coppia selezionata non è mappabile nel dominio ASP corrente.";
+      structuralCommunityPairMembershipError = "The selected pair cannot be mapped in the current ASP domain.";
       return;
     }
 
@@ -8899,31 +8899,31 @@
       structuralCommunityPairMembershipRunning = true;
       const probe = async (kind: "together" | "separate", program: string): Promise<number | null> => {
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`budget complessivo esaurito prima della query con il ${getCommunityPairConstraintLabel(kind)}`);
+        if (remainingMs <= 0) throw new Error(`overall budget exhausted before the query with the ${getCommunityPairConstraintLabel(kind)}`);
         const result = await callClingo(
           `${context.baseFacts}\n${program}\n`,
           getStructuralSolverOptions("communities"),
           remainingMs
         );
         if (result?.Result === "ERROR") {
-          throw new Error(result.Error || `Errore del worker clingo nella query ${kind}.`);
+          throw new Error(result.Error || `clingo worker error in query ${kind}.`);
         }
         if (result?.Result === "UNSATISFIABLE") return null;
         if (result?.Result !== "OPTIMUM FOUND") {
-          throw new Error(`clingo non ha provato l'ottimo della query con il ${getCommunityPairConstraintLabel(kind)} (${result?.Result ?? "risposta vuota"}).`);
+          throw new Error(`clingo did not prove the optimum of the query with the ${getCommunityPairConstraintLabel(kind)} (${result?.Result ?? "empty response"}).`);
         }
         const optimumPartitions = selectMaximumModularityPartitions(
           parseWitnessModularityPartitions(result?.Call?.[0]?.Witnesses, context.reverseIndex)
         );
         if (optimumPartitions.length === 0) {
-      throw new Error(`La query ${kind} non ha restituito un punteggio di modularità leggibile.`);
+      throw new Error(`Query ${kind} returned no readable modularity score.`);
         }
         const selectedPartition = optimumPartitions[0];
         const pairIsTogether = selectedPartition.communities.some((community) =>
           community.includes(leftNodeId) && community.includes(rightNodeId)
         );
         if ((kind === "together" && !pairIsTogether) || (kind === "separate" && pairIsTogether)) {
-          throw new Error(`Il witness ottimo della query ${kind} non rispetta il vincolo di coppia richiesto.`);
+          throw new Error(`The optimal witness of query ${kind} does not satisfy the required pair constraint.`);
         }
         return selectedPartition.scaledScore;
       };
@@ -8938,8 +8938,8 @@
       structuralCommunityPairMembershipTimeMs = performance.now() - startedAt;
     } catch (error) {
       structuralCommunityPairMembershipError = error instanceof Error
-        ? `Classificazione scartata: ${error.message}`
-        : `Classificazione scartata: ${String(error)}`;
+        ? `Classification discarded: ${error.message}`
+        : `Classification discarded: ${String(error)}`;
       structuralCommunityPairMembershipTimeMs = undefined;
     } finally {
       structuralCommunityPairMembershipRunning = false;
@@ -8959,18 +8959,18 @@
     structuralCommunityTopologyCounterfactualTimeMs = undefined;
     const context = communityPairMembershipContext;
     if (!context) {
-      structuralCommunityTopologyCounterfactualError = "Ricalcola prima la modularità sulla proiezione corrente.";
+      structuralCommunityTopologyCounterfactualError = "Recompute the modularity first on the current projection.";
       return;
     }
     if (!Array.isArray(request?.pair) || request.pair.length !== 2 ||
       request.pair.some((nodeId) => typeof nodeId !== "string" || !nodeId) ||
       request.pair[0] === request.pair[1] ||
       !["always", "sometimes", "never"].includes(request.relation)) {
-      structuralCommunityTopologyCounterfactualError = "Seleziona una coppia distinta e una relazione obiettivo valida.";
+      structuralCommunityTopologyCounterfactualError = "Select a distinct pair and a valid target relation.";
       return;
     }
     if (request.pair.some((nodeId) => !context.candidateNodeIds.has(nodeId))) {
-      structuralCommunityTopologyCounterfactualError = "La coppia deve appartenere al dominio candidato dell'analisi corrente.";
+      structuralCommunityTopologyCounterfactualError = "The pair must belong to the candidate domain of the current analysis.";
       return;
     }
 
@@ -8981,7 +8981,7 @@
       if (!context.candidateNodeIds.has(nodeId)) continue;
       const sourceId = normalizeGraphId(node.sourceId ?? node.id);
       if (projectedNodeBySourceId.has(sourceId) && projectedNodeBySourceId.get(sourceId) !== nodeId) {
-        structuralCommunityTopologyCounterfactualError = `L'ID sorgente nodo '${sourceId}' non identifica un nodo univoco nella proiezione.`;
+        structuralCommunityTopologyCounterfactualError = `The source node ID '${sourceId}' does not identify a unique node in the projection.`;
         return;
       }
       projectedNodeBySourceId.set(sourceId, nodeId);
@@ -9007,13 +9007,13 @@
       removedEdgeByEditId.set(edit.id, matchingRecords[0].identity);
     }
     if (availableEdits.length === 0) {
-      structuralCommunityTopologyCounterfactualError = "Nessuna modifica di arco configurata è applicabile al gruppo e alla proiezione visibile correnti.";
+      structuralCommunityTopologyCounterfactualError = "No configured edge change is applicable to the current group and visible projection.";
       return;
     }
 
     const pairIndexes = request.pair.map((nodeId) => context.indexByNodeId.get(nodeId));
     if (pairIndexes.some((index) => index === undefined)) {
-      structuralCommunityTopologyCounterfactualError = "La coppia selezionata non è mappabile nel dominio ASP corrente.";
+      structuralCommunityTopologyCounterfactualError = "The selected pair cannot be mapped in the current ASP domain.";
       return;
     }
 
@@ -9024,9 +9024,9 @@
     structuralCommunityTopologyCounterfactualRunning = true;
     const runAsp = async (program: string, options: string[], phase: string) => {
       const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-      if (remainingMs <= 0) throw new Error(`budget complessivo esaurito prima della fase ${phase}`);
+      if (remainingMs <= 0) throw new Error(`overall budget exhausted before phase ${phase}`);
       const result = await callClingo(program, options, remainingMs);
-      if (result?.Result === "ERROR") throw new Error(result.Error || `Errore del worker clingo nella fase ${phase}.`);
+      if (result?.Result === "ERROR") throw new Error(result.Error || `clingo worker error in phase ${phase}.`);
       return result;
     };
 
@@ -9039,7 +9039,7 @@
           const result = await runAsp(
             selectionProgram,
             getStructuralCounterfactualSolverOptions(),
-            "selezione degli edit"
+            "edit selection"
           );
           return result;
         },
@@ -9060,10 +9060,10 @@
             const edit = availableEdits[editIndex];
             if (edit.action !== "add") continue;
             const endpoints = addedEndpointByEditId.get(edit.id);
-            if (!endpoints) throw new Error(`Endpoint mancanti per l'edit '${edit.id}'.`);
+            if (!endpoints) throw new Error(`Missing endpoints for edit '${edit.id}'.`);
             const source = context.indexByNodeId.get(endpoints[0]);
             const target = context.indexByNodeId.get(endpoints[1]);
-            if (source === undefined || target === undefined) throw new Error(`Endpoint non mappabili per l'edit '${edit.id}'.`);
+            if (source === undefined || target === undefined) throw new Error(`Endpoints that cannot be mapped for edit '${edit.id}'.`);
             edgeRecords.push({
               source,
               target,
@@ -9104,22 +9104,22 @@
             const result = await runAsp(
               `${factsForVariant}\n\n${program}\n`,
               getStructuralSolverOptions("communities"),
-              `ottimo con il ${getCommunityPairConstraintLabel(kind)}`
+              `optimum with the ${getCommunityPairConstraintLabel(kind)}`
             );
             if (result?.Result === "UNSATISFIABLE") return null;
             if (result?.Result !== "OPTIMUM FOUND") {
-              throw new Error(`clingo non ha provato l'ottimo con il ${getCommunityPairConstraintLabel(kind)} (${result?.Result ?? "risposta vuota"}).`);
+              throw new Error(`clingo did not prove the optimum with the ${getCommunityPairConstraintLabel(kind)} (${result?.Result ?? "empty response"}).`);
             }
             const optima = selectMaximumModularityPartitions(
               parseWitnessModularityPartitions(result?.Call?.[0]?.Witnesses, context.reverseIndex)
             );
-            if (optima.length === 0) throw new Error(`Punteggio dell'ottimo ${kind} mancante o illeggibile.`);
+            if (optima.length === 0) throw new Error(`Score of optimum ${kind} is missing or unreadable.`);
             const witnessHasRequiredRelation = optima[0].communities.some((community) =>
               community.includes(request.pair[0]) && community.includes(request.pair[1])
             );
             if ((kind === "together" && !witnessHasRequiredRelation) ||
               (kind === "separate" && witnessHasRequiredRelation)) {
-              throw new Error(`Il witness ottimo ${kind} non rispetta il vincolo interrogato.`);
+              throw new Error(`The optimal witness ${kind} does not satisfy the queried constraint.`);
             }
             return optima[0].scaledScore;
           };
@@ -9135,15 +9135,15 @@
         }
       });
       if (outcome.status === "not-found") {
-        structuralCommunityTopologyCounterfactualError = `Nessun sottoinsieme dei ${outcome.candidateCount} candidati raggiunge la relazione richiesta dopo ${outcome.testedEditSets} grafi modificati esaminati; la ricerca è completa.`;
+        structuralCommunityTopologyCounterfactualError = `No subset of the ${outcome.candidateCount} candidates reaches the requested relation after ${outcome.testedEditSets} modified graphs examined; the search is complete.`;
         return;
       }
       structuralCommunityTopologyCounterfactual = outcome.result;
       structuralCommunityTopologyCounterfactualTimeMs = performance.now() - startedAt;
     } catch (error) {
       structuralCommunityTopologyCounterfactualError = error instanceof Error
-        ? `Ricerca senza certificato di minimo: ${error.message}`
-        : `Ricerca senza certificato di minimo: ${String(error)}`;
+        ? `Search without a minimality certificate: ${error.message}`
+        : `Search without a minimality certificate: ${String(error)}`;
       structuralCommunityTopologyCounterfactualTimeMs = undefined;
     } finally {
       structuralCommunityTopologyCounterfactualRunning = false;
@@ -9178,7 +9178,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      integrityError = "Il grafo importato non contiene nodi da verificare.";
+      integrityError = "The imported graph contains no nodes to check.";
       return;
     }
 
@@ -9187,7 +9187,7 @@
       const { facts, reverseSourceIndex, reverseEdgeIndex, temporalEncoding } =
         buildAppAspFactsFromGraph(provenanceProjectedData);
       if (!facts.trim()) {
-        integrityError = "Non sono stati generati fatti ASP dal grafo importato.";
+        integrityError = "No ASP facts were generated from the imported graph.";
         return;
       }
       const constraints = GRAPH_CONFIG.graphIntegrity as GraphIntegrityConstraints;
@@ -9204,19 +9204,19 @@
         const result = await callClingo(program, [], taskTimeoutMs);
         integrityTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          integrityError = result.Error || "Errore del worker clingo.";
+          integrityError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
-          integrityError = "Clingo non ha restituito alcun modello diagnostico. L'assenza di modelli non dimostra che il grafo sia privo di violazioni.";
+          integrityError = "Clingo returned no diagnostic model. The absence of models does not prove that the graph has no violations.";
           return;
         }
         if (!hasCompleteModelEnumeration(result)) {
-          integrityError = `clingo non conferma che l'enumerazione delle violazioni sia completa (${result?.Result ?? "risposta vuota"}).`;
+          integrityError = `clingo does not confirm that the violation enumeration is complete (${result?.Result ?? "empty response"}).`;
           return;
         }
         if (!["SATISFIABLE", "OPTIMUM FOUND"].includes(String(result?.Result))) {
-          integrityError = `Il solver non ha restituito un modello diagnostico: ${result?.Result ?? "risposta vuota"}.`;
+          integrityError = `The solver returned no diagnostic model: ${result?.Result ?? "empty response"}.`;
           return;
         }
         integrityResults = parseIntegrityViolations(
@@ -9265,7 +9265,7 @@
     resetMotifCounterfactual();
 
     if (!Number.isInteger(request.templateIndex) || !motifTemplates[request.templateIndex]) {
-      motifError = "Il motivo selezionato non è disponibile. Scegline uno in Dati → Configurazione.";
+      motifError = "The selected motif is not available. Choose one in Data → Configuration.";
       return;
     }
     if (!typedMotifDataReadiness.available) {
@@ -9283,14 +9283,14 @@
       return;
     }
     if (!data?.nodes?.length) {
-      motifError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      motifError = "The current visible projection contains no nodes to analyze.";
       return;
     }
 
     try {
       const { facts, reverseIndex, reverseSourceIndex, reverseEdgeIndex, temporalEncoding } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        motifError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        motifError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const template = buildTypedMotifProgram(
@@ -9309,7 +9309,7 @@
         const result = await callClingo(fullProgram, [], taskTimeoutMs);
         motifTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          motifError = result.Error || "Errore del worker clingo.";
+          motifError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
@@ -9318,7 +9318,7 @@
           return;
         }
         if (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result)) {
-          motifError = `Il solver non ha completato l'enumerazione: ${result?.Result ?? "risposta vuota"}.`;
+          motifError = `The solver did not complete the enumeration: ${result?.Result ?? "empty response"}.`;
           return;
         }
         motifMatches = parseTypedMotifMatches(
@@ -9355,15 +9355,15 @@
     lastGraph2DAnalysisKind = "motifScenarioComparison";
 
     if (provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds") {
-      motifScenarioComparisonError = "Per confrontare gli scenari, dichiarali come insieme finito ed esaustivo nella configurazione della rete.";
+      motifScenarioComparisonError = "To compare scenarios, declare them as a finite, exhaustive set in the network configuration.";
       return;
     }
     if (!Array.isArray(provenanceScenarios) || provenanceScenarios.length === 0) {
-      motifScenarioComparisonError = "La configurazione non dichiara scenari di provenienza validi.";
+      motifScenarioComparisonError = "The configuration declares no valid provenance scenarios.";
       return;
     }
     if (!Number.isInteger(request.templateIndex) || !motifTemplates[request.templateIndex]) {
-      motifScenarioComparisonError = "Il motivo selezionato non è disponibile. Scegline uno in Dati → Configurazione.";
+      motifScenarioComparisonError = "The selected motif is not available. Choose one in Data → Configuration.";
       return;
     }
     const templateInput = motifTemplates[request.templateIndex];
@@ -9381,7 +9381,7 @@
       return;
     }
     if (!originalData?.nodes?.length) {
-      motifScenarioComparisonError = "Il grafo di origine non contiene nodi da confrontare.";
+      motifScenarioComparisonError = "The source graph contains no nodes to compare.";
       return;
     }
     const sourceGraph = originalData;
@@ -9434,16 +9434,16 @@
         );
         const fullProgram = `${facts.trim()}\n\n${compiledTemplate.program}\n`;
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(fullProgram, [], remainingMs);
         const timeMs = performance.now() - startedAt;
         totalTimeMs += timeMs;
-        if (result?.Result === "ERROR") throw new Error(result.Error || "clingo ha restituito un errore");
+        if (result?.Result === "ERROR") throw new Error(result.Error || "clingo returned an error");
         let matches: TypedMotifMatch[] = [];
         if (result?.Result !== "UNSATISFIABLE") {
           if (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result)) {
-            throw new Error(`clingo non ha completato l'enumerazione del motivo (${result?.Result ?? "risposta vuota"})`);
+            throw new Error(`clingo did not complete the motif enumeration (${result?.Result ?? "empty response"})`);
           }
           matches = parseTypedMotifMatches(
             result?.Call?.[0]?.Witnesses,
@@ -9483,7 +9483,7 @@
     } catch (error) {
       motifScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
-      motifScenarioComparisonError = `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+      motifScenarioComparisonError = `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       motifScenarioComparisonProgress = "";
@@ -9520,7 +9520,7 @@
     resetMotifCounterfactual();
 
     if (!Number.isInteger(request.templateIndex) || !motifTemplates[request.templateIndex]) {
-      motifCountError = "Il motivo selezionato non è disponibile. Scegline uno in Dati → Configurazione.";
+      motifCountError = "The selected motif is not available. Choose one in Data → Configuration.";
       return;
     }
     const selectedTemplate = motifTemplates[request.templateIndex];
@@ -9533,7 +9533,7 @@
       motifCountContract?.requiredCapabilities.slice() ?? []
     );
     if (!motifCountContract || !motifCountRequirements.available) {
-      motifCountError = motifCountRequirements.reasons.join("; ") || "Il conteggio dei motivi non ha un contratto ASP valido.";
+      motifCountError = motifCountRequirements.reasons.join("; ") || "The motif count has no valid ASP contract.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -9542,7 +9542,7 @@
       return;
     }
     if (!data?.nodes?.length) {
-      motifCountError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      motifCountError = "The current visible projection contains no nodes to analyze.";
       return;
     }
     if (!motifCountPartitionSettings.enabled && motifCountPartitionSettings.error) {
@@ -9553,7 +9553,7 @@
     try {
       const { facts, temporalEncoding } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        motifCountError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        motifCountError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const taskTimeoutMs = resolveSolverTaskTimeoutMs(GRAPH_CONFIG.solver?.taskTimeoutMs);
@@ -9596,9 +9596,9 @@
             motifCountPartitionCount = partitioned.partitionCount;
             motifCountHasRun = true;
           } else if (partitioned.status === "cancelled") {
-            motifCountNotice = "Conteggio annullato; il totale parziale non è stato pubblicato.";
+            motifCountNotice = "Count cancelled; the partial total was not published.";
           } else if (partitioned.status === "timeout") {
-            motifCountError = `Tempo massimo di ${motifCountPartitionSettings.settings.maxDurationMs.toLocaleString("it-IT")} ms raggiunto dopo ${partitioned.completedPartitions}/${partitioned.partitionCount} passaggi; non mostro un totale parziale.`;
+            motifCountError = `Time limit of ${motifCountPartitionSettings.settings.maxDurationMs.toLocaleString("en-US")} ms reached after ${partitioned.completedPartitions}/${partitioned.partitionCount} passes; a partial total is not shown.`;
           } else {
             motifCountError = partitioned.message;
           }
@@ -9613,16 +9613,16 @@
           const result = await callClingo(fullProgram, [], taskTimeoutMs, 1);
           motifCountTimeMs = performance.now() - startedAt;
           if (result?.Result === "ERROR") {
-            motifCountError = result.Error || "Errore del worker clingo.";
+            motifCountError = result.Error || "clingo worker error.";
             return;
           }
           if (result?.Result !== "SATISFIABLE" || result?.Models?.More !== "no") {
-            motifCountError = `Il solver non ha restituito un conteggio aggregato completo: ${result?.Result ?? "risposta vuota"}.`;
+            motifCountError = `The solver returned no complete aggregate count: ${result?.Result ?? "empty response"}.`;
             return;
           }
           const count = parseTypedMotifCount(result?.Call?.[0]?.Witnesses);
           if (count === undefined) {
-            motifCountError = "Il solver non ha restituito un singolo valore di conteggio valido.";
+            motifCountError = "The solver returned no single valid count value.";
             return;
           }
           motifCount = count;
@@ -9644,7 +9644,7 @@
 
   function cancelTypedMotifCount() {
     if (!motifCountAbortController) return;
-    motifCountNotice = "Annullamento in corso; il totale parziale verrà scartato.";
+    motifCountNotice = "Cancellation in progress; the partial total will be discarded.";
     motifCountAbortController.abort();
   }
 
@@ -9685,14 +9685,14 @@
       return;
     }
     if (!data?.nodes?.length) {
-      signedTriadError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      signedTriadError = "The current visible projection contains no nodes to analyze.";
       return;
     }
 
     try {
       const { facts, reverseIndex } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        signedTriadError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        signedTriadError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const program = `${facts.trim()}\n\n${buildSignedTriadProgram(readiness)}\n`;
@@ -9703,15 +9703,15 @@
         const result = await callClingo(program, [], taskTimeoutMs);
         signedTriadTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          signedTriadError = result.Error || "Errore del worker clingo.";
+          signedTriadError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result !== "SATISFIABLE") {
-          signedTriadError = `Il solver non ha completato la classificazione: ${result?.Result ?? "risposta vuota"}.`;
+          signedTriadError = `The solver did not complete the classification: ${result?.Result ?? "empty response"}.`;
           return;
         }
         if (!hasCompleteModelEnumeration(result)) {
-          signedTriadError = "clingo non conferma che tutte le triadi siano state classificate; il risultato parziale è stato scartato.";
+          signedTriadError = "clingo does not confirm that all triads were classified; the partial result was discarded.";
           return;
         }
         signedTriadResults = parseSignedTriadResults(
@@ -9742,15 +9742,15 @@
     selectedSignedTriadGroup = request.group;
 
     if (!signedTriadConfig) {
-      signedTriadScenarioComparisonError = "Configura i tipi di relazione positiva e negativa in Dati e configurazione.";
+      signedTriadScenarioComparisonError = "Configure the positive and negative relation types in Data and configuration.";
       return;
     }
     if (provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds") {
-      signedTriadScenarioComparisonError = "Per confrontare le triadi, dichiara gli scenari come insieme finito ed esaustivo nella configurazione della rete.";
+      signedTriadScenarioComparisonError = "To compare triads, declare the scenarios as a finite, exhaustive set in the network configuration.";
       return;
     }
     if (!Array.isArray(provenanceScenarios) || provenanceScenarios.length < 2) {
-      signedTriadScenarioComparisonError = "Configura almeno due scenari di provenienza validi.";
+      signedTriadScenarioComparisonError = "Configure at least two valid provenance scenarios.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -9759,7 +9759,7 @@
       return;
     }
     if (!originalData?.nodes) {
-      signedTriadScenarioComparisonError = "Il grafo di origine non è disponibile.";
+      signedTriadScenarioComparisonError = "The source graph is not available.";
       return;
     }
 
@@ -9832,9 +9832,9 @@
           throw new Error(preparation.reasons.join(" "));
         }
         const { facts, reverseIndex } = buildAppAspFactsFromGraph(graphForScenario);
-        if (!facts.trim()) throw new Error("Non sono stati generati fatti ASP per lo scenario.");
+        if (!facts.trim()) throw new Error("No ASP facts were generated for the scenario.");
         const remainingMs = getRemainingSolverBudgetMs(deadline, performance.now());
-        if (remainingMs <= 0) throw new Error(`è scaduto il limite complessivo di ${timeoutMs} ms`);
+        if (remainingMs <= 0) throw new Error(`the overall limit of ${timeoutMs} ms has expired`);
         const startedAt = performance.now();
         const result = await callClingo(
           `${facts.trim()}\n\n${buildSignedTriadProgram(preparation)}\n`,
@@ -9843,9 +9843,9 @@
         );
         const timeMs = performance.now() - startedAt;
         totalTimeMs += timeMs;
-        if (result?.Result === "ERROR") throw new Error(result.Error || "clingo ha restituito un errore");
+        if (result?.Result === "ERROR") throw new Error(result.Error || "clingo returned an error");
         if (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result)) {
-          throw new Error(`clingo non ha completato la classificazione nello scenario '${activeScenarioLabel}' (${result?.Result ?? "risposta vuota"}).`);
+          throw new Error(`clingo did not complete the classification in scenario '${activeScenarioLabel}' (${result?.Result ?? "empty response"}).`);
         }
         scenarioInputs.push({
           scenarioId: scenario.id,
@@ -9876,7 +9876,7 @@
     } catch (error) {
       signedTriadScenarioComparison = null;
       const message = error instanceof Error ? error.message : String(error);
-      signedTriadScenarioComparisonError = `Confronto interrotto nello scenario '${activeScenarioLabel}'. Nessun risultato parziale è stato presentato. ${message}`;
+      signedTriadScenarioComparisonError = `Comparison interrupted in scenario '${activeScenarioLabel}'. No partial result was presented. ${message}`;
     } finally {
       solverRunning = false;
       signedTriadScenarioComparisonProgress = "";
@@ -9894,7 +9894,7 @@
     motifNearMatchError = "";
     motifNearMatchTimeMs = undefined;
     if (!Number.isInteger(request.templateIndex) || !motifTemplates[request.templateIndex]) {
-      motifNearMatchError = "Il motivo selezionato non è disponibile. Scegline uno in Dati → Configurazione.";
+      motifNearMatchError = "The selected motif is not available. Choose one in Data → Configuration.";
       return;
     }
     const selectedTemplate = motifTemplates[request.templateIndex];
@@ -9907,7 +9907,7 @@
       nearMatchContract?.requiredCapabilities.slice() ?? []
     );
     if (!nearMatchContract || !nearMatchRequirements.available) {
-      motifNearMatchError = nearMatchRequirements.reasons.join("; ") || "Il near-match non ha un contratto ASP valido.";
+      motifNearMatchError = nearMatchRequirements.reasons.join("; ") || "The near-match has no valid ASP contract.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -9916,13 +9916,13 @@
       return;
     }
     if (!data?.nodes?.length) {
-      motifNearMatchError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      motifNearMatchError = "The current visible projection contains no nodes to analyze.";
       return;
     }
     try {
       const { facts, reverseIndex, reverseSourceIndex, reverseEdgeIndex, temporalEncoding } = buildAspFactsFromCurrentData();
       if (!facts.trim()) {
-        motifNearMatchError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        motifNearMatchError = "No ASP facts were generated from the current visible projection.";
         return;
       }
       const template = selectedTemplate.temporal
@@ -9936,11 +9936,11 @@
         const result = await callClingo(fullProgram, ["--opt-mode=opt"], taskTimeoutMs);
         motifNearMatchTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          motifNearMatchError = result.Error || "Errore del worker clingo.";
+          motifNearMatchError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result !== "OPTIMUM FOUND") {
-          motifNearMatchError = `La diagnostica non ha provato un near-match ottimo (${result?.Result ?? "risposta vuota"}).`;
+          motifNearMatchError = `The diagnostics did not prove an optimal near-match (${result?.Result ?? "empty response"}).`;
           return;
         }
         motifNearMatches = parseTypedMotifNearMatches(
@@ -9952,7 +9952,7 @@
           temporalEncoding.decode
         );
         if (motifNearMatches.length === 0) {
-          motifNearMatchError = "Il solver non ha restituito un near-match leggibile.";
+          motifNearMatchError = "The solver returned no readable near-match.";
           return;
         }
         motifNearMatchHasRun = true;
@@ -9973,15 +9973,15 @@
     clearMotifScenarioAnalysis();
     resetMotifCounterfactual();
     if (!motifHasRun || motifMatches.length > 0) {
-      motifCounterfactualError = "Esegui prima il motivo selezionato e verifica che non abbia istanze.";
+      motifCounterfactualError = "Run the selected motif first and check that it has no instances.";
       return;
     }
     if (!Number.isInteger(request.templateIndex) || !motifTemplates[request.templateIndex]) {
-      motifCounterfactualError = "Il motivo selezionato non è disponibile. Scegline uno in Dati → Configurazione.";
+      motifCounterfactualError = "The selected motif is not available. Choose one in Data → Configuration.";
       return;
     }
     if (!motifCounterfactualsConfigured) {
-      motifCounterfactualError = "Aggiungi archi candidati con origine, destinazione e costo in Dati e configurazione.";
+      motifCounterfactualError = "Add candidate edges with source, target and cost in Data and configuration.";
       return;
     }
     const templateInput = motifTemplates[request.templateIndex];
@@ -9994,7 +9994,7 @@
       completionContract?.requiredCapabilities.slice() ?? []
     );
     if (!completionContract || !completionRequirements.available) {
-      motifCounterfactualError = completionRequirements.reasons.join("; ") || "Il controfattuale del motivo non ha un contratto ASP valido.";
+      motifCounterfactualError = completionRequirements.reasons.join("; ") || "The motif counterfactual has no valid ASP contract.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -10003,13 +10003,13 @@
       return;
     }
     if (!data?.nodes?.length || !originalData?.nodes?.length) {
-      motifCounterfactualError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      motifCounterfactualError = "The current visible projection contains no nodes to analyze.";
       return;
     }
 
     try {
       if (!Array.isArray(motifCounterfactualEdgeAdditions)) {
-        throw new TypeError("La configurazione degli archi candidati deve essere un elenco.");
+        throw new TypeError("The candidate-edge configuration must be a list.");
       }
       const additionalTemporalValues = templateInput.temporal
         ? motifCounterfactualEdgeAdditions.flatMap((candidate: any) => [
@@ -10020,7 +10020,7 @@
       const { facts, reverseIndex, reverseSourceIndex, reverseEdgeIndex, indexByNodeId, temporalEncoding } =
         buildAspFactsFromCurrentData(additionalTemporalValues);
       if (!facts.trim()) {
-        motifCounterfactualError = "Non sono stati generati fatti ASP dalla proiezione visibile corrente.";
+        motifCounterfactualError = "No ASP facts were generated from the current visible projection.";
         return;
       }
 
@@ -10033,7 +10033,7 @@
         visibleNodeIds.has(node.id) && (!request.group || extractGroups(node).includes(request.group));
       const resolveConfiguredNode = (value: unknown, path: string) => {
         if ((typeof value !== "string" && typeof value !== "number") || String(value).trim() === "") {
-          throw new TypeError(`${path} deve indicare un ID nodo stringa o numerico.`);
+          throw new TypeError(`${path} must give a string or numeric node ID.`);
         }
         const requestedId = String(value).trim();
         const exact = (originalData.nodes as any[]).filter((node) =>
@@ -10043,8 +10043,8 @@
           ? exact
           : (originalData.nodes as any[]).filter((node) => node.id === normalizeGraphId(requestedId));
         const unique = [...new Map(matches.map((node) => [node.id, node])).values()];
-        if (unique.length === 0) throw new TypeError(`${path} fa riferimento a un nodo inesistente: '${requestedId}'.`);
-        if (unique.length > 1) throw new TypeError(`${path} è ambiguo: '${requestedId}' identifica più nodi.`);
+        if (unique.length === 0) throw new TypeError(`${path} refers to a nonexistent node: '${requestedId}'.`);
+        if (unique.length > 1) throw new TypeError(`${path} is ambiguous: '${requestedId}' identifies multiple nodes.`);
         return unique[0];
       };
 
@@ -10052,17 +10052,17 @@
       const firstSyntheticRecord = Math.max(0, ...Object.keys(reverseEdgeIndex).map(Number)) + 1;
       const resolvedCandidates = motifCounterfactualEdgeAdditions.map((candidate: any, index: number) => {
         if (candidate === null || typeof candidate !== "object" || Array.isArray(candidate)) {
-          throw new TypeError(`edgeAdditions[${index}] deve essere un oggetto.`);
+          throw new TypeError(`edgeAdditions[${index}] must be an object.`);
         }
         const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
-        if (!id) throw new TypeError(`edgeAdditions[${index}].id deve essere una stringa non vuota.`);
+        if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
         if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
-        if (actualEdgeIds.has(id)) throw new TypeError(`L'ID candidato '${id}' è già usato da un arco osservato.`);
+        if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
         candidateIds.add(id);
 
         const source = resolveConfiguredNode(candidate.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
         const target = resolveConfiguredNode(candidate.targetNodeId, `edgeAdditions[${index}].targetNodeId`);
-        if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] non può essere un cappio.`);
+        if (source.id === target.id) throw new TypeError(`edgeAdditions[${index}] cannot be a self-loop.`);
         return { candidate, id, source, target, recordIndex: firstSyntheticRecord + index };
       });
       // Validate every configured candidate, including those outside the current view, so
@@ -10110,8 +10110,8 @@
       motifCounterfactualExcludedCandidateCount = excludedCandidateCount;
       if (candidates.length === 0) {
         motifCounterfactualError = excludedCandidateCount > 0
-          ? "Tutti i candidati autorizzati sono fuori dalla proiezione visibile o dal gruppo selezionato."
-          : "Non ci sono archi candidati utilizzabili nella configurazione.";
+          ? "All authorized candidates are outside the visible projection or the selected group."
+          : "There are no usable candidate edges in the configuration.";
         return;
       }
 
@@ -10130,7 +10130,7 @@
         const result = await callClingo(fullProgram, ["--opt-mode=opt"], taskTimeoutMs);
         motifCounterfactualTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          motifCounterfactualError = result.Error || "Errore del worker clingo.";
+          motifCounterfactualError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
@@ -10138,7 +10138,7 @@
           return;
         }
         if (result?.Result !== "OPTIMUM FOUND") {
-          motifCounterfactualError = `Il solver non ha provato una proposta ottima (${result?.Result ?? "risposta vuota"}).`;
+          motifCounterfactualError = `The solver did not prove an optimal proposal (${result?.Result ?? "empty response"}).`;
           return;
         }
         motifCounterfactuals = parseTypedMotifCompletionCounterfactuals(
@@ -10151,7 +10151,7 @@
           temporalEncoding.decode
         );
         if (motifCounterfactuals.length === 0) {
-          motifCounterfactualError = "Il solver ha trovato un ottimo, ma il testimone non è stato mappato in modo verificabile.";
+          motifCounterfactualError = "The solver found an optimum, but the witness could not be mapped in a verifiable way.";
           return;
         }
         motifCounterfactualHasRun = true;
@@ -10162,7 +10162,7 @@
       solverRunning = false;
       motifCounterfactualError = getUserFacingConfigurationError(
         error,
-        "La configurazione degli archi candidati non è valida. In Dati e configurazione, verifica ID, nodi collegati, tipo e costo."
+        "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
       );
     }
     persistCurrentAnalysisSession(false, true);
@@ -10254,15 +10254,15 @@
     contextualCliqueEnumerateAllOptima = request?.enumerateAllOptima === true;
 
     if (!contextualCliqueConfig) {
-      contextualCliqueError = "Configura i criteri del gruppo contestuale in Dati e configurazione.";
+      contextualCliqueError = "Configure the contextual group criteria in Data and configuration.";
       return;
     }
     if (!clingoWorker) {
-      contextualCliqueError = "Il worker clingo non è disponibile.";
+      contextualCliqueError = "The clingo worker is not available.";
       return;
     }
     if (!contextualCliqueAvailable) {
-      contextualCliqueError = contextualCliqueRequirementReasons.join(" ") || "I prerequisiti del task non sono soddisfatti.";
+      contextualCliqueError = contextualCliqueRequirementReasons.join(" ") || "The task prerequisites are not met.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -10271,7 +10271,7 @@
       return;
     }
     if (!data?.nodes?.length) {
-      contextualCliqueError = "La proiezione visibile corrente non contiene nodi da analizzare.";
+      contextualCliqueError = "The current visible projection contains no nodes to analyze.";
       return;
     }
 
@@ -10279,9 +10279,9 @@
       const enumeration = resolveTaskEnumeration("contextualClique", {
         enumerateAllOptima: contextualCliqueEnumerateAllOptima
       });
-      if (!enumeration) throw new Error("Il contratto del task non definisce un protocollo di enumerazione.");
+      if (!enumeration) throw new Error("The task contract defines no enumeration protocol.");
       const { facts, reverseIndex, reverseSourceIndex, indexByNodeId } = buildAspFactsFromCurrentData();
-      if (!facts.trim()) throw new Error("Non sono stati generati fatti ASP dalla proiezione visibile corrente.");
+      if (!facts.trim()) throw new Error("No ASP facts were generated from the current visible projection.");
 
       const program = buildContextualCliqueProgram(contextualCliqueConfig, graphDirection, {
         selectedGroup: contextualCliqueGroup
@@ -10296,7 +10296,7 @@
         const result = await callClingo(fullProgram, options, taskTimeoutMs);
         contextualCliqueTimeMs = performance.now() - startedAt;
         if (result?.Result === "ERROR") {
-          contextualCliqueError = result.Error || "Errore del worker clingo.";
+          contextualCliqueError = result.Error || "clingo worker error.";
           return;
         }
         if (result?.Result === "UNSATISFIABLE") {
@@ -10305,7 +10305,7 @@
           return;
         }
         if (!hasCompleteOptimalModelEnumeration(result)) {
-          contextualCliqueError = `clingo non ha provato l'ottimo e completato l'enumerazione richiesta (${result?.Result ?? "risposta vuota"}).`;
+          contextualCliqueError = `clingo did not prove the optimum and complete the requested enumeration (${result?.Result ?? "empty response"}).`;
           return;
         }
         const parsed = parseContextualCliqueResults(
@@ -10316,12 +10316,12 @@
           contextualCliqueConfig.minimumSize ?? 3
         );
         if (parsed.length === 0) {
-          contextualCliqueError = "clingo ha provato un ottimo, ma il witness non contiene supporti contestuali verificabili; i risultati sono stati scartati.";
+          contextualCliqueError = "clingo proved an optimum, but the witness contains no verifiable contextual supports; the results were discarded.";
           return;
         }
         const optimumSize = parsed[0].nodeIds.length;
         if (parsed.some((group) => group.nodeIds.length !== optimumSize)) {
-          contextualCliqueError = "clingo ha restituito gruppi di cardinalità diverse nella stessa enumerazione degli ottimi; i risultati sono stati scartati.";
+          contextualCliqueError = "clingo returned groups of different cardinalities in the same optima enumeration; the results were discarded.";
           return;
         }
         contextualCliqueResults = parsed;
@@ -10347,8 +10347,8 @@
     graph2DEdgeAnnotations = overlay.edgeAnnotations;
     graph2DOverlayResultLabel = overlay.resultLabel;
     graph2DOverlayCompletionLabel = contextualCliqueEnumerateAllOptima
-      ? "Ottimo provato · enumerazione degli ottimi completa"
-      : "Ottimo provato";
+      ? "Optimum proven · complete enumeration of optima"
+      : "Optimum proven";
     showGraph2DExportPanel = true;
     refreshLinkVisuals();
     cliqueNodes = nodeIds;
@@ -10373,19 +10373,19 @@
     highlightedEdgeIds = edgeIdentities;
     graph2DNodeAnnotations = Object.fromEntries(triad.nodeIds.map((nodeId, index) => [
       nodeId,
-      `Nodo ${index + 1} · ${triad.balanced ? "triade bilanciata" : "triade non bilanciata"}`
+      `Node ${index + 1} · ${triad.balanced ? "balanced triad" : "unbalanced triad"}`
     ]));
     graph2DEdgeAnnotations = Object.fromEntries(triad.dyads.flatMap((dyad) => dyad.edgeRecords.map((record) => [
       `source:${record.id}`,
       dyad.polarity === "positive"
-        ? { label: "Positiva", description: "Polarità positiva della dyade", color: "#16834a" }
-        : { label: "Negativa", description: "Polarità negativa della dyade", color: "#b4233c", dashPattern: "dashed" }
+        ? { label: "Positive", description: "Positive polarity of the dyad", color: "#16834a" }
+        : { label: "Negative", description: "Negative polarity of the dyad", color: "#b4233c", dashPattern: "dashed" }
     ])));
     graph2DHypotheticalLinks = [];
     graph2DOverlayResultLabel = triad.balanced
-      ? "Triade firmata bilanciata · nodi e polarità evidenziati"
-      : "Triade firmata non bilanciata · nodi e polarità evidenziati";
-    graph2DOverlayCompletionLabel = completionLabel ?? `Enumerazione completa · ${signedTriadResults.length} triadi classificate`;
+      ? "Balanced signed triad · nodes and polarities highlighted"
+      : "Unbalanced signed triad · nodes and polarities highlighted";
+    graph2DOverlayCompletionLabel = completionLabel ?? `Complete enumeration · ${signedTriadResults.length} triads classified`;
     refreshLinkVisuals();
     selectWitnessRoot(triad.nodeIds);
     refreshNodeVisuals();
@@ -10404,12 +10404,12 @@
     const addedEdges = counterfactual.addedEdges.map((edge) => ({
       ...edge,
       description: edge.patternIndexes.length
-        ? `Relazioni richieste dal motivo: ${edge.patternIndexes.join(", ")}`
-        : "Relazione richiesta dal motivo"
+        ? `Relations required by the motif: ${edge.patternIndexes.join(", ")}`
+        : "Relation required by the motif"
     }));
     graph2DHypotheticalLinks = buildGraph2DHypotheticalLinks("typed-motif", addedEdges, graphDirection);
     graph2DEdgeAnnotations = buildGraph2DHypotheticalEdgeAnnotations("typed-motif", addedEdges);
-    graph2DOverlayResultLabel = `Controfattuale di motivo · ${counterfactual.label} · costo totale ${counterfactual.totalCost}`;
+    graph2DOverlayResultLabel = `Motif counterfactual · ${counterfactual.label} · total cost ${counterfactual.totalCost}`;
     graph2DOverlayCompletionLabel = buildGraph2DOptimizationCompletionLabel({
       optimizationProven: true,
       hasSolution: true,
@@ -10516,15 +10516,15 @@
     highlightedEdgeIds = new Set(observedLinks.map((link: GraphDisplayLink) => getStructuralEdgeIdentity(link)));
     graph2DHypotheticalLinks = buildGraph2DAbsenceLinks(missingTiePairs, {
       scope: `k-plex-s${witness.parameter}`,
-      description: `Relazione assente nella proiezione analizzata; coppia ammessa da un ${witness.parameter}-plex.`,
+      description: `Relation absent from the analyzed projection; pair allowed by a ${witness.parameter}-plex.`,
       reservedSourceIds: (data?.links ?? []).flatMap((link: GraphDisplayLink) => [link.sourceId, link.analysis?.id])
         .filter((id: unknown) => id !== undefined && id !== null)
     });
     cliqueNodes = nodeSet;
-    graph2DNodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, "Membro del k-plex"]));
+    graph2DNodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, "k-plex member"]));
     graph2DOverlayResultLabel = witness.task === "maximalKPlex"
-      ? `k-plex massimale selezionato · s=${witness.parameter} · ${nodeIds.length} nodi`
-      : `k-plex di cardinalità massima selezionato · s=${witness.parameter} · ${nodeIds.length} nodi`;
+      ? `Maximal k-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`
+      : `Maximum-cardinality k-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`;
     graph2DOverlayCompletionLabel = structuralStats?.completionLabel ?? "";
     refreshLinkVisuals();
     selectWitnessRoot(nodeIds);
@@ -10544,11 +10544,11 @@
     graph2DEdgeAnnotations = mapTypedMotifGraph2DEdgeAnnotations(graph2DAnnotations.edgeAnnotations);
     graph2DOverlayCompletionLabel = "";
     graph2DHypotheticalLinks = [];
-    graph2DOverlayResultLabel = "Motivo tipizzato · ruoli sui nodi";
+    graph2DOverlayResultLabel = "Typed motif · roles on nodes";
     if (completionLabel) {
       graph2DOverlayCompletionLabel = completionLabel;
     } else if (motifHasRun) {
-      graph2DOverlayCompletionLabel = `Enumerazione completa · ${motifMatches.length} istanze`;
+      graph2DOverlayCompletionLabel = `Complete enumeration · ${motifMatches.length} instances`;
     }
     selectWitnessRoot(match.nodeIds);
     refreshNodeVisuals();
@@ -10567,7 +10567,7 @@
     if (solverRunning || !request || !provenanceScenarios.some((scenario: any) => scenario.id === request.scenarioId) ||
       !request.match || !Array.isArray(request.match.supportingEdges)) return;
     const completionLabel = buildGraph2DScenarioComparisonCompletionLabel({
-      analysisLabel: "scenari",
+      analysisLabel: "scenarios",
       scenarioCount: motifScenarioComparison?.scenarios.length ?? 0,
       error: motifScenarioComparisonError
     });
@@ -10580,7 +10580,7 @@
     if (solverRunning || !request || !provenanceScenarios.some((scenario: any) => scenario.id === request.scenarioId) ||
       !request.triad || !Array.isArray(request.triad.dyads) || request.triad.dyads.length !== 3) return;
     const completionLabel = buildGraph2DScenarioComparisonCompletionLabel({
-      analysisLabel: "scenari",
+      analysisLabel: "scenarios",
       scenarioCount: signedTriadScenarioComparison?.scenarios.length ?? 0,
       error: signedTriadScenarioComparisonError
     });
@@ -10618,14 +10618,14 @@
     });
     graph2DOverlayResultLabel = graph2DHypotheticalLinks.length
       ? match.temporalEvidence
-        ? "Motivo temporale incompleto · linee tratteggiate = relazioni mancanti"
-        : "Motivo incompleto · linee tratteggiate = relazioni mancanti"
+        ? "Incomplete temporal motif · dashed lines = missing relations"
+        : "Incomplete motif · dashed lines = missing relations"
       : match.temporalEvidence
         ? match.temporalEvidence.semantics === "orderedByStart"
-          ? "Motivo temporale quasi corrispondente · inizi e ordine annotati"
-          : "Motivo temporale quasi corrispondente · istante esaminato annotato"
-        : "Motivo quasi corrispondente · ruoli sui nodi";
-    graph2DOverlayCompletionLabel = "Ottimo lessicografico provato · una soluzione tra eventuali pari merito";
+          ? "Near-matching temporal motif · starts and order annotated"
+          : "Near-matching temporal motif · examined instant annotated"
+        : "Near-matching motif · roles on nodes";
+    graph2DOverlayCompletionLabel = "Lexicographic optimum proven · one solution among any tied";
     selectWitnessRoot(nodeIds);
     refreshNodeVisuals();
   }
@@ -10639,7 +10639,7 @@
     graph2DNodeAnnotations = visualization.nodeAnnotations;
     graph2DEdgeAnnotations = visualization.edgeAnnotations;
     graph2DOverlayResultLabel = visualization.resultLabel;
-    graph2DOverlayCompletionLabel = `Enumerazione completa · ${integrityResults.length} violazioni`;
+    graph2DOverlayCompletionLabel = `Complete enumeration · ${integrityResults.length} violations`;
     highlightedEdgeIds = new Set(visualization.edgeIds);
     refreshLinkVisuals();
     const nodeIds = visualization.nodeIds;
@@ -10681,7 +10681,7 @@
     clearGraph2DOverlay();
     const nodeIds = [...new Set(request.nodeIds.map(String))].filter((nodeId) => getNodeById(nodeId));
     const addedEdges = Array.isArray(request.proposal?.addedEdges) ? request.proposal.addedEdges : [];
-    const analysisId = request.title.toLowerCase().includes("cammino") ? "typed-path" : "structural-completion";
+    const analysisId = request.title.toLowerCase().includes("typed path") ? "typed-path" : "structural-completion";
     graph2DHypotheticalLinks = buildGraph2DHypotheticalLinks(analysisId, addedEdges, graphDirection);
     graph2DEdgeAnnotations = buildGraph2DHypotheticalEdgeAnnotations(analysisId, addedEdges);
     const pathEdgeIds = request.proposal?.path?.edgeIdsByStep?.flat() ?? [];
@@ -10692,15 +10692,15 @@
     );
     for (const edgeIdentity of observedEvidenceEdgeIdentities) {
       graph2DEdgeAnnotations[edgeIdentity] = {
-        label: request.proposal?.path ? "Arco osservato del cammino" : "Arco osservato nel gruppo",
+        label: request.proposal?.path ? "Observed path edge" : "Observed edge in the group",
         color: "#2563eb"
       };
     }
     graph2DNodeAnnotations = Object.fromEntries(nodeIds.map((nodeId, index) => [
       nodeId,
-      request.title.toLowerCase().includes("cammino") ? `Passo ${index + 1} del cammino` : "Nodo del testimone controfattuale"
+      request.title.toLowerCase().includes("typed path") ? `Path step ${index + 1}` : "Counterfactual witness node"
     ]));
-    graph2DOverlayResultLabel = `${request.title} · costo minimo ${request.proposal.totalCost}`;
+    graph2DOverlayResultLabel = `${request.title} · minimum cost ${request.proposal.totalCost}`;
     graph2DOverlayCompletionLabel = request.completionLabel?.trim() || buildGraph2DOptimizationCompletionLabel({
       optimizationProven: true,
       hasSolution: true,
@@ -10766,14 +10766,14 @@
           includeRawTemporalValues: edgeIntervalReplacements.length > 0
         });
       if (repairSuggestions?.nodeTypeReplacements?.length && !GRAPH_CONFIG.graphMapping?.node?.typeField) {
-        throw new TypeError("Per sostituire il tipo dei nodi, associa un campo al tipo nella mappatura dei dati.");
+        throw new TypeError("To replace node types, map a field to the type in the data mapping.");
       }
       if (repairSuggestions?.edgeTypeReplacements?.length && !GRAPH_CONFIG.graphMapping?.edge?.typeField) {
-        throw new TypeError("Per sostituire il tipo degli archi, associa un campo al tipo nella mappatura dei dati.");
+        throw new TypeError("To replace edge types, map a field to the type in the data mapping.");
       }
       if (repairSuggestions?.edgeIntervalReplacements?.length &&
         (!GRAPH_CONFIG.graphMapping?.edge?.validity?.fromField || !GRAPH_CONFIG.graphMapping?.edge?.validity?.toField)) {
-        throw new TypeError("Per sostituire gli intervalli degli archi, associa i campi di inizio e fine validità.");
+        throw new TypeError("To replace the edge intervals, map the validity start and end fields.");
       }
       validateGraphIntegrityAttributeMappings(
         GRAPH_CONFIG.graphIntegrity as GraphIntegrityConstraints,
@@ -10806,15 +10806,15 @@
       integrityRepairRunning = true;
       const result = await callClingo(fullProgram, ["--opt-mode=opt"], taskTimeoutMs);
       if (result?.Result === "ERROR") {
-        integrityRepairError = result.Error || "Errore del worker clingo.";
+        integrityRepairError = result.Error || "clingo worker error.";
         return;
       }
       if (result?.Result === "UNSATISFIABLE") {
-        integrityRepairOutcomeMessage = "Nessuna delle azioni autorizzate soddisfa tutti i vincoli d'integrità.";
+        integrityRepairOutcomeMessage = "None of the authorized actions satisfies all integrity constraints.";
         return;
       }
       if (result?.Result !== "OPTIMUM FOUND") {
-        integrityRepairError = `Il solver non ha provato una proposta minima: ${result?.Result ?? "risposta vuota"}.`;
+        integrityRepairError = `The solver did not prove a minimal proposal: ${result?.Result ?? "empty response"}.`;
         return;
       }
       integrityRepairProposal = parseIntegrityRepairProposal(
@@ -10830,12 +10830,12 @@
         edgeIntervalReplacementById
       );
       if (!integrityRepairProposal) {
-        integrityRepairError = "Il solver non ha restituito una proposta di riparazione leggibile.";
+        integrityRepairError = "The solver returned no readable repair proposal.";
       }
     } catch (error) {
       integrityRepairError = getUserFacingConfigurationError(
         error,
-        "La configurazione dei controlli o delle azioni di riparazione non è valida. Verifica campi, attributi e tipi nella mappatura dei dati."
+        "The configuration of the checks or repair actions is not valid. Check fields, attributes and types in the data mapping."
       );
     } finally {
       solverRunning = false;
@@ -10916,8 +10916,8 @@
 
       const graphNavigationInfo = container.querySelector<HTMLElement>(".scene-nav-info");
       if (graphNavigationInfo) {
-        graphNavigationInfo.textContent = "Trascina per ruotare · Usa Vista per lo zoom";
-        graphNavigationInfo.lang = "it";
+        graphNavigationInfo.textContent = "Drag to rotate · Use View to zoom";
+        graphNavigationInfo.lang = "en";
       }
 
       if (aggregateParallelEdgesForDisplay || edgeTypeColorsConfigured) {
@@ -11156,41 +11156,41 @@
       role="alert"
       aria-live="polite"
     >
-      <strong>Verifica del grafo</strong>
+      <strong>Graph check</strong>
       <ul>
         {#each graphDiagnostics as diagnostic}
           <li>{diagnostic.message}</li>
         {/each}
       </ul>
       {#if JsonEditor}
-        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Apri Dati e mappatura</button>
+        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and mapping</button>
       {/if}
     </div>
   {/if}
 
   <details class="graph-capabilities">
-    <summary>Analisi disponibili</summary>
+    <summary>Available analyses</summary>
     <div class="capability-content">
-      <p>Le analisi qui sotto dipendono dai campi riconosciuti in questo grafo. Per aggiungere un campo mancante, apri <strong>Dati</strong> e aggiorna la mappatura.</p>
-      <ul class="analysis-readiness-list" aria-label="Stato dei prerequisiti per analisi">
+      <p>The analyses below depend on the fields recognized in this graph. To add a missing field, open <strong>Data</strong> and update the mapping.</p>
+      <ul class="analysis-readiness-list" aria-label="Prerequisite status by analysis">
         {#each analysisTaskRows as row (row.label)}
           <li class:available={row.available}>
             <strong>{row.label}</strong>
-            <span>{row.available ? "Pronta" : "Da configurare"}</span>
+            <span>{row.available ? "Ready" : "Needs configuration"}</span>
             {#if !row.available && row.reasons.length > 0}<small>{row.reasons.join(" ")}</small>{/if}
           </li>
         {/each}
       </ul>
       {#if analysisTaskRows.some((row) => !row.available) && JsonEditor}
-        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Apri Dati e mappatura</button>
+        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and mapping</button>
       {/if}
       <details class="capability-details">
-        <summary>Dettagli di campi e relazioni</summary>
+        <summary>Field and relation details</summary>
         <ul class="capability-list">
           {#each capabilityRows as [key, label]}
             {@const status = graphCapabilities[key]}
             <li class:available={status?.available}>
-              <span>{label}: {status?.available ? "disponibile" : "non disponibile"}</span>
+              <span>{label}: {status?.available ? "available" : "not available"}</span>
               {#if !status?.available && status?.reason}
                 <small>{status.reason}</small>
               {/if}
@@ -11198,13 +11198,13 @@
           {/each}
         </ul>
         <div class="future-task-readiness">
-          <p>Motivi tipizzati: {typedMotifDataReadiness.available ? "campi necessari disponibili" : "serve mappare i campi indicati"}</p>
+          <p>Typed motifs: {typedMotifDataReadiness.available ? "required fields available" : "the indicated fields must be mapped"}</p>
           {#if !typedMotifDataReadiness.available}
             <ul class="task-readiness">
               {#each typedMotifDataReadiness.reasons as reason}<li>{reason}</li>{/each}
             </ul>
           {/if}
-          <p>Motivi temporali: {temporalMotifDataReadiness.available ? "campi necessari disponibili" : "serve mappare intervalli temporali validi"}</p>
+          <p>Temporal motifs: {temporalMotifDataReadiness.available ? "required fields available" : "valid time intervals must be mapped"}</p>
           {#if !temporalMotifDataReadiness.available}
             <ul class="task-readiness">
               {#each temporalMotifDataReadiness.reasons as reason}<li>{reason}</li>{/each}
@@ -11228,17 +11228,17 @@
   {#if JsonEditor && (data?.nodes?.length ?? 0) === 0}
     <section class="empty-graph-state" aria-labelledby="empty-graph-title">
       <div class="empty-graph-card">
-        <p class="empty-graph-eyebrow">KliqueASP · Analisi di rete</p>
-        <h1 id="empty-graph-title">Apri una rete per iniziare</h1>
-        <p>Carica i dati del grafo da un file JSON o apri un progetto; controlla i campi riconosciuti e applica la rete.</p>
+        <p class="empty-graph-eyebrow">KliqueASP · Network analysis</p>
+        <h1 id="empty-graph-title">Open a network to begin</h1>
+        <p>Load the graph data from a JSON file or open a project; check the recognized fields and apply the network.</p>
         <div class="empty-graph-actions">
-          <button type="button" class="empty-graph-primary" on:click={openDataPanel}>Carica i miei dati</button>
-          <button type="button" on:click={openProjectPickerFromEmptyState}>Apri un progetto</button>
+          <button type="button" class="empty-graph-primary" on:click={openDataPanel}>Load my data</button>
+          <button type="button" on:click={openProjectPickerFromEmptyState}>Open a project</button>
           {#if jsonEditorProps?.onReset}
-            <button type="button" class="empty-graph-example" on:click={() => jsonEditorProps.onReset()}>Prova un esempio</button>
+            <button type="button" class="empty-graph-example" on:click={() => jsonEditorProps.onReset()}>Try an example</button>
           {/if}
         </div>
-        <small>La mappatura rapida riconosce gli ID e gli estremi più comuni. Le opzioni avanzate restano disponibili nel pannello Dati.</small>
+        <small>Quick mapping recognizes the most common IDs and endpoints. Advanced options remain available in the Data panel.</small>
       </div>
     </section>
   {/if}
@@ -11247,20 +11247,20 @@
     <div class="graph-visualization-note" role="status" aria-live="polite">
       {#if neighborhoodFocusInfo}
         {#if neighborhoodFocusInfo.nodeCount >= (data?.nodes?.length ?? 0)}
-          Il focus include tutti i {neighborhoodFocusInfo.nodeCount} nodi filtrati: nessun nodo escluso. {neighborhoodFocusInfo.recordCount} record in {neighborhoodFocusInfo.renderedLinkCount} linee. Analisi ed esportazioni usano l'intera proiezione filtrata.
+          The focus includes all {neighborhoodFocusInfo.nodeCount} filtered nodes: no node excluded. {neighborhoodFocusInfo.recordCount} records in {neighborhoodFocusInfo.renderedLinkCount} lines. Analyses and exports use the entire filtered projection.
         {:else}
-          Vicinato isolato: {neighborhoodFocusInfo.recordCount} record in {neighborhoodFocusInfo.renderedLinkCount} linee, su {data?.links?.length ?? 0} record filtrati. Analisi ed esportazioni usano l'intera proiezione filtrata.
+          Isolated neighborhood: {neighborhoodFocusInfo.recordCount} records in {neighborhoodFocusInfo.renderedLinkCount} lines, out of {data?.links?.length ?? 0} filtered records. Analyses and exports use the entire filtered projection.
         {/if}
       {:else if aggregateParallelEdgesForDisplay}
-        Vista aggregata: {data?.links?.length ?? 0} record di contatto in {graphDisplayLinkCount} linee. Le analisi mantengono i record distinti; passa su una linea per vedere gli ID.
+        Aggregated view: {data?.links?.length ?? 0} contact records in {graphDisplayLinkCount} lines. Analyses keep the records distinct; hover over a line to see the IDs.
       {:else if edgeTypeColorsConfigured}
-        I colori degli archi seguono i tipi di relazione dichiarati nella legenda.
+        Edge colors follow the relation types declared in the legend.
       {/if}
       {#if graphEdgeTypeLegend.length > 0}
-        <div class="graph-legend-section" role="group" aria-label="Tipi di arco">
-          <p class="graph-legend-heading">Tipi di arco</p>
+        <div class="graph-legend-section" role="group" aria-label="Edge types">
+          <p class="graph-legend-heading">Edge types</p>
           <!-- svelte-ignore a11y_no_noninteractive_tabindex (the scrollable legend must accept keyboard focus so users can scroll it) -->
-          <ul class="graph-edge-type-legend" aria-label="Legenda dei tipi di arco" tabindex="0">
+          <ul class="graph-edge-type-legend" aria-label="Edge type legend" tabindex="0">
             {#each visibleGraphEdgeTypeEntries as entry (entry.type)}
               <li>
                 <span class="graph-edge-type-swatch" style={`background-color: ${entry.color};`}></span>
@@ -11272,7 +11272,7 @@
             total={graphEdgeTypeLegend.length}
             visible={visibleGraphEdgeTypeEntries.length}
             pageSize={GRAPH_EDGE_TYPE_LEGEND_PAGE_SIZE}
-            label="tipi di arco"
+            label="edge types"
             showMore={() => visibleGraphEdgeTypeLimit += GRAPH_EDGE_TYPE_LEGEND_PAGE_SIZE}
           />
         </div>
@@ -11282,26 +11282,26 @@
 
 {#if solverRunning}
   <span id="analysis-in-progress-status" class="visually-hidden-analysis-status" role="status" aria-live="polite" aria-atomic="true">
-    È in corso un calcolo. Attendi il completamento prima di modificare i criteri o l'intervallo temporale, avviarne un altro o cancellare i risultati.
+    A computation is in progress. Wait for it to finish before changing the criteria or the time interval, starting another one or clearing the results.
   </span>
 {/if}
 
 <!-- TOOLBAR -->
 <div bind:this={toolbarElement} class="toolbar">
   {#if JsonEditor}
-    <span class="project-name-control desktop-toolbar-control" title={jsonEditorProps?.projectName?.trim() || "Progetto senza nome"}>
-      <span class="project-name-caption">{jsonEditorProps?.projectName?.trim() || "Progetto senza nome"}</span>
+    <span class="project-name-control desktop-toolbar-control" title={jsonEditorProps?.projectName?.trim() || "Untitled project"}>
+      <span class="project-name-caption">{jsonEditorProps?.projectName?.trim() || "Untitled project"}</span>
     </span>
-    <button class="toolbar-button desktop-toolbar-control" type="button" on:click={openDataPanel} title="Carica dati, apri un progetto o modifica la mappatura">
-      Dati
+    <button class="toolbar-button desktop-toolbar-control" type="button" on:click={openDataPanel} title="Load data, open a project or edit the mapping">
+      Data
     </button>
   {:else if workspaceNavigationHref}
-    <a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href={workspaceNavigationHref} title="Apri l’area per analizzare i tuoi dati">I miei dati</a>
+    <a class="toolbar-button desktop-toolbar-control workspace-toolbar-action" href={workspaceNavigationHref} title="Open the area for analyzing your data">My data</a>
   {/if}
 
   <details class="toolbar-menu examples-toolbar-menu desktop-toolbar-control">
     <summary>Esempi <span class="menu-chevron" aria-hidden="true"></span></summary>
-    <div class="menu-content" role="group" aria-label="Apri un esempio in una nuova scheda">
+    <div class="menu-content" role="group" aria-label="Open an example in a new tab">
       {#each graphExampleCatalog as example (example.id)}
         <a class="toolbar-example-link" href={example.href} target="_blank" rel="noopener">
           <strong>{example.title}</strong>
@@ -11313,104 +11313,104 @@
 
   {#if solverEnabled}
     <details class="toolbar-menu" bind:this={analysisMenuElement}>
-      <summary aria-labelledby="analysis-menu-label"><span id="analysis-menu-label">Analisi</span> <span class="menu-chevron" aria-hidden="true"></span></summary>
-      <div class="menu-content" role="group" aria-label="Scegli un'analisi">
+      <summary aria-labelledby="analysis-menu-label"><span id="analysis-menu-label">Analysis</span> <span class="menu-chevron" aria-hidden="true"></span></summary>
+      <div class="menu-content" role="group" aria-label="Choose an analysis">
         {#if solverRunning}
-          <p class="menu-readiness blocked">Calcolo in corso. Le altre analisi saranno disponibili al termine.</p>
+          <p class="menu-readiness blocked">Computation in progress. The other analyses will be available when it finishes.</p>
         {/if}
         <div class="menu-group">
-          <span>Gruppi densi</span>
+          <span>Dense groups</span>
           <button type="button" class="menu-primary" aria-labelledby="analysis-clique-label" aria-describedby={solverRunning ? "analysis-in-progress-status" : cliqueAnalysisMenuBlocker ? "clique-analysis-menu-blocker" : undefined} disabled={solverRunning || clingoWorkerStatus === "initializing" || (clingoWorkerStatus !== "error" && !cliqueDataReadiness.available)} on:click={launchMaximumCliqueOrRestart}>
-            <span id="analysis-clique-label">{solverRunning ? "Calcolo in corso…" : clingoWorkerStatus === "error" ? "Riavvia analisi" : activeCliqueTaskLabel}</span>
+            <span id="analysis-clique-label">{solverRunning ? "Computing…" : clingoWorkerStatus === "error" ? "Restart analysis" : activeCliqueTaskLabel}</span>
           </button>
           {#if cliqueAnalysisMenuBlocker}
             <p id="clique-analysis-menu-blocker" class="menu-requirement" role="status" aria-live="polite">{cliqueAnalysisMenuBlocker}</p>
           {/if}
           {#if !cliqueDataReadiness.available && clingoWorkerStatus !== "error"}
             {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Apri Dati e configurazione" on:click={openDataPanel}>Apri Dati e configurazione</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and configuration" on:click={openDataPanel}>Open Data and configuration</button>
             {/if}
           {:else if clingoWorkerStatus === "ready"}
-            <p class="menu-readiness available">Prerequisiti disponibili</p>
+            <p class="menu-readiness available">Prerequisites available</p>
           {/if}
-          <button type="button" aria-label="k-plex, k-core e struttura…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("structural")}>
-            k-plex, k-core e struttura…
+          <button type="button" aria-label="k-plex, k-core and structure…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("structural")}>
+            k-plex, k-core and structure…
           </button>
           <p class="menu-readiness" class:available={structuralMenuReadiness.blockedCount === 0} class:blocked={structuralMenuReadiness.blockedCount > 0}>
-            {structuralMenuReadiness.availableCount}/{structuralMenuReadiness.totalCount} analisi pronte
+            {structuralMenuReadiness.availableCount}/{structuralMenuReadiness.totalCount} analyses ready
             {#if structuralMenuReadiness.blockedCount > 0} · {structuralMenuReadiness.blockedCount} da configurare{/if}
           </p>
           {#if structuralMenuReadiness.blockedCount > 0}
             <details class="menu-blockers">
-              <summary aria-label="Requisiti mancanti">Requisiti mancanti</summary>
+              <summary aria-label="Missing requirements">Missing requirements</summary>
               <ul>
                 {#each structuralMenuReadiness.blockedTasks as task (task.label)}
-                  <li><strong>{task.label}</strong><span>{task.reasons.join(" ") || "Controlla i parametri nel pannello."}</span></li>
+                  <li><strong>{task.label}</strong><span>{task.reasons.join(" ") || "Check the parameters in the panel."}</span></li>
                 {/each}
               </ul>
             </details>
             {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Apri Dati e mappatura" on:click={openDataPanel}>Apri Dati e mappatura</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
             {/if}
           {/if}
         </div>
         {#if motifTemplates.length > 0 || signedTriadConfig || contextualCliqueConfig}
           <div class="menu-group">
-            <span>Motivi e relazioni</span>
-            <button type="button" aria-label="Motivi, triadi e gruppi contestuali…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("motif")}>
-              Motivi, triadi e gruppi contestuali…
+            <span>Motifs and relations</span>
+            <button type="button" aria-label="Motifs, triads and contextual groups…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("motif")}>
+              Motifs, triads and contextual groups…
             </button>
             <p class="menu-readiness" class:available={motifMenuReadiness.blockedCount === 0} class:blocked={motifMenuReadiness.blockedCount > 0}>
-              {motifMenuReadiness.availableCount}/{motifMenuReadiness.totalCount} analisi pronte
+              {motifMenuReadiness.availableCount}/{motifMenuReadiness.totalCount} analyses ready
               {#if motifMenuReadiness.blockedCount > 0} · {motifMenuReadiness.blockedCount} da configurare{/if}
             </p>
             {#if motifMenuReadiness.blockedCount > 0}
               <details class="menu-blockers">
-              <summary aria-label="Requisiti mancanti">Requisiti mancanti</summary>
+              <summary aria-label="Missing requirements">Missing requirements</summary>
                 <ul>
                   {#each motifMenuReadiness.blockedTasks as task (task.label)}
-                    <li><strong>{task.label}</strong><span>{task.reasons.join(" ") || "Controlla i parametri nel pannello."}</span></li>
+                    <li><strong>{task.label}</strong><span>{task.reasons.join(" ") || "Check the parameters in the panel."}</span></li>
                   {/each}
                 </ul>
               </details>
               {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Apri Dati e mappatura" on:click={openDataPanel}>Apri Dati e mappatura</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
               {/if}
             {/if}
           </div>
         {/if}
         {#if integrityConfigured}
           <div class="menu-group">
-            <span>Qualità dei dati</span>
-            <button type="button" aria-label="Verifica e riparazione…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("integrity")}>
-              Verifica e riparazione…
+            <span>Data quality</span>
+            <button type="button" aria-label="Check and repair…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("integrity")}>
+              Check and repair…
             </button>
             <p class="menu-readiness" class:available={integrityDataReadiness.available} class:blocked={!integrityDataReadiness.available}>
-              Verifica: {integrityDataReadiness.available ? "pronta" : "da configurare"}
+              Check: {integrityDataReadiness.available ? "ready" : "to be configured"}
             </p>
             {#if !integrityDataReadiness.available}
               <p class="menu-requirement">{integrityDataReadiness.reasons[0]}</p>
             {/if}
             <p class="menu-readiness" class:available={integrityRepairDataReadiness.available} class:blocked={!integrityRepairDataReadiness.available}>
-              Riparazione: {integrityRepairDataReadiness.available ? "configurata; dopo la verifica delle violazioni" : "da configurare"}
+              Repair: {integrityRepairDataReadiness.available ? "configured; after the violation check" : "to be configured"}
             </p>
             {#if !integrityRepairDataReadiness.available}
               <details class="menu-blockers">
-              <summary aria-label="Requisiti per la riparazione">Requisiti per la riparazione</summary>
+              <summary aria-label="Repair requirements">Repair requirements</summary>
                 <ul>{#each integrityRepairDataReadiness.reasons as reason}<li><span>{reason}</span></li>{/each}</ul>
               </details>
               {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Apri Dati e mappatura" on:click={openDataPanel}>Apri Dati e mappatura</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
               {/if}
             {/if}
           </div>
         {/if}
         {#if provenanceScenarios.length > 0}
           <div class="menu-group">
-            <span>Scenari</span>
+            <span>Scenarios</span>
             <button
               type="button"
-              aria-label={solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Confronto in corso…" : "Confronta clique massime"}
+              aria-label={solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Comparing…" : "Compare maximum cliques"}
               aria-describedby={[
                 solverRunning ? "analysis-in-progress-status" : "",
                 provenanceCliqueComparisonBlocker && provenanceScenarios.length > 1
@@ -11421,46 +11421,46 @@
               class:running={solverRunning && lastGraph2DAnalysisKind === "provenanceClique"}
               on:click={runProvenanceScenarioCliqueComparison}
             >
-              {solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Confronto in corso…" : "Confronta clique massime"}
+              {solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Comparing…" : "Compare maximum cliques"}
             </button>
             {#if provenanceCliqueComparisonBlocker && provenanceScenarios.length > 1}
               <p id="provenance-clique-comparison-menu-blocker" class="menu-requirement">{provenanceCliqueComparisonBlocker}</p>
             {/if}
             <p id="provenance-clique-comparison-menu-readiness" class="menu-readiness" class:available={provenanceScenarios.length > 1} class:blocked={provenanceScenarios.length < 2}>
-              {provenanceScenarios.length} scenari dichiarati · {provenanceScenarios.length > 1 ? "confronti strutturali pronti" : "aggiungi un secondo scenario per confrontare"}
+              {provenanceScenarios.length} scenarios declared · {provenanceScenarios.length > 1 ? "structural comparisons ready" : "add a second scenario to compare"}
             </p>
             <p class="menu-readiness" class:available={provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds"} class:blocked={provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds"}>
-              Presenza in tutti i risultati: {provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds" ? "tutti gli scenari sono inclusi" : "indica se gli scenari elencati sono tutti quelli da considerare"}
+              Presence in all results: {provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds" ? "all scenarios are included" : "indicate whether the listed scenarios are all those to consider"}
             </p>
             {#if (provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds" || provenanceScenarios.length < 2) && JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Apri Dati e configurazione scenari" on:click={openDataPanel}>Apri Dati e configurazione scenari</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and scenario configuration" on:click={openDataPanel}>Open Data and scenario configuration</button>
             {/if}
           </div>
         {:else if JsonEditor}
           <div class="menu-group">
-            <span>Scenari</span>
-            <p class="menu-readiness blocked">Configura scenari per confrontare la rete tra proiezioni dichiarate.</p>
-            <button type="button" class="menu-data-action" aria-label="Configura scenari" on:click={openDataPanel}>Configura scenari</button>
+            <span>Scenarios</span>
+            <p class="menu-readiness blocked">Configure scenarios to compare the network across declared projections.</p>
+            <button type="button" class="menu-data-action" aria-label="Configure scenarios" on:click={openDataPanel}>Configure scenarios</button>
           </div>
         {/if}
       </div>
     </details>
     {#if clingoWorkerStatus === "error"}
-      <span class="solver-worker-status desktop-toolbar-control" role="status">Motore di analisi non disponibile</span>
+      <span class="solver-worker-status desktop-toolbar-control" role="status">Analysis engine not available</span>
     {/if}
   {/if}
 
   {#if filtersEnabled || provenanceScenarios.length > 0}
     <button class="toolbar-button projection-action desktop-toolbar-control" class:active={showProjectionControls} type="button" aria-expanded={showProjectionControls} on:click={toggleProjectionControlsFromToolbar}>
-      Proiezione{#if activeProjectionLabels.length}<span class="active-count">{activeProjectionLabels.length}</span>{/if}
+      Projection{#if activeProjectionLabels.length}<span class="active-count">{activeProjectionLabels.length}</span>{/if}
     </button>
   {/if}
 
   <div class="search-wrap">
     <input
       type="text"
-      aria-label="Cerca un nodo per nome o ID"
-      placeholder="Nome o ID del nodo…"
+      aria-label="Search for a node by name or ID"
+      placeholder="Node name or ID…"
       bind:value={query}
       on:input={() => {
         searchMessage = "";
@@ -11482,11 +11482,11 @@
       }, 120)}
     />
 
-    <span id="graph-node-search-keyboard-hint" class="visually-hidden-search-hint">Cerca per nome o ID. Digita almeno due caratteri; usa le frecce per scegliere un nodo e Invio per selezionarlo.</span>
+    <span id="graph-node-search-keyboard-hint" class="visually-hidden-search-hint">Search by name or ID. Type at least two characters; use the arrow keys to choose a node and Enter to select it.</span>
     <p class="visually-hidden-search-hint" role="status" aria-live="polite" aria-atomic="true">
-      {#if showSuggestions}{suggestions.length} {suggestions.length === 1 ? "nodo suggerito" : "nodi suggeriti"}. Usa le frecce per scorrere l'elenco.{/if}
+      {#if showSuggestions}{suggestions.length} {suggestions.length === 1 ? "node suggested" : "nodes suggested"}. Use the arrow keys to scroll the list.{/if}
     </p>
-    <div id="graph-node-search-options" class="autocomplete" role="listbox" aria-label="Suggerimenti dei nodi" hidden={!showSuggestions}>
+    <div id="graph-node-search-options" class="autocomplete" role="listbox" aria-label="Node suggestions" hidden={!showSuggestions}>
         {#if showSuggestions}
         {#each suggestions as s, index (s.id)}
           <button
@@ -11508,51 +11508,51 @@
     {/if}
   </div>
 
-  <button class="toolbar-button search-action" type="button" aria-label="Cerca" on:click={() => { closeToolbarMenus(); showSuggestions = false; activeSearchSuggestionIndex = -1; searchNode(query); }}><span class="search-action-label">Cerca</span><svg class="search-action-icon" aria-hidden="true" viewBox="0 0 20 20" focusable="false"><circle cx="8.7" cy="8.7" r="5.7" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="m13 13 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></button>
+  <button class="toolbar-button search-action" type="button" aria-label="Search" on:click={() => { closeToolbarMenus(); showSuggestions = false; activeSearchSuggestionIndex = -1; searchNode(query); }}><span class="search-action-label">Search</span><svg class="search-action-icon" aria-hidden="true" viewBox="0 0 20 20" focusable="false"><circle cx="8.7" cy="8.7" r="5.7" fill="none" stroke="currentColor" stroke-width="1.8"></circle><path d="m13 13 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path></svg></button>
 
   <details class="toolbar-menu desktop-toolbar-control" bind:this={viewMenuElement}>
-    <summary>Vista <span class="menu-chevron" aria-hidden="true"></span></summary>
-    <div class="menu-content view-menu" role="group" aria-label="Controlli della vista">
+    <summary>View <span class="menu-chevron" aria-hidden="true"></span></summary>
+    <div class="menu-content view-menu" role="group" aria-label="View controls">
       {#if solverRunning && analysisResultsAvailable}
-        <p class="menu-readiness blocked">Attendi il termine del calcolo prima di cancellare i risultati.</p>
+        <p class="menu-readiness blocked">Wait for the computation to finish before clearing the results.</p>
       {/if}
       {#if labelVisibilityToggleEnabled}
-        <button type="button" on:click={() => { toggleNodeLabels(); closeToolbarMenus(); }}>{nodeLabelsVisible ? "Nascondi etichette" : "Mostra etichette"}</button>
+        <button type="button" on:click={() => { toggleNodeLabels(); closeToolbarMenus(); }}>{nodeLabelsVisible ? "Hide labels" : "Show labels"}</button>
       {/if}
       {#if timelineControlEnabled}
         <button type="button" aria-pressed={showTimelineControl} on:click={() => { showTimelineControl = !showTimelineControl; closeToolbarMenus(); }}>
-          {showTimelineControl ? "Nascondi timeline" : `Mostra timeline · ${currentTimelineLabel}`}
+          {showTimelineControl ? "Hide timeline" : `Show timeline · ${currentTimelineLabel}`}
         </button>
       {/if}
       {#if fitGraphToViewEnabled}
-        <button type="button" on:click={() => { fitGraphToView(); closeToolbarMenus(); }}>Adatta alla rete</button>
+        <button type="button" on:click={() => { fitGraphToView(); closeToolbarMenus(); }}>Fit to network</button>
       {/if}
       <div class="zoom-menu-row" aria-label="Zoom">
-        <button type="button" aria-label="Riduci zoom" title="Riduci zoom" on:click={() => { zoomOut(); closeToolbarMenus(); }}>−</button>
+        <button type="button" aria-label="Zoom out" title="Zoom out" on:click={() => { zoomOut(); closeToolbarMenus(); }}>−</button>
         <span>Zoom</span>
-        <button type="button" aria-label="Aumenta zoom" title="Aumenta zoom" on:click={() => { zoomIn(); closeToolbarMenus(); }}>+</button>
+        <button type="button" aria-label="Zoom in" title="Zoom in" on:click={() => { zoomIn(); closeToolbarMenus(); }}>+</button>
       </div>
       {#if cliqueNodes.size || highlightedEdgeIds.size}
-        <button type="button" on:click={() => { clearClique(); closeToolbarMenus(); }}>Rimuovi evidenziazione</button>
+        <button type="button" on:click={() => { clearClique(); closeToolbarMenus(); }}>Remove highlighting</button>
       {/if}
       {#if analysisResultsAvailable}
         <button
           type="button"
           aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
           disabled={solverRunning}
-          title="Cancella i risultati correnti e mantiene rete, filtri, vista e cronologia."
+          title="Clear the current results and keep the network, filters, view and history."
           on:click={clearAnalysisResultsFromToolbar}
-        >Cancella risultati correnti</button>
+        >Clear current results</button>
       {/if}
-      <button type="button" on:click={() => { resetView(); closeToolbarMenus(); }}>Reimposta filtri e vista</button>
+      <button type="button" on:click={() => { resetView(); closeToolbarMenus(); }}>Reset filters and view</button>
       {#if history.length > 0 || analysisArchiveEntries.length > 0}
         <div class="menu-group">
           <span>Cronologia</span>
           <button type="button" aria-expanded={showHistoryPanel} aria-controls="history-panel" on:click={toggleHistoryPanel}>
-            {showHistoryPanel ? "Nascondi cronologia" : "Mostra cronologia"}
+            {showHistoryPanel ? "Hide history" : "Show history"}
           </button>
           {#if history.length > 0}
-            <button type="button" on:click={clearHistoryFromViewMenu}>Svuota cronologia</button>
+            <button type="button" on:click={clearHistoryFromViewMenu}>Clear history</button>
           {/if}
         </div>
       {/if}
@@ -11561,8 +11561,8 @@
 
   {#if (data?.nodes?.length ?? 0) > 0}
     <details class="toolbar-menu graph-node-directory node-directory-menu desktop-toolbar-control">
-      <summary>Nodi · {graphNodeDirectoryNodes.length}</summary>
-      <div class="menu-content node-directory-content" role="group" aria-label="Elenco dei nodi">
+      <summary>Nodes · {graphNodeDirectoryNodes.length}</summary>
+      <div class="menu-content node-directory-content" role="group" aria-label="Node list">
         <GraphNodeDirectory
           nodes={graphNodeDirectoryNodes}
           selectedNodeId={selectedId}
@@ -11572,16 +11572,16 @@
     </details>
   {/if}
 
-  <button class="toolbar-button export-action desktop-toolbar-control" class:result-ready={analysisResultsAvailable} type="button" aria-label={analysisResultsAvailable ? "Esporta il grafo 2D con il risultato corrente" : "Esporta la proiezione del grafo in 2D"} title={analysisResultsAvailable ? "Esporta il grafo 2D con il risultato corrente." : "Esporta la proiezione corrente del grafo in 2D."} on:click={() => { closeToolbarMenus(); showGraph2DExportPanel = true; }}>Esporta 2D</button>
+  <button class="toolbar-button export-action desktop-toolbar-control" class:result-ready={analysisResultsAvailable} type="button" aria-label={analysisResultsAvailable ? "Export the 2D graph with the current result" : "Export the graph projection in 2D"} title={analysisResultsAvailable ? "Export the 2D graph with the current result." : "Export the current graph projection in 2D."} on:click={() => { closeToolbarMenus(); showGraph2DExportPanel = true; }}>Export 2D</button>
 
   <details class="toolbar-menu mobile-toolbar-more" bind:this={mobileMoreMenuElement}>
-    <summary aria-label="Altre azioni">Altro <span class="menu-chevron" aria-hidden="true"></span></summary>
-    <div class="menu-content mobile-more-menu" role="group" aria-label="Altre azioni">
+    <summary aria-label="More actions">More <span class="menu-chevron" aria-hidden="true"></span></summary>
+    <div class="menu-content mobile-more-menu" role="group" aria-label="More actions">
       {#if workspaceNavigationHref}
-        <a class="workspace-route-action" href={workspaceNavigationHref}>Analizza i tuoi dati</a>
+        <a class="workspace-route-action" href={workspaceNavigationHref}>Analyze your data</a>
       {/if}
       <details class="toolbar-example-submenu">
-        <summary>Esempi disponibili · {graphExampleCatalog.length}</summary>
+        <summary>Available examples · {graphExampleCatalog.length}</summary>
         <div class="toolbar-example-list">
           {#each graphExampleCatalog as example (example.id)}
             <a class="toolbar-example-link" href={example.href} target="_blank" rel="noopener">
@@ -11592,57 +11592,57 @@
         </div>
       </details>
       {#if solverRunning && analysisResultsAvailable}
-        <p class="menu-readiness blocked">Attendi il termine del calcolo prima di cancellare i risultati.</p>
+        <p class="menu-readiness blocked">Wait for the computation to finish before clearing the results.</p>
       {/if}
       {#if JsonEditor}
-        <span class="mobile-project-name" title={jsonEditorProps?.projectName?.trim() || "Progetto senza nome"}>Progetto · {jsonEditorProps?.projectName?.trim() || "Progetto senza nome"}</span>
-        <button type="button" on:click={openDataPanelFromMobileMenu}>Dati e mappatura</button>
+        <span class="mobile-project-name" title={jsonEditorProps?.projectName?.trim() || "Untitled project"}>Project · {jsonEditorProps?.projectName?.trim() || "Untitled project"}</span>
+        <button type="button" on:click={openDataPanelFromMobileMenu}>Data and mapping</button>
       {/if}
       {#if filtersEnabled || provenanceScenarios.length > 0}
         <button type="button" aria-expanded={showProjectionControls} class:active={showProjectionControls} on:click={toggleProjectionControlsFromToolbar}>
-          Proiezione{#if activeProjectionLabels.length}<span class="active-count">{activeProjectionLabels.length}</span>{/if}
+          Projection{#if activeProjectionLabels.length}<span class="active-count">{activeProjectionLabels.length}</span>{/if}
         </button>
       {/if}
       <details class="toolbar-menu mobile-view-menu" bind:this={mobileViewMenuElement}>
-        <summary>Vista</summary>
-        <div class="menu-content view-menu" role="group" aria-label="Controlli della vista">
+        <summary>View</summary>
+        <div class="menu-content view-menu" role="group" aria-label="View controls">
           {#if labelVisibilityToggleEnabled}
-            <button type="button" on:click={() => { toggleNodeLabels(); closeToolbarMenusAndRestoreFocus(); }}>{nodeLabelsVisible ? "Nascondi etichette" : "Mostra etichette"}</button>
+            <button type="button" on:click={() => { toggleNodeLabels(); closeToolbarMenusAndRestoreFocus(); }}>{nodeLabelsVisible ? "Hide labels" : "Show labels"}</button>
           {/if}
           {#if timelineControlEnabled}
             <button type="button" aria-pressed={showTimelineControl} on:click={() => { showTimelineControl = !showTimelineControl; closeToolbarMenusAndRestoreFocus(); }}>
-              {showTimelineControl ? "Nascondi timeline" : `Mostra timeline · ${currentTimelineLabel}`}
+              {showTimelineControl ? "Hide timeline" : `Show timeline · ${currentTimelineLabel}`}
             </button>
           {/if}
           {#if fitGraphToViewEnabled}
-            <button type="button" on:click={() => { fitGraphToView(); closeToolbarMenusAndRestoreFocus(); }}>Adatta alla rete</button>
+            <button type="button" on:click={() => { fitGraphToView(); closeToolbarMenusAndRestoreFocus(); }}>Fit to network</button>
           {/if}
           <div class="zoom-menu-row" aria-label="Zoom">
-            <button type="button" aria-label="Riduci zoom" title="Riduci zoom" on:click={() => { zoomOut(); closeToolbarMenusAndRestoreFocus(); }}>−</button>
+            <button type="button" aria-label="Zoom out" title="Zoom out" on:click={() => { zoomOut(); closeToolbarMenusAndRestoreFocus(); }}>−</button>
             <span>Zoom</span>
-            <button type="button" aria-label="Aumenta zoom" title="Aumenta zoom" on:click={() => { zoomIn(); closeToolbarMenusAndRestoreFocus(); }}>+</button>
+            <button type="button" aria-label="Zoom in" title="Zoom in" on:click={() => { zoomIn(); closeToolbarMenusAndRestoreFocus(); }}>+</button>
           </div>
           {#if cliqueNodes.size || highlightedEdgeIds.size}
-            <button type="button" on:click={() => { clearClique(); closeToolbarMenusAndRestoreFocus(); }}>Rimuovi evidenziazione</button>
+            <button type="button" on:click={() => { clearClique(); closeToolbarMenusAndRestoreFocus(); }}>Remove highlighting</button>
           {/if}
           {#if analysisResultsAvailable}
             <button
               type="button"
               aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
               disabled={solverRunning}
-              title="Cancella i risultati correnti e mantiene rete, filtri, vista e cronologia."
+              title="Clear the current results and keep the network, filters, view and history."
               on:click={clearAnalysisResultsFromToolbar}
-            >Cancella risultati correnti</button>
+            >Clear current results</button>
           {/if}
-          <button type="button" on:click={() => { resetView(); closeToolbarMenusAndRestoreFocus(); }}>Reimposta filtri e vista</button>
+          <button type="button" on:click={() => { resetView(); closeToolbarMenusAndRestoreFocus(); }}>Reset filters and view</button>
           {#if history.length > 0 || analysisArchiveEntries.length > 0}
             <div class="menu-group">
               <span>Cronologia</span>
               <button type="button" aria-expanded={showHistoryPanel} aria-controls="history-panel" on:click={toggleHistoryPanel}>
-                {showHistoryPanel ? "Nascondi cronologia" : "Mostra cronologia"}
+                {showHistoryPanel ? "Hide history" : "Show history"}
               </button>
               {#if history.length > 0}
-                <button type="button" on:click={clearHistoryFromViewMenu}>Svuota cronologia</button>
+                <button type="button" on:click={clearHistoryFromViewMenu}>Clear history</button>
               {/if}
             </div>
           {/if}
@@ -11650,7 +11650,7 @@
       </details>
       {#if (data?.nodes?.length ?? 0) > 0}
         <details class="graph-node-directory mobile-node-directory">
-          <summary>Nodi · {graphNodeDirectoryNodes.length}</summary>
+          <summary>Nodes · {graphNodeDirectoryNodes.length}</summary>
           <GraphNodeDirectory
             nodes={graphNodeDirectoryNodes}
             selectedNodeId={selectedId}
@@ -11660,34 +11660,34 @@
         </details>
       {/if}
       {#if clingoWorkerStatus === "error"}
-        <span class="solver-worker-status mobile-worker-status" role="status">Motore di analisi non disponibile</span>
+        <span class="solver-worker-status mobile-worker-status" role="status">Analysis engine not available</span>
       {/if}
-      <button class="export-action" class:result-ready={analysisResultsAvailable} type="button" aria-label={analysisResultsAvailable ? "Esporta il grafo 2D con il risultato corrente" : "Esporta la proiezione del grafo in 2D"} title={analysisResultsAvailable ? "Esporta il grafo 2D con il risultato corrente." : "Esporta la proiezione corrente del grafo in 2D."} on:click={openGraph2DExportFromMobileMenu}>Esporta 2D</button>
+      <button class="export-action" class:result-ready={analysisResultsAvailable} type="button" aria-label={analysisResultsAvailable ? "Export the 2D graph with the current result" : "Export the graph projection in 2D"} title={analysisResultsAvailable ? "Export the 2D graph with the current result." : "Export the current graph projection in 2D."} on:click={openGraph2DExportFromMobileMenu}>Export 2D</button>
     </div>
   </details>
 </div>
 
 <div class="graph-status-bar" role="status" aria-live="polite">
-  <span><strong>{data?.nodes?.length ?? 0}</strong> nodi</span>
-  <span><strong>{data?.links?.length ?? 0}</strong> archi</span>
+  <span><strong>{data?.nodes?.length ?? 0}</strong> nodes</span>
+  <span><strong>{data?.links?.length ?? 0}</strong> edges</span>
   {#if graphNodeTypeSummary.length > 0}
-    <span class="node-type-summary" aria-label={`Tipi di nodo: ${graphNodeTypeSummary.map((entry) => `${entry.label}, ${entry.count}`).join("; ")}`}>
+    <span class="node-type-summary" aria-label={`Node types: ${graphNodeTypeSummary.map((entry) => `${entry.label}, ${entry.count}`).join("; ")}`}>
       {#each graphNodeTypeSummary.slice(0, 3) as entry (entry.type)}
-        <span class="node-type-chip" title={`${entry.label}: ${entry.count} nodi`}>
+        <span class="node-type-chip" title={`${entry.label}: ${entry.count} nodes`}>
           <i aria-hidden="true" style:background-color={graphNodeTypeLegend.find((legend) => legend.type === entry.type)?.color ?? "#94a3b8"}></i>
           <span>{entry.label}</span> <strong>{entry.count}</strong>
         </span>
       {/each}
-      {#if graphNodeTypeSummary.length > 3}<span class="node-type-overflow">+{graphNodeTypeSummary.length - 3} tipi</span>{/if}
+      {#if graphNodeTypeSummary.length > 3}<span class="node-type-overflow">+{graphNodeTypeSummary.length - 3} types</span>{/if}
     </span>
   {/if}
   {#if timelineControlEnabled && !showTimelineControl}
-    <span class="timeline-collapsed-state">Timeline nascosta · periodo {currentTimelineLabel}</span>
+    <span class="timeline-collapsed-state">Timeline hidden · period {currentTimelineLabel}</span>
   {/if}
   {#if activeProjectionLabels.length}
-    <span class="projection-state"><span class="status-dot"></span>Proiezione · {activeProjectionLabels.join(", ")}</span>
+    <span class="projection-state"><span class="status-dot"></span>Projection · {activeProjectionLabels.join(", ")}</span>
   {:else}
-    <span class="projection-state">Rete completa</span>
+    <span class="projection-state">Full network</span>
   {/if}
   {#if cliqueNodes.size > 0 || highlightedEdgeIds.size > 0}
     <span class="witness-state">{buildGraphWitnessStatus(cliqueNodes.size, highlightedEdgeIds.size)}</span>
@@ -11696,14 +11696,14 @@
 
 {#if showProjectionControls && (filtersEnabled || provenanceScenarios.length > 0)}
   <div class="filter-card">
-    <strong>Proiezione</strong>
+    <strong>Projection</strong>
 
     {#if filtersEnabled}
 
     {#if typeFiltersEnabled}
       <div class="filter-section">
         <div class="filter-section-heading">
-          <span class="filter-title">Tipi di nodo</span>
+          <span class="filter-title">Node types</span>
           {#if selectedTypes.size > 0}
             <button
               class="filter-reset"
@@ -11711,7 +11711,7 @@
               disabled={solverRunning}
               aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
               on:click={clearTypeFilters}
-            >Tutti</button>
+            >All</button>
           {/if}
         </div>
         {#if availableTypes.length > 0}
@@ -11720,8 +11720,8 @@
               class="group-filter-search"
               type="search"
               bind:value={typeFilterSearch}
-              aria-label="Cerca un tipo di nodo nel filtro della proiezione"
-              placeholder="Cerca tipo…"
+              aria-label="Search for a node type in the projection filter"
+              placeholder="Search type…"
               disabled={solverRunning}
               aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
             />
@@ -11741,34 +11741,34 @@
               </label>
             {/each}
             {#if matchingTypeFilters.length === 0}
-              <small>Nessun tipo corrisponde alla ricerca.</small>
+              <small>No type matches the search.</small>
             {/if}
           </div>
           <ResultListPager
             total={matchingTypeFilters.length}
             visible={visibleTypeFilters.length}
             pageSize={typeFilterPageSize}
-            label="tipi disponibili"
+            label="available types"
             showMore={() => visibleTypeFilterLimit += typeFilterPageSize}
           />
-          <small>Nessuna selezione include tutti i tipi; seleziona uno o più tipi per restringere il grafo.</small>
+          <small>No selection includes all types; select one or more types to narrow the graph.</small>
         {:else}
-          <small>Nessun tipo di nodo disponibile nel grafo.</small>
+          <small>No node type available in the graph.</small>
         {/if}
       </div>
     {/if}
 
     {#if groupFiltersEnabled}
       <div class="filter-section">
-        <span class="filter-title">Gruppi</span>
+        <span class="filter-title">Groups</span>
         {#if availableGroups.length > 0}
           <label class="group-filter-search-label">
             <input
               class="group-filter-search"
               type="search"
               bind:value={groupFilterSearch}
-              aria-label="Cerca un gruppo nel filtro della proiezione"
-              placeholder="Cerca gruppo…"
+              aria-label="Search for a group in the projection filter"
+              placeholder="Search group…"
               disabled={solverRunning}
               aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
             />
@@ -11787,24 +11787,24 @@
               </label>
             {/each}
             {#if matchingGroupFilters.length === 0}
-              <small>Nessun gruppo corrisponde alla ricerca.</small>
+              <small>No group matches the search.</small>
             {/if}
           </div>
           <ResultListPager
             total={matchingGroupFilters.length}
             visible={visibleGroupFilters.length}
             pageSize={groupFilterPageSize}
-            label="gruppi disponibili"
+            label="available groups"
             showMore={() => visibleGroupFilterLimit += groupFilterPageSize}
           />
         {:else}
-          <small>Nessun gruppo disponibile nel grafo.</small>
+          <small>No group available in the graph.</small>
         {/if}
       </div>
     {/if}
 
     <div class="filter-section degree-filter-section">
-      <span class="filter-title">Grado dei nodi</span>
+      <span class="filter-title">Node degree</span>
       <label>
         <input
           type="checkbox"
@@ -11813,7 +11813,7 @@
           aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
           on:change={(event) => setNodeDegreeFilter("excludeIsolated", (event.currentTarget as HTMLInputElement).checked)}
         />
-        Escludi nodi isolati
+        Exclude isolated nodes
       </label>
       {#if graphDirection === "directed"}
         <label>
@@ -11824,7 +11824,7 @@
             aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
             on:change={(event) => setNodeDegreeFilter("excludeWithoutIncoming", (event.currentTarget as HTMLInputElement).checked)}
           />
-          Escludi nodi senza archi entranti
+          Exclude nodes with no incoming edges
         </label>
         <label>
           <input
@@ -11834,15 +11834,15 @@
             aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined}
             on:change={(event) => setNodeDegreeFilter("excludeWithoutOutgoing", (event.currentTarget as HTMLInputElement).checked)}
           />
-          Escludi nodi senza archi uscenti
+          Exclude nodes with no outgoing edges
         </label>
       {/if}
-      <small>Il grado è misurato dopo gli altri filtri e prima di queste esclusioni, che si combinano tra loro.</small>
+      <small>Degree is measured after the other filters and before these exclusions, which combine with one another.</small>
     </div>
 
     {#if graphCapabilities.edgeConfidence?.available}
       <div class="filter-section confidence-filter">
-        <label class="filter-title" for="edge-confidence-threshold">Soglia minima di confidenza</label>
+        <label class="filter-title" for="edge-confidence-threshold">Minimum confidence threshold</label>
         <div class="confidence-filter-control">
           <input
             id="edge-confidence-threshold"
@@ -11856,7 +11856,7 @@
             on:change={(event) => setMinimumEdgeConfidence((event.currentTarget as HTMLInputElement).value)}
           />
           <label class="confidence-exact-threshold" for="edge-confidence-threshold-exact">
-            Valore
+            Value
             <input
               id="edge-confidence-threshold-exact"
               type="number"
@@ -11865,7 +11865,7 @@
               step="any"
               value={minimumEdgeConfidence}
               disabled={solverRunning}
-              aria-label="Valore esatto della soglia minima di confidenza"
+              aria-label="Exact value of the minimum confidence threshold"
               aria-describedby="edge-confidence-help"
               on:change={(event) => setMinimumEdgeConfidence(
                 (event.currentTarget as HTMLInputElement).value,
@@ -11875,11 +11875,11 @@
           </label>
         </div>
         <small id="edge-confidence-help">
-          Include archi con valore mappato ≥ soglia; i nodi visibili restano nel grafo anche se isolati.
-          Il valore non viene interpretato come probabilità.
+          Includes edges with mapped value ≥ threshold; visible nodes stay in the graph even if isolated.
+          The value is not interpreted as a probability.
         </small>
-        <small>{confidenceExcludedLinkCount} archi esclusi dalla proiezione corrente.</small>
-        <small>Modificare la soglia rimuove i risultati precedenti: riesegui l'analisi sulla nuova proiezione.</small>
+        <small>{confidenceExcludedLinkCount} edges excluded from the current projection.</small>
+        <small>Changing the threshold removes the previous results: rerun the analysis on the new projection.</small>
       </div>
     {/if}
 
@@ -11887,7 +11887,7 @@
 
     {#if provenanceScenarios.length > 0}
       <div class="filter-section provenance-scenario-section">
-        <label class="filter-title" for="provenance-scenario">Scenario di provenienza</label>
+        <label class="filter-title" for="provenance-scenario">Provenance scenario</label>
         <select
           id="provenance-scenario"
           value={selectedProvenanceScenarioId}
@@ -11895,20 +11895,20 @@
           aria-describedby="provenance-scenario-help"
           on:change={(event) => setProvenanceScenario((event.currentTarget as HTMLSelectElement).value)}
         >
-          <option value="">Tutte le fonti (nessuna proiezione)</option>
+          <option value="">All sources (no projection)</option>
           {#each provenanceScenarios as scenario (scenario.id)}
             <option value={scenario.id}>{scenario.label ?? scenario.id}</option>
           {/each}
         </select>
         <small id="provenance-scenario-help">
           {provenanceScenarioConfig.referenceMatching === "all"
-            ? "Un arco è incluso solo se tutti i riferimenti appartengono allo scenario."
-            : "Un arco con più riferimenti è incluso se almeno uno appartiene allo scenario."}
-          Gli archi senza fonte sono
+            ? "An edge is included only if all references belong to the scenario."
+            : "An edge with multiple references is included if at least one belongs to the scenario."}
+          Edges with no source are
           {provenanceScenarioConfig.unattributedEdges === "include" ? " inclusi." : " esclusi."}
         </small>
-        <small>{provenanceExcludedLinkCount} archi esclusi dallo scenario selezionato.</small>
-        <small>Cambiare scenario aggiorna la rete analizzata e rimuove i risultati precedenti.</small>
+        <small>{provenanceExcludedLinkCount} edges excluded by the selected scenario.</small>
+        <small>Changing scenario updates the analyzed network and removes the previous results.</small>
         {#if solverEnabled}
           <button
             type="button"
@@ -11921,17 +11921,17 @@
             disabled={solverRunning || provenanceCliqueComparisonBlocker !== ""}
             on:click={runProvenanceScenarioCliqueComparison}
           >
-            {solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Confronto in corso…" : "Confronta clique massime"}
+            {solverRunning && lastGraph2DAnalysisKind === "provenanceClique" ? "Comparing…" : "Compare maximum cliques"}
           </button>
           {#if provenanceCliqueComparisonBlocker}
             <small id="provenance-clique-comparison-blocker" class="menu-requirement" role="status" aria-live="polite">
               {provenanceCliqueComparisonBlocker}
             </small>
           {/if}
-          <small>Confronta le clique di cardinalità massima di ogni scenario; mostra solo confronti completi.</small>
+          <small>Compares the maximum-cardinality cliques of each scenario; shows only complete comparisons.</small>
           <details class="clique-comparison-details">
-            <summary>Dettagli del confronto</summary>
-            <p>Usa la stessa finestra temporale, gli stessi filtri e la soglia di confidenza. Il limite di calcolo è condiviso; se il tempo scade, il confronto si interrompe senza mostrare risultati parziali.</p>
+            <summary>Comparison details</summary>
+            <p>Uses the same time window, the same filters and the confidence threshold. The computation limit is shared; if time runs out, the comparison stops without showing partial results.</p>
           </details>
         {/if}
       </div>
@@ -12224,7 +12224,7 @@
   kPlexCounterfactualTimeMs={structuralKPlexCounterfactualTimeMs}
   kPlexCounterfactualExcludedCandidateCount={structuralKPlexCounterfactualExcludedCandidateCount}
   kCoreCounterfactualEnabled={Array.isArray(motifCounterfactualEdgeAdditions) && motifCounterfactualEdgeAdditions.length > 0}
-  kCoreCounterfactualUnavailableReason={graphDirection === "directed" ? "Il controfattuale del k-core e definito qui solo per grafi non orientati." : ""}
+  kCoreCounterfactualUnavailableReason={graphDirection === "directed" ? "The k-core counterfactual is defined here only for undirected graphs." : ""}
   kCoreCounterfactualCandidateCount={Array.isArray(motifCounterfactualEdgeAdditions) ? motifCounterfactualEdgeAdditions.length : 0}
   kCoreCounterfactualProposals={structuralKCoreCounterfactuals}
   kCoreCounterfactualWhyNot={structuralKCoreCounterfactualWhyNot}
@@ -12474,7 +12474,7 @@
     graph2DEdgeAnnotations = coverageOverlay.edgeAnnotations;
     if (witness.targetNodeId) {
       const targetLabel = String(data?.nodes?.find((node: any) => String(node.id) === witness.targetNodeId)?.label ?? witness.targetNodeId);
-      graph2DOverlayResultLabel = `Copertura di ${targetLabel} · ${witness.nodeIds.length} ${witness.nodeIds.length === 1 ? "nodo selezionato" : "nodi selezionati"} · ${coverageOverlay.edgeIds.length} ${coverageOverlay.edgeIds.length === 1 ? "arco di supporto" : "archi di supporto"}`;
+      graph2DOverlayResultLabel = `Coverage of ${targetLabel} · ${witness.nodeIds.length} ${witness.nodeIds.length === 1 ? "node selected" : "nodes selected"} · ${coverageOverlay.edgeIds.length} ${coverageOverlay.edgeIds.length === 1 ? "supporting edge" : "supporting edges"}`;
       graph2DOverlayCompletionLabel = structuralStats?.completionLabel ?? "";
     }
     refreshLinkVisuals();
@@ -12558,8 +12558,8 @@
   scenarioComparisonAvailable={provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds" && provenanceScenarios.length > 0}
   provenanceScenarioCount={provenanceScenarios.length}
   scenarioComparisonRequirementReason={provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds"
-    ? "Nel pannello Dati, indica che gli scenari elencati sono tutti quelli da considerare."
-    : "Seleziona un motivo disponibile e controlla i requisiti dei dati sopra."}
+    ? "In the Data panel, indicate that the listed scenarios are all those to consider."
+    : "Select an available motif and check the data requirements above."}
   scenarioComparison={motifScenarioComparison}
   scenarioComparisonError={motifScenarioComparisonError}
   scenarioComparisonProgress={motifScenarioComparisonProgress}
@@ -12592,8 +12592,8 @@
   signedTriadFocusedKey={focusedSignedTriadKey}
   signedTriadScenarioComparisonAvailable={Boolean(signedTriadConfig) && provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds" && provenanceScenarios.length > 1}
   signedTriadScenarioComparisonRequirementReason={provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds"
-    ? "Nel pannello Dati, indica che gli scenari elencati sono tutti quelli da considerare."
-    : "Il confronto delle triadi richiede almeno due scenari dichiarati."}
+    ? "In the Data panel, indicate that the listed scenarios are all those to consider."
+    : "The triad comparison requires at least two declared scenarios."}
   {signedTriadScenarioComparison}
   signedTriadScenarioComparisonError={signedTriadScenarioComparisonError}
   signedTriadScenarioComparisonProgress={signedTriadScenarioComparisonProgress}
@@ -12666,9 +12666,9 @@
   edgeAnnotations={graph2DEdgeAnnotations}
   communityPartitions={!graph2DOverlayResultLabel && showStructuralPanel && structuralStats?.task === "communities" ? structuralCommunityPartitions.map((partition) => partition.communities) : []}
   componentPartition={!graph2DOverlayResultLabel && showStructuralPanel && ["components", "weakComponents", "strongComponents"].includes(structuralStats?.task ?? "") ? structuralResults : []}
-  componentGroupLabel={structuralStats?.task === "strongComponents" ? "Componente forte" : structuralStats?.task === "weakComponents" ? "Componente debole" : "Componente"}
-  componentLegendTitle={structuralStats?.task === "strongComponents" ? "COMPONENTI FORTI" : structuralStats?.task === "weakComponents" ? "COMPONENTI DEBOLI" : "COMPONENTI CONNESSE"}
-  componentPartitionLabel={structuralStats?.task === "strongComponents" ? "Partizione in componenti forti" : structuralStats?.task === "weakComponents" ? "Partizione in componenti deboli" : "Partizione in componenti connesse"}
+  componentGroupLabel={structuralStats?.task === "strongComponents" ? "Strong component" : structuralStats?.task === "weakComponents" ? "Weak component" : "Component"}
+  componentLegendTitle={structuralStats?.task === "strongComponents" ? "STRONG COMPONENTS" : structuralStats?.task === "weakComponents" ? "WEAK COMPONENTS" : "CONNECTED COMPONENTS"}
+  componentPartitionLabel={structuralStats?.task === "strongComponents" ? "Partition into strong components" : structuralStats?.task === "weakComponents" ? "Partition into weak components" : "Partition into connected components"}
   highlightedCommunityPartitionIndex={graph2DCommunityPartitionIndex}
   coreNumbers={!graph2DOverlayResultLabel && showStructuralPanel && structuralStats?.task === "kCore" ? structuralKCoreNumbers : null}
   orderedNodeIds={!graph2DOverlayResultLabel && showStructuralPanel && (structuralStats?.task === "path" || structuralStats?.task === "typedPath") ? structuralResults[0] ?? [] : []}

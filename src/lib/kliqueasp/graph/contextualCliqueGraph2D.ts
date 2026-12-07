@@ -25,8 +25,8 @@ export function buildContextualCliqueGraph2DOverlay(
     annotations.set(nodeId, labels);
   };
 
-  for (const nodeId of focalNodeIds) annotate(nodeId, "Nodo focale del gruppo contestuale");
-  for (const nodeId of contextNodeIds) annotate(nodeId, "Contesto che sostiene una coppia");
+  for (const nodeId of focalNodeIds) annotate(nodeId, "Focal node of the contextual group");
+  for (const nodeId of contextNodeIds) annotate(nodeId, "Context supporting a pair");
 
   const supportingSourceIds = new Set(result.pairWitnesses.flatMap(({ supportingEdges }) =>
     supportingEdges.map(({ edgeId }) => edgeId)
@@ -39,7 +39,7 @@ export function buildContextualCliqueGraph2DOverlay(
     const identity = getStructuralEdgeIdentity(link);
     edgeIds.add(identity);
     edgeAnnotations[identity] = {
-      label: "Relazione di supporto contestuale",
+      label: "Contextual support relation",
       color: "#2563eb"
     };
   }
@@ -49,6 +49,6 @@ export function buildContextualCliqueGraph2DOverlay(
     edgeIds,
     nodeAnnotations: Object.fromEntries([...annotations].map(([nodeId, labels]) => [nodeId, [...labels].join(" · ")])),
     edgeAnnotations,
-    resultLabel: `Gruppo contestuale · ${result.nodeIds.length} nodi focali · ${result.pairWitnesses.length} supporti coppia-contesto`
+    resultLabel: `Contextual group · ${result.nodeIds.length} focal nodes · ${result.pairWitnesses.length} pair-context supports`
   };
 }

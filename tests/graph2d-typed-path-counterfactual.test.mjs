@@ -85,7 +85,7 @@ test("un controfattuale ASP di cammino tipizzato esporta archi osservati e propo
     graph.links
   );
   edgeAnnotations["source:observed-affiliation"] = {
-    label: "Arco osservato del cammino",
+    label: "Observed path edge",
     description: "Passo 1",
     color: "#2563eb"
   };
@@ -94,31 +94,31 @@ test("un controfattuale ASP di cammino tipizzato esporta archi osservati e propo
     graphDirection: graph.direction,
     highlightedNodeIds: proposal.path.nodeIds,
     highlightedEdgeIds: observedPathEdgeIdentities,
-    nodeAnnotations: Object.fromEntries(proposal.path.nodeIds.map((id, index) => [id, `Passo ${index + 1} del cammino`])),
+    nodeAnnotations: Object.fromEntries(proposal.path.nodeIds.map((id, index) => [id, `Step ${index + 1} of the path`])),
     edgeAnnotations
   });
   const svg = buildGraph2DSvg(scene, {
     showLegend: true,
     showAnnotations: true,
-    resultLabel: `Cammino tipizzato controfattuale · costo minimo ${proposal.totalCost}`,
-    completionLabel: "Costo minimo provato · una proposta tra eventuali pari merito"
+    resultLabel: `Typed path counterfactual · minimum cost ${proposal.totalCost}`,
+    completionLabel: "Minimum cost proven · one proposal among any tied"
   });
 
   assert.deepEqual(scene.nodes.map(({ id }) => id), ["goal", "middle", "start"]);
   assert.deepEqual(scene.links.map(({ id }) => id), ["observed-affiliation", "hypothetical:typed-path:candidate-publication"]);
   assert.equal(scene.links[0].directed, true);
   assert.equal(scene.links[0].hypothetical, false);
-  assert.equal(scene.links[0].annotation?.label, "Arco osservato del cammino");
+  assert.equal(scene.links[0].annotation?.label, "Observed path edge");
   assert.equal(scene.links[1].directed, true);
   assert.equal(scene.links[1].hypothetical, true);
-  assert.equal(scene.links[1].annotation?.label, "Costo candidato");
-  assert.equal(scene.links[1].annotation?.description, "Costo candidato 4");
-  assert.match(svg, /Costo minimo provato/);
+  assert.equal(scene.links[1].annotation?.label, "Candidate cost");
+  assert.equal(scene.links[1].annotation?.description, "Candidate cost 4");
+  assert.match(svg, /Minimum cost proven/);
   assert.match(svg, /observed-affiliation/);
   assert.match(svg, /hypothetical:typed-path:candidate-publication/);
-  assert.match(svg, /Passo 1 del cammino/);
-  assert.match(svg, /Costo candidato 4/);
-  assert.match(svg, /1 arco ipotetico tratteggiato; non appartiene al grafo osservato/);
+  assert.match(svg, /Step 1 of the path/);
+  assert.match(svg, /Candidate cost 4/);
+  assert.match(svg, /1 dashed hypothetical edge; not part of the observed graph/);
 });
 
 test("il pannello usa le identità dei record osservati per l'evidenza del cammino controfattuale", async () => {

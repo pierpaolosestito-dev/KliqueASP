@@ -111,9 +111,9 @@ test("il completamento k-plex esporta tutto il gruppo fissato, gli archi osserva
   assert.match(svg, /hypothetical:structural-completion:candidate-ac/);
   assert.match(svg, /hypothetical:structural-completion:candidate-bc/);
   assert.doesNotMatch(svg, /outside-edge/, "un arco che esce dal gruppo fissato non deve entrare nel witness");
-  assert.match(svg, /Costo candidato 2/);
-  assert.match(svg, /Costo candidato 3/);
-  assert.match(svg, /3 nodi · 1 arco osservato · 2 archi proposti/);
+  assert.match(svg, /Candidate cost 2/);
+  assert.match(svg, /Candidate cost 3/);
+  assert.match(svg, /3 nodes · 1 observed edge · 2 proposed edges/);
 });
 
 test("un cammino controfattuale limita le relazioni osservate ai soli archi del percorso", () => {
@@ -212,8 +212,8 @@ test("il completamento k-core esporta il gruppo fisso con il supporto interno os
     "hypothetical:structural-completion:candidate-bc"
   ]);
   assert.match(svg, /Arco osservato nel gruppo/);
-  assert.match(svg, /Costo candidato 2/);
-  assert.match(svg, /Costo candidato 3/);
+  assert.match(svg, /Candidate cost 2/);
+  assert.match(svg, /Candidate cost 3/);
   assert.doesNotMatch(svg, /outside-edge/);
 });
 
