@@ -1,0 +1,140 @@
+(node:32780) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+native clingo, threads=1, sizes=4,8,16,32,64,128,256, only=all, timeout=120s -> C:\Users\pierp\Desktop\KliqueASP\evaluator_rq5\results\native-t1
+
+=== cohorts=4 persons=48 records=292 factBytes=66289
+[scaling-native] components reach + #min root persons=48;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique all (enum) persons=48;  :: OPTIMUM FOUND 378 non-empty cliques (+1 empty answer set) | ref 378 | agree yes
+[scaling-native] clique maximal (certificate) persons=48;  :: SATISFIABLE 109 maximal cliques | ref 109 | agree yes
+[scaling-native] clique maximum (optN) persons=48;  :: OPTIMUM FOUND omega=5, 4 optima | ref omega=5, 4 optima | agree yes
+[scaling-native] kcore #maximize persons=48; k=4 :: OPTIMUM FOUND |core|=48 | ref |core|=48 | agree yes
+[scaling-native] kcore #maximize persons=48; k=5 :: OPTIMUM FOUND |core|=40 | ref |core|=40 | agree yes
+[scaling-native] kcore #maximize persons=48; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=48; s=2 :: OPTIMUM FOUND size 7 | ref size 7 | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=48; person_0045->person_0016; bound=8 :: SATISFIABLE length 4, 21 paths, certificate true | ref length 4, 21 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=48; person_0011->person_0004; bound=8 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=48; person_0012->person_0025; bound=8 :: SATISFIABLE length 3, 5 paths, certificate true | ref length 3, 5 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=48; person_0004|person_0047 :: OPTIMUM FOUND 4 nodes, cost 4 | ref cost 4 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=48; person_0004|person_0047 :: OPTIMUM FOUND 4 edge records | ref 4 | agree yes
+[scaling-native] node-separator minimum cardinality persons=48; person_0037|person_0018 :: OPTIMUM FOUND 5 nodes, cost 5 | ref cost 5 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=48; person_0037|person_0018 :: OPTIMUM FOUND 5 edge records | ref 5 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=48;  :: OPTIMUM FOUND size 7; valid true | ref size 7 | agree yes
+[scaling-native] typed-motif #count (static) persons=48; mentoring-pair :: SATISFIABLE 25 | ref 25 | agree yes
+[scaling-native] typed-motif #count (orderedByStart) persons=48; ordered-research-chain :: SATISFIABLE 832 | ref 832 | agree yes
+[scaling-native] signed-triads stable dyads persons=48;  :: SATISFIABLE 55/31 | ref 55/31 | agree yes
+[scaling-native] contextual-clique optN persons=48;  :: OPTIMUM FOUND size 14, 1 optima | ref size 14, 1 optima | agree yes
+[scaling-native] integrity diagnosis, 8 injected faults persons=48;  :: SATISFIABLE 8 violations on 8 subjects | ref recall 8/8; precision 8/8 | agree yes
+[scaling-native] saved 21 rows; checked 21, disagreements 0
+
+=== cohorts=8 persons=96 records=576 factBytes=130618
+[scaling-native] components reach + #min root persons=96;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique all (enum) persons=96;  :: OPTIMUM FOUND 622 non-empty cliques (+1 empty answer set) | ref 622 | agree yes
+[scaling-native] clique maximal (certificate) persons=96;  :: SATISFIABLE 223 maximal cliques | ref 223 | agree yes
+[scaling-native] clique maximum (optN) persons=96;  :: OPTIMUM FOUND omega=5, 2 optima | ref omega=5, 2 optima | agree yes
+[scaling-native] kcore #maximize persons=96; k=4 :: OPTIMUM FOUND |core|=91 | ref |core|=91 | agree yes
+[scaling-native] kcore #maximize persons=96; k=5 :: OPTIMUM FOUND |core|=83 | ref |core|=83 | agree yes
+[scaling-native] kcore #maximize persons=96; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=96; s=2 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=96; person_0016->person_0061; bound=8 :: SATISFIABLE length 3, 5 paths, certificate true | ref length 3, 5 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=96; person_0029->person_0068; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=96; person_0057->person_0043; bound=8 :: SATISFIABLE length 3, 5 paths, certificate true | ref length 3, 5 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=96; person_0079|person_0023 :: OPTIMUM FOUND 5 nodes, cost 5 | ref cost 5 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=96; person_0079|person_0023 :: OPTIMUM FOUND 6 edge records | ref 6 | agree yes
+[scaling-native] node-separator minimum cardinality persons=96; person_0049|person_0006 :: OPTIMUM FOUND 10 nodes, cost 10 | ref cost 10 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=96; person_0049|person_0006 :: OPTIMUM FOUND 10 edge records | ref 10 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=96;  :: OPTIMUM FOUND size 14; valid true | ref budget exhausted | agree n/a
+[scaling-native] typed-motif #count (static) persons=96; mentoring-pair :: SATISFIABLE 49 | ref 49 | agree yes
+[scaling-native] typed-motif #count (orderedByStart) persons=96; ordered-research-chain :: SATISFIABLE 1448 | ref 1448 | agree yes
+[scaling-native] signed-triads stable dyads persons=96;  :: SATISFIABLE 75/38 | ref 75/38 | agree yes
+[scaling-native] contextual-clique optN persons=96;  :: OPTIMUM FOUND size 15, 3 optima | ref size 15, 3 optima | agree yes
+[scaling-native] integrity diagnosis, 8 injected faults persons=96;  :: SATISFIABLE 8 violations on 8 subjects | ref recall 8/8; precision 8/8 | agree yes
+[scaling-native] saved 42 rows; checked 41, disagreements 0
+
+=== cohorts=16 persons=192 records=1131 factBytes=265012
+[scaling-native] components reach + #min root persons=192;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique all (enum) persons=192;  :: OPTIMUM FOUND 1232 non-empty cliques (+1 empty answer set) | ref 1232 | agree yes
+[scaling-native] clique maximal (certificate) persons=192;  :: SATISFIABLE 436 maximal cliques | ref 436 | agree yes
+[scaling-native] clique maximum (optN) persons=192;  :: OPTIMUM FOUND omega=6, 1 optima | ref omega=6, 1 optima | agree yes
+[scaling-native] kcore #maximize persons=192; k=4 :: OPTIMUM FOUND |core|=189 | ref |core|=189 | agree yes
+[scaling-native] kcore #maximize persons=192; k=5 :: OPTIMUM FOUND |core|=167 | ref |core|=167 | agree yes
+[scaling-native] kcore #maximize persons=192; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=192; s=2 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=192; person_0122->person_0028; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=192; person_0145->person_0075; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=192; person_0066->person_0004; bound=8 :: SATISFIABLE length 3, 2 paths, certificate true | ref length 3, 2 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=192; person_0181|person_0099 :: OPTIMUM FOUND 6 nodes, cost 6 | ref cost 6 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=192; person_0181|person_0099 :: OPTIMUM FOUND 6 edge records | ref 6 | agree yes
+[scaling-native] node-separator minimum cardinality persons=192; person_0037|person_0180 :: OPTIMUM FOUND 5 nodes, cost 5 | ref cost 5 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=192; person_0037|person_0180 :: OPTIMUM FOUND 6 edge records | ref 6 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=192;  :: TIMEOUT size 0 (not proven); valid false | ref budget exhausted | agree n/a
+[scaling-native] typed-motif #count (static) persons=192; mentoring-pair :: SATISFIABLE 90 | ref 90 | agree yes
+[scaling-native] typed-motif #count (orderedByStart) persons=192; ordered-research-chain :: SATISFIABLE 2826 | ref 2826 | agree yes
+[scaling-native] signed-triads stable dyads persons=192;  :: SATISFIABLE 129/73 | ref 129/73 | agree yes
+[scaling-native] contextual-clique optN persons=192;  :: OPTIMUM FOUND size 15, 1 optima | ref size 15, 1 optima | agree yes
+[scaling-native] integrity diagnosis, 8 injected faults persons=192;  :: SATISFIABLE 8 violations on 8 subjects | ref recall 8/8; precision 8/8 | agree yes
+[scaling-native] saved 63 rows; checked 61, disagreements 0
+
+=== cohorts=32 persons=384 records=2232 factBytes=534346
+[scaling-native] components reach + #min root persons=384;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique all (enum) persons=384;  :: OPTIMUM FOUND 2389 non-empty cliques (+1 empty answer set) | ref 2389 | agree yes
+[scaling-native] clique maximal (certificate) persons=384;  :: SATISFIABLE 875 maximal cliques | ref 875 | agree yes
+[scaling-native] clique maximum (optN) persons=384;  :: OPTIMUM FOUND omega=6, 1 optima | ref omega=6, 1 optima | agree yes
+[scaling-native] kcore #maximize persons=384; k=4 :: OPTIMUM FOUND |core|=374 | ref |core|=374 | agree yes
+[scaling-native] kcore #maximize persons=384; k=5 :: OPTIMUM FOUND |core|=275 | ref |core|=275 | agree yes
+[scaling-native] kcore #maximize persons=384; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=384; s=2 :: TIMEOUT size 6 (not proven) | ref size 6 | agree n/a
+[scaling-native] shortest-path all shortest + certificate persons=384; person_0149->person_0306; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=384; person_0098->person_0332; bound=8 :: SATISFIABLE length 3, 2 paths, certificate true | ref length 3, 2 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=384; person_0215->person_0178; bound=8 :: SATISFIABLE length 4, 4 paths, certificate true | ref length 4, 4 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=384; person_0004|person_0216 :: OPTIMUM FOUND 5 nodes, cost 5 | ref cost 5 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=384; person_0004|person_0216 :: OPTIMUM FOUND 5 edge records | ref 5 | agree yes
+[scaling-native] node-separator minimum cardinality persons=384; person_0300|person_0332 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=384; person_0300|person_0332 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=384;  :: TIMEOUT size 0 (not proven); valid false | ref budget exhausted | agree n/a
+[scaling-native] typed-motif #count (static) persons=384; mentoring-pair :: SATISFIABLE 170 | ref 170 | agree yes
+[scaling-native] typed-motif #count (orderedByStart) persons=384; ordered-research-chain :: SATISFIABLE 5449 | ref 5449 | agree yes
+[scaling-native] signed-triads stable dyads persons=384;  :: SATISFIABLE 221/145 | ref 221/145 | agree yes
+[scaling-native] contextual-clique optN persons=384;  :: OPTIMUM FOUND size 16, 2 optima | ref size 16, 2 optima | agree yes
+[scaling-native] integrity diagnosis, 8 injected faults persons=384;  :: SATISFIABLE 8 violations on 8 subjects | ref recall 8/8; precision 8/8 | agree yes
+[scaling-native] saved 84 rows; checked 80, disagreements 0
+
+=== cohorts=64 persons=768 records=4499 factBytes=1094944
+[scaling-native] components reach + #min root persons=768;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique maximal (certificate) persons=768;  :: SATISFIABLE 1758 maximal cliques | ref 1758 | agree yes
+[scaling-native] clique maximum (optN) persons=768;  :: OPTIMUM FOUND omega=6, 3 optima | ref omega=6, 3 optima | agree yes
+[scaling-native] kcore #maximize persons=768; k=5 :: OPTIMUM FOUND |core|=413 | ref |core|=413 | agree yes
+[scaling-native] kcore #maximize persons=768; k=6 :: OPTIMUM FOUND |core|=9 | ref |core|=9 | agree yes
+[scaling-native] kcore #maximize persons=768; k=7 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=768; s=2 :: TIMEOUT size 6 (not proven) | ref size 7 | agree n/a
+[scaling-native] shortest-path all shortest + certificate persons=768; person_0650->person_0327; bound=8 :: SATISFIABLE length 4, 2 paths, certificate true | ref length 4, 2 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=768; person_0508->person_0236; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=768; person_0684->person_0763; bound=8 :: SATISFIABLE length 3, 1 paths, certificate true | ref length 3, 1 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=768; person_0604|person_0352 :: OPTIMUM FOUND 6 nodes, cost 6 | ref cost 6 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=768; person_0604|person_0352 :: OPTIMUM FOUND 6 edge records | ref 6 | agree yes
+[scaling-native] node-separator minimum cardinality persons=768; person_0674|person_0503 :: OPTIMUM FOUND 6 nodes, cost 6 | ref cost 6 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=768; person_0674|person_0503 :: OPTIMUM FOUND 7 edge records | ref 7 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=768;  :: TIMEOUT size 0 (not proven); valid false | ref budget exhausted | agree n/a
+[scaling-native] typed-motif #count (static) persons=768; mentoring-pair :: SATISFIABLE 375 | ref 375 | agree yes
+[scaling-native] typed-motif #count (orderedByStart) persons=768; ordered-research-chain :: SATISFIABLE 11024 | ref 11024 | agree yes
+[scaling-native] signed-triads stable dyads persons=768;  :: SATISFIABLE 476/305 | ref 476/305 | agree yes
+[scaling-native] contextual-clique optN persons=768;  :: OPTIMUM FOUND size 16, 1 optima | ref size 16, 1 optima | agree yes
+[scaling-native] integrity diagnosis, 8 injected faults persons=768;  :: SATISFIABLE 8 violations on 8 subjects | ref recall 8/8; precision 8/8 | agree yes
+[scaling-native] saved 104 rows; checked 98, disagreements 0
+
+=== cohorts=128 persons=1536 records=9077 factBytes=2232635
+[scaling-native] components reach + #min root persons=1536;  :: SATISFIABLE 1 components | ref 1 | agree yes
+[scaling-native] clique maximal (certificate) persons=1536;  :: SATISFIABLE 3567 maximal cliques | ref 3567 | agree yes
+[scaling-native] clique maximum (optN) persons=1536;  :: OPTIMUM FOUND omega=6, 9 optima | ref omega=6, 9 optima | agree yes
+[scaling-native] kcore #maximize persons=1536; k=4 :: OPTIMUM FOUND |core|=1487 | ref |core|=1487 | agree yes
+[scaling-native] kcore #maximize persons=1536; k=5 :: OPTIMUM FOUND |core|=1174 | ref |core|=1174 | agree yes
+[scaling-native] kcore #maximize persons=1536; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[scaling-native] kplex-maximum #maximize persons=1536; s=2 :: TIMEOUT size 5 (not proven) | ref size 7 | agree n/a
+[scaling-native] shortest-path all shortest + certificate persons=1536; person_0681->person_0032; bound=8 :: SATISFIABLE length 4, 1 paths, certificate true | ref length 4, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=1536; person_1261->person_0560; bound=8 :: SATISFIABLE length 4, 1 paths, certificate true | ref length 4, 1 paths | agree yes
+[scaling-native] shortest-path all shortest + certificate persons=1536; person_0251->person_0347; bound=8 :: SATISFIABLE length 5, 1 paths, certificate true | ref length 5, 1 paths | agree yes
+[scaling-native] node-separator minimum cardinality persons=1536; person_0674|person_0602 :: OPTIMUM FOUND 5 nodes, cost 5 | ref cost 5 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=1536; person_0674|person_0602 :: OPTIMUM FOUND 6 edge records | ref 6 | agree yes
+[scaling-native] node-separator minimum cardinality persons=1536; person_1167|person_0723 :: OPTIMUM FOUND 9 nodes, cost 9 | ref cost 9 | agree yes
+[scaling-native] edge-separator minimum cardinality persons=1536; person_1167|person_0723 :: OPTIMUM FOUND 9 edge records | ref 9 | agree yes
+[scaling-native] dominating-set #minimize (usc) persons=1536;  :: TIMEOUT size 0 (not proven); valid false | ref budget exhausted | agree n/a
+[scaling-native] typed-motif #count (static) persons=1536; mentoring-pair :: SATISFIABLE 782 | ref 782 | agree yes

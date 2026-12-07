@@ -1,0 +1,8 @@
+case_study,analysis,variant,params,asp_status,asp_complete,asp_optimum_proven,models_found,optimal_models,ground_atoms,ground_rules,tight,solver_variables,choices,conflicts,program_bytes,wall_ms,asp_result,reference_method,reference_result,agreement,note
+bitcoin-otc,components,strongly connected (mutual reach),n=823,SATISFIABLE,true,false,1,,594573,594573,yes,0,0,0,515608,2769,"118 SCCs, largest 692",Tarjan,"118 SCCs, largest 692",yes,
+bitcoin-otc,components,weakly connected,n=823,SATISFIABLE,true,false,1,,685783,685783,yes,0,0,0,515738,4261,"12 WCCs, largest 800",DFS on symmetrised graph,12 WCCs,yes,
+bitcoin-otc,typed-motif,#count (static),negative-rating,SATISFIABLE,true,false,1,,46189,46189,yes,0,0,0,515883,259,45,"backtracking matcher (directed, signed, ordered)",45,yes,
+bitcoin-otc,typed-motif,#count (static),opposed-reciprocal-ratings,SATISFIABLE,true,false,1,,46190,46190,yes,0,0,0,516002,226,12,"backtracking matcher (directed, signed, ordered)",12,yes,
+bitcoin-otc,typed-motif,#count (orderedByStart),ordered-negative-rating-chain,SATISFIABLE,true,false,1,,47015,47015,yes,0,0,0,516309,182,1,"backtracking matcher (directed, signed, ordered)",1,yes,
+bitcoin-otc,integrity,diagnosis,bootstrap month (clean),SATISFIABLE,true,false,1,,85849,85849,yes,0,0,0,519964,301,0 violations on 0 subjects; kinds {},fault injection ground truth,0 injected; recall 0/0; precision 0/0,yes,
+bitcoin-otc,integrity,diagnosis,bootstrap + 6 injected faults,SATISFIABLE,true,false,1,,85857,85857,yes,0,0,0,519983,277,"16 violations on 16 subjects; kinds {invalid_edge_interval_value,missing_edge_interval,missing_edge_attribute,edge_endpoint_type,edge_type_out_of_domain,node_type_out_of_domain}",fault injection ground truth,16 injected; recall 16/16; precision 16/16,yes,

@@ -1,0 +1,18 @@
+{
+  "nodes": [
+    { "id": "a", "label": "a", "type": "person", "careerStage": "senior", "groups": ["lab"] },
+    { "id": "b", "label": "b", "type": "person", "careerStage": "mid" },
+    { "id": "c", "label": "c", "type": "person", "careerStage": "early", "groups": ["lab"] },
+    { "id": "d", "label": "d", "type": "person", "careerStage": "early" },
+    { "id": "u", "label": "u", "type": "unit" }
+  ],
+  "edges": [
+    { "id": "r1", "source": "a", "target": "b", "type": "social-tie", "validFrom": 2018, "validTo": 2021 },
+    { "id": "r2", "source": "b", "target": "c", "type": "social-tie", "validFrom": 2020, "validTo": 2023 },
+    { "id": "r3", "source": "a", "target": "c", "type": "social-tie", "validFrom": 2019, "validTo": 2020 },
+    { "id": "r4", "source": "a", "target": "d", "type": "mentoring", "validFrom": 2021, "validTo": 2024 },
+    { "id": "r5", "source": "a", "target": "u", "type": "member-of", "validFrom": 2015, "validTo": 2024 },
+    { "id": "r6", "source": "c", "target": "u", "type": "member-of", "validFrom": 2019, "validTo": 2024 },
+    { "id": "r7", "source": "a", "target": "b", "type": "collaboration", "validFrom": 2022, "validTo": 2022 }
+  ]
+}

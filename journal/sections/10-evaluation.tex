@@ -1,0 +1,155 @@
+\section{Evaluation}
+\label{sec:evaluation}
+
+The evaluation addresses five research questions:
+\begin{description}
+  \item[RQ1] Do the encodings return the answers of independent algorithms?
+  \item[RQ2] How do alternative encodings of the same problem compare in grounding and search?
+  \item[RQ3] How much do the temporal semantics change the answers on real temporal data?
+  \item[RQ4] Are the explanations and counterfactuals correct and minimal?
+  \item[RQ5] Where are the limits of the system in the browser, and which of them are due to the browser?
+\end{description}
+
+\subsection{Protocol}
+
+Every task is run through the builders of the system, i.e.\ the same code that generates facts and programs in the browser, and solved with the clingo~5.8 WebAssembly build of the application, in a Node.js worker that can be terminated on timeout. For RQ5 the same programs are also solved with native clingo~5.8 (Section~\ref{sec:rq5}). Each answer is compared with an independent reference implemented outside the ASP stack: Bron--Kerbosch enumeration~\cite{BronK73}, peeling, Tarjan's algorithm, breadth-first path counting, Dinic's max-flow, branch and bound, a backtracking motif matcher, exhaustive subset search, and enumeration of all set partitions. A run \emph{agrees} if the answers coincide, including the number of distinct optima where the task enumerates them; it is \emph{undecided} if either side does not finish. Following the fail-closed policy of Section~\ref{sec:architecture}, an optimum counts only if clingo proves it and an enumeration only if it is complete. Timeouts are 120\,s per run unless stated otherwise. All runs use one thread on an Intel Core i7-11800H with 24\,GB of RAM, Node.js~22. Grounding sizes are the numbers of ground atoms reported by clingo; times are wall-clock times of the solver call. The harness, the references and all the CSV files are in the repository of the system.
+
+\subsection{RQ1: Correctness}
+
+Table~\ref{tab:rq1} summarises 595 runs over the seven case studies, the use cases of Section~\ref{sec:case-studies} and the scaling experiment. No run disagrees with its reference. The 52 undecided runs are timeouts (exact modularity on Karate and Philosophy, the $\#\mathit{maximize}$ encoding of maximum $s$-plexes on the Psychology KG for $s\ge 2$, dominating sets on larger synthetic graphs) or programs above the input limit of the browser solver (RQ5); in one case, the minimum dominating set of the synthetic showcase, the reference exhausted its search budget while clingo proved the optimum. The 14 unchecked runs are the decision queries of the binary search for maximum $s$-plexes, whose final answer is checked.
+
+\begin{table}[t]
+\centering
+\caption{RQ1: agreement with independent references (WASM solver). Tasks: distinct task families; Undecided: the solver or the reference did not finish.}
+\label{tab:rq1}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Case study} & \textbf{Tasks} & \textbf{Runs} & \textbf{Agree} & \textbf{Disagree} & \textbf{Undecided} \\
+\midrule
+Psychology KG & 14 & 165 & 147 & 0 & 4 \\
+Karate club & 10 & 55 & 49 & 0 & 6 \\
+Southern Women & 9 & 39 & 39 & 0 & 0 \\
+Gahuku--Gama & 5 & 16 & 16 & 0 & 0 \\
+SocioPatterns InVS & 7 & 61 & 61 & 0 & 0 \\
+Bitcoin OTC & 3 & 7 & 7 & 0 & 0 \\
+Synthetic showcase & 18 & 91 & 90 & 0 & 1 \\
+Scaling (synthetic) & 13 & 135 & 94 & 0 & 41 \\
+Use cases (Section~\ref{sec:case-studies}) & 19 & 26 & 26 & 0 & 0 \\
+\midrule
+Total & & 595 & 529 & 0 & 52 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Reproduction of the CILC results.}
+The CILC paper reported the cliques of the Psychology KG for fourteen projections (two projections, seven groups). Under the semantics that enumerates all cliques of at least three members, mode~(i) of Proposition~\ref{prop:clique}, the system reproduces each of the fourteen historical sets exactly, as sets of node sets. The maximal cliques differ from the historical sets in eight of the fourteen projections: on the whole KG there are 192 cliques with at least three members but only 157 maximal ones in the \texttt{person} projection, and 505 versus 308 in the \texttt{person+place} projection. The CILC tables thus counted cliques contained in larger ones. The maximum clique has size~4 with nine optima in the \texttt{person} projection and size~5 with a unique optimum in the \texttt{person+place} projection.
+
+\subsection{RQ2: Alternative Encodings}
+
+Several tasks have more than one encoding in the system. Table~\ref{tab:rq2} compares them on the same instances.
+
+\begin{table}[t]
+\centering
+\caption{RQ2: alternative encodings of the same problem (WASM solver). Atoms: ground atoms; time in seconds; TO: timeout.}
+\label{tab:rq2}
+\small
+\begin{tabular}{p{3.0cm}p{2.6cm}p{3.6cm}rrp{2.2cm}}
+\toprule
+\textbf{Problem} & \textbf{Instance} & \textbf{Encoding} & \textbf{Atoms} & \textbf{Time} & \textbf{Result} \\
+\midrule
+Max.\ $s$-plex, $s=2$ & Psychology, 335 nodes & $\#\mathit{maximize}$ & 58{,}426 & TO (180) & -- \\
+& & bound + binary search & 89{,}638$^\dagger$ & 0.77$^\dagger$ & 6 (proved) \\
+Max.\ $s$-plex, $s=4$ & Psychology & $\#\mathit{maximize}$ & 58{,}426 & TO (180) & -- \\
+& & bound + binary search & 132{,}796$^\dagger$ & 1.05$^\dagger$ & 8 (proved) \\
+\midrule
+$k$-core, $k=5$ & Psychology & $\#\mathit{maximize}$ & 6{,}604 & 0.15 & 104 nodes \\
+& & peeling certificate & 948{,}572 & 9.05 & 10 rounds \\
+& Karate, $k=4$ & positive aggregate$^\ddagger$ & 828 & -- & 10 nodes \\
+& & peeling certificate & 9{,}031 & 0.04 & 3 rounds \\
+\midrule
+Motif count & Psychology, shared place & enumeration & 14{,}385 & 0.26 & 1{,}684 \\
+& & $\#\mathit{count}$ & 12{,}488 & 0.04 & 1{,}684 \\
+& InVS, 3-chain, ordered & enumeration & 3{,}809 & 0.15 & 853 \\
+& & $\#\mathit{count}$ & 1{,}898 & 0.01 & 853 \\
+& Southern Women, shared event & $\#\mathit{count}$, symmetric & 1{,}045 & 0.01 & 322 \\
+& & $\#\mathit{count}$, no symmetry & 1{,}045 & 0.01 & 644 \\
+\midrule
+Max.\ modularity & Gahuku--Gama, rova & canonical labels & 9{,}989 & 29.6 & $\mathcal{Q}=0.5256$ \\
+& & + connectivity & 10{,}423 & 3.5 & $\mathcal{Q}=0.5256$ \\
+& Synthetic, 12 persons & canonical labels & 12{,}839 & 39.6 & $\mathcal{Q}=0.1003$ \\
+& & + connectivity & 13{,}129 & 30.6 & $\mathcal{Q}=0.1003$ \\
+& Karate & all four, threshold & & TO (300/900) & -- \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize $^\dagger$ Sum over the three or four decision queries of the binary search. $^\ddagger$ Grounded with native clingo (Section~\ref{sec:rq5}).}
+\end{tabular}
+\end{table}
+
+\paragraph{Optimization versus decision.}
+The $\#\mathit{maximize}$ encoding of the maximum $s$-plex finds the optimum of the Psychology KG for $s=1$ (size~5) but does not prove it within 180\,s for $s=2,3,4$. The degeneracy bound of Proposition~\ref{prop:kplex-bound} gives an upper bound one above the optimum in each case, and a binary search over the decision encoding proves the optima (6, 7 and 8) with three or four queries, each solved in less than 0.6\,s. The unsatisfiable query at the bound is the fastest: it grounds on the smallest domain, because the decision encoding restricts the candidates to the nodes whose degree can reach the target size.
+
+\paragraph{Certificates have a grounding cost.}
+The single-program peeling certificate of the $k$-core (Proposition~\ref{prop:kcore}) grounds about $140$ times more atoms than the $\#\mathit{maximize}$ encoding on the Psychology KG, because it indexes nodes, neighbours and rounds; it remains below 10\,s, and it solves without search. The positive aggregate of Remark~\ref{rem:kcore-positive} gives the same core with one answer set and an order of magnitude fewer atoms than the certificate (828 versus 9{,}031 on Karate; about 66{,}000 on the 768-person synthetic KG, for $k=2,\dots,6$), but it does not record the rounds. These figures motivate the staged computation of Section~\ref{sec:cohesive}, in which each round grounds only the live subgraph: the system uses the cheap encodings to decide and the staged rounds to explain.
+
+\paragraph{Counting in the grounder.}
+Counting with an aggregate is between 6 and 18 times faster than enumerating answer sets, with no choices and no conflicts, and the counts coincide on every instance. Without symmetry breaking, the count of the Southern Women shared-event motif is exactly twice the count with it ($644=2\cdot 322$), as Proposition~\ref{prop:symmetry} predicts for a group of two roles.
+
+\paragraph{Exact modularity.}
+The connectivity constraints of Proposition~\ref{prop:modularity-connected} reduce the choices of the solver by a factor of seven on the rova layer of Gahuku--Gama, and the time from 29.6 to 3.5\,s; both encodings prove $\mathcal{Q}^*=0.525565$ with three communities. On a 12-person synthetic slice, all four formulations of Section~\ref{sec:communities} prove the same optimum. On Karate (34 nodes, 78 edges) none of them proves the optimum within 300\,s, and neither threshold query, at the scaled literature optimum and one unit above it, is decided within 900\,s. Exact modularity in the browser is therefore an oracle for projections of a few tens of nodes, consistently with the limits of exact methods~\cite{AloiseCCPHP10}; RQ5 examines whether this limit is due to the browser.
+
+\subsection{RQ3: Temporal Semantics}
+
+Table~\ref{tab:rq3} counts the same four-person chain of face-to-face contacts in the InVS window under each temporal semantics of Section~\ref{sec:motifs}. All counts agree with the backtracking matcher.
+
+\begin{table}[t]
+\centering
+\caption{RQ3: one motif, a chain of four persons linked by three contacts, under different temporal semantics (SocioPatterns InVS, 100-minute window).}
+\label{tab:rq3}
+\small
+\begin{tabular}{lrr}
+\toprule
+\textbf{Semantics} & \textbf{Count} & \textbf{Counting unit} \\
+\midrule
+static & 526 & node tuples \\
+\texttt{coValid} & 36 & node tuples \\
+\texttt{orderedByStart}, non-strict & 2{,}910 & temporal instances \\
+\texttt{orderedByStart}, strict & 2{,}101 & temporal instances \\
+\quad span $\le$ 1{,}800\,s & 519 & temporal instances \\
+\quad span $\le$ 600\,s & 490 & temporal instances \\
+\quad span $\le$ 120\,s & 174 & temporal instances \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The semantics are not refinements of one another, and the table shows why the choice must be explicit. Requiring a common instant keeps 7\% of the static occurrences: contacts last tens of seconds, and three contacts rarely overlap. Ordered semantics count temporal instances, so they exceed the static count: pairs in contact several times contribute one instance per admissible choice of records. Strictness removes 28\% of the instances, those with two contacts starting in the same 20-second slot. A quarter of the strictly ordered chains unfold within 30 minutes; almost all of these within ten minutes (490 of 519), and a third within two.
+
+Temporal semantics also change explanations. For the target chain 80--95--118--15, which does not occur, the static near-match program finds one closest occurrence, missing the contact 118--15. The temporal program finds the same missing contact but five optimal near matches, which differ in the records that support the two existing contacts. On 40 time-respecting typed path queries, 20 between pairs joined by a temporal walk and 20 between random pairs, the encoding agrees with a depth-first search over simple paths with increasing record start times in every case (21 satisfiable, 19 unsatisfiable).
+
+\subsection{RQ4: Explanations and Counterfactuals}
+
+All the explanation and counterfactual tasks of Sections~\ref{sec:explanations} and~\ref{sec:worlds} are checked against exhaustive search over the same hypothesis space or against an independent reference.
+
+\paragraph{Why-not and certificates.}
+The 20 clique-membership diagnoses on the Psychology KG (Section~\ref{sec:cohesive}), on nodes outside every maximum clique of the \texttt{person+place} projection, return the size of the largest clique containing the node, and hence its gap to the maximum (one to three), computed by the reference. Every maximal $2$-plex enumerated on two macro-areas (378 and 2{,}287) carries a blocker for every non-member, and every peeling certificate reproduces the rounds of the reference.
+
+\paragraph{Integrity and repair.}
+On the synthetic showcase, the diagnosis finds the two documented anomalies and, after injecting eight faults of different kinds, all ten violations, with precision and recall equal to one; on Bitcoin OTC it finds 16 out of 16 injected faults and no violation on the clean data. The minimum-cost repair of the documented slice (Section~\ref{sec:uc-synthetic}) has the cost found by exhaustive search over the declared actions.
+
+\paragraph{Counterfactuals.}
+On seven-person cohorts of the synthetic showcase with 13 candidate ties each, the cheapest completions to a $2$- and $3$-plex (12 runs) and to a $2$- and $3$-core (12 runs) have the cost found by exhaustive search over the $2^{13}$ subsets of candidates. For six typed paths of the form \textit{social-tie}, \textit{mentoring}, \textit{social-tie} with eight candidates, and six motif completions with five candidates of which three are decoys, the selected change is optimal, and the motif completions never select a decoy. Enumerated with \texttt{\#project} on the action predicate, every optimum is unique as a set of changes.
+
+\paragraph{Worlds and constraints.}
+For maximum cliques under three provenance scenarios, the brave consequences contain 24, 21 and 144 nodes and the cautious consequences are empty in each scenario: no node belongs to every maximum clique. Five constrained modularity problems on a ten-person slice (no constraint, a must-link, a cannot-link, exactly two and at least four communities) return the constrained optima of brute-force partition enumeration. Ten node and ten edge separators with weighted costs match Dinic's algorithm.
+
+\subsection{RQ5: Limits in the Browser and Native Baseline}
+\label{sec:rq5}
+
+%RQ5-PLACEHOLDER
+
+\subsection{Threats to Validity}
+
+\paragraph{Internal validity.}
+The references are independent of the encodings but were written by the same authors. To limit shared mistakes, they use different algorithms (for example, max-flow for separators and Bell-number partition enumeration for modularity) and, where possible, published values (Karate, Southern Women, Gahuku--Gama). Building the evaluation suite exposed five preconditions of the system's interface, which are now documented and checked by the harness: the enumeration of all cliques includes the empty clique; the \texttt{optN} mode reports the first optimum twice, so distinct optima must be counted; a span bound without metric facts yields a count of zero rather than an error; counterfactual candidates must not reuse the identifiers of existing records; and a uniqueness violation is reported on one node of the offending pair. Besides the evaluation, the system has a test suite of 1{,}233 cases in 219 files, 63 of which solve programs with the WebAssembly build; among other things it checks the contracts against the generated programs (Section~\ref{sec:facts}), that statistics output does not change answer sets, and that an unsatisfiable integrity program is never reported as a complete diagnosis without violations.
+
+\paragraph{External validity.}
+The real datasets are small, as are most datasets of qualitative social network analysis to which the system is directed; the scaling experiment uses synthetic KGs from one generator, whose degeneracy stays between five and six as the graph grows. Repair, provenance worlds and constrained communities are evaluated on synthetic data only, counterfactuals also on InVS (Section~\ref{sec:case-studies}). Times are measured on one machine, in Node.js rather than in a browser; the WASM build is the same, but browsers may impose lower memory limits.

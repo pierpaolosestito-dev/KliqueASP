@@ -1,0 +1,28 @@
+case_study,analysis,variant,params,asp_status,asp_complete,asp_optimum_proven,models_found,optimal_models,ground_atoms,ground_rules,tight,solver_variables,choices,conflicts,program_bytes,wall_ms,asp_result,reference_method,reference_result,agreement,note
+scaling-modularity,modularity,exact (community),slice persons=12; n=12; m=43,OPTIMUM FOUND,true,true,9,1,12839,15060,yes,15579,268136,187786,14844,39636,"Q=0.100324, 2 communities (proven)",Louvain lower bound + independent Q,Louvain Q=0.100324,yes,
+scaling-modularity,modularity,exact (connected),slice persons=12; n=12; m=43,OPTIMUM FOUND,true,true,12,1,13129,16560,no,16189,189541,146770,14990,30612,"Q=0.100324, 2 communities (proven)",Louvain lower bound + independent Q,Louvain Q=0.100324,yes,
+scaling-modularity,modularity,cross-encoding agreement,"slice persons=12; community,connected",,,,,,,,,,,,,,0.100324 / 0.100324,all proven optima must coincide,,yes,
+scaling-modularity,modularity,exact (community),slice persons=24; n=24; m=82,TIMEOUT,false,false,,,,,,,,,27048,300064,TIMEOUT,,,n/a,
+scaling-modularity,modularity,exact (connected),slice persons=24; n=24; m=82,TIMEOUT,false,false,,,,,,,,,26858,300051,TIMEOUT,,,n/a,
+scaling-modularity,modularity,exact (community),slice persons=36; n=36; m=137,TIMEOUT,false,false,,,,,,,,,43403,300107,TIMEOUT,,,n/a,
+scaling-modularity,modularity,exact (connected),slice persons=36; n=36; m=137,ERROR,false,false,,,,,,,,,42877,199795,ERROR,,,n/a,"solver: -:259:4-18: info: atom does not occur in any rule head:
+  must_link(A,B)
+
+-:261:4-20: info: atom does not occur in any rule head:
+  cannot_link(A,B)
+
+-:263:23-5"
+scaling-modularity,modularity,exact (community),slice persons=48; n=48; m=193,ERROR,false,false,,,,,,,,,60265,166089,ERROR,,,n/a,"solver: -:376:4-18: info: atom does not occur in any rule head:
+  must_link(A,B)
+
+-:378:4-20: info: atom does not occur in any rule head:
+  cannot_link(A,B)
+
+-:380:23-5"
+scaling-modularity,modularity,exact (connected),slice persons=48; n=48; m=193,ERROR,false,false,,,,,,,,,59403,98884,ERROR,,,n/a,"solver: -:340:4-18: info: atom does not occur in any rule head:
+  must_link(A,B)
+
+-:342:4-20: info: atom does not occur in any rule head:
+  cannot_link(A,B)
+
+-:344:23-5"

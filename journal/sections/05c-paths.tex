@@ -1,0 +1,71 @@
+\subsection{Typed and Temporal Paths}
+\label{sec:typed-paths}
+
+Given terminals $s,t$ and a sequence of record types $\theta_1\cdots\theta_L$, a \emph{typed path} is a simple path $s=v_0,v_1,\dots,v_L=t$ such that, for each step $i$, some record of type $\theta_i$ connects $v_{i-1}$ and $v_i$. In graph-database terms this is a regular path query whose language is a single word, evaluated under simple-path semantics~\cite{AnglesABHRV17}; the problem is NP-complete when $L$ is part of the input, since it subsumes the Hamiltonian path problem~\cite{MendelzonW95}. The encoding guesses one node per position and one supporting record per step:
+\begin{asp}
+1 { typed_path_node(P,V) : node(V) } 1 :- typed_path_position(P).
+:- typed_path_node(0,V), typed_path_start(S), V != S.
+:- typed_path_node(L,V), typed_path_goal(G), V != G.
+:- typed_path_node(P,V), typed_path_node(Q,V), P < Q.
+typed_path_edge(I,E) :- typed_path_transition(I,P,Q), typed_path_node(P,U),
+    typed_path_node(Q,V), edge_record(E), edge_type(E,T),
+    typed_path_required_type(I,T), edge_source(E,U), edge_target(E,V).
+:- typed_path_transition(I,_,_), not typed_path_edge(I,_).
+\end{asp}
+Two temporal semantics refine the static one.
+
+\paragraph{Common validity.}
+Under \texttt{coValid}, the supporting records must share an instant. The encoding considers as candidate instants only the endpoints of the intervals of the supporting records, and selects the least common one:
+\begin{asp}
+typed_path_candidate_time(T) :- typed_path_edge(_,E), edge_valid_from(E,T).
+typed_path_candidate_time(T) :- typed_path_edge(_,E), edge_valid_to(E,T).
+typed_path_active(I,T) :- typed_path_edge(I,E), edge_valid_from(E,F),
+    edge_valid_to(E,To), typed_path_candidate_time(T), F <= T, T <= To.
+typed_path_missing_step(T) :- typed_path_transition(I,_,_),
+    typed_path_candidate_time(T), not typed_path_active(I,T).
+typed_path_common_time(T) :- typed_path_candidate_time(T), not typed_path_missing_step(T).
+1 { typed_path_time(T) : typed_path_common_time(T) } 1.
+:- typed_path_time(T), typed_path_common_time(S), S < T.
+\end{asp}
+
+\begin{proposition}
+\label{prop:helly}
+A finite family of closed intervals $[f_1,g_1],\dots,[f_L,g_L]$ of a total order has a common point iff $\max_i f_i \le \min_i g_i$, and then $\max_i f_i$ is its least common point. Hence restricting candidate instants to interval endpoints is complete, and the selected \pred{typed_path_time/1} is $\max_i f_i$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+This is the one-dimensional Helly property. If $x$ is common, $f_i\le x\le g_j$ for all $i,j$. Conversely $\max_i f_i$ lies in every interval when $\max_i f_i\le\min_j g_j$, and no common point is smaller than $\max_i f_i$.
+\end{proof}
+The proposition is what makes the grounding linear in the number of supporting records: no time domain is enumerated.
+
+\paragraph{Time-respecting paths.}
+Under \texttt{orderedByStart}, one supporting record is chosen per step, and the start times must be non-decreasing (or increasing, in strict mode) along the path:
+\begin{asp}
+1 { typed_path_ordered_support(I,E,F) : typed_path_ordered_candidate(I,E,F) } 1
+    :- typed_path_transition(I,_,_).
+:- typed_path_ordered_support(I,_,T1), typed_path_ordered_support(I+1,_,T2), T1 >= T2.
+\end{asp}
+(one constraint is generated per consecutive pair of steps; in non-strict mode the comparison is \pred{T1 > T2}). These are the time-respecting paths of temporal network analysis~\cite{KempeKK02,HolmeS12}, restricted to a type word. Figure~\ref{fig:temporal} contrasts the two semantics; motifs (Section~\ref{sec:motifs}) use the same two, plus a bound on the total span.
+
+\begin{figure}[t]
+\centering
+\figplaceholder{5cm}{Timeline diagram (time on the horizontal axis) for a three-step path $x_0\!-\!x_1\!-\!x_2\!-\!x_3$ with one candidate record per step drawn as a horizontal interval bar. Top row (\texttt{coValid}): the three bars overlap; a vertical dashed line marks the least common instant chosen by \pred{typed_path_time/1}, and by Proposition~\ref{prop:helly} it is an interval endpoint. Bottom row (\texttt{orderedByStart}): the bars do not share an instant but their start points (marked with dots) increase along the path; a second, crossed-out configuration shows a start-time inversion between steps 1 and 2 that the constraint rejects. Optionally, a third row shows the span bound as a bracket from the first start to the last end.}
+\caption{Temporal semantics of typed paths and motifs: \texttt{coValid} requires one instant shared by all supporting records; \texttt{orderedByStart} requires non-decreasing (strictly increasing, in strict mode) start times along the path.}
+\label{fig:temporal}
+\end{figure}
+
+\begin{example}
+\label{ex:typed-path}
+For the word \textit{social-tie}$\cdot$\textit{social-tie} from $a$ to $c$, the only typed path is $a,b,c$, supported by $r_1=[2018,2021]$ and $r_2=[2020,2023]$. Under \texttt{coValid} the witness is \pred{typed_path_time(2020)}, the larger start. Under strict \texttt{orderedByStart} the path is accepted because $2018<2020$; the same query from $c$ to $a$ has no answer set, because the reversed path meets $r_2$ before $r_1$. Time-respecting reachability is not symmetric even on an undirected graph.
+\end{example}
+
+\paragraph{No-route certificates.}
+When a typed path does not exist, the system computes, by a stratified program, the nodes reachable by typed \emph{walks} prefix by prefix. Unreachability by walks implies unreachability by simple paths, so this is a sound certificate; if the goal is reachable by a walk, the failure is reported as due to the simplicity requirement. In the temporal case a lexicographic objective maximises the depth reached, then reaching the goal, then minimises the common instant, so that the answer set exhibits the longest temporally valid prefix and the step that blocks it. The program chooses a depth $D$, a walk of length $D$ and one record per step; for \texttt{coValid} the common interval of the prefix is computed with aggregates instead of a guessed instant (predicate names shortened):
+\begin{asp}
+common_start(T) :- depth(D), D > 0, T = #max { S : step(I,E), I <= D, edge_valid_from(E,S) }.
+common_end(T)   :- depth(D), D > 0, T = #min { F : step(I,E), I <= D, edge_valid_to(E,F) }.
+:- common_start(S), common_end(F), S > F.
+#maximize { D@3 : depth(D) }.
+#maximize { 1@2 : goal_reached }.
+#minimize { T@1,T : common_start(T) }.
+\end{asp}
+By Proposition~\ref{prop:helly}, the constraint holds exactly when the records of the prefix share an instant, namely the latest start. For \texttt{orderedByStart} the aggregates are replaced by one ordering constraint per pair of consecutive steps.

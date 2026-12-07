@@ -1,0 +1,93 @@
+\section{Explanations and Counterfactuals}
+\label{sec:explanations}
+
+The encodings of Section~\ref{sec:encodings} already expose part of their reasoning in the answer sets; this section organises those witnesses into three kinds of explanation, and then extends the same programs to counterfactual questions.
+
+\subsection{Three Kinds of Explanation}
+
+Table~\ref{tab:explanations} summarises the kinds of explanation produced by the system~\cite{FandinnoS19}.
+
+\begin{table}[t]
+\centering
+\caption{Kinds of explanation and how they are obtained.}
+\label{tab:explanations}
+\small
+\begin{tabular}{p{2.3cm}p{3.6cm}p{4.0cm}p{4.0cm}}
+\toprule
+\textbf{Kind} & \textbf{Question} & \textbf{Mechanism} & \textbf{Examples} \\
+\midrule
+Support & Why is this a solution? & witness atoms naming the facts that satisfy each condition & \texttt{clique\_edge\_support/3}, \texttt{path\_edge\_support/2}, \texttt{contextual\_pair\_context/3}, \texttt{motif\_edge\_witness/2}, \texttt{dominated\_by/2} \\
+Certificate & Why can it not be better or larger? & a stratified sub-program whose model is part of the answer set & peeling rounds, blockers of maximal $s$-plexes, \texttt{path\_shorter\_reachable/2} \\
+Why-not & Why is $x$ not (in) a solution? & constrained re-optimization, lexicographic relaxation, or evaluation on a maximal hypothetical graph & membership gaps, motif near matches, typed no-route, uncoverable targets \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Supports and certificates are derived by stratified rules over the solution and need no further search; for the tasks listed in Section~\ref{sec:architecture} they are checked again outside the solver before being shown. Figure~\ref{fig:witness} shows how they are presented: the solution is highlighted in the graph, and each witness atom is decoded into a row that names the nodes and records involved. Why-not questions need separate reasoning, and three mechanisms recur. The first adds the missing element as a constraint and compares the constrained optimum with the unconstrained one, as in the clique membership diagnosis of Section~\ref{sec:cohesive}. The second relaxes the query and minimises its defects lexicographically, as in the motif near matches of Section~\ref{sec:motifs}. The third, used for counterfactual why-not questions, rests on monotonicity.
+
+\begin{figure}[t]
+\centering
+\figplaceholder{6cm}{Two-panel screenshot. (a) A maximum 2-plex on a psychology macro-area in the 3D view: members highlighted, the missing ties drawn as dashed red segments, and the witness table listing \pred{missing_tie/2} rows with decoded names. (b) A $k$-core why-not explanation: the target node and the nodes peeled before it coloured by peeling round, with the table of \pred{peeled_at/2} and \pred{peel_support/3} rows.}
+\caption{Witnesses in the interface: (a) the missing ties of a maximum $2$-plex; (b) the peeling rounds that explain why a node is not in the $k$-core.}
+\label{fig:witness}
+\end{figure}
+
+\subsection{Single-Shot Counterfactuals}
+\label{sec:counterfactuals}
+
+A counterfactual question asks for the cheapest change to the data that makes a property true: which ties would turn this cohort into an $s$-plex, which records would place a node in the $k$-core, which records would create a typed path or complete a motif. The user declares a finite set of candidate records, each with endpoints, type, attributes, interval and cost; the system never invents a record. The candidates are added to the extensional database as \emph{hypothetical} facts guarded by a choice, and the cost of the chosen ones is minimised. For the $s$-plex completion of a cohort:
+\begin{asp}
+{ cf_add_edge(E) } :- cf_plex_candidate(E,_,_,_,_).
+cf_plex_adjacent(U,V) :- edge(U,V).
+cf_plex_adjacent(U,V) :- cf_add_edge(E), cf_plex_candidate(E,U,V,_,_).
+cf_plex_adjacent(V,U) :- cf_add_edge(E), cf_plex_candidate(E,U,V,_,_).
+:- cf_plex_cohort(V), #count { U : cf_plex_cohort(U), U != V,
+                               not cf_plex_adjacent(V,U) } >= s.
+#minimize { Cost,E : cf_add_edge(E), cf_plex_candidate(E,_,_,_,Cost) }.
+\end{asp}
+For typed paths and motifs the hypothetical records are full records: rules such as \pred{edge_record(E) :- cf_add_edge(E).} and \pred{edge_type(E,T) :- cf_add_edge(E), ...} extend every extensional predicate the task reads, and the task program is then included \emph{unchanged}. The same program defines the property on observed data, on hypothetical data and, with the inertia rules of Section~\ref{sec:integrity}, on repaired data; only the extensional layer varies. This is abduction over a declared hypothesis space~\cite{EiterGL97}. Membership of a node $t$ in the $k$-core is encoded existentially instead: $t$ is in the $k$-core of a graph iff some set $W\ni t$ induces a subgraph of minimum degree $k$, so the program guesses $W$ together with the changes, admits a candidate record only if both its endpoints are in $W$, and requires every member of $W$ to have at least $k$ neighbours in $W$; this avoids encoding the peeling process under a choice.
+
+\begin{proposition}
+\label{prop:core-witness}
+A node $t$ belongs to the $k$-core of $G$ iff there is $W\subseteq N$ with $t\in W$ such that $G[W]$ has minimum degree at least $k$. Consequently, the optimal answer sets of the program above, projected on the chosen candidates, are exactly the minimum-cost sets $S\subseteq H$ such that $t$ is in the $k$-core of $G\cup S$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The $k$-core is the union of all subgraphs of minimum degree at least $k$ (Section~\ref{sec:cohesive}), so it contains every such $W$, and it is itself such a $W$ when it contains $t$. A candidate record outside $G[W]$ cannot raise any degree inside $W$, so restricting additions to records with both endpoints in $W$ loses no optimal solution.
+\end{proof}
+The projection in the proposition is necessary: different witnesses $W$ may support the same change set. This gives the general criterion used by the system: \texttt{\#project} on the action predicate is needed exactly when the program guesses auxiliary atoms besides the changes.
+
+Three properties follow from the construction. The space of changes is finite and explicit. An optimal answer set is a change of minimum total cost, not merely a subset-minimal one. Each optimal \emph{set of changes} is reported once. In the cohort completions the changes are the only guess, so answer sets and change sets coincide. In the $k$-core membership counterfactual several witness sets $W$ may support the same change, and \texttt{optN} with a \texttt{\#project} directive on the action predicate enumerates each change set once~\cite{GebserKS09}. For typed paths and motifs, the duplicates of a change set produced by different witnesses are merged when the answer sets are decoded.
+
+\begin{example}
+\label{ex:counterfactual}
+In the running example the cohort $\{a,b,c,d\}$ is not a $2$-plex, because $d$ misses both $b$ and $c$. With candidate ties $b$--$d$ (cost~1) and $c$--$d$ (cost~2), the unique optimal answer set adds $b$--$d$: afterwards $d$ misses only $c$, and $c$ misses only $d$.
+\end{example}
+
+\paragraph{Why-not by monotonicity.}
+When no candidate set achieves the property, the system explains why without searching over subsets.
+
+\begin{lemma}
+\label{lem:monotone}
+Let $P$ be a property of graphs that is monotone under the addition of records, $G$ the observed graph and $H$ the set of candidate records. Some $S\subseteq H$ makes $P(G\cup S)$ true iff $P(G\cup H)$ is true.
+\end{lemma}
+For monotone properties, a why-not explanation is the \emph{deterministic} evaluation of the task on the largest admissible graph $G\cup H$. Membership in the $k$-core is monotone, so the system peels $G\cup H$ with the staged rounds of Section~\ref{sec:cohesive} and stops at the round in which the target is removed: by the lemma, this prefix of the peeling is already a complete certificate that no subset of $H$ places the target in the $k$-core, and its supports explain why. Rounds are grouped into calls of up to four, and into single rounds when a round removes more than one vertex. The $s$-plex property of a fixed cohort is monotone as well: a pair that is neither adjacent nor a candidate can never be filled, and a member with at least $s$ such pairs certifies infeasibility. For typed paths, walk reachability in $G\cup H$ is a sound over-approximation (Section~\ref{sec:typed-paths}).
+
+\subsection{Counterfactuals over Optima}
+
+Some questions involve an optimum: ``which ties would make $t$ a member of \emph{some maximum} $s$-plex?'', or ``which edits would make two nodes \emph{always} share a community in the optimal partitions?''. These properties are not monotone (an added tie may create a larger $s$-plex that excludes $t$), and checking them for a fixed change requires comparing optima, which a single optimization program does not express. The system solves them with a two-level loop:
+\begin{enumerate}
+  \item a \emph{selector} program, a choice over the candidates with a cost objective, proposes the cheapest change $S$ that has not been rejected;
+  \item an \emph{oracle} evaluates $G\cup S$ with two exact optimization calls, for instance the global optimum and the optimum constrained to contain $t$;
+  \item if the property holds, $S$ is returned; otherwise the nogood \pred{:- add(e1), ..., add(ek), not add(f1), ..., not add(fj).} excluding exactly $S$ is added to the selector, and the loop repeats.
+\end{enumerate}
+Since the selector returns changes in non-decreasing cost order (the system checks this at run time and rejects duplicates), the first accepted change is optimal. Checking a fixed change compares optimization values, i.e.\ it is in $\Theta_2^p$, so the problem lies in $\mathrm{NP}^{\Theta_2^p}\subseteq\Sigma_2^p$, the level of disjunctive ASP~\cite{EiterG95}. The loop excludes one set per iteration and is exponential in the number of candidates in the worst case. The system therefore caps the candidates at eight and presents these tasks as exact answers on small, declared edit spaces. For community topology the edit space may also contain the removal of existing records, and the target relation between two nodes (always, sometimes or never together) must hold exactly; Lemma~\ref{lem:monotone} and the abductive reading above concern addition-only spaces and do not apply to these edits.
+
+\subsection{Diagnosing Infeasible Constraints}
+
+Domain constraints on communities (Section~\ref{sec:communities}) may be jointly unsatisfiable. Each declared constraint then receives an atom \pred{relax_constraint(ID)} that disables it, for example
+\begin{asp}
+must_link(A,B) :- community_constraint_must_link(ID,A,B), not relax_constraint(ID).
+{ relax_constraint(ID) } :- community_constraint(ID).
+#minimize { Cost@1,ID : relax_constraint(ID), community_constraint_relaxation_cost(ID,Cost) }.
+\end{asp}
+and the solver finds a cheapest set of constraints whose removal restores satisfiability, a minimum-cost correction set in the sense of model-based diagnosis~\cite{Reiter87}. The constraints that can be relaxed include the attribute-composition bounds, each kind with its own cost. When all optima are requested, the system enumerates every minimum-cost correction set, once per set of relaxed constraints, and checks each witness: its cost against the declared costs, and the constraints that remain active against its partition. The diagnosis does not optimise modularity: the partition in its answer set only witnesses feasibility, the relaxed configuration is returned as a proposal and never applied, and the user re-runs the optimization with it.

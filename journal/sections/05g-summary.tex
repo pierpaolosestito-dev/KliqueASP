@@ -1,0 +1,30 @@
+\subsection{Summary}
+\label{sec:encodings-summary}
+
+Table~\ref{tab:complexity} places the encodings in one view. Several tasks are polynomial: for them ASP is not needed to decide the problem, but it provides uniform inputs and witnesses, enumeration of all optima, candidate domains, costs, and a place in the explanation and multi-world machinery of the next two sections. For the NP-hard tasks, the guess-and-check structure is essential.
+
+\begin{table}[t]
+\centering
+\caption{Complexity of the implemented problems and the shape of their encodings. S: stratified (solved by the grounder); G\&C: guess and check; OPT: optimization; ENUM: enumeration of answer sets.}
+\label{tab:complexity}
+\small
+\begin{tabular}{p{4.3cm}p{3.4cm}p{2.1cm}p{4.2cm}}
+\toprule
+\textbf{Problem} & \textbf{Complexity} & \textbf{Encoding} & \textbf{Witness or certificate} \\
+\midrule
+Components (connected, weak, strong) & linear & S & canonical root \\
+$k$-core & linear & OPT / S & peeling rounds (Prop.~\ref{prop:kcore}) \\
+Shortest path, bounded no-route & linear & S + choice & all shortest paths, minimality \\
+Node and edge separators & polynomial (max-flow) & G\&C + OPT & reachable side; all optima \\
+Integrity diagnosis, signed triads & polynomial & S & reified violations, dyads \\
+Maximum clique, maximum $s$-plex & NP-hard & G\&C + OPT & missing ties \\
+Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM & blockers (Prop.~\ref{prop:maximal-kplex}) \\
+Minimum dominating set & NP-hard & G\&C + OPT & domination support \\
+Typed simple path ($L$ in input) & NP-complete & G\&C & supporting records, instant \\
+Typed motif (template in input) & NP-complete & G\&C / S for counts & edge supports \\
+Maximum modularity (constrained) & NP-hard & G\&C + OPT & community scores \\
+Minimum-cost integrity repair & NP-hard & G\&C + OPT & chosen actions \\
+Membership in some optimum & two optimization calls & OPT & optimum gap \\
+\bottomrule
+\end{tabular}
+\end{table}

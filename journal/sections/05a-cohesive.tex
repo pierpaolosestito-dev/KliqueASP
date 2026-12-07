@@ -1,0 +1,162 @@
+\subsection{Cohesive Groups}
+\label{sec:cohesive}
+
+\paragraph{Cliques.}
+The maximum clique problem is NP-hard~\cite{GareyJ79}. One base program supports three semantics that are often conflated:
+\begin{asp}
+{ in(V) : node(V) }.
+:- in(U), in(V), U < V, not edge(U,V).
+% maximal:   out(W) :- node(W), in(V), V != W, not edge(W,V).
+%            :- node(W), not in(W), not out(W).
+% maximum and all:   #maximize { 1,V : in(V) }.
+\end{asp}
+The \emph{maximal} mode adds the two commented rules: \pred{out(W)} certifies that $W$ cannot extend the selection, and the constraint requires such a certificate for every unselected candidate. The \emph{maximum} mode adds the objective and is run with \texttt{optN}; the \emph{all} mode shares the objective but is run with \texttt{--opt-mode=enum}, which ignores it. With a group, \pred{node/1} is replaced by \pred{valid/1}.
+
+\begin{proposition}
+\label{prop:clique}
+Let $D$ be the candidate domain and $G[D]$ the induced subgraph. Under enumeration of all answer sets,
+(i) the \emph{all} mode yields exactly the cliques of $G[D]$, including $\emptyset$;
+(ii) the \emph{maximal} mode yields exactly the inclusion-maximal cliques of $G[D]$;
+(iii) the \emph{maximum} mode with \texttt{optN} yields exactly the maximum cliques of $G[D]$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The choice rule generates every subset of $D$ and the constraint keeps the cliques, which gives (i), and (iii) follows by optimization. For (ii), \pred{out/1} is stratified over \pred{in/1}: $\texttt{out}(w)$ holds iff some selected vertex is not adjacent to $w$, i.e.\ iff $\mathit{in}(A)\cup\{w\}$ is not a clique. The second constraint therefore states that no unselected candidate extends the clique.
+\end{proof}
+
+Maximality is relative to $D$: a clique that is maximal among the members of a group may be extended by a vertex outside the group. The CILC tables use mode~(i) with a size threshold of three (Section~\ref{sec:evaluation}).
+
+\begin{example}
+\label{ex:clique}
+On the running example, the maximal mode returns three answer sets, $\{a,b,c\}$, $\{a,c,u\}$ and $\{a,d\}$; the maximum mode returns the first two. Restricting the domain to group \textit{lab} $=\{a,c\}$ gives the single maximal clique $\{a,c\}$, although $\{a,c\}$ is not maximal in the whole graph.
+\end{example}
+
+\paragraph{Membership diagnosis.}
+Whether a node $t$ belongs to some maximum clique is answered by adding \pred{:- not in(t).} to the maximum program and comparing the constrained optimum with the global one. Equality means that $t$ belongs to an optimum; otherwise the difference is the size gap reported to the user. Section~\ref{sec:worlds} generalises this two-call pattern.
+
+\paragraph{Contextual cliques.}
+In a typed KG, cohesion is often mediated by a third entity: two persons are related because they belong to the same institution. A \emph{contextual clique} is a set of focus nodes in which every pair shares at least one context node through a record of a declared type. The program derives the one-mode projection inside ASP:
+\begin{asp}
+contextual_incidence(F,C,E) :- contextual_eligible_focus(F), contextual_context_candidate(C),
+    F != C, edge_record(E), edge_source(E,F), edge_target(E,C),
+    edge_type(E,T), contextual_edge_type(T).
+contextual_shared_context(F1,F2,C) :- contextual_incidence(F1,C,_),
+    contextual_incidence(F2,C,_), F1 < F2.
+contextual_shared_pair(F1,F2) :- contextual_shared_context(F1,F2,_).
+{ in(F) : contextual_eligible_focus(F) }.
+:- in(F1), in(F2), F1 < F2, not contextual_shared_pair(F1,F2).
+:- #count { F : in(F) } < minimumSize.
+#maximize { 1,F : in(F) }.
+contextual_pair_context(F1,F2,C) :- in(F1), in(F2), F1 < F2,
+    contextual_shared_context(F1,F2,C).
+\end{asp}
+(a symmetric rule handles records stored in the opposite direction; \texttt{minimumSize} is at least two, and the task is refused on directed projections). Different pairs may be supported by different contexts. The witness \pred{contextual_pair_context/3} names, for every pair, the contexts that support it, and each context is traceable to the records in \pred{contextual_incidence/3}. Computing the projection in the program, rather than materialising it beforehand, is what keeps this provenance.
+
+\paragraph{$s$-plexes.}
+An $s$-plex is a set in which every member is non-adjacent to at most $s-1$ other members~\cite{SeidmanF78}; $1$-plexes are cliques. The maximum $s$-plex problem is NP-hard~\cite{BalasundaramBH11}. The optimization encoding replaces the clique constraint with an aggregate:
+\begin{asp}
+{ in(V) : node(V) }.
+:- in(V), #count { U : in(U), U != V, not edge(V,U) } >= s.
+missing_tie(U,V) :- in(U), in(V), U < V, not edge(U,V).
+#maximize { 1,V : in(V) }.
+\end{asp}
+The witness \pred{missing_tie/2} lists the non-adjacent pairs that the relaxation tolerates. Section~\ref{sec:evaluation} shows that the solver often fails to prove optimality of this program on graphs with a few hundred nodes. The system therefore keeps it for the membership diagnosis and the counterfactual oracle of Section~\ref{sec:explanations}, and solves the maximum $s$-plex task itself as a sequence of decision queries ``is there an $s$-plex with at least $h$ members?'', obtained by replacing the objective with
+\begin{asp}
+degree(V,D) :- node(V), D = #count { U : edge(V,U) }.
+candidate(V) :- node(V), degree(V,D), D >= h - s.
+{ in(V) : candidate(V) }.
+:- in(V), #count { U : in(U), U != V, edge(V,U) } < h - s.
+:- #count { V : in(V) } < h.
+\end{asp}
+together with the $s$-plex constraint, and by binary search on $h$ between $0$ and the upper bound of Proposition~\ref{prop:kplex-bound}. When all optima are requested, the query of size exactly $h^*$, the proved optimum, obtained by adding \texttt{:- \#count \{ V : in(V) \} > }^*$, is enumerated without optimization; its answer sets are exactly the maximum $s$-plexes, so the brave and cautious reasoning of Section~\ref{sec:worlds} applies to them as to the optima of an \texttt{optN} enumeration.
+
+\begin{proposition}
+\label{prop:kplex-bound}
+Let $\delta^*(G)$ be the degeneracy of $G$, i.e.\ the largest $k$ such that $G$ has a non-empty $k$-core. Every $s$-plex of $G$ has at most $\min(|N|,\ \delta^*(G)+s)$ members, and in an $s$-plex with at least $h$ members every member has at least $h-s$ neighbours inside the set.
+\end{proposition}
+\begin{proof}[Proof sketch]
+In an $s$-plex $S$ every member is adjacent to at least $|S|-s$ other members, so $G[S]$ has minimum degree at least $|S|-s$ and $S$ is contained in the $(|S|-s)$-core. Hence $|S|-s\le\delta^*(G)$, and $|S|\geq h$ gives the second claim.
+\end{proof}
+The two constraints derived from the proposition, the degree filter on candidates and the internal-degree constraint, are redundant: they remove no solution of the decision query but let the solver propagate earlier.
+
+\paragraph{Maximal $s$-plexes.}
+For cliques, adding a vertex can only fail because of the vertex itself. For $s$-plexes it can also fail because a member that is already missing $s-1$ ties would miss one more. The maximal encoding makes both reasons explicit:
+\begin{asp}
+missing_degree(V,D) :- in(V), D = #count { U : in(U), U != V, not edge(V,U) }.
+maximal_candidate(X) :- node(X), not in(X).
+candidate_missing_count(X,D) :- maximal_candidate(X),
+    D = #count { V : in(V), not edge(X,V) }.
+maximal_blocked_by_degree(X,D) :- candidate_missing_count(X,D), D >= s.
+candidate_blocker_member(X,V) :- maximal_candidate(X), in(V), not edge(X,V),
+    missing_degree(V,D), D >= s-1.
+maximal_blocked_by_member(X,V,D) :- maximal_candidate(X), candidate_missing_count(X,C),
+    C < s, V = #min { W : candidate_blocker_member(X,W) }, missing_degree(V,D).
+blocked_candidate(X) :- maximal_blocked_by_degree(X,D).
+blocked_candidate(X) :- maximal_blocked_by_member(X,V,D).
+can_add(X) :- node(X), not in(X), #count { V : in(V), not edge(X,V) } < s,
+    not blocked_candidate(X).
+:- can_add(X).
+\end{asp}
+
+\begin{proposition}
+\label{prop:maximal-kplex}
+Together with the choice rule and the $s$-plex constraint, the program above has one answer set for each inclusion-maximal $s$-plex of $G[D]$. In each answer set, every unselected candidate $x$ occurs in exactly one atom of \pred{maximal_blocked_by_degree/2} or \pred{maximal_blocked_by_member/3}.
+\end{proposition}
+\begin{proof}[Proof sketch]
+For an $s$-plex $S$ and $x\notin S$, the set $S\cup\{x\}$ is an $s$-plex iff $x$ misses fewer than $s$ members of $S$ and every member non-adjacent to $x$ misses at most $s-2$ members of $S$. The first condition fails exactly when \pred{maximal_blocked_by_degree(x,_)} holds. If the first holds and the second fails, \pred{candidate_blocker_member(x,_)} is non-empty and the $\#\mathit{min}$ selects a canonical blocker. All these predicates are stratified over \pred{in/1}, so \pred{can_add(x)} holds iff $S\cup\{x\}$ is an $s$-plex, and the constraint enforces maximality.
+\end{proof}
+The blocker atoms are a certificate of maximality that can be checked locally, one candidate at a time. Without the choice rule the same rules form a verifier: the system builds a maximal $s$-plex greedily and lets this stratified program confirm and explain it.
+
+\paragraph{$k$-cores.}
+The $k$-core is the largest subgraph of minimum degree at least $k$~\cite{Seidman83}. It is unique, since the union of two subgraphs of minimum degree $k$ has minimum degree $k$, and it is computed in linear time by repeatedly removing vertices of degree smaller than $k$~\cite{BatageljZ03}. The base encoding selects a set of minimum internal degree $k$ and maximizes it. The explanatory encoding adds a synchronous peeling indexed by rounds:
+\begin{asp}
+alive(V,0) :- node(V).
+peeled_at(V,T+1) :- peel_step(T), last_peel_step(N), T < N, alive(V,T),
+    #count { U : alive(U,T), U != V, edge(V,U) } < k.
+alive(V,T+1) :- peel_step(T), last_peel_step(N), T < N, alive(V,T),
+    not peeled_at(V,T+1).
+peel_support(V,T+1,U) :- peel_step(T), last_peel_step(N), T < N,
+    peeled_at(V,T+1), alive(U,T), U != V, edge(V,U).
+:- in(V), last_peel_step(N), not alive(V,N).
+:- alive(V,N), last_peel_step(N), not in(V).
+\end{asp}
+where \pred{peel_step(0..n)} and \pred{last_peel_step(n)} range over $n=|D|$ rounds.
+
+\begin{proposition}
+\label{prop:kcore}
+The program has exactly one optimal answer set $A$. In $A$, $\mathit{in}(A)$ is the $k$-core of $G[D]$, $\texttt{peeled\_at}(v,t)\in A$ iff $v$ is removed in round $t$ of synchronous peeling, and \pred{peel_support(v,t,u)} lists the neighbours of $v$ alive when it was removed.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The peeling rules are stratified by the round index, so \pred{alive/2} and \pred{peeled_at/2} are uniquely determined and reproduce synchronous peeling. Synchronous peeling stabilises within $|D|$ rounds on the $k$-core. The two constraints force $\mathit{in}(A)$ to coincide with the vertices alive at the last round, so exactly one assignment of \pred{in/1} survives.
+\end{proof}
+The answer set thus contains its own proof: the rounds explain why each excluded vertex is excluded. The single program, however, grounds one copy of the graph per round (Section~\ref{sec:evaluation}). The system computes the same certificate in stages. The core is the optimum of the base encoding. Then, starting from $S_0=D$, round $t+1$ solves the stratified program
+\begin{asp}
+peeled(V) :- peel_active(V), #count { U : peel_active(U), U != V, edge(V,U) } < k.
+peel_support(V,U) :- peeled(V), peel_active(U), U != V, edge(V,U).
+\end{asp}
+with \pred{peel_active/1} given as facts for $S_t$, and sets $S_{t+1}=S_t\setminus\mathit{peeled}$; the process stops when no vertex is peeled, and the final set must coincide with the optimum of the base encoding.
+
+\begin{lemma}
+\label{lem:staged-peeling}
+Let $P(S)=\{v\in S \mid |N(v)\cap S|<k\}$, $S_0=D$ and $S_{t+1}=S_t\setminus P(S_t)$. The program above, with \pred{peel_active/1} equal to $S_t$, has the unique answer set in which \pred{peeled/1} is $P(S_t)$. The sequence $(S_t)$ is the sequence of vertex sets alive in the rounds of Proposition~\ref{prop:kcore}, and it becomes constant after at most $|D|$ steps, at the $k$-core of $G[D]$.
+\end{lemma}
+\begin{proof}[Proof sketch]
+The program is stratified, and its only non-fact rule defines \pred{peeled/1} by a count over facts, so its unique answer set contains exactly $P(S_t)$. The recurrence is the definition of synchronous peeling, whose fixpoint is the $k$-core.
+\end{proof} Each call has a unique answer set and computes one round of synchronous peeling on the live subgraph, so the sequence of calls yields exactly the atoms \pred{peeled_at/2} and \pred{peel_support/3} of Proposition~\ref{prop:kcore}, at a grounding cost linear in each live subgraph; the final comparison checks two independent computations of the core against each other. On directed graphs the degree must be chosen explicitly (in-, out- or mutual neighbours), and \pred{edge(V,U)} is replaced accordingly.
+
+\begin{example}
+\label{ex:plex-core}
+On the running example the maximum $2$-plex is $\{a,b,c,u\}$ with the single tolerated gap \pred{missing_tie(b,u)}; it is one of four maximal $2$-plexes. In the maximal $2$-plex $\{a,c,d\}$, candidate $b$ is blocked by member $d$, which already misses $c$ and would also miss $b$. The $2$-core is $\{a,b,c,u\}$: the unique answer set contains \pred{peeled_at(d,1)} and \pred{peel_support(d,1,a)}, i.e.\ $d$ was removed in the first round with $a$ as its only neighbour.
+\end{example}
+
+\begin{remark}
+\label{rem:kcore-positive}
+The complement of the $k$-core is the least fixpoint of ``remove $v$ if fewer than $k$ neighbours are not removed''. Written with default negation inside the aggregate,
+\begin{asp}
+removed(V) :- node(V), #count { U : edge(V,U), not removed(U) } < k.
+\end{asp}
+the program has further answer sets: for $k=1$ on a single edge, both $\emptyset$ and the two endpoints are stable. Rewriting the condition with a positive, monotone aggregate,
+\begin{asp}
+removed(V) :- deg(V,D), #count { U : edge(V,U), removed(U) } > D - k.
+\end{asp}
+yields a program whose unique answer set is the least fixpoint~\cite{FaberPL11}, computed without search or round indices. We checked this formulation against peeling on the Karate Club and on the $768$-person synthetic KG of Section~\ref{sec:evaluation} for $k=2,\dots,6$: each run had exactly one answer set and it matched the reference. The system computes the rounds because the rounds are the explanation.
+\end{remark}

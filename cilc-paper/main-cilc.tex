@@ -1,0 +1,747 @@
+%% The first command in your LaTeX source must be the \documentclass command.
+%%
+%% Options:
+%% twocolumn : Two column layout.
+%% hf: enable header and footer.
+
+\documentclass[
+% twocolumn,
+% hf,
+]{ceurart}
+
+%%
+%% One can fix some overfulls
+\sloppy
+
+%%
+%% Minted listings support 
+%% Need pygment <http://pygments.org/> <http://pypi.python.org/pypi/Pygments>
+\newtheorem{examplee}{Example}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{amsthm}
+\theoremstyle{definition}
+\newtheorem{example}{Example}
+
+\usepackage{rotating}
+
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\small,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=none,
+  aboveskip=6pt,
+  belowskip=6pt,
+  literate=
+   *{0}{{{\color{blue}0}}}{1}
+    {1}{{{\color{blue}1}}}{1}
+    {2}{{{\color{blue}2}}}{1}
+    {3}{{{\color{blue}3}}}{1}
+    {4}{{{\color{blue}4}}}{1}
+    {5}{{{\color{blue}5}}}{1}
+    {6}{{{\color{blue}6}}}{1}
+    {7}{{{\color{blue}7}}}{1}
+    {8}{{{\color{blue}8}}}{1}
+    {9}{{{\color{blue}9}}}{1}
+    {:}{{{\color{black}{:}}}}{1}
+    {,}{{{\color{black}{,}}}}{1}
+    {\{}{{{\color{black}{\{}}}}{1}
+    {\}}{{{\color{black}{\}}}}}{1}
+    {[}{{{\color{black}{[}}}}{1}
+    {]}{{{\color{black}{]}}}}{1},
+}
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{float}
+
+
+
+% ASP: begin
+\makeatletter
+\lst@Key{countblanklines}{true}[t]{\lstKV@SetIf{#1}\lst@ifcountblanklines}
+\lst@AddToHook{OnEmptyLine}{%
+    \vspace{-0.7\baselineskip}%
+    \lst@ifnumberblanklines\else%
+    \lst@ifcountblanklines\else%
+    \advance\c@lstnumber-\@ne\relax%
+    \fi%
+    \fi}
+\makeatother
+\lstdefinelanguage{asp}{
+    morekeywords={not, count, sum, min, max, show},
+    breakatwhitespace=true,
+    captionpos=b,
+    numbers=left,
+    numbersep=5pt,
+    numberblanklines=false,
+    countblanklines=false,
+    commentstyle=\color{gray},
+    frame=bt, framexbottommargin=5pt, framextopmargin=5pt,
+    aboveskip=5pt, belowskip=5pt,
+    abovecaptionskip=10pt
+}
+\lstset{
+    mathescape,
+    columns=fullflexible,
+    basicstyle=\ttfamily,
+    breaklines=true,
+    language=asp,
+    escapechar=\% \_,
+    upquote=true
+}
+\lstnewenvironment{asp}{
+    \lstset{
+        language=asp,
+        showstringspaces=false,
+        keepspaces=true,
+        formfeed=\newpage,
+        tabsize=4,
+        numbers=none,
+        breaklines=true,
+        literate={~} {$\sim$}{1},
+        frame=none,
+    }
+}{}
+% ASP: end
+
+
+\usetikzlibrary{arrows.meta, positioning}
+\usepackage{todonotes}
+
+%% auto break lines
+\lstset{breaklines=true}
+
+%%
+%% end of the preamble, start of the body of the document source.
+
+%%
+%% end of the preamble, start of the body of the document source.
+\begin{document}
+
+%%
+%% Rights management information.
+%% CC-BY is default license.
+\copyrightyear{2022}
+\copyrightclause{Copyright for this paper by its authors.
+  Use permitted under Creative Commons License Attribution 4.0
+  International (CC BY 4.0).}
+
+%%
+%% This command is for the conference information
+\conference{CILC 2026: The 41st Italian Conference on Computational Logic, June 23--25, 2026, Ferrara, Italy}
+
+%%
+%% The "title" command
+\title{A Declarative Framework for Constrained Clique Detection in Heterogeneous Knowledge Graphs via ASP}
+
+%\tnotemark[1]
+%\tnotetext[1]{You can use this document as the template for preparing your
+ % publication. We recommend using the latest version of the ceurart style.}
+
+%%
+%% The "author" command and its associated commands are used to define
+%% the authors and their affiliations.
+\author[1]{Mario Alviano}[%
+orcid=0000-0002-2052-2063,
+email=mario.alviano@unical.it]
+\fnmark[1]
+
+\author[2]{Eleonora Bilotta}[%
+orcid=0000-0002-1902-813X,
+email=eleonora.bilotta@unical.it]
+\fnmark[1]
+
+\author[1]{Pierpaolo Sestito}[%
+orcid=0009-0004-7685-6152,
+email=pierpaolo.sestito@unical.it]
+\cormark[1]
+\fnmark[1]
+
+\address[1]{University of Calabria, Department of Mathematics and Computer Science}
+\address[2]{University of Calabria, Department of Physics}
+
+\cortext[1]{Corresponding author.}
+\fntext[1]{These authors contributed equally.}
+%%
+%% The abstract is a short summary of the work to be presented in the
+%% article.
+\begin{abstract}
+ Modern data analysis requires tools that go beyond simple visualization, enabling users to explore and reason over complex relational structures. This work presents a data-driven framework designed to bridge the gap between interactive exploration and formal logic reasoning. At the core of the system is the integration of Answer Set Programming (ASP) as a real-time reasoning engine, which allows for the dynamic extraction of structural patterns and topological properties, including the Maximum Clique problem, within an interactive 3D environment.
+%
+The proposed architecture adopts a declarative approach to manage the complexity of heterogeneous datasets. By leveraging a formal logic solver, the system enables semantic navigation and pattern discovery, ensuring that domain-specific constraints are consistently applied across the network’s topology. This methodology allows researchers to interactively validate complex hypotheses and uncover latent clusters that would be difficult to identify through traditional imperative filtering.
+%
+The effectiveness of the framework is demonstrated through a case study involving a historical and scientific dataset, showcasing how the symbiosis between automated reasoning and human-in-the-loop interaction enhances the process of knowledge discovery. This contribution highlights the potential of embedding logic programming paradigms into modern web-based analytical tools to provide a more rigorous and insightful exploration of complex systems.
+
+\end{abstract}
+
+%%
+%% Keywords. The author(s) should pick words that accurately describe
+%% the work being presented. Separate the keywords with commas.
+\begin{keywords}
+  Declarative Problem \sep
+  Network Analysis \sep
+  Combinatorial Search \sep
+  Clique Detection \sep
+  Knowledge Graphs \sep
+  Graph Encoding \sep
+  Constraint-based Reasoning \sep
+  Answer Set Programming \sep
+  Logic Programming \sep
+\end{keywords}
+
+%%
+%% This command processes the author and affiliation and title
+%% information and builds the first part of the formatted document.
+\maketitle
+
+
+\section{Introduction}
+
+Answer Set Programming (ASP) is a declarative programming paradigm based on nonmonotonic logic and stable model semantics ~\cite{DBLP:journals/cacm/BrewkaET11,DBLP:journals/aim/ErdemGL16,DBLP:books/sp/Lifschitz19,DBLP:journals/tplp/KaminskiRSW23,DBLP:journals/ai/AlvianoDFPR23}. It is particularly suitable for modeling combinatorial search problems, complex constraints, and reasoning tasks over heterogeneous data. For this reason, ASP has been successfully applied in several knowledge-intensive domains where the relevant information is structured, relational, and subject to domain-specific constraints ~\cite{DBLP:conf/ieaaie/Wotawa20,DBLP:conf/confws/TaupeFSW21,DBLP:journals/apin/WotawaK22,DBLP:conf/dx/PriklerW24}.
+
+Knowledge Graphs (KGs) provide a natural representation for heterogeneous relational data, where entities are modeled as nodes and semantic relations as edges~\cite{pujara2013knowledge,rezayi2021edge}. In Digital Humanities and historical research, KGs are increasingly used to represent complex networks of people, institutions, places, and cultural movements~\cite{iglesias2023scaling,li2021learning,singh2022handling,hogan2021knowledge,fensel2020introduction,chen2025knowledge,koho2022digital}. However, the analysis of these graphs is not limited to data retrieval or visual inspection. Researchers often need to identify meaningful structural patterns under semantic or temporal constraints. For instance, in a historical network, one may be interested in groups of actors who are densely connected, active in a given period, and associated with a specific disciplinary or professional area~\cite{chen2020review}.
+
+A relevant example of this kind of task is clique detection. In graph theory, a clique is a set of nodes in which every pair of nodes is connected by an edge~\cite{szwarcfiter2003survey,roberts1971characterization}. Cliques can be used to identify strongly cohesive structures, such as intellectual circles, institutional clusters, or groups of actors sharing dense relational proximity~\cite{evans2010clique,falzon2000determining,everett1998analyzing}. Nevertheless, applying clique detection to historical Knowledge Graphs is challenging because the graph structure alone is rarely sufficient~\cite{li2023knowledge}. The analysis often depends on additional dimensions, such as temporal intervals, node categories, professional roles, or domain-specific semantic filters.
+
+Traditional graph algorithms, such as the Bron--Kerbosch family, are effective for purely structural clique enumeration, but they are less flexible when the analysis requires the integration of changing semantic constraints~\cite{aloysius2012bron,wei2021accelerating,chu2023supplier}. Adding such constraints often requires ad-hoc procedural modifications, making the resulting system harder to adapt, inspect, and reuse~\cite{himmel2017adapting}. A declarative approach based on ASP offers a different perspective: the graph and its metadata can be translated into logical facts, while the analytical task can be expressed as a compact set of rules and constraints~\cite{brewka2011answer}.
+
+To address this problem, we present a browser-based, data-driven framework for interactive 3D Knowledge Graph exploration and ASP-based clique detection. The framework takes a JSON-based graph as input, optionally enriched with configuration parameters that define visual styles, temporal fields, semantic filters, and interaction behaviour. The current graph projection is translated into ASP facts and processed client-side through \textit{clingo-wasm} executed inside a Web Worker. The resulting answer sets are then mapped back to the 3D visualization, allowing users to inspect the detected structures directly within the graph interface.
+
+The framework is evaluated on a Knowledge Graph concerning the history of Italian psychology. The dataset contains 335 nodes and 1,365 edges, including people, institutions, places, scientific societies, and other contextual entities. We consider both the complete graph and a semantic projection filtered by the group \textit{Psychology}, showing how the same ASP encoding can be applied to different graph contexts generated through user interaction.
+
+Its novelty is not a new clique-detection algorithm or Knowledge Graph model, but the integration of visual exploration and declarative reasoning into a single browser-based loop: the analytical context fixes a graph projection, translated into ASP facts, solved client-side, and mapped back as answer sets. ASP thus acts as a reusable reasoning layer rather than an external offline step.
+
+The main contributions of this work are:
+\begin{itemize}
+    \item \textbf{An integrated visual-reasoning workflow:} a browser-based loop in which user interaction defines a graph projection, the projection is translated into ASP facts, and the resulting answer sets are mapped back to the 3D visualization.
+    \item \textbf{A data-driven graph exploration framework:} a browser-based system that separates graph data, visual configuration, interaction mechanisms, and reasoning logic.
+    \item \textbf{A client-side ASP reasoning workflow:} a pipeline that translates the current graph projection into ASP facts and executes reasoning tasks through \textit{clingo-wasm} without requiring a dedicated backend.
+    \item \textbf{Interactive clique detection over graph projections:} an implementation of maximum clique detection where the ASP instance depends on the currently selected temporal and semantic context.
+    \item \textbf{A case study on a historical Knowledge Graph:} an evaluation on a heterogeneous dataset concerning Italian psychology, including both unfiltered and group-filtered reasoning scenarios.
+\end{itemize}
+
+\section{Background}
+
+\paragraph{JSON Objects and JSONPath.}
+JavaScript Object Notation (JSON) is a lightweight textual format for representing structured data through objects, arrays, and primitive values. A JSON object is delimited by curly braces and contains a set of key--value pairs, where keys are strings and values may be strings, numbers, booleans, arrays, or other objects. This makes JSON suitable for representing nested and heterogeneous information. 
+Let \(\mathcal{J}\) denote the set of JSON objects.
+%An entity \todo{ma qui una entity non e' chiaro cos'è} can therefore be encoded as an object containing general fields, such as an identifier and a type, and a nested \texttt{data} object containing domain-specific attributes. Arrays can be used when the same entity is associated with multiple values, such as a list of professional roles.
+JSONPath is a query notation for selecting values inside a JSON document by following paths through objects and arrays. In a path expression, object properties are reached through dot notation, while array elements can be selected through wildcard expressions. This notation is useful when the information needed by an application is not stored at the top level of an object, but inside nested structures.
+
+\begin{example}[Selecting nested values with JSONPath]
+Consider the following JSON fragment, where the field \texttt{roles} contains an array of professional roles:
+\begin{lstlisting}[language=json]
+{
+  "data": {
+    "roles": [
+      {
+        "profession": "psychologist",
+        "group": "Psychology"
+      },
+      {
+        "profession": "psychiatrist",
+        "group": "Medicine"
+      }
+    ]
+  }
+}
+\end{lstlisting}
+The JSONPath expression \texttt{\$.data.roles[*].group} selects all values of the field \texttt{group} inside the \texttt{roles} array. In this case, it returns \texttt{Psychology} and \texttt{Medicine}.
+\end{example}    
+
+
+
+\paragraph{Knowledge Graphs.}
+In our setting, a Knowledge Graph (KG) is a graph whose nodes represent \emph{entities} within a domain of interest, and whose edges represent relations among them. More formally, we represent a KG as a \emph{JSON-labelled graph}, that is, as a pair \((G,\lambda)\), where \(G=(V,E)\) is a graph with nodes $V$ and edges $E \subseteq V \times V$, and \(\lambda : V \rightarrow \mathcal{J}\) is a node labelling function. 
+For each node \(v \in V\), the object \(\lambda(v)\) describes the corresponding entity;
+we assume that \(\lambda(v)\) contains the key \texttt{type}, whose value specifies the semantic type of the node (e.g., \texttt{person} or \texttt{place}), and possibly other data regarding domain-specific properties, in particular a temporal interval and a group of belonging.
+%
+An \emph{induced subgraph} is the graph obtained after selecting a subset of nodes according to the current analytical context. Such a context may depend on node types, temporal intervals, or groups. 
+Formally, given a subset of vertices $V' \subseteq V$, the induced subgraph is denoted as \(G'=(V',E')\), where \(E'=\{\{u,v\}\in E \mid u,v\in V'\}\). The reasoning tasks considered in this paper, including clique detection, are performed over such induced subgraphs.
+
+\begin{figure}[ht]
+    \centering
+    \begin{tikzpicture}[
+        node distance=2cm,
+        vertex/.style={circle, draw=black, thick, minimum size=8mm},
+        ingroup/.style={fill=blue!20},   % Color for nodes in the selected group
+        outgroup/.style={fill=gray!20},  % Color for nodes outside the group
+        edge/.style={thick, -}
+    ]
+    
+    % Nodes
+    \node[vertex, ingroup] (1) {1};
+    \node[vertex, outgroup, left of=1] (2) {2};
+    \node[vertex, ingroup, right of=1] (3) {3};
+    
+    % Edges
+    \draw[edge] (1) -- (2);
+    \draw[edge] (1) -- (3);
+    
+    \end{tikzpicture}
+    \caption{The induced structural graph from Example~2. Vertices 1 and 3 (blue) belong to the selected group $g$, while vertex 2 (gray) does not.}
+    \label{fig:example_graph}
+\end{figure}
+
+\begin{example}[A JSON-labelled graph and an induced subgraph]
+\label{ex:json-labelled-graph}
+Consider the following JSON-labelled graph:
+
+\begin{lstlisting}[language=json]
+{
+  "nodes": [
+    { "label": "1", "type": "event",
+      "data": { "active_from": 2018, "active_to": 2024 } },
+    { "label": "2", "type": "event",
+      "data": { "active_from": 2019, "active_to": 2023 } },
+    { "label": "3", "type": "event",
+      "data": { "active_from": 2020, "active_to": 2025 } }
+  ],
+  "edges": [
+    { "source": "1", "target": "2" },
+    { "source": "1", "target": "3" }
+  ]
+}
+\end{lstlisting}
+%
+The document represents a graph \(G=(V,E)\), where \(V=\{1,2,3\}\) and \(E=\{\{1,2\},\{1,3\}\}\). The labelling function \(\lambda\) associates each vertex with the corresponding JSON object in the \texttt{nodes} array. For instance, \(\lambda(1)\) is the object with \texttt{label} equal to \texttt{"1"}, \texttt{type} equal to \texttt{event}, and temporal interval \(2018\)--\(2024\).
+
+Now consider an analytical context that selects nodes active in the interval \(2024\)--\(2025\). Since a node is selected when its temporal interval overlaps the selected interval, vertices \(1\) and \(3\) are selected, while vertex \(2\) is excluded. Hence, \(V'=\{1,3\}\). The induced subgraph keeps only the edges whose endpoints both belong to \(V'\), therefore \(E'=\{\{1,3\}\}\).
+%
+The resulting induced JSON-labelled subgraph is:
+
+\begin{lstlisting}[language=json]
+{
+  "nodes": [
+    { "label": "1", "type": "event",
+      "data": { "active_from": 2018, "active_to": 2024 } },
+    { "label": "3", "type": "event",
+      "data": { "active_from": 2020, "active_to": 2025 } }
+  ],
+  "edges": [
+    { "source": "1", "target": "3" }
+  ]
+}
+\end{lstlisting}
+\end{example}
+
+\paragraph{Maximum Clique Problem and Answer Set Programming.}
+In an undirected graph $G=(V,E)$, a clique is a subset of vertices $C \subseteq V$ such that every pair of distinct vertices in $C$ is connected by an edge in $E$. The Maximum Clique Problem  (MCP) consists of finding a clique with maximum cardinality. 
+%
+In this work, MCP is addressed by means of Answer Set Programming (ASP).
+(For details on ASP syntax and semantics we refer to the ASP-Core-2 standard format~\cite{DBLP:journals/tplp/CalimeriFGIKKLM20}.)
+Specifically, an induced subgraph \(G'=(V',E')\) is translated into a set $\mathit{facts}(G')$ of ASP facts:
+nodes in $V'$ are represented by facts with predicate \lstinline|node/1|, while undirected edges are represented by facts with predicate \lstinline|edge/2|.
+If the graph must be further restricted to nodes within a given group $g$, we use the notation $\mathit{facts}_g(G')$ and extend the set $\mathit{facts}(G')$ with additional facts with predicate \lstinline|group/2|.
+%
+The facts representing the graph $G'$ (and possibly the group $g$) are coupled with the following program:
+\begin{asp}
+% guess a subset of nodes
+{ in(V) : node(V) } :- not group(_,_).  % either among all nodes
+{ in(V) : group(V,_) } :- group(_,_).   % or among those in the specified group
+
+:- in(U), in(V), U < V, not edge(U,V).  % all guessed nodes must be connected
+#maximize { 1,V : in(V) }.              % maximize the number of guessed nodes
+#show in/1.                             % show only the guessed nodes
+\end{asp}
+
+
+\begin{example}[ASP facts and answer sets]
+Consider again the graph introduced in Example~\ref{ex:json-labelled-graph}, where \(V=\{1,2,3\}\) and \(E=\{\{1,2\},\{1,3\}\}\). The corresponding ASP facts are:
+
+\begin{asp}
+node(1).  edge(1,2).  edge(2,1).
+node(2).  edge(1,3).  edge(3,1).
+node(3).
+\end{asp}
+When no group filter is selected, no \lstinline|group/2| facts are generated. Therefore, the first choice rule of the encoding is active and the clique search ranges over all vertices of the current graph. Since vertex \(1\) is connected to both \(2\) and \(3\), but vertices \(2\) and \(3\) are not connected to each other, the maximum clique size is \(2\). The optimal answer sets are
+$\{$\lstinline|in(1)|, \lstinline|in(2)|$\}$ and 
+$\{$\lstinline|in(1)|, \lstinline|in(3)|$\}$.
+
+%During optimization, the solver may also display intermediate non-optimal models, such as the empty set or singleton cliques. These models are discarded because their optimization value is lower than that of the maximum cliques.
+
+Now assume that the current analytical context restricts the search to a selected group \(g\), and that only vertices \(1\) and \(3\) belong to this group. This restriction is represented by adding the corresponding \lstinline|group/2| facts
+\lstinline|group(1,$g$)| and 
+\lstinline|group(3,$g$)|.
+When at least one \lstinline|group/2| fact is present, the second choice rule of the encoding is active and the clique search ranges only over vertices occurring in \lstinline|group/2| facts. Thus, vertex \(2\) is not considered as a candidate, even though it belongs to the graph. Since vertices \(1\) and \(3\) are connected, the only optimal answer set is
+$\{$\lstinline|in(1)|, \lstinline|in(3)|$\}$.
+%The structural constraint remains unchanged in both cases: every pair of selected vertices must be connected by an edge.
+\end{example}
+
+\section{Data-Driven Architecture and Graph Model}
+\label{sec:data-driven-architecture}
+
+The framework operates on a JSON-labelled graph described by two separate resources: a data JSON and a configuration JSON. The data JSON defines the graph structure, whereas the configuration JSON specifies how selected fields of node labels must be interpreted by the application. The configuration does not modify the graph; rather, it declares which metadata are used for temporal projection, semantic filtering, and ASP fact generation.
+
+\subsection{Graph Data Representation}
+The data JSON contains two main collections: \texttt{nodes} and \texttt{edges}. Each node must provide at least a human-readable \texttt{label} and a mandatory \texttt{type}. The optional field \texttt{id}, when present, is used as the basis for the internal node identifier; otherwise, the identifier is derived from the node label. In both cases, the value is normalized before being used internally. For example, the label \texttt{Alice Rossi} is converted into the identifier \texttt{alice\_rossi}. The same normalization is applied to edge endpoints, so that \texttt{source} and \texttt{target} may refer either to explicit identifiers or to labels, provided that they normalize to the same internal form.
+
+
+
+\begin{lstlisting}[language=json, caption={An example data JSON}, label={lst:minimal-data-json}]
+{
+  "nodes": [
+    {
+      "id": "alice_rossi",
+      "label": "Alice Rossi",
+      "type": "actor",
+      "data": {
+        "active_from": 2018,
+        "active_to": 2024,
+        "affiliations": [
+          { "group": "Network Analysis" }
+        ]
+      }
+    },
+    {
+      "id": "bruno_verdi",
+      "label": "Bruno Verdi",
+      "type": "actor",
+      "data": {
+        "active_from": 2019,
+        "active_to": 2023,
+        "affiliations": [
+          { "group": "Network Analysis" },
+          { "group": "Cybersecurity" }
+        ]
+      }
+    },
+    {
+      "id": "carla_bianchi",
+      "label": "Carla Bianchi",
+      "type": "actor",
+      "data": {
+        "active_from": 2020,
+        "active_to": 2025,
+        "affiliations": [
+          { "group": "Social Analysis" },
+          { "group": "Network Analysis" }
+        ]
+      }
+    }
+  ],
+  "edges": [
+    { "source": "alice_rossi", "target": "bruno_verdi" },
+    { "source": "alice_rossi", "target": "carla_bianchi" },
+    { "source": "bruno_verdi", "target": "carla_bianchi" }
+  ]
+}
+\end{lstlisting}
+\begin{example}
+Listing~\ref{lst:minimal-data-json} shows a compatible data JSON. The graph contains three actor nodes, each annotated with a temporal interval and one or more group values. The three edges make the actors pairwise adjacent, forming a triangle in the structural graph.
+\end{example}
+
+
+\subsection{Configuration and Metadata Mapping}
+The field \texttt{type} determines how a node is interpreted. More precisely, its value is used as a key into the \texttt{nodeTypes} object of the configuration:
+\[
+  \texttt{node.type} \mapsto \texttt{nodeTypes[node.type]}.
+\]
+Thus, a node with \texttt{"type": "actor"} is interpreted according to the entry \texttt{nodeTypes.actor}. This entry declares the JSONPath expressions used to extract the metadata relevant to the application. The nested \texttt{data} object remains domain-specific: the framework does not impose a fixed schema, but relies on the configuration to identify the relevant fields.
+
+\begin{lstlisting}[language=json, caption={An example configuration JSON for nodes of type actor}, label={lst:minimal-config-json}, mathescape=false]
+{
+  "nodeTypes": {
+    "actor": {
+      "timeline": {
+        "startField": "$.data.active_from",
+        "endField": "$.data.active_to"
+      },
+      "group": "$.data.affiliations[*].group"
+    }
+  }
+}
+\end{lstlisting}
+
+\begin{example}
+Listing~\ref{lst:minimal-config-json} shows a minimal configuration for nodes of type \texttt{actor}. The entry specifies that temporal information is extracted from \texttt{\$.data.active\_from} and \texttt{\$.data.active\_to}, while group values are extracted from \texttt{\$.data.affiliations[*].group}. The key \texttt{affiliations} is not required by the framework; it is only part of this example dataset. Another dataset could use a different structure, provided that the configuration points to it through the corresponding JSONPath expressions.
+\end{example}
+
+\subsection{Generating the Graph Projection and ASP Facts}
+For each node, the JSONPath expressions declared in the selected configuration entry are evaluated on the node object. In the example, all nodes have type \texttt{actor}; therefore, all of them are interpreted using \texttt{nodeTypes.actor}. The extracted temporal intervals are used to compute the graph projection shown by the timeline, while the extracted group values are used to derive semantic filters and, when selected by the user, to generate \texttt{group/2} facts for the ASP encoding. Nodes whose type has no temporal mapping are not interpreted as temporal nodes by the timeline mechanism.
+
+Edges are interpreted structurally. The clique encoding uses only adjacency information: each visible edge contributes to the ASP instance independently of any domain-specific relation label. Visible nodes are encoded as \texttt{node/1} facts, and visible edges are encoded as symmetric \texttt{edge/2} facts. Since the three actors in Listing~\ref{lst:minimal-data-json} are pairwise connected, they may be selected together by the maximum clique encoding after normalization and projection.
+
+Figure~\ref{fig:minimal-webapp-visualization} shows how the minimal graph is rendered by the web application. The visualization reflects the triangular topology declared in the data JSON, while the timeline and semantic filters are derived from the configuration-dependent metadata described above. In particular, the values of \texttt{type} are used to populate the type filters, whereas the group values extracted through \texttt{\$.data.affiliations[*].group} are used to populate the semantic filters shown in the interface.
+
+
+
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\textwidth]{minimal-json-labelled.png}
+    \caption{Visualization of the minimal JSON-labelled graph defined in Listing~\ref{lst:minimal-data-json}. The three actor nodes form a triangle in the structural graph and can be inspected through the interactive web interface.}
+    \label{fig:minimal-webapp-visualization}
+\end{figure}
+
+
+
+\section{Case Study: The Italian Psychology Knowledge Graph}
+\label{sec:case-study}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{graph.png}
+\caption{Complete visualization of the Italian psychology Knowledge Graph.}
+\label{fig:italian-psychology-graph}
+\end{figure}
+
+We evaluated the framework on a heterogeneous Knowledge Graph concerning the history of Italian psychology and its scientific, medical, institutional, and cultural context. The graph consists of 335 nodes and 1,365 edges. Its entities are organized into two main types: 275 nodes of type \texttt{person} and 60 nodes of type \texttt{place}. Person nodes encode historical actors together with temporal and semantic metadata, while place nodes represent contextual entities such as cities, institutions, scientific societies, universities, hospitals, and research centres. Figure~\ref{fig:italian-psychology-graph} shows the complete graph as rendered by the interactive visualization interface.
+
+\subsection{Domain Modeling: Data and Configuration}
+Listing~\ref{lst:case-study-json-excerpt} reports a simplified excerpt of the data JSON. The full version includes long textual descriptions, multiple professional roles, temporal attributes, geographical information, and dense relations among people and institutions. 
+
+\begin{lstlisting}[language=json, caption={Simplified excerpt of the Italian psychology Knowledge Graph}, label={lst:case-study-json-excerpt}]
+{
+  "nodes": [
+    {
+      "id": "mario_ponzo",
+      "label": "Mario Ponzo",
+      "type": "person",
+      "data": {
+        "anno_nascita": 1882,
+        "anno_morte": 1960,
+        "periodo": "Nascita psicologia scientifica",
+        "luogo_nascita": "Milano",
+        "roles": [
+          {
+            "professione": "psicologo",
+            "group": "Psychology",
+            "sotto_area": "Psicologia generale"
+          }
+        ]
+      }
+    },
+    {
+      "id": "societ_italiana_di_psicologia",
+      "label": "Societa italiana di psicologia",
+      "type": "place",
+      "data": {
+        "citta": "Italia",
+        "latitudine": 41.030454,
+        "longitudine": 14.742209
+      }
+    }
+  ],
+  "edges": [
+    { "source": "mario_ponzo", "target": "societ_italiana_di_psicologia" }
+  ]
+}
+\end{lstlisting}
+
+To process this dataset, the configuration maps the \texttt{person} and \texttt{place} types to application logic (Listing~\ref{lst:case-study-config-json}). Nodes of type \texttt{person} are interpreted as temporal nodes: their active interval is extracted from the birth and death year fields, while their group metadata are extracted from the nested roles array via the JSONPath \texttt{\$.data.roles[*].group}. Nodes of type \texttt{place} are interpreted as spatial nodes and are kept available as graph context whenever connected to visible temporal nodes. 
+
+\begin{lstlisting}[language=json, caption={Relevant configuration excerpt for the Italian psychology case study}, label={lst:case-study-config-json}, mathescape=false]
+{
+  "nodeTypes": {
+    "person": {
+      "category": "temporal",
+      "timeline": {
+        "startField": "$.data.anno_nascita",
+        "endField": "$.data.anno_morte"
+      },
+      "group": "$.data.roles[*].group"
+    },
+    "place": {
+      "category": "spatial",
+      "alwaysVisible": true
+    }
+  }
+}
+\end{lstlisting}
+
+\subsection{Clique Detection Scenarios}
+
+This case study combines structural, temporal, and semantic heterogeneity. For this reason, we evaluated clique detection under different graph projections and semantic filters. In particular, we considered two structural projections: the subgraph induced by nodes of type \texttt{person}, and the complete graph including both \texttt{person} and \texttt{place} nodes. The first projection focuses on relations among historical actors, whereas the second also includes contextual entities such as institutions, universities, hospitals, scientific societies, and research centres.
+%
+Semantic filters are derived from the group metadata extracted from the \texttt{roles} array of person nodes. The most frequent groups include \textit{Medicine}, \textit{Psychology}, \textit{Academia}, \textit{Arts \& Culture}, \textit{Social Sciences}, and \textit{Philosophy}. 
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\textwidth]{induced-subgraph.png}
+\caption{Visualization of the subgraph induced by nodes of type \texttt{person}.}
+\label{fig:person-induced-subgraph}
+\end{figure}
+
+Before running the ASP encoding, we computed basic graph statistics for each projection in order to characterize the induced graphs obtained through type and semantic filtering. Table~\ref{tab:graph-projection-statistics} reports the number of nodes, edges, and connected components for each person-only and person--place projection.
+%
+For each group, the framework generates the corresponding ASP instance from the currently selected graph projection and computes the clique structures exported by the solver. Table~\ref{tab:clique-results-comparison} summarizes both the clique statistics and the execution times.  The reported times correspond to the client-side interval between the submission of the generated ASP program to the \textit{clingo-wasm} Web Worker and the reception of the resulting answer sets by the application.
+
+\begin{table}[t]
+\centering
+\caption{Graph statistics for person-only induced graphs and complete person--place graphs.}
+\label{tab:graph-projection-statistics}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Scenario} & 
+\textbf{P nodes} & 
+\textbf{P edges} & 
+\textbf{P comp.} & 
+\textbf{P+L nodes} & 
+\textbf{P+L edges} & 
+\textbf{P+L comp.} \\
+\midrule
+All & 275 & 1047 & 6 & 335 & 1365 & 1 \\
+Academia & 67 & 115 & 18 & 69 & 117 & 19 \\
+Arts \& Culture & 34 & 27 & 20 & 34 & 27 & 20 \\
+Philosophy & 29 & 57 & 5 & 29 & 57 & 5 \\
+Medicine & 131 & 357 & 12 & 182 & 530 & 16 \\
+Psychology & 88 & 172 & 25 & 95 & 191 & 25 \\
+Social Sciences & 33 & 29 & 17 & 33 & 29 & 17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Clique detection results over person-only induced graphs and complete person--place graphs.}
+\label{tab:clique-results-comparison}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Scenario} & 
+\textbf{P cliques} & 
+\textbf{P max} & 
+\textbf{P+L cliques} & 
+\textbf{P+L max} & 
+\textbf{$\Delta$ cliques} \\
+\midrule
+All & 192 & 4 & 505 & 5 & +313 \\
+Academia & 20 & 4 & 21 & 4 & +1 \\
+Arts \& Culture & 3 & 3 & 3 & 3 & 0 \\
+Philosophy & 4 & 3 & 4 & 3 & 0 \\
+Medicine & 45 & 3 & 146 & 4 & +101 \\
+Psychology & 29 & 4 & 41 & 4 & +12 \\
+Social Sciences & 2 & 3 & 2 & 3 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In Table~\ref{tab:clique-results-comparison}, \textbf{P} denotes the projection induced by nodes of type \texttt{person}, while \textbf{P+L} denotes the complete projection including both \texttt{person} and \texttt{place} nodes. Figure~\ref{fig:person-induced-subgraph} shows the person-only induced subgraph used as one of the structural projections in the comparison. The comparison shows that contextual nodes substantially affect the density of the resulting clique structures. On the complete graph, the framework exports 505 cliques, with maximum size 5, whereas the person-only projection produces 192 cliques, with maximum size 4. This indicates that contextual entities do not merely add peripheral information, but may participate in dense relational structures together with historical actors.
+
+The graph statistics in Table~\ref{tab:graph-projection-statistics} help explain the clique results in Table~\ref{tab:clique-results-comparison}. For instance, the complete graph is connected, whereas the person-only projection contains six connected components. This shows that contextual \texttt{place} nodes contribute to the global connectivity of the Knowledge Graph.
+
+The effect is particularly visible in the \textit{Medicine} group. In the person-only projection, the framework exports 45 cliques, all of size 3. When \texttt{place} nodes are included, the number of exported cliques increases to 146 and the maximum size becomes 4. This suggests that medical institutions, hospitals, clinics, and university structures play an important role in connecting actors within this part of the graph. Figure~\ref{fig:medicine-maximum-clique} shows one maximum clique in the complete person--place projection for this group. The example illustrates how the framework can expose dense actor--institution configurations that would not appear in the same form in the person-only projection.
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    scale=0.95,
+    transform shape,
+    person/.style={
+        circle,
+        draw=black,
+        thick,
+        fill=blue!15,
+        minimum size=1.6cm,
+        align=center,
+        font=\small
+    },
+    place/.style={
+        rectangle,
+        rounded corners=2pt,
+        draw=black,
+        thick,
+        fill=green!15,
+        minimum width=3.6cm,
+        minimum height=1.2cm,
+        align=center,
+        font=\small
+    },
+    edge/.style={thick}
+]
+
+\node[person] (sds) at (0,2.2) {Sante\\De Sanctis};
+\node[person] (gm) at (-2.4,0) {Giovanni\\Mingazzini};
+\node[person] (gp) at (2.4,0) {Gaetano\\Perusini};
+\node[place]  (clinica) at (0,-2.1) {Clinica delle malattie nervose\\e mentali dell'Università di Roma};
+
+\draw[edge] (sds) -- (gm);
+\draw[edge] (sds) -- (gp);
+\draw[edge] (gm) -- (gp);
+
+\draw[edge] (sds) -- (clinica);
+\draw[edge] (gm) -- (clinica);
+\draw[edge] (gp) -- (clinica);
+
+\end{tikzpicture}
+\caption{A maximum clique in the complete person--place projection for the \textit{Medicine} group. The clique includes three person nodes and one place node.}
+\label{fig:medicine-maximum-clique}
+\end{figure}
+
+The \textit{Psychology} group provides a second relevant scenario. The person-only projection produces 29 cliques, with maximum size 4, while the complete person--place projection produces 41 cliques, still with maximum size 4. In this case, adding contextual nodes does not increase the maximum clique size, but it reveals additional dense configurations involving scientific societies, schools, and institutional contexts. For instance, the complete projection includes cliques involving entities such as \texttt{societ\_italiana\_di\_psicologia} and \texttt{scuola\_magistrale\_ortofrenica\_di\_firenze}, together with person nodes associated with the development of Italian psychology.
+
+Overall, these scenarios show how the same ASP encoding can be reused over different graph projections generated by the interface. By changing the selected node types and semantic groups, the user obtains different induced graphs and different clique statistics, while the declarative reasoning layer remains unchanged. This supports the intended use of the framework as an exploratory environment where structural and semantic hypotheses can be tested interactively over heterogeneous Knowledge Graphs.
+
+
+
+\subsection{Interactive Exploration and Reproducibility}
+The purpose of this case study is not to claim that each detected clique directly corresponds to a historically defined school. Rather, clique detection acts as an exploratory reasoning task to identify dense relational structures. The framework maps solver results back to the 3D graph, where the selected clique can be visually highlighted and analyzed through the information panel and neighborhood navigation tools (Figure~\ref{fig:selected-clique-highlight}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{clique_found.png}
+\caption{Visualization of a selected clique mapped back to the 3D graph and inspected through the information panel and neighborhood navigation tools.}
+\label{fig:selected-clique-highlight}
+\end{figure}
+
+For reproducibility, the complete interactive case study is publicly available online at \url{http://pierpaolosestito-dev.github.io/KliqueASP/PsychologyHistoryGraph}. This live version allows readers to reproduce the visualization workflow and examine the clique detection results discussed here. The underlying data JSON, clique exports, and additional synthetic scalability tests are also available in the companion repository.\footnote{\url{https://github.com/pierpaolosestito-dev/KliqueASP/tree/e92caedf328166e96ccf382d15123673f60b9b10/static/PsychologyHistoryGraph/results}}
+
+Finally, the web application exposes debugging utilities through the browser console. The command \emph{dumpAsp()} prints the ASP facts generated from the currently loaded graph, while \emph{dumpAspFile()} exports a complete \texttt{.asp} file containing the generated facts together with the clique-detection encoding. These utilities allow users to inspect the exact ASP instance submitted to \textit{clingo-wasm}, verify the node-index mapping, and reproduce the reasoning task outside the visual interface if needed.
+
+\section{Related Works}
+
+Knowledge Graph visualization has been widely studied as a way to support the exploration of heterogeneous and relational data. Existing works address both general visualization challenges and domain-specific interfaces for making graph-structured knowledge accessible to users. Nararatwong et al.~\cite{nararatwong2020knowledge} discuss challenges and framework-level requirements for Knowledge Graph visualization, while Li et al.~\cite{li2023knowledge} analyze practical user needs and identify visualization opportunities related to exploration, analysis, domain-specific interfaces, and temporal views. Several systems focus on specific domains, including education~\cite{sun2016visualization,sun2016eduvis}, digital heritage~\cite{khoo2024knowledge}, genealogy~\cite{wang2024framework}, biomedical and health-related collections~\cite{he2018prototyping,he2019aloha,correia2026myaura}, and scientific literature~\cite{lin2020hydro,li2024global}. These works show the importance of visual interfaces and Knowledge Graph infrastructures for inspecting, integrating, and contextualizing heterogeneous data, but they mainly focus on representation, navigation, querying, or domain-specific exploration.
+
+A related line of work concerns the construction, manipulation, and validation of Knowledge Graphs through reusable data-processing infrastructures. Agocs and Le Goff~\cite{8440193} propose a RESTful service based on JSON Schema and JSON Meta Schema to support the construction and validation of Knowledge Graphs. KGTK~\cite{10.1007/978-3-030-62466-8_18} provides a data-science-oriented toolkit for large-scale Knowledge Graph manipulation and analysis, representing graph data in tabular form and supporting operations over resources such as Wikidata, DBpedia, and ConceptNet. These works are relevant to the data-driven perspective of our framework, since they highlight the need for practical representations and processing pipelines for Knowledge Graphs. However, their focus is primarily on construction, validation, transformation, and large-scale manipulation, rather than on embedding declarative reasoning into an interactive visual analysis loop.
+%
+Other approaches connect Knowledge Graphs with visual analytics workflows. QueDI~\cite{10.1007/978-3-030-59833-4_5} supports the transition from Knowledge Graph querying to data visualization, with the goal of making Linked Open Data more accessible to users who are not necessarily experts in SPARQL. KG4Vis~\cite{li2021kg4vis} uses Knowledge Graphs to model relations between data features and visualization choices, supporting visualization recommendation. Wiens et al.~\cite{wiens2020towards} investigate the use of Knowledge Graphs for customizable chart visualizations of tabular data. VisCARS~\cite{moens2024viscars} uses Knowledge Graphs for context-aware visualization and monitoring dashboards. CEPV~\cite{sheng2019cepv} addresses information extraction and visualization for large Knowledge Graphs, while GeoGraphViz~\cite{wang2023geographviz} proposes a geographically constrained 3D force-directed layout for spatially grounded Knowledge Graphs. These systems are close to our work in their attention to interactive exploration and visualization-oriented analysis, but they do not use a declarative logic program as an explicit reasoning layer over the current graph projection.
+
+Several tools specifically target the exploration and visualization of Knowledge Graphs and ontological structures. KG-Visual~\cite{ghosh2021kg} provides a tool for visualizing RDF Knowledge Graphs, while Luo et al.~\cite{luo2022knowledge} present a Knowledge Graph visualization and retrieval system based on a joint extraction model. KG Explorer~\cite{ehrhart2021kg} focuses on customizable exploration of Knowledge Graphs. The Whyis Knowledge Explorer~\cite{mccusker2024customizable} also addresses customizable Knowledge Graph visualization, emphasizing the need to adapt the visual representation to the user and to the structure of the graph. Cox et al.~\cite{cox2020visualization} present an interactive biomedical query language and web application interface for federated Knowledge Graphs. These systems provide important examples of user-oriented Knowledge Graph exploration, but their interaction models are mainly centered on browsing, querying, customization, or explanation. In contrast, our framework treats the currently selected graph projection as the input of a declarative reasoning task whose results are mapped back into the visual environment.
+
+Answer Set Programming has been successfully used for reasoning and optimization over structured and relational knowledge. In industrial settings, Chu et al.~\cite{chu2023supplier} combine Knowledge Graphs and Answer Set Programming for supplier optimization. Mofatteh et al.~\cite{mofatteh2025smart} integrate Answer Set Programming and Knowledge Graphs in an adaptive transportation planning model based on real-time driver knowledge. More generally, ASP is well suited to encode combinatorial search problems and domain constraints in a compact and inspectable form. These works demonstrate the value of ASP as a reasoning technology over knowledge-rich data, but the reasoning process is typically presented as a problem-solving component rather than as part of an interactive visual exploration loop.
+
+Our work is positioned between these lines of research. It does not propose a new Knowledge Graph model, a new visualization recommendation method, or a new clique-detection algorithm; instead, its novelty is the operational integration of these dimensions into a browser-based declarative visual analytics loop. Instead, it introduces a browser-based framework in which a JSON-labelled graph and a separate configuration JSON drive visual exploration, temporal projection, semantic filtering, ASP fact generation, and client-side solving. The ASP instance is generated from the graph projection currently selected by the user, and the resulting answer sets are mapped back into the visual environment. In this sense, ASP is not used as an external offline solver, but as a declarative reasoning layer embedded into the interaction loop.
+%
+Clique detection is used as a concrete combinatorial task to evaluate this integration. Previous works have studied cliques and dense structures in Knowledge Graphs and scientific communities~\cite{fabre2022retrieving}, as well as clique-based and community-oriented methods in network analysis. However, the contribution of this paper is not the optimization of clique enumeration itself. The maximum clique problem is used as a representative ASP task to show how structural, temporal, and semantic constraints can be expressed declaratively over an interactively generated graph projection and immediately reintegrated into the visual analysis workflow.
+
+\section{Conclusions and Future Work}
+\label{sec:conclusions}
+
+This paper presented a browser-based, data-driven framework for the interactive exploration of heterogeneous Knowledge Graphs through ASP-based reasoning. The main contribution lies in embedding declarative reasoning directly within an interactive visual analytics loop. Instead of treating graph analysis as a separate offline computation, our framework allows users to define an analytical context through visual, temporal, and semantic filters, execute reasoning tasks on the resulting graph projection, and inspect the detected structures directly within the 3D visualization.
+%
+The case study on the Italian psychology Knowledge Graph demonstrates the feasibility of this approach on heterogeneous historical datasets. We showed that combining structural logic with semantic filtering (such as isolating the \textit{Psychology} group) narrows the reasoning task, making the resulting combinatorial structures more relevant and easier to inspect. 
+%
+While the current implementation is intentionally limited to maximum clique detection to evaluate the end-to-end pipeline (graph projection, ASP fact generation, client-side solving via \textit{clingo-wasm}, and visual feedback), the results suggest that declarative reasoning provides a flexible layer for exploratory graph analysis.
+
+Future work will focus on generalizing the framework beyond the specific maximum-clique encoding considered in this paper, by allowing alternative ASP encodings for graph patterns based on user-defined structural constraints, node attributes, edge attributes, and relation-specific properties. The next step is to formalize the system as a reusable graph-oriented component that can be ported to ASP-Chef ~\cite{DBLP:journals/tplp/AlvianoRF25} as a dedicated ingredient. This integration will create a broader recipe-based workflow where graph data can be dynamically loaded, transformed, reasoned upon with custom ASP encodings, and visually inspected entirely within the ASP-Chef environment.
+
+
+\section*{Acknowledgments}
+
+This work was supported 
+by the Italian Ministry of Health (MSAL)
+    under POS projects \linebreak CAL.HUB.RIA (CUP H53C22000800006) and RADIOAMICA (CUP H53C22000650006);
+by the Italian Ministry of Enterprises and Made in Italy
+    under project STROKE 5.0 (CUP \linebreak B29J23000430005);
+    under PN RIC project ASVIN ``Assistente Virtuale Intelligente di Negozio'' (CUP B29J24000200005);
+by Regione Calabria
+    under project NextGenGuides ``Innovazione Tecnologica per le Guide Turistiche del Futuro tramite l'ausilio di tecnologie innovative AI e sistemi di geolocalizzazione avanzata'' (CUP J39I24002040005);
+    under project MOZART ``Modelli e tecniche di mOdernizzazione di applicaZioni e data silos a supporto di clienti esterni, field force e impiegati di backoffice basati su AI GeneRativa e apprendimento auTomatico'' (CUP J49I24001740005);
+by the LAIA lab (part of the SILA labs).
+Mario Alviano is a member of Gruppo Nazionale Calcolo Scientifico-Istituto Nazionale di Alta Matematica (GNCS-INdAM).
+
+\section*{Declaration on Generative AI}
+During the preparation of this work, the authors used ChatGPT for grammar and spelling check.
+After using this tool, the authors reviewed and edited the content as needed and take full responsibility for the publication’s content.
+
+\bibliography{sample-ceur}
+\end{document}
+
+%%
+%% End of file

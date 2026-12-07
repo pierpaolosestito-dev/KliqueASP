@@ -1,0 +1,15 @@
+projection,group,domain_nodes,historical_rows,asp_all_cliques_ge3,ref_all_cliques_ge3,all_equals_historical_set,all_ground_atoms,all_answer_sets,asp_maximal_cliques_ge3,ref_maximal_cliques_ge3,maximal_equals_historical_set,maximal_ground_atoms,maximal_answer_sets,maximum_clique_size,maximum_clique_count,maximum_ground_atoms,maximum_answer_sets
+person,ALL,275,192,192,192,true,2319,1139,157,157,false,2594,462,4,9,2319,14
+person,Medicina,131,45,45,45,true,2306,412,45,45,true,2437,189,3,45,2306,49
+person,Psicologia,88,29,29,29,true,2220,222,21,21,false,2308,89,4,2,2220,7
+person,Accademia,67,20,20,20,true,2178,156,12,12,false,2245,55,4,2,2178,7
+person,Filosofia,29,4,4,4,true,2102,65,4,4,true,2131,26,3,4,2102,8
+person,Scienze Sociali,33,2,2,2,true,2110,54,2,2,true,2143,28,3,2,2110,6
+person,Arti & Cultura,34,3,3,3,true,2112,55,3,3,true,2146,29,3,3,2112,7
+personplace,ALL,335,505,505,505,true,3135,1830,308,308,false,3470,606,5,1,3135,7
+personplace,Medicina,182,146,146,146,true,3164,737,108,108,false,3346,282,4,11,3164,16
+personplace,Psicologia,95,41,41,41,true,2990,260,25,25,false,3085,96,4,4,2990,9
+personplace,Accademia,69,21,21,21,true,2938,161,13,13,false,3007,56,4,2,2938,7
+personplace,Filosofia,29,4,4,4,true,2858,65,4,4,true,2887,26,3,4,2858,8
+personplace,Scienze Sociali,33,2,2,2,true,2866,54,2,2,true,2899,28,3,2,2866,6
+personplace,Arti & Cultura,34,3,3,3,true,2868,55,3,3,true,2902,29,3,3,2868,7

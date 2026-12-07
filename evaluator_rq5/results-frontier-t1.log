@@ -1,0 +1,15 @@
+(node:69308) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+native clingo, threads=1, timeout=300s, encodings=community,connected,incremental,equivalence, instances=slices,karate,filosofia -> C:\Users\pierp\Desktop\KliqueASP\evaluator_rq5\results\modularity-frontier-t1-300s
+[modularity-frontier-native] modularity exact (community) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-native] modularity exact (connected) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-native] modularity exact (incremental) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-native] modularity exact (equivalence) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-native] modularity cross-encoding agreement :: 0.100324 / 0.100324 / 0.100324 / 0.100324 | agree yes
+[modularity-frontier-native] modularity exact (community) synthetic slice persons=24; n=24; m=82 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (connected) synthetic slice persons=24; n=24; m=82 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (incremental) synthetic slice persons=24; n=24; m=82 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (equivalence) synthetic slice persons=24; n=24; m=82 :: OPTIMUM FOUND Q=0.357823, 3 communities (proven) | ref Louvain Q=0.357823 | agree yes
+[modularity-frontier-native] modularity exact (community) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.267436, 2 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a
+[modularity-frontier-native] modularity exact (connected) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.267436, 2 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a
+[modularity-frontier-native] modularity exact (incremental) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.033033, 26 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a

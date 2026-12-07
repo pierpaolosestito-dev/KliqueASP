@@ -1,0 +1,40 @@
+[davis] typed-motif enumeration shared-event :: SATISFIABLE 322 matches | ref 322 | agree yes
+[davis] typed-motif #count aggregate shared-event :: SATISFIABLE 322 | ref 322 | agree yes
+[davis] typed-motif #count without symmetry breaking shared-event-no-symmetry :: SATISFIABLE 644 | ref 644 (= 2 x 322) | agree yes
+[davis] typed-motif #count aggregate three-women-one-event :: SATISFIABLE 878 | ref 878 | agree yes
+[davis] contextual-clique optN woman/event/attendance :: OPTIMUM FOUND size 15, 1 optima | ref size 15, 1 optima | agree yes
+[davis] typed-path enumerate all (length 2) nora_fayette -> katherina_rogers :: SATISFIABLE 5 typed simple paths (SATISFIABLE) | ref 5 | agree yes
+[davis] typed-path enumerate all (length 2) sylvia_avondale -> frances_anderson :: SATISFIABLE 1 typed simple paths (SATISFIABLE) | ref 1 | agree yes
+[davis] typed-path enumerate all (length 2) flora_price -> myra_liddel :: SATISFIABLE 1 typed simple paths (SATISFIABLE) | ref 1 | agree yes
+[davis] typed-path enumerate all (length 2) katherina_rogers -> theresa_anderson :: SATISFIABLE 2 typed simple paths (SATISFIABLE) | ref 2 | agree yes
+[davis] typed-path enumerate all (length 2) charlotte_mcdowd -> sylvia_avondale :: SATISFIABLE 1 typed simple paths (SATISFIABLE) | ref 1 | agree yes
+[davis] typed-path enumerate all (length 2) sylvia_avondale -> brenda_rogers :: SATISFIABLE 2 typed simple paths (SATISFIABLE) | ref 2 | agree yes
+[davis] typed-path enumerate all (length 4) olivia_carleton -> myra_liddel :: SATISFIABLE 22 typed simple paths (SATISFIABLE) | ref 22 | agree yes
+[davis] typed-path enumerate all (length 4) nora_fayette -> brenda_rogers :: SATISFIABLE 89 typed simple paths (SATISFIABLE) | ref 89 | agree yes
+[davis] typed-path enumerate all (length 4) sylvia_avondale -> brenda_rogers :: SATISFIABLE 91 typed simple paths (SATISFIABLE) | ref 91 | agree yes
+[davis] typed-path enumerate all (length 4) pearl_oglethorpe -> olivia_carleton :: SATISFIABLE 15 typed simple paths (SATISFIABLE) | ref 15 | agree yes
+[davis] typed-path enumerate all (length 4) verne_sanderson -> theresa_anderson :: SATISFIABLE 87 typed simple paths (SATISFIABLE) | ref 87 | agree yes
+[davis] typed-path enumerate all (length 4) olivia_carleton -> charlotte_mcdowd :: SATISFIABLE 14 typed simple paths (SATISFIABLE) | ref 14 | agree yes
+[davis] components reach + #min root  :: SATISFIABLE 1 components | ref 1 | agree yes
+[davis] kcore #maximize k=1 :: OPTIMUM FOUND |core|=32 | ref |core|=32 | agree yes
+[davis] kcore #maximize k=2 :: OPTIMUM FOUND |core|=32 | ref |core|=32 | agree yes
+[davis] kcore #maximize k=3 :: OPTIMUM FOUND |core|=28 | ref |core|=28 | agree yes
+[davis] kcore #maximize k=4 :: OPTIMUM FOUND |core|=23 | ref |core|=23 | agree yes
+[davis] kcore #maximize k=5 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[davis] kplex-maximum #maximize s=1 :: OPTIMUM FOUND size 2 | ref size 2 | agree yes
+[davis] kplex-maximum #maximize s=2 :: OPTIMUM FOUND size 4 | ref size 4 | agree yes
+[davis] kplex-maximum #maximize s=3 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[davis] dominating-set #minimize (usc)  :: OPTIMUM FOUND size 5; valid true | ref size 5 | agree yes
+[davis] node-separator minimum cardinality helen_lloyd|olivia_carleton :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[davis] edge-separator minimum cardinality helen_lloyd|olivia_carleton :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[davis] node-separator minimum cardinality laura_mandeville|e10 :: OPTIMUM FOUND 4 nodes, cost 4 | ref cost 4 | agree yes
+[davis] edge-separator minimum cardinality laura_mandeville|e10 :: OPTIMUM FOUND 5 edge records | ref 5 | agree yes
+[davis] node-separator minimum cardinality myra_liddel|dorothy_murchison :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[davis] edge-separator minimum cardinality myra_liddel|dorothy_murchison :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[davis] node-separator minimum cardinality helen_lloyd|laura_mandeville :: OPTIMUM FOUND 4 nodes, cost 4 | ref cost 4 | agree yes
+[davis] edge-separator minimum cardinality helen_lloyd|laura_mandeville :: OPTIMUM FOUND 5 edge records | ref 5 | agree yes
+[davis] node-separator minimum cardinality e6|e9 :: OPTIMUM FOUND 7 nodes, cost 7 | ref cost 7 | agree yes
+[davis] edge-separator minimum cardinality e6|e9 :: OPTIMUM FOUND 8 edge records | ref 8 | agree yes
+[davis] node-separator minimum cardinality dorothy_murchison|e10 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[davis] edge-separator minimum cardinality dorothy_murchison|e10 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[davis] saved 39 rows; checked 39, disagreements 0

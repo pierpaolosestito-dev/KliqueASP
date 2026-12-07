@@ -1,0 +1,127 @@
+case_study,analysis,variant,params,asp_status,asp_complete,asp_optimum_proven,models_found,optimal_models,ground_atoms,ground_rules,tight,solver_variables,choices,conflicts,program_bytes,wall_ms,asp_result,reference_method,reference_result,agreement,note,cohorts,persons,within_app_limit
+scaling,components,reach + #min root,persons=48; ,SATISFIABLE,true,false,1,,6534,6534,yes,0,0,0,50156,70,1 components,DFS,1,yes,,4,48,yes
+scaling,clique,all (enum),persons=48; ,OPTIMUM FOUND,true,true,379,,4182,5130,yes,48,378,0,49980,42,378 non-empty cliques (+1 empty answer set),recursive enumeration,378,yes,,4,48,yes
+scaling,clique,maximal (certificate),persons=48; ,SATISFIABLE,true,false,109,,4230,7071,yes,96,125,17,50037,26,109 maximal cliques,Bron–Kerbosch (pivot),109,yes,,4,48,yes
+scaling,clique,maximum (optN),persons=48; ,OPTIMUM FOUND,true,true,10,4,4182,5130,yes,48,139,131,49980,17,"omega=5, 4 optima",Bron–Kerbosch maximum,"omega=5, 4 optima",yes,,4,48,yes
+scaling,kcore,#maximize,persons=48; k=4,OPTIMUM FOUND,true,true,33,1,4821,4870,yes,407,181,10,50194,32,|core|=48,iterative peeling,|core|=48,yes,,4,48,yes
+scaling,kcore,#maximize,persons=48; k=5,OPTIMUM FOUND,true,true,20,1,4816,4865,yes,287,47,4,50194,23,|core|=40,iterative peeling,|core|=40,yes,,4,48,yes
+scaling,kcore,#maximize,persons=48; k=6,OPTIMUM FOUND,true,true,1,1,4811,4856,yes,209,0,0,50194,14,|core|=0,iterative peeling,|core|=0,yes,,4,48,yes
+scaling,kplex-maximum,#maximize,persons=48; s=2,OPTIMUM FOUND,true,true,8,1,5177,5226,yes,1043,1047,1008,50080,34,size 7,branch-and-bound,size 7,yes,,4,48,yes
+scaling,shortest-path,all shortest + certificate,persons=48; person_0045->person_0016; bound=8,SATISFIABLE,true,false,21,,6455,6428,yes,242,28,6,66643,32,"length 4, 21 paths, certificate true",BFS path counting,"length 4, 21 paths",yes,,4,48,yes
+scaling,shortest-path,all shortest + certificate,persons=48; person_0011->person_0004; bound=8,SATISFIABLE,true,false,1,,6052,6049,yes,6,0,0,66642,17,"length 1, 1 paths, certificate true",BFS path counting,"length 1, 1 paths",yes,,4,48,yes
+scaling,shortest-path,all shortest + certificate,persons=48; person_0012->person_0025; bound=8,SATISFIABLE,true,false,5,,6393,6449,yes,176,7,3,66643,21,"length 3, 5 paths, certificate true",BFS path counting,"length 3, 5 paths",yes,,4,48,yes
+scaling,node-separator,minimum cardinality,persons=48; person_0004|person_0047,OPTIMUM FOUND,true,true,25,1,4280,4586,no,420,148,57,50231,17,"4 nodes, cost 4",vertex splitting + Dinic,cost 4,yes,,4,48,yes
+scaling,edge-separator,minimum cardinality,persons=48; person_0004|person_0047,OPTIMUM FOUND,true,true,6,1,5149,5477,no,591,1027,138,69487,17,4 edge records,Dinic max-flow (Menger),4,yes,,4,48,yes
+scaling,node-separator,minimum cardinality,persons=48; person_0037|person_0018,OPTIMUM FOUND,true,true,5,1,4280,4593,no,432,307,183,50232,14,"5 nodes, cost 5",vertex splitting + Dinic,cost 5,yes,,4,48,yes
+scaling,edge-separator,minimum cardinality,persons=48; person_0037|person_0018,OPTIMUM FOUND,true,true,3,1,5149,5483,no,601,617,164,69488,17,5 edge records,Dinic max-flow (Menger),5,yes,,4,48,yes
+scaling,dominating-set,#minimize (usc),persons=48; ,OPTIMUM FOUND,true,true,1,1,4736,5147,yes,96,303,285,50215,18,size 7; valid true,exact branching,size 7,yes,,4,48,yes
+scaling,typed-motif,#count (static),persons=48; mentoring-pair,SATISFIABLE,true,false,1,,6439,6439,yes,0,0,0,67046,53,25,backtracking matcher,25,yes,,4,48,yes
+scaling,typed-motif,#count (orderedByStart),persons=48; ordered-research-chain,SATISFIABLE,true,false,1,,6554,6554,yes,0,0,0,67316,27,832,backtracking matcher,832,yes,,4,48,yes
+scaling,signed-triads,stable dyads,persons=48; ,SATISFIABLE,true,false,1,,6067,6067,yes,0,0,0,74460,17,55/31,triangle listing,55/31,yes,,4,48,yes
+scaling,contextual-clique,optN,persons=48; ,OPTIMUM FOUND,true,true,13,1,6919,7749,yes,349,111,90,67616,33,"size 14, 1 optima",projection + Bron–Kerbosch,"size 14, 1 optima",yes,,4,48,yes
+scaling,integrity,"diagnosis, 8 injected faults",persons=48; ,SATISFIABLE,true,false,1,,10429,10429,yes,0,0,0,72093,22,8 violations on 8 subjects,fault injection ground truth,recall 8/8; precision 8/8,yes,,4,48,yes
+scaling,components,reach + #min root,persons=96; ,SATISFIABLE,true,false,1,,17355,17355,yes,0,0,0,97242,56,1 components,DFS,1,yes,,8,96,yes
+scaling,clique,all (enum),persons=96; ,OPTIMUM FOUND,true,true,623,,8043,12261,yes,96,622,0,97066,50,622 non-empty cliques (+1 empty answer set),recursive enumeration,622,yes,,8,96,yes
+scaling,clique,maximal (certificate),persons=96; ,SATISFIABLE,true,false,223,,8139,20790,yes,192,262,40,97123,42,223 maximal cliques,Bron–Kerbosch (pivot),223,yes,,8,96,yes
+scaling,clique,maximum (optN),persons=96; ,OPTIMUM FOUND,true,true,8,2,8043,12261,yes,96,282,234,97066,28,"omega=5, 2 optima",Bron–Kerbosch maximum,"omega=5, 2 optima",yes,,8,96,yes
+scaling,kcore,#maximize,persons=96; k=4,OPTIMUM FOUND,true,true,73,1,9259,9356,yes,791,342,14,97280,86,|core|=91,iterative peeling,|core|=91,yes,,8,96,yes
+scaling,kcore,#maximize,persons=96; k=5,OPTIMUM FOUND,true,true,33,1,9255,9352,yes,570,116,14,97280,55,|core|=83,iterative peeling,|core|=83,yes,,8,96,yes
+scaling,kcore,#maximize,persons=96; k=6,OPTIMUM FOUND,true,true,1,1,9241,9330,yes,379,0,0,97280,28,|core|=0,iterative peeling,|core|=0,yes,,8,96,yes
+scaling,kplex-maximum,#maximize,persons=96; s=2,OPTIMUM FOUND,true,true,7,1,12356,12453,yes,4409,4421,4320,97166,239,size 6,branch-and-bound,size 6,yes,,8,96,yes
+scaling,shortest-path,all shortest + certificate,persons=96; person_0016->person_0061; bound=8,SATISFIABLE,true,false,5,,12190,12053,yes,422,9,5,127024,39,"length 3, 5 paths, certificate true",BFS path counting,"length 3, 5 paths",yes,,8,96,yes
+scaling,shortest-path,all shortest + certificate,persons=96; person_0029->person_0068; bound=8,SATISFIABLE,true,false,1,,11980,11964,yes,62,0,0,127024,34,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,8,96,yes
+scaling,shortest-path,all shortest + certificate,persons=96; person_0057->person_0043; bound=8,SATISFIABLE,true,false,5,,12202,12065,yes,428,8,2,127024,36,"length 3, 5 paths, certificate true",BFS path counting,"length 3, 5 paths",yes,,8,96,yes
+scaling,node-separator,minimum cardinality,persons=96; person_0079|person_0023,OPTIMUM FOUND,true,true,11,1,8237,8825,no,850,400,158,97318,26,"5 nodes, cost 5",vertex splitting + Dinic,cost 5,yes,,8,96,yes
+scaling,edge-separator,minimum cardinality,persons=96; person_0079|person_0023,OPTIMUM FOUND,true,true,2,1,9895,10535,no,1178,1392,355,134648,30,6 edge records,Dinic max-flow (Menger),6,yes,,8,96,yes
+scaling,node-separator,minimum cardinality,persons=96; person_0049|person_0006,OPTIMUM FOUND,true,true,4,1,8237,8822,no,834,5167,3761,97317,57,"10 nodes, cost 10",vertex splitting + Dinic,cost 10,yes,,8,96,yes
+scaling,edge-separator,minimum cardinality,persons=96; person_0049|person_0006,OPTIMUM FOUND,true,true,2,1,9895,10531,no,1162,5398,1714,134647,44,10 edge records,Dinic max-flow (Menger),10,yes,,8,96,yes
+scaling,dominating-set,#minimize (usc),persons=96; ,OPTIMUM FOUND,true,true,1,1,9113,9896,yes,192,4051,3859,97301,65,size 14; valid true,exact branching,budget exhausted,n/a,,8,96,yes
+scaling,typed-motif,#count (static),persons=96; mentoring-pair,SATISFIABLE,true,false,1,,12644,12644,yes,0,0,0,131375,29,49,backtracking matcher,49,yes,,8,96,yes
+scaling,typed-motif,#count (orderedByStart),persons=96; ordered-research-chain,SATISFIABLE,true,false,1,,12871,12871,yes,0,0,0,131645,32,1448,backtracking matcher,1448,yes,,8,96,yes
+scaling,signed-triads,stable dyads,persons=96; ,SATISFIABLE,true,false,1,,11844,11844,yes,0,0,0,144814,31,75/38,triangle listing,75/38,yes,,8,96,yes
+scaling,contextual-clique,optN,persons=96; ,OPTIMUM FOUND,true,true,14,3,13945,17811,yes,793,345,296,131945,44,"size 15, 3 optima",projection + Bron–Kerbosch,"size 15, 3 optima",yes,,8,96,yes
+scaling,integrity,"diagnosis, 8 injected faults",persons=96; ,SATISFIABLE,true,false,1,,20442,20442,yes,0,0,0,136421,38,8 violations on 8 subjects,fault injection ground truth,recall 8/8; precision 8/8,yes,,8,96,yes
+scaling,components,reach + #min root,persons=192; ,SATISFIABLE,true,false,1,,53064,53064,yes,0,0,0,197853,176,1 components,DFS,1,yes,,16,192,yes
+scaling,clique,all (enum),persons=192; ,OPTIMUM FOUND,true,true,1233,,16008,33667,yes,192,1232,0,197677,101,1232 non-empty cliques (+1 empty answer set),recursive enumeration,1232,yes,,16,192,yes
+scaling,clique,maximal (certificate),persons=192; ,SATISFIABLE,true,false,436,,16200,69174,yes,384,508,73,197734,109,436 maximal cliques,Bron–Kerbosch (pivot),436,yes,,16,192,yes
+scaling,clique,maximum (optN),persons=192; ,OPTIMUM FOUND,true,true,8,1,16008,33667,yes,192,534,404,197677,62,"omega=6, 1 optima",Bron–Kerbosch maximum,"omega=6, 1 optima",yes,,16,192,yes
+scaling,kcore,#maximize,persons=192; k=4,OPTIMUM FOUND,true,true,155,1,18423,18616,yes,1762,1525,35,197891,343,|core|=189,iterative peeling,|core|=189,yes,,16,192,yes
+scaling,kcore,#maximize,persons=192; k=5,OPTIMUM FOUND,true,true,41,1,18410,18603,yes,1171,274,22,197891,149,|core|=167,iterative peeling,|core|=167,yes,,16,192,yes
+scaling,kcore,#maximize,persons=192; k=6,OPTIMUM FOUND,true,true,1,1,18385,18559,yes,764,0,0,197891,45,|core|=0,iterative peeling,|core|=0,yes,,16,192,yes
+scaling,kplex-maximum,#maximize,persons=192; s=2,OPTIMUM FOUND,true,true,7,1,33858,34051,yes,18042,44119,24683,197777,4051,size 6,branch-and-bound,size 6,yes,,16,192,yes
+scaling,shortest-path,all shortest + certificate,persons=192; person_0122->person_0028; bound=8,SATISFIABLE,true,false,1,,23606,23422,yes,474,0,0,255409,64,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,16,192,yes
+scaling,shortest-path,all shortest + certificate,persons=192; person_0145->person_0075; bound=8,SATISFIABLE,true,false,1,,23528,23351,yes,448,0,0,255409,74,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,16,192,yes
+scaling,shortest-path,all shortest + certificate,persons=192; person_0066->person_0004; bound=8,SATISFIABLE,true,false,2,,23943,23659,yes,723,7,6,255407,69,"length 3, 2 paths, certificate true",BFS path counting,"length 3, 2 paths",yes,,16,192,yes
+scaling,node-separator,minimum cardinality,persons=192; person_0181|person_0099,OPTIMUM FOUND,true,true,21,1,16394,17557,no,1706,8036,4058,197930,110,"6 nodes, cost 6",vertex splitting + Dinic,cost 6,yes,,16,192,yes
+scaling,edge-separator,minimum cardinality,persons=192; person_0181|person_0099,OPTIMUM FOUND,true,true,1,1,19665,20932,no,2353,1622,277,272780,56,6 edge records,Dinic max-flow (Menger),6,yes,,16,192,yes
+scaling,node-separator,minimum cardinality,persons=192; person_0037|person_0180,OPTIMUM FOUND,true,true,21,1,16394,17556,no,1712,1352,462,197930,56,"5 nodes, cost 5",vertex splitting + Dinic,cost 5,yes,,16,192,yes
+scaling,edge-separator,minimum cardinality,persons=192; person_0037|person_0180,OPTIMUM FOUND,true,true,3,1,19665,20928,no,2351,15839,3049,272780,101,6 edge records,Dinic max-flow (Menger),6,yes,,16,192,yes
+scaling,dominating-set,#minimize (usc),persons=192; ,TIMEOUT,false,false,,,,,,,,,197912,120013,size 0 (not proven); valid false,exact branching,budget exhausted,n/a,,16,192,yes
+scaling,typed-motif,#count (static),persons=192; mentoring-pair,SATISFIABLE,true,false,1,,24977,24977,yes,0,0,0,265769,107,90,backtracking matcher,90,yes,,16,192,yes
+scaling,typed-motif,#count (orderedByStart),persons=192; ordered-research-chain,SATISFIABLE,true,false,1,,25428,25428,yes,0,0,0,266039,62,2826,backtracking matcher,2826,yes,,16,192,yes
+scaling,signed-triads,stable dyads,persons=192; ,SATISFIABLE,true,false,1,,23407,23407,yes,0,0,0,292710,59,129/73,triangle listing,129/73,yes,,16,192,yes
+scaling,contextual-clique,optN,persons=192; ,OPTIMUM FOUND,true,true,13,1,27137,44227,yes,1441,403,356,266339,100,"size 15, 1 optima",projection + Bron–Kerbosch,"size 15, 1 optima",yes,,16,192,yes
+scaling,integrity,"diagnosis, 8 injected faults",persons=192; ,SATISFIABLE,true,false,1,,40300,40300,yes,0,0,0,270820,76,8 violations on 8 subjects,fault injection ground truth,recall 8/8; precision 8/8,yes,,16,192,yes
+scaling,components,reach + #min root,persons=384; ,SATISFIABLE,true,false,1,,179058,179058,yes,0,0,0,393637,678,1 components,DFS,1,yes,,32,384,yes
+scaling,clique,all (enum),persons=384; ,OPTIMUM FOUND,true,true,2390,,31218,103435,yes,384,2389,0,393461,257,2389 non-empty cliques (+1 empty answer set),recursive enumeration,2389,yes,,32,384,yes
+scaling,clique,maximal (certificate),persons=384; ,SATISFIABLE,true,false,875,,31602,248250,yes,768,976,102,393518,386,875 maximal cliques,Bron–Kerbosch (pivot),875,yes,,32,384,yes
+scaling,clique,maximum (optN),persons=384; ,OPTIMUM FOUND,true,true,8,1,31218,103435,yes,384,2562,836,393461,178,"omega=6, 1 optima",Bron–Kerbosch maximum,"omega=6, 1 optima",yes,,32,384,yes
+scaling,kcore,#maximize,persons=384; k=4,OPTIMUM FOUND,true,true,311,1,35936,36321,yes,3477,3775,57,393675,1325,|core|=374,iterative peeling,|core|=374,yes,,32,384,yes
+scaling,kcore,#maximize,persons=384; k=5,OPTIMUM FOUND,true,true,87,1,35900,36278,yes,2178,461,32,393675,454,|core|=275,iterative peeling,|core|=275,yes,,32,384,yes
+scaling,kcore,#maximize,persons=384; k=6,OPTIMUM FOUND,true,true,1,1,35849,36196,yes,1417,0,0,393675,85,|core|=0,iterative peeling,|core|=0,yes,,32,384,yes
+scaling,kplex-maximum,#maximize,persons=384; s=2,TIMEOUT,false,false,,,,,,,,,393561,120049,size 0 (not proven),branch-and-bound,size 6,n/a,,32,384,yes
+scaling,shortest-path,all shortest + certificate,persons=384; person_0149->person_0306; bound=8,SATISFIABLE,true,false,1,,45097,44985,yes,131,0,0,505525,272,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,32,384,yes
+scaling,shortest-path,all shortest + certificate,persons=384; person_0098->person_0332; bound=8,SATISFIABLE,true,false,2,,45251,44924,yes,621,2,1,505524,187,"length 3, 2 paths, certificate true",BFS path counting,"length 3, 2 paths",yes,,32,384,yes
+scaling,shortest-path,all shortest + certificate,persons=384; person_0215->person_0178; bound=8,SATISFIABLE,true,false,4,,46782,46176,yes,1633,13,10,505525,305,"length 4, 4 paths, certificate true",BFS path counting,"length 4, 4 paths",yes,,32,384,yes
+scaling,node-separator,minimum cardinality,persons=384; person_0004|person_0216,OPTIMUM FOUND,true,true,23,1,31988,34244,no,3380,15161,8263,393713,407,"5 nodes, cost 5",vertex splitting + Dinic,cost 5,yes,,32,384,yes
+scaling,edge-separator,minimum cardinality,persons=384; person_0004|person_0216,OPTIMUM FOUND,true,true,1,1,38320,40774,no,4616,2991,327,541918,166,5 edge records,Dinic max-flow (Menger),5,yes,,32,384,yes
+scaling,node-separator,minimum cardinality,persons=384; person_0300|person_0332,OPTIMUM FOUND,true,true,35,1,31988,34242,no,3386,3235,1333,393715,251,"2 nodes, cost 2",vertex splitting + Dinic,cost 2,yes,,32,384,yes
+scaling,edge-separator,minimum cardinality,persons=384; person_0300|person_0332,OPTIMUM FOUND,true,true,6,1,38320,40772,no,4624,8359,151,541920,182,2 edge records,Dinic max-flow (Menger),2,yes,,32,384,yes
+scaling,dominating-set,#minimize (usc),persons=384; ,TIMEOUT,false,false,,,,,,,,,393696,120012,size 0 (not proven); valid false,exact branching,budget exhausted,n/a,,32,384,yes
+scaling,typed-motif,#count (static),persons=384; mentoring-pair,SATISFIABLE,true,false,1,,49221,49221,yes,0,0,0,535103,240,170,backtracking matcher,170,yes,,32,384,yes
+scaling,typed-motif,#count (orderedByStart),persons=384; ordered-research-chain,SATISFIABLE,true,false,1,,50120,50120,yes,0,0,0,535373,131,5449,backtracking matcher,5449,yes,,32,384,yes
+scaling,signed-triads,stable dyads,persons=384; ,SATISFIABLE,true,false,1,,46074,46074,yes,0,0,0,587843,161,221/145,triangle listing,221/145,yes,,32,384,yes
+scaling,contextual-clique,optN,persons=384; ,OPTIMUM FOUND,true,true,13,2,54082,124980,yes,3025,1042,947,535673,383,"size 16, 2 optima",projection + Bron–Kerbosch,"size 16, 2 optima",yes,,32,384,yes
+scaling,integrity,"diagnosis, 8 injected faults",persons=384; ,SATISFIABLE,true,false,1,,79389,79389,yes,0,0,0,540149,199,8 violations on 8 subjects,fault injection ground truth,recall 8/8; precision 8/8,yes,,32,384,yes
+scaling,components,reach + #min root,persons=768; ,SATISFIABLE,true,false,1,,653773,653773,yes,0,0,0,811659,3939,1 components,DFS,1,yes,,64,768,yes
+scaling,clique,all (enum),persons=768; ,OPTIMUM FOUND,true,true,5018,,63181,355027,yes,768,5017,0,811483,1262,5017 non-empty cliques (+1 empty answer set),recursive enumeration,null,n/a,reference enumeration capped,64,768,yes
+scaling,clique,maximal (certificate),persons=768; ,SATISFIABLE,true,false,1758,,63949,939484,yes,1536,2004,247,811540,2053,1758 maximal cliques,Bron–Kerbosch (pivot),1758,yes,,64,768,yes
+scaling,clique,maximum (optN),persons=768; ,OPTIMUM FOUND,true,true,10,3,63181,355027,yes,768,14146,2519,811483,882,"omega=6, 3 optima",Bron–Kerbosch maximum,"omega=6, 3 optima",yes,,64,768,yes
+scaling,kcore,#maximize,persons=768; k=5,OPTIMUM FOUND,true,true,102,1,72681,73431,yes,4445,897,77,811697,1051,|core|=413,iterative peeling,|core|=413,yes,,64,768,yes
+scaling,kcore,#maximize,persons=768; k=6,OPTIMUM FOUND,true,true,2,1,72571,73267,yes,2898,4,2,811697,264,|core|=9,iterative peeling,|core|=9,yes,,64,768,yes
+scaling,kcore,#maximize,persons=768; k=7,OPTIMUM FOUND,true,true,1,1,72438,73060,yes,1897,0,0,811697,278,|core|=0,iterative peeling,|core|=0,yes,,64,768,yes
+scaling,kplex-maximum,#maximize,persons=768; s=2,TIMEOUT,false,false,,,,,,,,,811583,120060,size 0 (not proven),branch-and-bound,size 7,n/a,,64,768,yes
+scaling,shortest-path,all shortest + certificate,persons=768; person_0650->person_0327; bound=8,SATISFIABLE,true,false,2,,92443,91440,yes,2155,1,0,1040510,900,"length 4, 2 paths, certificate true",BFS path counting,"length 4, 2 paths",yes,,64,768,no
+scaling,shortest-path,all shortest + certificate,persons=768; person_0508->person_0236; bound=8,SATISFIABLE,true,false,1,,90152,90053,yes,64,0,0,1040510,462,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,64,768,no
+scaling,shortest-path,all shortest + certificate,persons=768; person_0684->person_0763; bound=8,SATISFIABLE,true,false,1,,90101,90011,yes,64,0,0,1040510,393,"length 3, 1 paths, certificate true",BFS path counting,"length 3, 1 paths",yes,,64,768,no
+scaling,node-separator,minimum cardinality,persons=768; person_0604|person_0352,OPTIMUM FOUND,true,true,388,1,64719,69316,no,6873,1221916,475287,811737,35832,"6 nodes, cost 6",vertex splitting + Dinic,cost 6,yes,,64,768,yes
+scaling,edge-separator,minimum cardinality,persons=768; person_0604|person_0352,INPUT_LIMIT,false,false,,,,,,,,,1117841,13,0 edge records,Dinic max-flow (Menger),6,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,node-separator,minimum cardinality,persons=768; person_0674|person_0503,OPTIMUM FOUND,true,true,31,1,64719,69314,no,6869,126577,72910,811737,4449,"6 nodes, cost 6",vertex splitting + Dinic,cost 6,yes,,64,768,yes
+scaling,edge-separator,minimum cardinality,persons=768; person_0674|person_0503,INPUT_LIMIT,false,false,,,,,,,,,1117841,15,0 edge records,Dinic max-flow (Menger),7,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,dominating-set,#minimize (usc),persons=768; ,TIMEOUT,false,false,,,,,,,,,811718,120017,size 0 (not proven); valid false,exact branching,budget exhausted,n/a,,64,768,yes
+scaling,typed-motif,#count (static),persons=768; mentoring-pair,INPUT_LIMIT,false,false,,,,,,,,,1095701,10,NaN,backtracking matcher,375,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,typed-motif,#count (orderedByStart),persons=768; ordered-research-chain,INPUT_LIMIT,false,false,,,,,,,,,1095971,10,NaN,backtracking matcher,11024,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,signed-triads,stable dyads,persons=768; ,INPUT_LIMIT,false,false,,,,,,,,,1202254,10,0/0,triangle listing,476/305,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,contextual-clique,optN,persons=768; ,INPUT_LIMIT,false,false,,,,,,,,,1096271,10,"size 0, 0 optima",projection + Bron–Kerbosch,"size 16, 1 optima",n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,integrity,"diagnosis, 8 injected faults",persons=768; ,INPUT_LIMIT,false,false,,,,,,,,,1100751,10,0 violations on 0 subjects,fault injection ground truth,recall 0/8; precision 0/0,n/a,program exceeds the clingo-WASM input limit,64,768,no
+scaling,components,reach + #min root,persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,1668339,15,0 components,DFS,1,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,clique,all (enum),persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,1668163,14,0 non-empty cliques (+0 empty answer set),recursive enumeration,null,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,clique,maximal (certificate),persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,1668220,16,0 maximal cliques,Bron–Kerbosch (pivot),3567,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,clique,maximum (optN),persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,1668163,15,"omega=0, 0 optima",Bron–Kerbosch maximum,"omega=6, 9 optima",n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,kcore,#maximize,persons=1536; k=4,INPUT_LIMIT,false,false,,,,,,,,,1668377,14,|core|=0,iterative peeling,|core|=1487,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,kcore,#maximize,persons=1536; k=5,INPUT_LIMIT,false,false,,,,,,,,,1668377,14,|core|=0,iterative peeling,|core|=1174,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,kcore,#maximize,persons=1536; k=6,INPUT_LIMIT,false,false,,,,,,,,,1668377,14,|core|=0,iterative peeling,|core|=0,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,kplex-maximum,#maximize,persons=1536; s=2,INPUT_LIMIT,false,false,,,,,,,,,1668263,15,size 0 (not proven),branch-and-bound,size 7,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,shortest-path,all shortest + certificate,persons=1536; person_0681->person_0032; bound=8,INPUT_LIMIT,false,false,,,,,,,,,2140169,17,"length NaN, 0 paths, certificate true",BFS path counting,"length 4, 1 paths",n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,shortest-path,all shortest + certificate,persons=1536; person_1261->person_0560; bound=8,INPUT_LIMIT,false,false,,,,,,,,,2140171,18,"length NaN, 0 paths, certificate true",BFS path counting,"length 4, 1 paths",n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,shortest-path,all shortest + certificate,persons=1536; person_0251->person_0347; bound=8,INPUT_LIMIT,false,false,,,,,,,,,2140170,17,"length NaN, 0 paths, certificate true",BFS path counting,"length 5, 1 paths",n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,node-separator,minimum cardinality,persons=1536; person_0674|person_0602,INPUT_LIMIT,false,false,,,,,,,,,1668417,14,"0 nodes, cost 0",vertex splitting + Dinic,cost 5,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,edge-separator,minimum cardinality,persons=1536; person_0674|person_0602,INPUT_LIMIT,false,false,,,,,,,,,2301109,18,0 edge records,Dinic max-flow (Menger),6,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,node-separator,minimum cardinality,persons=1536; person_1167|person_0723,INPUT_LIMIT,false,false,,,,,,,,,1668418,15,"0 nodes, cost 0",vertex splitting + Dinic,cost 9,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,edge-separator,minimum cardinality,persons=1536; person_1167|person_0723,INPUT_LIMIT,false,false,,,,,,,,,2301110,18,0 edge records,Dinic max-flow (Menger),9,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,dominating-set,#minimize (usc),persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,1668398,14,size 0 (not proven); valid false,exact branching,budget exhausted,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,typed-motif,#count (static),persons=1536; mentoring-pair,INPUT_LIMIT,false,false,,,,,,,,,2233392,18,NaN,backtracking matcher,782,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,typed-motif,#count (orderedByStart),persons=1536; ordered-research-chain,INPUT_LIMIT,false,false,,,,,,,,,2233662,18,NaN,backtracking matcher,22471,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,signed-triads,stable dyads,persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,2454343,19,0/0,triangle listing,1035/606,n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,contextual-clique,optN,persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,2233962,17,"size 0, 0 optima",projection + Bron–Kerbosch,"size 16, 2 optima",n/a,program exceeds the clingo-WASM input limit,128,1536,no
+scaling,integrity,"diagnosis, 8 injected faults",persons=1536; ,INPUT_LIMIT,false,false,,,,,,,,,2238437,17,0 violations on 0 subjects,fault injection ground truth,recall 0/8; precision 0/0,n/a,program exceeds the clingo-WASM input limit,128,1536,no

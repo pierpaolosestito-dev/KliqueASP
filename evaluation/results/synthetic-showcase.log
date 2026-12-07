@@ -1,0 +1,92 @@
+[synthetic-showcase] integrity diagnosis (all violations, one answer set) documented 14-node slice :: SATISFIABLE 2 violations on 2 subjects; kinds {node_attribute_out_of_domain,edge_endpoint_type} | ref 2 injected subjects; recall 2/2; precision 2/2 | agree yes
+[synthetic-showcase] integrity diagnosis (all violations, one answer set) full graph (baseline) :: SATISFIABLE 2 violations on 2 subjects; kinds {node_attribute_out_of_domain,edge_endpoint_type} | ref 2 injected subjects; recall 2/2; precision 2/2 | agree yes
+[synthetic-showcase] integrity diagnosis (all violations, one answer set) full graph + 8 injected faults :: SATISFIABLE 10 violations on 10 subjects; kinds {cardinality_max,duplicate_node_attribute,missing_edge_interval,edge_attribute_out_of_domain,node_attribute_out_of_domain,missing_edge_attribute,missing_node_attribute,edge_endpoint_type,edge_type_out_of_domain} | ref 8 injected subjects; recall 8/8; precision 8/8 | agree yes
+[synthetic-showcase] integrity-repair minimum-cost repair (#minimize) documented slice :: OPTIMUM FOUND cost 2; {"edgeIds":0,"nodeAttributeReplacements":1,"edgeTypeReplacements":1} | ref cost 2 | agree yes
+[synthetic-showcase] typed-motif #count (static) mentoring-pair :: SATISFIABLE 36 | ref 36 | agree yes
+[synthetic-showcase] typed-motif #count (orderedByStart) ordered-research-chain :: SATISFIABLE 1537 | ref 1537 | agree yes
+[synthetic-showcase] signed-triads stable dyad polarity group=cohort-01; ambiguous dyads=0 :: SATISFIABLE 14 balanced / 10 unbalanced | ref 14 / 10 | agree yes
+[synthetic-showcase] signed-triads stable dyad polarity group=cohort-02; ambiguous dyads=0 :: SATISFIABLE 14 balanced / 10 unbalanced | ref 14 / 10 | agree yes
+[synthetic-showcase] signed-triads stable dyad polarity group=ALL; ambiguous dyads=0 :: SATISFIABLE 168 balanced / 120 unbalanced | ref 168 / 120 | agree yes
+[synthetic-showcase] contextual-clique optN person/unit/member-of :: OPTIMUM FOUND size 12, 12 optima | ref size 12, 12 optima | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 24 | ref cost 24 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 16 | ref cost 16 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 9 | ref cost 9 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 30 | ref cost 30 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 18 | ref cost 18 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 12 | ref cost 12 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 23 | ref cost 23 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 15 | ref cost 15 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 9 | ref cost 9 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 24 | ref cost 24 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 14 | ref cost 14 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 3 | ref cost 3 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 7 | ref cost 7 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 26 | ref cost 26 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 17 | ref cost 17 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 9 | ref cost 9 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=2; candidates=13 :: OPTIMUM FOUND cost 31 | ref cost 31 | agree yes
+[synthetic-showcase] counterfactual-kplex min-cost edge additions cohort=7; s=3; candidates=13 :: OPTIMUM FOUND cost 21 | ref cost 21 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=2; candidates=13 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] counterfactual-kcore min-cost edge additions cohort=7; k=3; candidates=13 :: OPTIMUM FOUND cost 13 | ref cost 13 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_140->person_067; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_092->person_143; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 4 | ref cost 4 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_086->person_006; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_019->person_116; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 7 | ref cost 7 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_010->person_039; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 11 | ref cost 11 | agree yes
+[synthetic-showcase] counterfactual-typed-path min-cost edge additions person_068->person_143; social-tie>mentoring>social-tie; candidates=8 :: OPTIMUM FOUND cost 7 | ref cost 7 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_038 -> person_132; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 5; added [mentoring/1] | ref cost 5 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_049 -> person_009; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 2; added [mentoring/1] | ref cost 2 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_039 -> person_092; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 4; added [mentoring/1] | ref cost 4 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_135 -> person_140; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 1; added [mentoring/1] | ref cost 1 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_039 -> person_096; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 1; added [mentoring/1] | ref cost 1 | agree yes
+[synthetic-showcase] counterfactual-motif min-cost motif completion person_063 -> person_093; candidates=5 (3 decoys) :: OPTIMUM FOUND cost 3; added [mentoring/1] | ref cost 3 | agree yes
+[synthetic-showcase] provenance-scenario brave consequences of maximum cliques fieldwork; records=183 :: SATISFIABLE 24 nodes | ref 24 nodes | agree yes
+[synthetic-showcase] provenance-scenario cautious consequences of maximum cliques fieldwork; records=183 :: SATISFIABLE 0 nodes | ref 0 nodes | agree yes
+[synthetic-showcase] provenance-scenario brave consequences of maximum cliques project-log; records=183 :: SATISFIABLE 21 nodes | ref 21 nodes | agree yes
+[synthetic-showcase] provenance-scenario cautious consequences of maximum cliques project-log; records=183 :: SATISFIABLE 0 nodes | ref 0 nodes | agree yes
+[synthetic-showcase] provenance-scenario brave consequences of maximum cliques all-sources; records=456 :: SATISFIABLE 144 nodes | ref 144 nodes | agree yes
+[synthetic-showcase] provenance-scenario cautious consequences of maximum cliques all-sources; records=456 :: SATISFIABLE 0 nodes | ref 0 nodes | agree yes
+[synthetic-showcase] constrained-communities unconstrained cohort-01 slice n=10, m=24 :: OPTIMUM FOUND Q=0.186632, 2 communities, constraints hold true | ref Q=0.186632 | agree yes
+[synthetic-showcase] constrained-communities must-link person_001~person_010 cohort-01 slice n=10, m=24 :: OPTIMUM FOUND Q=0.124132, 2 communities, constraints hold true | ref Q=0.124132 | agree yes
+[synthetic-showcase] constrained-communities cannot-link person_001~person_002 cohort-01 slice n=10, m=24 :: OPTIMUM FOUND Q=0.148437, 3 communities, constraints hold true | ref Q=0.148437 | agree yes
+[synthetic-showcase] constrained-communities exactly 2 communities cohort-01 slice n=10, m=24 :: OPTIMUM FOUND Q=0.186632, 2 communities, constraints hold true | ref Q=0.186632 | agree yes
+[synthetic-showcase] constrained-communities at least 4 communities cohort-01 slice n=10, m=24 :: OPTIMUM FOUND Q=0.164931, 4 communities, constraints hold true | ref Q=0.164931 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_010|person_068 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_010|person_068 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_010|person_025 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_010|person_025 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_100|person_124 :: OPTIMUM FOUND cost 4 | ref cost 4 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_100|person_124 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_002|person_133 :: OPTIMUM FOUND cost 5 | ref cost 5 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_002|person_133 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_059|person_068 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_059|person_068 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_018|person_137 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_018|person_137 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_050|person_063 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_050|person_063 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_020|person_127 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_020|person_127 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_085|person_140 :: OPTIMUM FOUND cost 6 | ref cost 6 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_085|person_140 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] weighted-node-separator min removalCost person_074|person_094 :: OPTIMUM FOUND cost 7 | ref cost 7 | agree yes
+[synthetic-showcase] weighted-edge-separator min cutCost over records person_074|person_094 :: OPTIMUM FOUND cost 10 | ref cost 10 | agree yes
+[synthetic-showcase] components reach + #min root person layer :: SATISFIABLE 1 components | ref 1 | agree yes
+[synthetic-showcase] clique all (enum) person layer;  :: OPTIMUM FOUND 960 non-empty cliques (+1 empty answer set) | ref 960 | agree yes
+[synthetic-showcase] clique maximal (certificate) person layer;  :: SATISFIABLE 132 maximal cliques | ref 132 | agree yes
+[synthetic-showcase] clique maximum (optN) person layer;  :: OPTIMUM FOUND omega=4, 84 optima | ref omega=4, 84 optima | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=1 :: OPTIMUM FOUND |core|=144 | ref |core|=144 | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=2 :: OPTIMUM FOUND |core|=144 | ref |core|=144 | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=3 :: OPTIMUM FOUND |core|=144 | ref |core|=144 | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=4 :: OPTIMUM FOUND |core|=144 | ref |core|=144 | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=5 :: OPTIMUM FOUND |core|=144 | ref |core|=144 | agree yes
+[synthetic-showcase] kcore #maximize person layer; k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[synthetic-showcase] kplex-maximum #maximize person layer; s=1 :: OPTIMUM FOUND size 4 | ref size 4 | agree yes
+[synthetic-showcase] kplex-maximum #maximize person layer; s=2 :: OPTIMUM FOUND size 5 | ref size 5 | agree yes
+[synthetic-showcase] kplex-maximum #maximize person layer; s=3 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[synthetic-showcase] dominating-set #minimize (usc) person layer :: OPTIMUM FOUND size 24; valid true | ref budget exhausted | agree n/a
+[synthetic-showcase] saved 91 rows; checked 90, disagreements 0

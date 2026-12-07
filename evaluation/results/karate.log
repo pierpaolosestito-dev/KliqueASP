@@ -1,0 +1,56 @@
+[karate] clique all (enum)  :: OPTIMUM FOUND 170 non-empty cliques (+1 empty answer set) | ref 170 | agree yes
+[karate] clique maximal (certificate)  :: SATISFIABLE 36 maximal cliques | ref 36 | agree yes
+[karate] clique maximum (optN)  :: OPTIMUM FOUND omega=5, 2 optima | ref omega=5, 2 optima | agree yes
+[karate] kcore #maximize k=1 :: OPTIMUM FOUND |core|=34 | ref |core|=34 | agree yes
+[karate] kcore #maximize k=2 :: OPTIMUM FOUND |core|=33 | ref |core|=33 | agree yes
+[karate] kcore #maximize k=3 :: OPTIMUM FOUND |core|=22 | ref |core|=22 | agree yes
+[karate] kcore #maximize k=4 :: OPTIMUM FOUND |core|=10 | ref |core|=10 | agree yes
+[karate] kcore #maximize k=5 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[karate] kcore peeling certificate k=2 :: OPTIMUM FOUND 1 peeled, 1 rounds | ref 1 peeled, 1 rounds | agree yes
+[karate] kcore peeling certificate k=3 :: OPTIMUM FOUND 12 peeled, 1 rounds | ref 12 peeled, 1 rounds | agree yes
+[karate] kcore peeling certificate k=4 :: OPTIMUM FOUND 24 peeled, 3 rounds | ref 24 peeled, 3 rounds | agree yes
+[karate] kcore peeling certificate k=5 :: OPTIMUM FOUND 34 peeled, 3 rounds | ref 34 peeled, 3 rounds | agree yes
+[karate] kplex-maximum #maximize s=1 :: OPTIMUM FOUND size 5 | ref size 5 | agree yes
+[karate] kplex-maximum #maximize s=2 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[karate] kplex-maximum #maximize s=3 :: OPTIMUM FOUND size 6 | ref size 6 | agree yes
+[karate] kplex-maximum #maximize s=4 :: OPTIMUM FOUND size 8 | ref size 8 | agree yes
+[karate] components reach + #min root  :: SATISFIABLE 1 components | ref 1 | agree yes
+[karate] shortest-path all shortest + certificate 20->28; bound=5 :: SATISFIABLE length 2, 1 paths, certificate true | ref length 2, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 3->13; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 4->26; bound=5 :: SATISFIABLE length 4, 4 paths, certificate true | ref length 4, 4 paths | agree yes
+[karate] shortest-path all shortest + certificate 15->25; bound=5 :: SATISFIABLE length 3, 4 paths, certificate true | ref length 3, 4 paths | agree yes
+[karate] shortest-path all shortest + certificate 6->11; bound=5 :: SATISFIABLE length 2, 1 paths, certificate true | ref length 2, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 33->9; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 0->5; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 0->17; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 31->14; bound=5 :: SATISFIABLE length 2, 2 paths, certificate true | ref length 2, 2 paths | agree yes
+[karate] shortest-path all shortest + certificate 8->6; bound=5 :: SATISFIABLE length 2, 1 paths, certificate true | ref length 2, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 7->3; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 31->0; bound=5 :: SATISFIABLE length 1, 1 paths, certificate true | ref length 1, 1 paths | agree yes
+[karate] shortest-path all shortest + certificate 16->20; bound=5 :: SATISFIABLE length 5, 14 paths, certificate true | ref length 5, 14 paths | agree yes
+[karate] shortest-path all shortest + certificate 8->16; bound=5 :: SATISFIABLE length 3, 2 paths, certificate true | ref length 3, 2 paths | agree yes
+[karate] shortest-path all shortest + certificate 12->23; bound=5 :: SATISFIABLE length 4, 12 paths, certificate true | ref length 4, 12 paths | agree yes
+[karate] node-separator minimum cardinality 9|6 :: OPTIMUM FOUND 1 nodes, cost 1 | ref cost 1 | agree yes
+[karate] edge-separator minimum cardinality 9|6 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 20|8 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 20|8 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 26|22 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 26|22 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 21|7 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 21|7 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 8|20 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 8|20 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 3|17 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 3|17 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] node-separator minimum cardinality 32|7 :: OPTIMUM FOUND 4 nodes, cost 4 | ref cost 4 | agree yes
+[karate] edge-separator minimum cardinality 32|7 :: OPTIMUM FOUND 4 edge records | ref 4 | agree yes
+[karate] node-separator minimum cardinality 18|15 :: OPTIMUM FOUND 2 nodes, cost 2 | ref cost 2 | agree yes
+[karate] edge-separator minimum cardinality 18|15 :: OPTIMUM FOUND 2 edge records | ref 2 | agree yes
+[karate] dominating-set #minimize (usc)  :: OPTIMUM FOUND size 4; valid true | ref size 4 | agree yes
+[karate] modularity exact (community) n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[karate] modularity exact (connected) n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[karate] modularity exact (incremental) n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[karate] modularity exact (equivalence) n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[karate] modularity-decision threshold at optimum literature Q*=0.419790; scaled>=10216 :: TIMEOUT TIMEOUT | ref SATISFIABLE | agree n/a
+[karate] modularity-decision threshold optimum + 1 literature Q*=0.419790; scaled>=10217 :: TIMEOUT TIMEOUT | ref UNSATISFIABLE | agree n/a
+[karate] saved 55 rows; checked 49, disagreements 0

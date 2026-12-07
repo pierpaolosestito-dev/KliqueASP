@@ -1,0 +1,11 @@
+graph,k,answer_sets,core,removed,matches_peeling,ground_atoms,tight
+karate,2,1,33,1,true,805,yes
+karate,3,1,22,12,true,816,yes
+karate,4,1,10,24,true,828,yes
+karate,5,1,0,34,true,838,yes
+karate,6,1,0,34,true,838,yes
+synthetic768,2,1,767,1,true,65666,yes
+synthetic768,3,1,766,2,true,65667,yes
+synthetic768,4,1,729,39,true,65704,yes
+synthetic768,5,1,413,355,true,66020,yes
+synthetic768,6,1,9,759,true,66424,yes

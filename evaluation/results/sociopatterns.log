@@ -1,0 +1,62 @@
+[sociopatterns-invs] temporal-motif static (no temporal constraint) 4-chain of face-to-face contacts :: SATISFIABLE 526 | ref 526 | agree yes
+[sociopatterns-invs] temporal-motif coValid (one common instant) 4-chain of face-to-face contacts :: SATISFIABLE 36 | ref 36 | agree yes
+[sociopatterns-invs] temporal-motif orderedByStart non-strict 4-chain of face-to-face contacts :: SATISFIABLE 2910 | ref 2910 | agree yes
+[sociopatterns-invs] temporal-motif orderedByStart strict (preset) 4-chain of face-to-face contacts :: SATISFIABLE 2101 | ref 2101 | agree yes
+[sociopatterns-invs] temporal-motif orderedByStart strict, span <= 30 min 4-chain of face-to-face contacts :: SATISFIABLE 519 | ref 519 | agree yes
+[sociopatterns-invs] temporal-motif orderedByStart strict, span <= 10 min 4-chain of face-to-face contacts :: SATISFIABLE 490 | ref 490 | agree yes
+[sociopatterns-invs] temporal-motif orderedByStart strict, span <= 2 min 4-chain of face-to-face contacts :: SATISFIABLE 174 | ref 174 | agree yes
+[sociopatterns-invs] temporal-motif enumeration, orderedByStart strict 3-chain :: SATISFIABLE 853 answer sets | ref 853 | agree yes
+[sociopatterns-invs] temporal-motif #count, orderedByStart strict 3-chain :: SATISFIABLE 853 | ref 853 | agree yes
+[sociopatterns-invs] temporal-why-not temporal near match (optN) 80-95-118-15 :: OPTIMUM FOUND 5 optimal near matches, cost [0,1,0], missing pattern edges {3} | ref 5 optimal temporal supports; 118-15 records = 0 | agree yes
+[sociopatterns-invs] temporal-why-not static near match (optN) 80-95-118-15 :: OPTIMUM FOUND 1 distinct optimal near match(es), missing pattern edges [3], cost [0,1] | ref 1 near match missing pattern edge 3 | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 205 -> 179 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 196 -> 205 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 164 -> 95 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 253 -> 172 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 603 -> 431 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 56 -> 311 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 481 -> 786 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 122 -> 601 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 56 -> 786 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 196 -> 271 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 778 -> 21 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 56 -> 786 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 778 -> 21 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 79 -> 271 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 272 -> 222 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 122 -> 29 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 164 -> 786 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 56 -> 311 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 56 -> 311 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 21 -> 601 (walk pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 431 -> 164 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 431 -> 164 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 481 -> 275 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 481 -> 275 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 481 -> 21 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 481 -> 21 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 311 -> 603 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 311 -> 603 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 275 -> 601 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 275 -> 601 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 448 -> 765 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 448 -> 765 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 826 -> 601 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 826 -> 601 (random pair) :: SATISFIABLE SATISFIABLE | ref exists | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 50 -> 492 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 50 -> 492 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 56 -> 938 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 56 -> 938 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 2 80 -> 21 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] temporal-typed-path orderedByStart strict, length 3 80 -> 21 (random pair) :: UNSATISFIABLE UNSATISFIABLE | ref none | agree yes
+[sociopatterns-invs] components reach + #min root  :: SATISFIABLE 3 components | ref 3 | agree yes
+[sociopatterns-invs] clique all (enum)  :: OPTIMUM FOUND 104 non-empty cliques (+1 empty answer set) | ref 104 | agree yes
+[sociopatterns-invs] clique maximal (certificate)  :: SATISFIABLE 39 maximal cliques | ref 39 | agree yes
+[sociopatterns-invs] clique maximum (optN)  :: OPTIMUM FOUND omega=4, 1 optima | ref omega=4, 1 optima | agree yes
+[sociopatterns-invs] kcore #maximize k=1 :: OPTIMUM FOUND |core|=45 | ref |core|=45 | agree yes
+[sociopatterns-invs] kcore #maximize k=2 :: OPTIMUM FOUND |core|=17 | ref |core|=17 | agree yes
+[sociopatterns-invs] kcore #maximize k=3 :: OPTIMUM FOUND |core|=4 | ref |core|=4 | agree yes
+[sociopatterns-invs] kcore #maximize k=4 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[sociopatterns-invs] kplex-maximum #maximize s=1 :: OPTIMUM FOUND size 4 | ref size 4 | agree yes
+[sociopatterns-invs] kplex-maximum #maximize s=2 :: OPTIMUM FOUND size 4 | ref size 4 | agree yes
+[sociopatterns-invs] saved 61 rows; checked 61, disagreements 0

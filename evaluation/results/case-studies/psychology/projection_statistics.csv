@@ -1,0 +1,15 @@
+projection,group,nodes,json_edge_records,distinct_adjacencies,components
+person,ALL,275,1047,671,6
+person,Medicina,131,357,235,12
+person,Psicologia,88,172,104,25
+person,Accademia,67,115,68,18
+person,Filosofia,29,57,31,5
+person,Scienze Sociali,33,29,18,17
+person,Arti & Cultura,34,27,17,20
+personplace,ALL,335,1365,989,1
+personplace,Medicina,182,530,408,16
+personplace,Psicologia,95,191,123,25
+personplace,Accademia,69,117,70,19
+personplace,Filosofia,29,57,31,5
+personplace,Scienze Sociali,33,29,18,17
+personplace,Arti & Cultura,34,27,17,20

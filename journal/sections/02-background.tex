@@ -1,0 +1,19 @@
+\section{Background}
+\label{sec:background}
+
+\paragraph{Answer Set Programming.}
+We use the language of \textit{clingo}~\cite{GebserKKS19} as standardised by ASP-Core-2~\cite{DBLP:journals/tplp/CalimeriFGIKKLM20}, and recall only the constructs used by the encodings.
+A \emph{rule} has the form $h \leftarrow b_1,\dots,b_n$, written \lstinline|h :- b1, ..., bn.|, where $h$ is an atom (or empty, for a \emph{constraint}) and each $b_i$ is a literal, that is, an atom $a$, its default negation \lstinline|not a|, a built-in comparison, or an aggregate.
+A \emph{fact} is a rule with empty body.
+A \emph{choice rule} \lstinline|L { a(X) : c(X) } U :- body.| allows any subset of the instances of \lstinline|a(X)| whose cardinality is between $L$ and $U$ whenever the body holds.
+\emph{Aggregates} such as \lstinline|#count{ X : p(X) } < k| or \lstinline|S = #sum{ W,X : p(X,W) }| compare the value of a function over a set of tuples with a bound.
+A program with variables is first \emph{grounded}, i.e.\ replaced by an equivalent variable-free program, and then \emph{solved}. Its semantics is given by the \emph{answer sets} (stable models)~\cite{GelfondL88}, extended to aggregates as in~\cite{FaberPL11}; $\AS(\Pi)$ denotes the answer sets of $\Pi$.
+
+Two properties are used throughout. First, a program without choice rules, disjunction and default negation through recursion is \emph{stratified}: it has at most one answer set, which the grounder computes without search. Second, constraints only remove answer sets, so adding a constraint to a program is a sound way to impose a property on its solutions.
+
+\paragraph{Optimization and reasoning modes.}
+Weak constraints and the statements \lstinline|#minimize{ w@l,t : body }| and \lstinline|#maximize{...}| assign a cost vector to each answer set, compared lexicographically by priority level $l$. An answer set is \emph{optimal} if no answer set has a smaller cost. The encodings rely on the following solver behaviours of \textit{clingo}~\cite{GebserKKS12}: \texttt{--opt-mode=opt} returns one optimal answer set and reports \texttt{OPTIMUM FOUND} only after proving optimality; \texttt{--opt-mode=optN} enumerates all optimal answer sets; \texttt{--opt-mode=enum} enumerates answer sets ignoring the objective; \texttt{--enum-mode=brave} and \texttt{cautious} compute the union and the intersection of the answer sets~\cite{AlvianoDR14}; \texttt{--opt-strategy=usc} selects core-guided optimization~\cite{AndresKMS12}; and \lstinline|#project| restricts enumeration to distinct projections on the listed predicates~\cite{GebserKS09}.
+An enumeration is \emph{complete} when the solver reports that no further model exists.
+
+\paragraph{JSON and JSONPath.}
+Graphs are supplied as JavaScript Object Notation (JSON) documents. A JSONPath expression such as \texttt{\$.data.roles[*].group} selects values inside nested objects and arrays: the expression above returns the \texttt{group} field of every element of the \texttt{roles} array of the \texttt{data} object. The system uses the fragment made of member access and array wildcards, which is enough to reach any scalar in a nested record.

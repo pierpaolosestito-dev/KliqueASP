@@ -1,0 +1,8 @@
+[bitcoin-otc] components strongly connected (mutual reach) n=823 :: SATISFIABLE 118 SCCs, largest 692 | ref 118 SCCs, largest 692 | agree yes
+[bitcoin-otc] components weakly connected n=823 :: SATISFIABLE 12 WCCs, largest 800 | ref 12 WCCs | agree yes
+[bitcoin-otc] typed-motif #count (static) negative-rating :: SATISFIABLE 45 | ref 45 | agree yes
+[bitcoin-otc] typed-motif #count (static) opposed-reciprocal-ratings :: SATISFIABLE 12 | ref 12 | agree yes
+[bitcoin-otc] typed-motif #count (orderedByStart) ordered-negative-rating-chain :: SATISFIABLE 1 | ref 1 | agree yes
+[bitcoin-otc] integrity diagnosis bootstrap month (clean) :: SATISFIABLE 0 violations on 0 subjects; kinds {} | ref 0 injected; recall 0/0; precision 0/0 | agree yes
+[bitcoin-otc] integrity diagnosis bootstrap + 6 injected faults :: SATISFIABLE 16 violations on 16 subjects; kinds {invalid_edge_interval_value,missing_edge_interval,missing_edge_attribute,edge_endpoint_type,edge_type_out_of_domain,node_type_out_of_domain} | ref 16 injected; recall 16/16; precision 16/16 | agree yes
+[bitcoin-otc] saved 7 rows; checked 7, disagreements 0

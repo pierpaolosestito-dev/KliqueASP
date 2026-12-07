@@ -1,0 +1,17 @@
+[gahuku-gama] signed-triads 8 sign patterns, U<V<W all sub-tribes :: SATISFIABLE 68 triads: 59 balanced, 9 unbalanced | ref 59 balanced, 9 unbalanced | agree yes
+[gahuku-gama] clique all (enum) layer=rova;  :: OPTIMUM FOUND 72 non-empty cliques (+1 empty answer set) | ref 72 | agree yes
+[gahuku-gama] clique maximal (certificate) layer=rova;  :: SATISFIABLE 10 maximal cliques | ref 10 | agree yes
+[gahuku-gama] clique maximum (optN) layer=rova;  :: OPTIMUM FOUND omega=5, 1 optima | ref omega=5, 1 optima | agree yes
+[gahuku-gama] kplex-maximum #maximize layer=rova; s=1 :: OPTIMUM FOUND size 5 | ref size 5 | agree yes
+[gahuku-gama] kplex-maximum #maximize layer=rova; s=2 :: OPTIMUM FOUND size 5 | ref size 5 | agree yes
+[gahuku-gama] components reach + #min root layer=rova :: SATISFIABLE 2 components | ref 2 | agree yes
+[gahuku-gama] clique all (enum) layer=hina;  :: OPTIMUM FOUND 52 non-empty cliques (+1 empty answer set) | ref 52 | agree yes
+[gahuku-gama] clique maximal (certificate) layer=hina;  :: SATISFIABLE 20 maximal cliques | ref 20 | agree yes
+[gahuku-gama] clique maximum (optN) layer=hina;  :: OPTIMUM FOUND omega=3, 7 optima | ref omega=3, 7 optima | agree yes
+[gahuku-gama] kplex-maximum #maximize layer=hina; s=1 :: OPTIMUM FOUND size 3 | ref size 3 | agree yes
+[gahuku-gama] kplex-maximum #maximize layer=hina; s=2 :: OPTIMUM FOUND size 4 | ref size 4 | agree yes
+[gahuku-gama] components reach + #min root layer=hina :: SATISFIABLE 2 components | ref 2 | agree yes
+[gahuku-gama] modularity exact (community) layer=rova; n=16; m=29 :: OPTIMUM FOUND Q=0.525565, 3 communities (proven) | ref Louvain Q=0.525565 | agree yes
+[gahuku-gama] modularity exact (connected) layer=rova; n=16; m=29 :: OPTIMUM FOUND Q=0.525565, 3 communities (proven) | ref Louvain Q=0.525565 | agree yes
+[gahuku-gama] modularity cross-encoding agreement :: 0.525565 / 0.525565 | agree yes
+[gahuku-gama] saved 16 rows; checked 16, disagreements 0

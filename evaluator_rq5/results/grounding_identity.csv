@@ -1,0 +1,82 @@
+analysis,variant,params,wasm_atoms,native_atoms,wasm_rules,native_rules,identical
+clique,all (enum),persons=48; ,4182,4182,5130,5130,yes
+clique,all (enum),persons=96; ,8043,8043,12261,12261,yes
+clique,all (enum),persons=192; ,16008,16008,33667,33667,yes
+clique,all (enum),persons=384; ,31218,31218,103435,103435,yes
+clique,maximal (certificate),persons=48; ,4230,4230,7071,7071,yes
+clique,maximal (certificate),persons=96; ,8139,8139,20790,20790,yes
+clique,maximal (certificate),persons=192; ,16200,16200,69174,69174,yes
+clique,maximal (certificate),persons=384; ,31602,31602,248250,248250,yes
+clique,maximum (optN),persons=48; ,4182,4182,5130,5130,yes
+clique,maximum (optN),persons=96; ,8043,8043,12261,12261,yes
+clique,maximum (optN),persons=192; ,16008,16008,33667,33667,yes
+clique,maximum (optN),persons=384; ,31218,31218,103435,103435,yes
+components,reach + #min root,persons=48; ,6534,6534,6534,6534,yes
+components,reach + #min root,persons=96; ,17355,17355,17355,17355,yes
+components,reach + #min root,persons=192; ,53064,53064,53064,53064,yes
+components,reach + #min root,persons=384; ,179058,179058,179058,179058,yes
+contextual-clique,optN,persons=48; ,6919,6919,7749,7749,yes
+contextual-clique,optN,persons=96; ,13945,13945,17811,17811,yes
+contextual-clique,optN,persons=192; ,27137,27137,44227,44227,yes
+contextual-clique,optN,persons=384; ,54082,54082,124980,124980,yes
+dominating-set,#minimize (usc),persons=48; ,4736,4736,5147,5147,yes
+dominating-set,#minimize (usc),persons=96; ,9113,9113,9896,9896,yes
+edge-separator,minimum cardinality,persons=48; person_0004|person_0047,5149,5149,5477,5477,yes
+edge-separator,minimum cardinality,persons=48; person_0037|person_0018,5149,5149,5483,5483,yes
+edge-separator,minimum cardinality,persons=96; person_0049|person_0006,9895,9895,10531,10531,yes
+edge-separator,minimum cardinality,persons=96; person_0079|person_0023,9895,9895,10535,10535,yes
+edge-separator,minimum cardinality,persons=192; person_0037|person_0180,19665,19665,20928,20928,yes
+edge-separator,minimum cardinality,persons=192; person_0181|person_0099,19665,19665,20932,20932,yes
+edge-separator,minimum cardinality,persons=384; person_0004|person_0216,38320,38320,40774,40774,yes
+edge-separator,minimum cardinality,persons=384; person_0300|person_0332,38320,38320,40772,40772,yes
+integrity,"diagnosis, 8 injected faults",persons=48; ,10429,10429,10429,10429,yes
+integrity,"diagnosis, 8 injected faults",persons=96; ,20442,20442,20442,20442,yes
+integrity,"diagnosis, 8 injected faults",persons=192; ,40300,40300,40300,40300,yes
+integrity,"diagnosis, 8 injected faults",persons=384; ,79389,79389,79389,79389,yes
+kcore,#maximize,persons=48; k=4,4821,4821,4870,4870,yes
+kcore,#maximize,persons=48; k=5,4816,4816,4865,4865,yes
+kcore,#maximize,persons=48; k=6,4811,4811,4856,4856,yes
+kcore,#maximize,persons=96; k=4,9259,9259,9356,9356,yes
+kcore,#maximize,persons=96; k=5,9255,9255,9352,9352,yes
+kcore,#maximize,persons=96; k=6,9241,9241,9330,9330,yes
+kcore,#maximize,persons=192; k=4,18423,18423,18616,18616,yes
+kcore,#maximize,persons=192; k=5,18410,18410,18603,18603,yes
+kcore,#maximize,persons=192; k=6,18385,18385,18559,18559,yes
+kcore,#maximize,persons=384; k=4,35936,35936,36321,36321,yes
+kcore,#maximize,persons=384; k=5,35900,35900,36278,36278,yes
+kcore,#maximize,persons=384; k=6,35849,35849,36196,36196,yes
+kplex-maximum,#maximize,persons=48; s=2,5177,5177,5226,5226,yes
+kplex-maximum,#maximize,persons=96; s=2,12356,12356,12453,12453,yes
+kplex-maximum,#maximize,persons=192; s=2,33858,33858,34051,34051,yes
+node-separator,minimum cardinality,persons=48; person_0004|person_0047,4280,4280,4586,4586,yes
+node-separator,minimum cardinality,persons=48; person_0037|person_0018,4280,4280,4593,4593,yes
+node-separator,minimum cardinality,persons=96; person_0049|person_0006,8237,8237,8822,8822,yes
+node-separator,minimum cardinality,persons=96; person_0079|person_0023,8237,8237,8825,8825,yes
+node-separator,minimum cardinality,persons=192; person_0037|person_0180,16394,16394,17556,17556,yes
+node-separator,minimum cardinality,persons=192; person_0181|person_0099,16394,16394,17557,17557,yes
+node-separator,minimum cardinality,persons=384; person_0004|person_0216,31988,31988,34244,34244,yes
+node-separator,minimum cardinality,persons=384; person_0300|person_0332,31988,31988,34242,34242,yes
+shortest-path,all shortest + certificate,persons=48; person_0011->person_0004; bound=8,6052,6052,6049,6049,yes
+shortest-path,all shortest + certificate,persons=48; person_0012->person_0025; bound=8,6393,6393,6449,6449,yes
+shortest-path,all shortest + certificate,persons=48; person_0045->person_0016; bound=8,6455,6455,6428,6428,yes
+shortest-path,all shortest + certificate,persons=96; person_0016->person_0061; bound=8,12190,12190,12053,12053,yes
+shortest-path,all shortest + certificate,persons=96; person_0029->person_0068; bound=8,11980,11980,11964,11964,yes
+shortest-path,all shortest + certificate,persons=96; person_0057->person_0043; bound=8,12202,12202,12065,12065,yes
+shortest-path,all shortest + certificate,persons=192; person_0066->person_0004; bound=8,23943,23943,23659,23659,yes
+shortest-path,all shortest + certificate,persons=192; person_0122->person_0028; bound=8,23606,23606,23422,23422,yes
+shortest-path,all shortest + certificate,persons=192; person_0145->person_0075; bound=8,23528,23528,23351,23351,yes
+shortest-path,all shortest + certificate,persons=384; person_0098->person_0332; bound=8,45251,45251,44924,44924,yes
+shortest-path,all shortest + certificate,persons=384; person_0149->person_0306; bound=8,45097,45097,44985,44985,yes
+shortest-path,all shortest + certificate,persons=384; person_0215->person_0178; bound=8,46782,46782,46176,46176,yes
+signed-triads,stable dyads,persons=48; ,6067,6067,6067,6067,yes
+signed-triads,stable dyads,persons=96; ,11844,11844,11844,11844,yes
+signed-triads,stable dyads,persons=192; ,23407,23407,23407,23407,yes
+signed-triads,stable dyads,persons=384; ,46074,46074,46074,46074,yes
+typed-motif,#count (orderedByStart),persons=48; ordered-research-chain,6554,6554,6554,6554,yes
+typed-motif,#count (orderedByStart),persons=96; ordered-research-chain,12871,12871,12871,12871,yes
+typed-motif,#count (orderedByStart),persons=192; ordered-research-chain,25428,25428,25428,25428,yes
+typed-motif,#count (orderedByStart),persons=384; ordered-research-chain,50120,50120,50120,50120,yes
+typed-motif,#count (static),persons=48; mentoring-pair,6439,6439,6439,6439,yes
+typed-motif,#count (static),persons=96; mentoring-pair,12644,12644,12644,12644,yes
+typed-motif,#count (static),persons=192; mentoring-pair,24977,24977,24977,24977,yes
+typed-motif,#count (static),persons=384; mentoring-pair,49221,49221,49221,49221,yes

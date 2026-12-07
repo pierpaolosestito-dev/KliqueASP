@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 2,
+  "nodeTypes": { "person": {}, "unit": {} },
+  "graphMapping": {
+    "node": { "idField": "$.id", "labelField": "$.label", "typeField": "$.type", "groupFields": ["$.groups[*]"],
+              "attributes": { "careerStage": "$.careerStage" } },
+    "edge": { "idField": "$.id", "sourceField": "$.source", "targetField": "$.target", "typeField": "$.type",
+              "direction": "undirected", "identity": "multigraph",
+              "validity": { "fromField": "$.validFrom", "toField": "$.validTo" } }
+  }
+}

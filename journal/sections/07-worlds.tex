@@ -1,0 +1,39 @@
+\section{Reasoning across Optima and Worlds}
+\label{sec:worlds}
+
+A single optimal answer set can mislead when the optimum is not unique: a node shown in the reported maximum clique may be absent from all the other maximum cliques. The system handles two sources of multiplicity with the same pair of notions. A conclusion is \emph{brave} if it holds in some optimal solution and \emph{cautious} if it holds in all of them~\cite{AlvianoDR14}.
+
+\subsection{Across Optimal Solutions}
+
+The canonical encodings of Sections~\ref{sec:cohesive} and~\ref{sec:communities} ensure that distinct optimal answer sets are distinct objects. Hence, when enumeration with \texttt{optN} is complete, brave and cautious membership is the union and the intersection of the enumerated optima.
+
+Enumeration is avoidable when the question concerns a single element or pair. For co-membership in optimal modularity partitions, let $\mathit{Opt}$ be the optimal scaled score, and let $\mathit{Opt}_\mathit{tog}$ and $\mathit{Opt}_\mathit{sep}$ be the optima of the program extended with a must-link, respectively a cannot-link, constraint on the pair $\{u,v\}$ (the value is $-\infty$ if the extended program is unsatisfiable).
+
+\begin{proposition}
+\label{prop:probes}
+$u$ and $v$ share a community in some optimal partition iff $\mathit{Opt}_\mathit{tog}=\mathit{Opt}$; they share it in every optimal partition iff $\mathit{Opt}_\mathit{sep}<\mathit{Opt}$; and in no optimal partition iff $\mathit{Opt}_\mathit{tog}<\mathit{Opt}$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Every partition either joins or separates the pair, so $\mathit{Opt}=\max(\mathit{Opt}_\mathit{tog},\mathit{Opt}_\mathit{sep})$, and an optimal partition with the pair together (separate) exists iff $\mathit{Opt}_\mathit{tog}=\mathit{Opt}$ ($\mathit{Opt}_\mathit{sep}=\mathit{Opt}$).
+\end{proof}
+Three optimization calls thus decide the brave and cautious status of a pair, a $\Theta_2^p$ computation, independently of the number of optima. The same values give the exact price of a constraint on the pair: $\mathit{Opt}-\mathit{Opt}_\mathit{tog}$ and $\mathit{Opt}-\mathit{Opt}_\mathit{sep}$ are the losses in scaled modularity caused by a must-link and by a cannot-link, and an unsatisfiable probe is reported as such. At run time the system checks the identity $\mathit{Opt}=\max(\mathit{Opt}_\mathit{tog},\mathit{Opt}_\mathit{sep})$ on which the proof rests, and reports a constrained optimum above $\mathit{Opt}$, or two constrained optima below it, as an error. The probes omit the component-separation pruning of Proposition~\ref{prop:modularity-connected}, which is exact only for the unconstrained problem. The clique membership diagnosis of Section~\ref{sec:cohesive} is the one-node case of the same pattern.
+
+\subsection{Across Provenance Worlds}
+
+When records carry provenance, a \emph{scenario} names a set of trusted sources, and a policy decides whether a record is kept when \emph{any} or \emph{all} of its sources are trusted; records without provenance are kept or dropped explicitly. Each scenario induces a projection of $\KG$ (Section~\ref{sec:projections}), and the same task program is solved on each. Results are then aggregated per element: \emph{brave and cautious} if the element belongs to a solution in every scenario, \emph{brave only} if in some, \emph{not brave} if in none. For optimization tasks the two axes combine: an element is cautious only if it belongs to every optimum of every world. Since a projection may drop an element, the aggregate distinguishes the worlds that are \emph{comparable} for an element, those whose projection contains it, from all declared worlds: the system reports, for instance, that a node is in the $k$-core of every world in which it exists, separately from being in the $k$-core of every world, and an element that exists in no world receives no status.
+
+The reading of the aggregate depends on an assumption that the user must state. With \texttt{worldAssumption: finite-exhaustive-worlds}, the declared scenarios are taken to be all the possible worlds, and the cautious classification is the certain answer of incomplete-database semantics~\cite{ImielinskiL84}. With the default \texttt{declared-projections}, the scenarios are only views: the system reports per-scenario results and whether an element is selected in all, some or none of them, without the brave and cautious labels, and it refuses the comparisons of motifs and signed triads, whose reading presupposes exhaustive worlds. Figure~\ref{fig:worlds} shows the aggregate as the interface presents it.
+
+Comparing worlds requires saying when two answers are the same. For maximum cliques, $s$-plexes, $k$-cores, components and minimum dominating sets the answer is a set of nodes, compared by identity of the nodes. For motifs, an occurrence is the assignment of nodes to roles; the records and the instants that support it are evidence, not part of its identity, so an occurrence supported by different records in two worlds is the same occurrence. For signed triads the identity is the node triple, and each triple receives one of five labels: stably balanced, stably unbalanced, balance varying, classification varying (the triple is a triad in some worlds only), or both varying; the balance in each world is recomputed from the parity of negative ties. A world in which a task is infeasible, for instance a target that no dominating set can cover, contributes its own verified why-not answer rather than an empty solution.
+
+\begin{figure}[t]
+\centering
+\figplaceholder{5.5cm}{Screenshot of the provenance-scenario panel on the synthetic showcase KG (Section~\ref{sec:case-studies}): the declared scenarios with their trusted sources and policy (any/all), the world-assumption selector, and the graph coloured by aggregate status (brave and cautious, brave only, not brave), with a per-scenario table of the solutions.}
+\caption{Reasoning across provenance worlds: the same task solved in each declared scenario, with nodes coloured by their brave/cautious status.}
+\label{fig:worlds}
+\end{figure}
+
+\begin{example}
+\label{ex:worlds}
+In the running example, the maximum cliques are $\{a,b,c\}$ and $\{a,c,u\}$ (Example~\ref{ex:clique}): $a$ and $c$ are cautious, $b$ and $u$ brave only, $d$ not brave. If $r_3$ were attested only by a source that a scenario does not trust, the adjacency $\{a,c\}$ would disappear in that world, the maximum cliques there would have size two, and no node would remain cautious across the two worlds.
+\end{example}

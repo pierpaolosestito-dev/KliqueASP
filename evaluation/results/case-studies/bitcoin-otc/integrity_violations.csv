@@ -1,0 +1,17 @@
+scenario,kind,subject,attribute
+bootstrap + 6 injected faults,invalid_edge_interval_value,bitcoin-otc-record-2739,to
+bootstrap + 6 injected faults,missing_edge_interval,bitcoin-otc-record-2448,from
+bootstrap + 6 injected faults,missing_edge_attribute,bitcoin-otc-record-2545,rating
+bootstrap + 6 injected faults,missing_edge_attribute,bitcoin-otc-record-2642,sourceTimeSeconds
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-2988,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-3918,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4432,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4433,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4434,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4435,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4436,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4437,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4777,
+bootstrap + 6 injected faults,edge_endpoint_type,bitcoin-otc-record-4778,
+bootstrap + 6 injected faults,edge_type_out_of_domain,bitcoin-otc-record-2351,
+bootstrap + 6 injected faults,node_type_out_of_domain,19,

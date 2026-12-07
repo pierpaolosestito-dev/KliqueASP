@@ -1,0 +1,59 @@
+\subsection{Integrity and Repair}
+\label{sec:integrity}
+
+\paragraph{Integrity constraints.}
+The \texttt{graphIntegrity} section of the configuration declares constraints on the KG, which are compiled into facts plus a fixed stratified program that reifies each violation as an atom \pred{violation(Kind,Subject,A,B,C)}. Table~\ref{tab:integrity} lists the constraint kinds together with the closest SHACL construct~\cite{KnublauchK17}; the data are read as complete (Section~\ref{sec:projections}). Two rules illustrate the pattern:
+\begin{asp}
+violation(missing_node_attribute,N,0,A,0) :- required_node_attribute(T,A),
+    analysis_node_type(N,T), not node_attribute(N,A,_).
+violation(cardinality_min,N,Min,Count,R) :- min_cardinality(T,R,Mode,Min),
+    analysis_node_type(N,T), Count = #count { E : cardinality_edge(N,E,R,Mode) },
+    Count < Min.
+\end{asp}
+The predicates \pred{analysis_node_type/2}, \pred{analysis_edge_type/2} and \pred{active_edge/1} are, in plain validation, copies of the extensional ones; they become relevant for repair. Unparsable temporal values are not discarded at load time: they are kept as \pred{edge_valid_from_invalid/1} and \pred{edge_valid_from_raw/2} facts, so that the program can report them as violations.
+
+\begin{table}[t]
+\centering
+\caption{Integrity constraints, their closest SHACL/OWL counterpart and the condition that produces a violation.}
+\label{tab:integrity}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Constraint} & \textbf{Counterpart} & \textbf{Violation condition} \\
+\midrule
+allowed node/edge types & closed vocabulary & type not in the allowed set \\
+required node/edge types & \texttt{sh:minCount} on type & element without type \\
+edge-type domains & \texttt{rdfs:domain}/\texttt{range} as constraints & endpoint types not allowed \\
+required attributes & \texttt{sh:minCount 1} & attribute absent \\
+attribute domains & \texttt{sh:in} & value not in the allowed set \\
+unique attributes & \texttt{owl:hasKey} & two elements share the value \\
+cardinalities & qualified \texttt{sh:min/maxCount} & incident records out of bounds \\
+required intervals & -- & interval absent, unparsable or inverted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}
+\label{ex:integrity}
+Requiring every person to be a member of one or two units yields, on the running example, exactly \pred{violation(cardinality_min,b,1,0,"member-of")} and the analogous atom for $d$ (with indices decoded to names).
+\end{example}
+
+\paragraph{Minimum-cost repair.}
+A repair is a set of actions, drawn from a space declared in the configuration, after which no violation remains. The actions are removing a record, filling a missing attribute, and replacing an attribute value, a type or an interval; each has a cost, and each replacement carries the value it expects to find, so that it applies only to the data it was written for. The repair program reuses the integrity program unchanged, and redefines the effective state by inertia:
+\begin{asp}
+active_edge(E) :- edge_record(E), not remove_edge(E).
+analysis_node_type(N,T) :- node_type(N,T), not replaced_node_type(N).
+analysis_node_type(N,T) :- replace_node_type(C), repair_node_type_replacement(C,N,_,T,_).
+{ remove_edge(E) } :- repair_candidate(E,_).
+{ replace_node_type(C) } :- repair_node_type_replacement(C,N,Old,_,_), node_type(N,Old).
+:- replace_node_type(C1), replace_node_type(C2),
+   repair_node_type_replacement(C1,N,_,_,_), repair_node_type_replacement(C2,N,_,_,_), C1 < C2.
+:- violation(_,_,_,_,_).
+#minimize { Cost,edge,E : remove_edge(E), repair_candidate(E,Cost); ... }.
+\end{asp}
+Every element keeps its observed value unless an action overrides it; at most one action may target the same slot; and the cost is the sum over the chosen actions. Each answer set is therefore a repaired KG on which the integrity program derives no violation, and an optimal answer set is a minimum-cost repair within the declared space. This is the database-repair paradigm~\cite{ArenasBC99,Bertossi11}, whose cost-based variants are NP-hard~\cite{LopatenkoB07}. The action space has two deliberate limits: records are never inserted, so a violated minimum cardinality is repairable only by changing types;.
+
+\subsection{Signed Triads}
+\label{sec:signed}
+
+In a signed network, a triangle is balanced if it contains an even number of negative ties~\cite{Heider46,CartwrightH56}. The system derives one dyad per unordered pair from records of the declared types and refuses the task, rather than resolving it silently, if parallel records of a pair carry conflicting polarities or a polarity is not recognised. The dyads become \pred{signed_pair(P,U,V,Sign)} facts, and eight stratified rules, one per sign pattern, classify each triangle $U<V<W$ by the parity of its negative dyads, naming the three supporting dyads in \pred{signed_triad/7}. The analysis is local; the global frustration index, an NP-hard minimisation, is discussed in Section~\ref{sec:conclusions}.

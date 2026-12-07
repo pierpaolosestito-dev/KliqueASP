@@ -1,0 +1,15 @@
+scenario,kind,subject,attribute
+documented 14-node slice,node_attribute_out_of_domain,person-001,qualityStatus
+documented 14-node slice,edge_endpoint_type,synthetic-membership-mismatch,
+full graph (baseline),node_attribute_out_of_domain,person-001,qualityStatus
+full graph (baseline),edge_endpoint_type,synthetic-membership-mismatch,
+full graph + 8 injected faults,cardinality_max,person-030,
+full graph + 8 injected faults,duplicate_node_attribute,person-022,registryCode
+full graph + 8 injected faults,missing_edge_interval,synthetic-edge-00034,to
+full graph + 8 injected faults,edge_attribute_out_of_domain,synthetic-edge-00002,polarity
+full graph + 8 injected faults,node_attribute_out_of_domain,person-020,careerStage
+full graph + 8 injected faults,node_attribute_out_of_domain,person-001,qualityStatus
+full graph + 8 injected faults,missing_edge_attribute,synthetic-edge-00001,channel
+full graph + 8 injected faults,missing_node_attribute,person-021,registryCode
+full graph + 8 injected faults,edge_endpoint_type,synthetic-membership-mismatch,
+full graph + 8 injected faults,edge_type_out_of_domain,synthetic-edge-00433,

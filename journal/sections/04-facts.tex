@@ -1,0 +1,85 @@
+\section{From Graphs to ASP Facts}
+\label{sec:facts}
+
+Every task is solved by a program $\Pi_\mathit{task}\cup\facts(\KG')$, where $\KG'$ is the selected projection, $\facts(\cdot)$ is a fixed translation, and $\Pi_\mathit{task}$ is generated from the task parameters only. The same task program is therefore reused on every dataset whose capabilities satisfy its contract. This section defines $\facts(\cdot)$ and the representation choices it embodies.
+
+\subsection{Signature}
+
+Nodes and records are numbered densely from $1$ in the order of the normalised graph; the inverse map is kept outside ASP to decode answer sets. Table~\ref{tab:edb} lists the extensional predicates.
+
+\begin{table}[t]
+\centering
+\caption{Extensional predicates produced by $\facts(\KG)$. $I$ ranges over node indices, $E$ over record indices.}
+\label{tab:edb}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Predicate} & \textbf{Meaning} \\
+\midrule
+\texttt{node(I)}, \texttt{node\_type(I,T)} & node and its type $\tau_N$ \\
+\texttt{node\_attribute(I,A,V)} & mapped attribute $\alpha_N(I,A)=V$ \\
+\texttt{group(I,G)}, \texttt{node\_group(I,G)} & groups $\mathit{grp}$, used as candidate domains \\
+\texttt{node\_removal\_cost(I,C)} & removal cost $c_N$ \\
+\texttt{edge(U,V)} & adjacency of the simple projection $G(\KG)$ (see below for self-loops) \\
+\texttt{edge\_record(E)}, \texttt{edge\_source(E,U)}, \texttt{edge\_target(E,V)} & reified record and its endpoints \\
+\texttt{edge\_type(E,T)}, \texttt{edge\_attribute(E,A,V)}, \texttt{edge\_id(E,S)} & type $\tau_R$, attributes $\alpha_R$, original identifier \\
+\texttt{edge\_direction(E,D)} & \texttt{directed} or \texttt{undirected}, from $\mathit{dir}$ \\
+\texttt{edge\_valid\_from(E,T)}, \texttt{edge\_valid\_to(E,T)} & interval $\iota(E)$, encoded as in Section~\ref{sec:time} \\
+\texttt{edge\_weight(E,W)}, \texttt{edge\_removal\_cost(E,C)} & weight $w$ and removal cost $c_R$ \\
+\texttt{edge\_confidence(E,K)} & confidence $\kappa$ (emitted, read by no task) \\
+\texttt{asp\_time\_metric(U,T,M)} & metric value $M$ of encoded time $T$ in unit $U$ (on request) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The signature has two levels. The predicate \pred{edge/2} describes the simple projection and is what the structural tasks of the CILC paper read. The predicates \pred{edge_record/1}, \pred{edge_source/2} and \pred{edge_target/2} reify records, so that parallel records with different types, intervals or costs remain distinct. Tasks whose semantics involves relation types, time or costs are written on records; tasks that are purely structural are written on adjacency. Self-loops are not removed from \pred{edge/2}; every encoding that reads adjacency compares distinct nodes, so they have no effect, which realises the simple projection of Section~\ref{sec:model}. Provenance has no predicate: it is used only to build the scenario projections of Section~\ref{sec:worlds}, before facts are generated. This split also lets explanations name the record that supports an adjacency, which matters in temporal multigraphs: the InVS window of Section~\ref{sec:uc-invs} has 134 contact records over 45 participants.
+
+\begin{example}[Facts of the running example]
+\label{ex:facts}
+With $a,\dots,u$ numbered $1,\dots,5$ and $r_1,\dots,r_7$ numbered $1,\dots,7$, record $r_1$ yields
+\begin{asp}
+edge(1,2). edge(2,1). edge_record(1). edge_source(1,1). edge_target(1,2).
+edge_type(1,"social-tie"). edge_valid_from(1,2018). edge_valid_to(1,2021).
+\end{asp}
+and record $r_7$ yields \pred{edge_record(7)} with the same endpoints and type \pred{"collaboration"}. The facts \pred{edge(1,2)} and \pred{edge(2,1)} are produced by both records, while the two \pred{edge_record/1} facts keep them apart. Node $a$ yields \pred{node(1)}, \pred{node_type(1,"person")} and \pred{node_attribute(1,"careerStage","senior")}.
+\end{example}
+
+\subsection{Time, Numbers and Strings}
+\label{sec:time}
+
+\paragraph{Time as order.}
+A temporal value is either an integer or a date. Dates are ISO calendar dates, read as UTC midnight, or ISO date-times with an explicit offset; locale-dependent strings and date-times without a time zone are rejected, so that every value denotes one instant. An interval is usable only if both endpoints parse in the same domain, and the capability \texttt{edgeIntervals} requires one domain for the whole graph. Values may exceed the integer range of the solver. Let $\mathbb{T}_\Pi$ be the set of instants of the projection together with those of the declared hypothesis space (the intervals of counterfactual candidates, Section~\ref{sec:counterfactuals}). The translation maps each instant to its rank in $\mathbb{T}_\Pi$; when all values are integers that already fit in 32 bits the identity is used instead, as for the years of Example~\ref{ex:facts}.
+
+\begin{proposition}
+\label{prop:time-rank}
+The rank map $\rho:\mathbb{T}_\Pi\to\{1,\dots,|\mathbb{T}_\Pi|\}$ is an order isomorphism. Hence, for every program whose rules compare instants only with $<$, $\le$ and $=$, and for every hypothetical change drawn from the declared space, the answer sets on the encoded facts are the images under $\rho$ of the answer sets on the original values.
+\end{proposition}
+\begin{proof}[Proof sketch]
+$\rho$ is strictly monotone and bijective on $\mathbb{T}_\Pi$, so every comparison between two instants of $\mathbb{T}_\Pi$ has the same truth value before and after encoding, and the ground programs are isomorphic. Including the hypothesis space in $\mathbb{T}_\Pi$ is necessary: a candidate instant ranked separately could compare differently with the observed ones.
+\end{proof}
+Common validity and start order, the temporal semantics of Section~\ref{sec:encodings}, only compare instants.
+Distances are a different matter. A motif whose occurrence must fit in a window of $\Delta$ minutes needs the metric value of each instant, and ranks do not provide it. In that case the translation adds \pred{asp_time_metric(U,T,M)} facts mapping each rank $T$ to $M=(t-t_0)/u$, the distance of its instant $t$ from the earliest instant $t_0$ in unit $u$, but only if every such quotient is an integer not larger than $2^{31}-1$; otherwise the task is refused. Dates carry their own unit, while integer times have a metric only if the mapping declares their unit. A dataset with second resolution, for example, accepts windows in seconds and rejects windows in minutes, instead of silently rounding.
+
+\paragraph{Exact numbers.}
+A finite decimal is reduced to an irreducible fraction and emitted either as an integer or as the term \pred{decimal(N,D)}. In ASP such a term supports equality but not numeric order, since compound terms are compared structurally. The encodings use attribute values only in equality tests; where arithmetic is needed, as for modularity weights, values are rescaled to integers before the program is generated. Integers in clingo are 32-bit and wrap around on overflow without warning; the current guards bound weights, costs and modularity scores by the safe-integer range of JavaScript, so inputs whose encoded magnitudes, or the products formed by the modularity objective, exceed $2^{31}-1$ are outside the scope of the guarantees stated in this paper.
+
+\paragraph{Strings.}
+Identifiers and types are always emitted as strings, escaped reversibly, so they survive the round trip through the solver unchanged. Attribute values are typed: Booleans become the constants \texttt{true} and \texttt{false}, values that read as numbers, including numeric strings, become integers or \pred{decimal/2} terms, and all other values become escaped strings. The encoding is therefore injective on rational values but not on JSON values: the strings \texttt{"007"} and \texttt{"7"} both become $7$, which is the intended reading for attribute equality and a limitation for codes with leading zeros.
+
+\subsection{Compact Facts}
+
+Because of the program-size limit of the browser solver (Section~\ref{sec:architecture}), a compact translation groups facts of the same predicate into pools, \pred{p(t1;...;tn)}, and replaces the five record predicates with a single ternary relation from which the others are derived:
+\begin{asp}
+klique_edge_endpoints(1,1,2; 2,2,3; 3,1,3; 4,1,4; 5,1,5; 6,3,5; 7,1,2).
+edge_record(E)   :- klique_edge_endpoints(E,_,_).
+edge_source(E,U) :- klique_edge_endpoints(E,U,_).
+edge_target(E,V) :- klique_edge_endpoints(E,_,V).
+edge(U,V) :- klique_edge_endpoints(_,U,V).
+edge(V,U) :- klique_edge_endpoints(_,U,V).
+edge_direction(E,undirected) :- edge_record(E).
+\end{asp}
+The rule for \pred{edge(V,U)} is omitted for directed graphs, and when all records share one type $T$ the \pred{edge_type/2} facts are replaced by the rule \pred{edge_type(E,T) :- edge_record(E).} The derived program is stratified, so its unique answer set restricted to the extensional predicates coincides with the plain translation; the compaction trades input bytes for grounding work. On the running example the facts shrink from 1{,}767 to 903 bytes.
+
+\subsection{Task Contracts}
+
+Each task is registered with a \emph{contract} stating its declared semantics in prose, its parameters, the input predicates it reads, the witness predicates of its answer sets, the enumeration modes it supports, the capabilities it requires and an encoding version, which is increased whenever the meaning of answer sets changes. The registry contains 26 tasks and 16 supporting queries (diagnoses, counterfactuals and why-not certificates). The contract is the interface between data and semantics: the test suite checks, on the generated programs, that the declared input predicates are read and that every declared witness predicate is shown with its declared arity, so that the documentation of a task cannot drift from its encoding. Contracts also mark the few outputs that are not defined by ASP: core numbers, the number of parts of a factorised partition, and the totals of minimum costs and of attribute counts are computed by the application from verified answer sets, and are declared as application-derived fields.

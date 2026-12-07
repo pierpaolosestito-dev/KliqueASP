@@ -1,0 +1,25 @@
+\section{Case Studies}
+\label{sec:case-studies}
+
+The system is applied to seven knowledge graphs, chosen so that together they cover every dimension of the model of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Five are classical datasets of social network analysis, where results can be compared with published values; one is the Psychology KG of the CILC paper; one is a synthetic KG shipped with the system. Three of them are presented as end-to-end use cases, in which an analyst starts from a domain question and each answer motivates the next task: the Psychology KG (cohesion and its explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts) and the synthetic showcase (validation, repair and constrained teams). The other four are benchmark datasets with published answers, described briefly. Every step of the use cases is checked against an independent reference, as in Section~\ref{sec:evaluation}; the 21 checks all agree.
+
+\begin{table}[t]
+\centering
+\caption{Case studies. Records are edge records of the multigraph; T: timed records; S: signed records; D: directed records; P: provenance and costs.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lrrcccc p{4.6cm}}
+\toprule
+\textbf{Dataset} & \textbf{Nodes} & \textbf{Records} & \textbf{T} & \textbf{S} & \textbf{D} & \textbf{P} & \textbf{Main tasks} \\
+\midrule
+Psychology KG (CILC) & 335 & 1{,}365 & \checkmark & & & & cliques, $s$-plexes, $k$-cores, contextual cliques, why-not, separators, paths \\
+Karate club~\cite{Zachary77} & 34 & 78 & & & & & exact modularity, structural tasks \\
+Southern Women~\cite{DavisGG41} & 32 & 89 & & & & & typed motifs, contextual cliques, typed paths \\
+Gahuku--Gama~\cite{Read54} & 16 & 58 & & \checkmark & & & signed triads, layered cliques, modularity \\
+SocioPatterns InVS~\cite{GenoisVFCSB15,GenoisB18} & 45 & 134 & \checkmark & & & & temporal motifs, temporal paths and why-not \\
+Bitcoin OTC~\cite{KumarSSF16} & 823 & 2{,}698 & \checkmark & \checkmark & \checkmark & & directed components, signed motifs, integrity \\
+Synthetic showcase & 162 & 745 & \checkmark & \checkmark & \checkmark & \checkmark & repair, counterfactuals, worlds, constrained communities \\
+\bottomrule
+\end{tabular}
+\end{table}
+

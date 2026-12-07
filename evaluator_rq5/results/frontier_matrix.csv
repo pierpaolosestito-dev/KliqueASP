@@ -1,0 +1,91 @@
+task,persons,queries,max_program_bytes,wasm,native_t1,native_disagreements,median_ground_atoms,median_wasm_ms,median_native_ms
+clique | all (enum),48,1,49980,solved,solved,0,4182,42,103
+clique | all (enum),96,1,97066,solved,solved,0,8043,50,115
+clique | all (enum),192,1,197677,solved,solved,0,16008,101,152
+clique | all (enum),384,1,393461,solved,solved,0,31218,257,295
+clique | all (enum),768,1,811483,solved (unchecked),not run,0,63181,1262,
+clique | all (enum),1536,1,1668163,input limit,not run,0,,14,
+clique | maximal (certificate),48,1,50037,solved,solved,0,4230,26,104
+clique | maximal (certificate),96,1,97123,solved,solved,0,8139,42,117
+clique | maximal (certificate),192,1,197734,solved,solved,0,16200,109,177
+clique | maximal (certificate),384,1,393518,solved,solved,0,31602,386,433
+clique | maximal (certificate),768,1,811540,solved,not run,0,63949,2053,
+clique | maximal (certificate),1536,1,1668220,input limit,not run,0,,16,
+clique | maximum (optN),48,1,49980,solved,solved,0,4182,17,98
+clique | maximum (optN),96,1,97066,solved,solved,0,8043,28,113
+clique | maximum (optN),192,1,197677,solved,solved,0,16008,62,157
+clique | maximum (optN),384,1,393461,solved,solved,0,31218,178,276
+clique | maximum (optN),768,1,811483,solved,not run,0,63181,882,
+clique | maximum (optN),1536,1,1668163,input limit,not run,0,,15,
+components | reach + #min root,48,1,50156,solved,solved,0,6534,70,109
+components | reach + #min root,96,1,97242,solved,solved,0,17355,56,127
+components | reach + #min root,192,1,197853,solved,solved,0,53064,176,230
+components | reach + #min root,384,1,393637,solved,solved,0,179058,678,685
+components | reach + #min root,768,1,811659,solved,not run,0,653773,3939,
+components | reach + #min root,1536,1,1668339,input limit,not run,0,,15,
+contextual-clique | optN,48,1,67616,solved,solved,0,6919,33,98
+contextual-clique | optN,96,1,131945,solved,solved,0,13945,44,124
+contextual-clique | optN,192,1,266339,solved,solved,0,27137,100,186
+contextual-clique | optN,384,1,535673,solved,solved,0,54082,383,332
+contextual-clique | optN,768,1,1096271,input limit,not run,0,,10,
+contextual-clique | optN,1536,1,2233962,input limit,not run,0,,17,
+dominating-set | #minimize (usc),48,1,50215,solved,solved,0,4736,18,93
+dominating-set | #minimize (usc),96,1,97301,solved (unchecked),solved (unchecked),0,9113,65,141
+dominating-set | #minimize (usc),192,1,197912,timeout,timeout,0,18132,120013,120099
+dominating-set | #minimize (usc),384,1,393696,timeout,timeout,0,35394,120012,120118
+dominating-set | #minimize (usc),768,1,811718,timeout,not run,0,,120017,
+dominating-set | #minimize (usc),1536,1,1668398,input limit,not run,0,,14,
+edge-separator | minimum cardinality,48,2,69488,solved x2,solved x2,0,5149,17,96
+edge-separator | minimum cardinality,96,2,134648,solved x2,solved x2,0,9895,30,116
+edge-separator | minimum cardinality,192,2,272780,solved x2,solved x2,0,19665,56,147
+edge-separator | minimum cardinality,384,2,541920,solved x2,solved x2,0,38320,166,218
+edge-separator | minimum cardinality,768,2,1117841,input limit x2,not run x2,0,,13,
+edge-separator | minimum cardinality,1536,2,2301110,input limit x2,not run x2,0,,18,
+"integrity | diagnosis, 8 injected faults",48,1,72093,solved,solved,0,10429,22,109
+"integrity | diagnosis, 8 injected faults",96,1,136421,solved,solved,0,20442,38,130
+"integrity | diagnosis, 8 injected faults",192,1,270820,solved,solved,0,40300,76,181
+"integrity | diagnosis, 8 injected faults",384,1,540149,solved,solved,0,79389,199,258
+"integrity | diagnosis, 8 injected faults",768,1,1100751,input limit,not run,0,,10,
+"integrity | diagnosis, 8 injected faults",1536,1,2238437,input limit,not run,0,,17,
+kcore | #maximize,48,3,50194,solved x3,solved x3,0,4816,23,97
+kcore | #maximize,96,3,97280,solved x3,solved x3,0,9255,55,112
+kcore | #maximize,192,3,197891,solved x3,solved x3,0,18410,149,157
+kcore | #maximize,384,3,393675,solved x3,solved x3,0,35900,454,212
+kcore | #maximize,768,3,811697,solved x3,not run x3,0,72571,278,
+kcore | #maximize,1536,3,1668377,input limit x3,not run x3,0,,14,
+kplex-maximum | #maximize,48,1,50080,solved,solved,0,5177,34,104
+kplex-maximum | #maximize,96,1,97166,solved,solved,0,12356,239,260
+kplex-maximum | #maximize,192,1,197777,solved,solved,0,33858,4051,3185
+kplex-maximum | #maximize,384,1,393561,timeout,timeout (incumbent),0,103818,120049,120158
+kplex-maximum | #maximize,768,1,811583,timeout,not run,0,,120060,
+kplex-maximum | #maximize,1536,1,1668263,input limit,not run,0,,15,
+node-separator | minimum cardinality,48,2,50232,solved x2,solved x2,0,4280,14,91
+node-separator | minimum cardinality,96,2,97318,solved x2,solved x2,0,8237,26,108
+node-separator | minimum cardinality,192,2,197930,solved x2,solved x2,0,16394,56,145
+node-separator | minimum cardinality,384,2,393715,solved x2,solved x2,0,31988,251,211
+node-separator | minimum cardinality,768,2,811737,solved x2,not run x2,0,64719,4449,
+node-separator | minimum cardinality,1536,2,1668418,input limit x2,not run x2,0,,14,
+shortest-path | all shortest + certificate,48,3,66643,solved x3,solved x3,0,6393,21,102
+shortest-path | all shortest + certificate,96,3,127024,solved x3,solved x3,0,12190,36,125
+shortest-path | all shortest + certificate,192,3,255409,solved x3,solved x3,0,23606,69,161
+shortest-path | all shortest + certificate,384,3,505525,solved x3,solved x3,0,45251,272,247
+shortest-path | all shortest + certificate,768,3,1040510,solved x3,not run x3,0,90152,462,
+shortest-path | all shortest + certificate,1536,3,2140171,input limit x3,not run x3,0,,17,
+signed-triads | stable dyads,48,1,74460,solved,solved,0,6067,17,96
+signed-triads | stable dyads,96,1,144814,solved,solved,0,11844,31,117
+signed-triads | stable dyads,192,1,292710,solved,solved,0,23407,59,158
+signed-triads | stable dyads,384,1,587843,solved,solved,0,46074,161,229
+signed-triads | stable dyads,768,1,1202254,input limit,not run,0,,10,
+signed-triads | stable dyads,1536,1,2454343,input limit,not run,0,,19,
+typed-motif | #count (orderedByStart),48,1,67316,solved,solved,0,6554,27,108
+typed-motif | #count (orderedByStart),96,1,131645,solved,solved,0,12871,32,120
+typed-motif | #count (orderedByStart),192,1,266039,solved,solved,0,25428,62,173
+typed-motif | #count (orderedByStart),384,1,535373,solved,solved,0,50120,131,256
+typed-motif | #count (orderedByStart),768,1,1095971,input limit,not run,0,,10,
+typed-motif | #count (orderedByStart),1536,1,2233662,input limit,not run,0,,18,
+typed-motif | #count (static),48,1,67046,solved,solved,0,6439,53,95
+typed-motif | #count (static),96,1,131375,solved,solved,0,12644,29,122
+typed-motif | #count (static),192,1,265769,solved,solved,0,24977,107,157
+typed-motif | #count (static),384,1,535103,solved,solved,0,49221,240,222
+typed-motif | #count (static),768,1,1095701,input limit,not run,0,,10,
+typed-motif | #count (static),1536,1,2233392,input limit,not run,0,,18,

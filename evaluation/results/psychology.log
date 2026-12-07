@@ -1,0 +1,166 @@
+[psychology] clique all projection=person; group=ALL; |domain|=275 :: OPTIMUM FOUND 192 cliques >=3 (answer sets 1139) | ref 192; historical 192 | agree yes
+[psychology] clique maximal projection=person; group=ALL; |domain|=275 :: SATISFIABLE 157 maximal cliques >=3 | ref 157 | agree yes
+[psychology] clique maximum projection=person; group=ALL; |domain|=275 :: OPTIMUM FOUND size 4, 9 optima | ref size 4, 9 optima | agree yes
+[psychology] clique all projection=person; group=Medicina; |domain|=131 :: OPTIMUM FOUND 45 cliques >=3 (answer sets 412) | ref 45; historical 45 | agree yes
+[psychology] clique maximal projection=person; group=Medicina; |domain|=131 :: SATISFIABLE 45 maximal cliques >=3 | ref 45 | agree yes
+[psychology] clique maximum projection=person; group=Medicina; |domain|=131 :: OPTIMUM FOUND size 3, 45 optima | ref size 3, 45 optima | agree yes
+[psychology] clique all projection=person; group=Psicologia; |domain|=88 :: OPTIMUM FOUND 29 cliques >=3 (answer sets 222) | ref 29; historical 29 | agree yes
+[psychology] clique maximal projection=person; group=Psicologia; |domain|=88 :: SATISFIABLE 21 maximal cliques >=3 | ref 21 | agree yes
+[psychology] clique maximum projection=person; group=Psicologia; |domain|=88 :: OPTIMUM FOUND size 4, 2 optima | ref size 4, 2 optima | agree yes
+[psychology] clique all projection=person; group=Accademia; |domain|=67 :: OPTIMUM FOUND 20 cliques >=3 (answer sets 156) | ref 20; historical 20 | agree yes
+[psychology] clique maximal projection=person; group=Accademia; |domain|=67 :: SATISFIABLE 12 maximal cliques >=3 | ref 12 | agree yes
+[psychology] clique maximum projection=person; group=Accademia; |domain|=67 :: OPTIMUM FOUND size 4, 2 optima | ref size 4, 2 optima | agree yes
+[psychology] clique all projection=person; group=Filosofia; |domain|=29 :: OPTIMUM FOUND 4 cliques >=3 (answer sets 65) | ref 4; historical 4 | agree yes
+[psychology] clique maximal projection=person; group=Filosofia; |domain|=29 :: SATISFIABLE 4 maximal cliques >=3 | ref 4 | agree yes
+[psychology] clique maximum projection=person; group=Filosofia; |domain|=29 :: OPTIMUM FOUND size 3, 4 optima | ref size 3, 4 optima | agree yes
+[psychology] clique all projection=person; group=Scienze Sociali; |domain|=33 :: OPTIMUM FOUND 2 cliques >=3 (answer sets 54) | ref 2; historical 2 | agree yes
+[psychology] clique maximal projection=person; group=Scienze Sociali; |domain|=33 :: SATISFIABLE 2 maximal cliques >=3 | ref 2 | agree yes
+[psychology] clique maximum projection=person; group=Scienze Sociali; |domain|=33 :: OPTIMUM FOUND size 3, 2 optima | ref size 3, 2 optima | agree yes
+[psychology] clique all projection=person; group=Arti & Cultura; |domain|=34 :: OPTIMUM FOUND 3 cliques >=3 (answer sets 55) | ref 3; historical 3 | agree yes
+[psychology] clique maximal projection=person; group=Arti & Cultura; |domain|=34 :: SATISFIABLE 3 maximal cliques >=3 | ref 3 | agree yes
+[psychology] clique maximum projection=person; group=Arti & Cultura; |domain|=34 :: OPTIMUM FOUND size 3, 3 optima | ref size 3, 3 optima | agree yes
+[psychology] clique all projection=personplace; group=ALL; |domain|=335 :: OPTIMUM FOUND 505 cliques >=3 (answer sets 1830) | ref 505; historical 505 | agree yes
+[psychology] clique maximal projection=personplace; group=ALL; |domain|=335 :: SATISFIABLE 308 maximal cliques >=3 | ref 308 | agree yes
+[psychology] clique maximum projection=personplace; group=ALL; |domain|=335 :: OPTIMUM FOUND size 5, 1 optima | ref size 5, 1 optima | agree yes
+[psychology] clique all projection=personplace; group=Medicina; |domain|=182 :: OPTIMUM FOUND 146 cliques >=3 (answer sets 737) | ref 146; historical 146 | agree yes
+[psychology] clique maximal projection=personplace; group=Medicina; |domain|=182 :: SATISFIABLE 108 maximal cliques >=3 | ref 108 | agree yes
+[psychology] clique maximum projection=personplace; group=Medicina; |domain|=182 :: OPTIMUM FOUND size 4, 11 optima | ref size 4, 11 optima | agree yes
+[psychology] clique all projection=personplace; group=Psicologia; |domain|=95 :: OPTIMUM FOUND 41 cliques >=3 (answer sets 260) | ref 41; historical 41 | agree yes
+[psychology] clique maximal projection=personplace; group=Psicologia; |domain|=95 :: SATISFIABLE 25 maximal cliques >=3 | ref 25 | agree yes
+[psychology] clique maximum projection=personplace; group=Psicologia; |domain|=95 :: OPTIMUM FOUND size 4, 4 optima | ref size 4, 4 optima | agree yes
+[psychology] clique all projection=personplace; group=Accademia; |domain|=69 :: OPTIMUM FOUND 21 cliques >=3 (answer sets 161) | ref 21; historical 21 | agree yes
+[psychology] clique maximal projection=personplace; group=Accademia; |domain|=69 :: SATISFIABLE 13 maximal cliques >=3 | ref 13 | agree yes
+[psychology] clique maximum projection=personplace; group=Accademia; |domain|=69 :: OPTIMUM FOUND size 4, 2 optima | ref size 4, 2 optima | agree yes
+[psychology] clique all projection=personplace; group=Filosofia; |domain|=29 :: OPTIMUM FOUND 4 cliques >=3 (answer sets 65) | ref 4; historical 4 | agree yes
+[psychology] clique maximal projection=personplace; group=Filosofia; |domain|=29 :: SATISFIABLE 4 maximal cliques >=3 | ref 4 | agree yes
+[psychology] clique maximum projection=personplace; group=Filosofia; |domain|=29 :: OPTIMUM FOUND size 3, 4 optima | ref size 3, 4 optima | agree yes
+[psychology] clique all projection=personplace; group=Scienze Sociali; |domain|=33 :: OPTIMUM FOUND 2 cliques >=3 (answer sets 54) | ref 2; historical 2 | agree yes
+[psychology] clique maximal projection=personplace; group=Scienze Sociali; |domain|=33 :: SATISFIABLE 2 maximal cliques >=3 | ref 2 | agree yes
+[psychology] clique maximum projection=personplace; group=Scienze Sociali; |domain|=33 :: OPTIMUM FOUND size 3, 2 optima | ref size 3, 2 optima | agree yes
+[psychology] clique all projection=personplace; group=Arti & Cultura; |domain|=34 :: OPTIMUM FOUND 3 cliques >=3 (answer sets 55) | ref 3; historical 3 | agree yes
+[psychology] clique maximal projection=personplace; group=Arti & Cultura; |domain|=34 :: SATISFIABLE 3 maximal cliques >=3 | ref 3 | agree yes
+[psychology] clique maximum projection=personplace; group=Arti & Cultura; |domain|=34 :: OPTIMUM FOUND size 3, 3 optima | ref size 3, 3 optima | agree yes
+[psychology] kplex-maximum #maximize (opt) s=1 :: OPTIMUM FOUND size 5 (missing ties 0) | ref size 5 | agree yes
+[psychology] kplex-decision at-least s=1; m=3 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=1; m=5 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=1; m=6 :: UNSATISFIABLE  | ref  | agree 
+[psychology] kplex-maximum binary search on decision queries :: size 5 after 3 decision queries (sum ground atoms 89638) | agree yes
+[psychology] kplex-maximum #maximize (opt) s=2 :: TIMEOUT size 0 (missing ties null) | ref size 6 | agree n/a
+[psychology] kplex-decision at-least s=2; m=4 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=2; m=6 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=2; m=7 :: UNSATISFIABLE  | ref  | agree 
+[psychology] kplex-maximum binary search on decision queries :: size 6 after 3 decision queries (sum ground atoms 89638) | agree yes
+[psychology] kplex-maximum #maximize (opt) s=3 :: TIMEOUT size 0 (missing ties null) | ref size 7 | agree n/a
+[psychology] kplex-decision at-least s=3; m=4 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=3; m=6 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=3; m=7 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=3; m=8 :: UNSATISFIABLE  | ref  | agree 
+[psychology] kplex-maximum binary search on decision queries :: size 7 after 4 decision queries (sum ground atoms 132796) | agree yes
+[psychology] kplex-maximum #maximize (opt) s=4 :: TIMEOUT size 0 (missing ties null) | ref size 8 | agree n/a
+[psychology] kplex-decision at-least s=4; m=5 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=4; m=7 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=4; m=8 :: SATISFIABLE  | ref  | agree 
+[psychology] kplex-decision at-least s=4; m=9 :: UNSATISFIABLE  | ref  | agree 
+[psychology] kplex-maximum binary search on decision queries :: size 8 after 4 decision queries (sum ground atoms 132796) | agree yes
+[psychology] kplex-maximal-enumeration certificate encoding s=2; group=Filosofia; |domain|=29 :: SATISFIABLE 378 maximal 2-plexes; every outsider has a blocker atom: true | ref valid=true; maximal=true | agree yes
+[psychology] kplex-maximal-enumeration certificate encoding s=2; group=Accademia; |domain|=69 :: SATISFIABLE 2287 maximal 2-plexes; every outsider has a blocker atom: true | ref valid=true; maximal=true | agree yes
+[psychology] kcore #maximize encoding k=1 :: OPTIMUM FOUND |core|=335 | ref |core|=335 | agree yes
+[psychology] kcore peeling-certificate encoding k=1 :: OPTIMUM FOUND 0 peeled nodes in 0 rounds | ref 0 peeled in 0 rounds | agree yes
+[psychology] kcore #maximize encoding k=2 :: OPTIMUM FOUND |core|=302 | ref |core|=302 | agree yes
+[psychology] kcore peeling-certificate encoding k=2 :: OPTIMUM FOUND 33 peeled nodes in 2 rounds | ref 33 peeled in 2 rounds | agree yes
+[psychology] kcore #maximize encoding k=3 :: OPTIMUM FOUND |core|=230 | ref |core|=230 | agree yes
+[psychology] kcore peeling-certificate encoding k=3 :: OPTIMUM FOUND 105 peeled nodes in 3 rounds | ref 105 peeled in 3 rounds | agree yes
+[psychology] kcore #maximize encoding k=4 :: OPTIMUM FOUND |core|=169 | ref |core|=169 | agree yes
+[psychology] kcore peeling-certificate encoding k=4 :: OPTIMUM FOUND 166 peeled nodes in 4 rounds | ref 166 peeled in 4 rounds | agree yes
+[psychology] kcore #maximize encoding k=5 :: OPTIMUM FOUND |core|=104 | ref |core|=104 | agree yes
+[psychology] kcore peeling-certificate encoding k=5 :: OPTIMUM FOUND 231 peeled nodes in 10 rounds | ref 231 peeled in 10 rounds | agree yes
+[psychology] kcore #maximize encoding k=6 :: OPTIMUM FOUND |core|=0 | ref |core|=0 | agree yes
+[psychology] kcore peeling-certificate encoding k=6 :: OPTIMUM FOUND 335 peeled nodes in 9 rounds | ref 335 peeled in 9 rounds | agree yes
+[psychology] contextual-clique pairwise shared place (optN) group=ALL; min=3 :: OPTIMUM FOUND size 30, 1 optima; every pair has a context witness: true | ref size 30, 1 optima | agree yes
+[psychology] contextual-clique pairwise shared place (optN) group=Psicologia; min=3 :: OPTIMUM FOUND size 10, 1 optima; every pair has a context witness: true | ref size 10, 1 optima | agree yes
+[psychology] contextual-clique pairwise shared place (optN) group=Medicina; min=3 :: OPTIMUM FOUND size 18, 1 optima; every pair has a context witness: true | ref size 18, 1 optima | agree yes
+[psychology] contextual-clique pairwise shared place (optN) group=Accademia; min=3 :: OPTIMUM FOUND size 5, 1 optima; every pair has a context witness: true | ref size 5, 1 optima | agree yes
+[psychology] typed-motif enumeration (one answer set per match) shared-place :: SATISFIABLE 1684 matches | ref 1684 | agree yes
+[psychology] typed-motif #count aggregate (grounding-time) shared-place :: SATISFIABLE 1684 | ref 1684 | agree yes
+[psychology] components reach closure + #min root projection=person :: SATISFIABLE 6 components, largest 269 | ref 6 components, largest 269 | agree yes
+[psychology] components reach closure + #min root projection=personplace :: SATISFIABLE 1 components, largest 335 | ref 1 components, largest 335 | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate ospedale_psichiatrico_provinciale_di_milano_in_mombello -> silvio_brambilla; bound=6 :: SATISFIABLE length 1, 1 shortest paths, certificate true | ref length 1, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate clinica_psichiatrica_dell_universit_di_firenze -> augusto_ermentini; bound=6 :: SATISFIABLE length 3, 2 shortest paths, certificate true | ref length 3, 2 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate ruggiero_lambranzi -> maria_luisa_falorni; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate saverio_luccarelli -> ferdinando_barison; bound=6 :: SATISFIABLE length 4, 7 shortest paths, certificate true | ref length 4, 7 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate ermenegildo_gildo_gastaldi -> kasimir_twardowski; bound=6 :: SATISFIABLE length 5, 1 shortest paths, certificate true | ref length 5, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate angelo_de_vincenti -> georg_theodor_ziehen; bound=6 :: SATISFIABLE length 2, 1 shortest paths, certificate true | ref length 2, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate gaetano_benedetti -> senavretta_poi_stabilimento_sanitario_rossi_poi_ville_turro; bound=6 :: SATISFIABLE length 3, 5 shortest paths, certificate true | ref length 3, 5 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate ospedale_psichiatrico_provinciale_di_mantova -> camillo_golgi; bound=6 :: SATISFIABLE length 3, 5 shortest paths, certificate true | ref length 3, 5 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate carlo_besta -> ospedale_psichiatrico_provinciale_di_parma_in_colorno; bound=6 :: SATISFIABLE length 2, 1 shortest paths, certificate true | ref length 2, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate andrea_verga -> saverio_luccarelli; bound=6 :: SATISFIABLE length 4, 3 shortest paths, certificate true | ref length 4, 3 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate eugenio_gaddini -> piero_martinetti; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate agostino_gemelli -> enrico_morselli; bound=6 :: SATISFIABLE length 2, 1 shortest paths, certificate true | ref length 2, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate charles_edward_spearman -> amelia_maria_lanzi_doniselli; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate centro_di_psicologia_del_lavoro_di_ivrea -> giovanni_battista_belloni; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate massimo_fagioli -> ospedale_psichiatrico_di_settore_ugo_cerletti_di_parabiago; bound=6 :: SATISFIABLE length 4, 4 shortest paths, certificate true | ref length 4, 4 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate piero_varenna -> edoardo_weiss; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate piero_varenna -> giuseppe_corberi; bound=6 :: SATISFIABLE length 3, 1 shortest paths, certificate true | ref length 3, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate gabriele_buccola -> diego_napolitani; bound=6 :: SATISFIABLE length 4, 2 shortest paths, certificate true | ref length 4, 2 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate charles_edward_spearman -> ernesto_lugaro; bound=6 :: SATISFIABLE length 4, 2 shortest paths, certificate true | ref length 4, 2 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate centro_aiuto_drogati_cad_di_milano -> istituto_di_psicologia_dell_universit_di_milano_presso_la_facolt_di_filosofia; bound=6 :: SATISFIABLE length 4, 3 shortest paths, certificate true | ref length 4, 3 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate serafino_d_antona -> vanda_shrenger_weiss; bound=6 :: SATISFIABLE length 3, 1 shortest paths, certificate true | ref length 3, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate gustav_theodor_fechner -> camillo_golgi; bound=6 :: SATISFIABLE length 4, 1 shortest paths, certificate true | ref length 4, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate ospedale_psichiatrico_provinciale_di_milano_in_mombello -> ospedale_corberi_di_limbiate; bound=6 :: SATISFIABLE length 2, 1 shortest paths, certificate true | ref length 2, 1 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate giovanni_battista_pellizzi -> laboratorio_di_storia_della_psicologia_applicata_a_marzi; bound=6 :: SATISFIABLE length 4, 2 shortest paths, certificate true | ref length 4, 2 paths | agree yes
+[psychology] shortest-path all shortest paths + minimality certificate arnaldo_pieraccini -> sezione_neurologica_dell_ospedale_neuropsichiatrico_di_arezzo; bound=6 :: SATISFIABLE length 1, 1 shortest paths, certificate true | ref length 1, 1 paths | agree yes
+[psychology] node-separator minimum cardinality luigi_stefanini | sante_de_sanctis :: OPTIMUM FOUND 1 nodes | ref 1 | agree yes
+[psychology] edge-separator minimum cardinality luigi_stefanini | sante_de_sanctis :: OPTIMUM FOUND 1 edges | ref 1 | agree yes
+[psychology] node-separator minimum cardinality filippo_lussana | agostino_pirella :: OPTIMUM FOUND 3 nodes | ref 3 | agree yes
+[psychology] edge-separator minimum cardinality filippo_lussana | agostino_pirella :: OPTIMUM FOUND 3 edges | ref 3 | agree yes
+[psychology] node-separator minimum cardinality benedetto_caliari | mara_palazzoli_selvini :: OPTIMUM FOUND 2 nodes | ref 2 | agree yes
+[psychology] edge-separator minimum cardinality benedetto_caliari | mara_palazzoli_selvini :: OPTIMUM FOUND 2 edges | ref 2 | agree yes
+[psychology] node-separator minimum cardinality nicola_abbagnano | vittorio_benussi :: OPTIMUM FOUND 1 nodes | ref 1 | agree yes
+[psychology] edge-separator minimum cardinality nicola_abbagnano | vittorio_benussi :: OPTIMUM FOUND 1 edges | ref 1 | agree yes
+[psychology] node-separator minimum cardinality paolo_pini | antonio_slavich :: OPTIMUM FOUND 2 nodes | ref 2 | agree yes
+[psychology] edge-separator minimum cardinality paolo_pini | antonio_slavich :: OPTIMUM FOUND 2 edges | ref 2 | agree yes
+[psychology] node-separator minimum cardinality secondo_dino_origlia | giovanni_battista_verga :: OPTIMUM FOUND 2 nodes | ref 2 | agree yes
+[psychology] edge-separator minimum cardinality secondo_dino_origlia | giovanni_battista_verga :: OPTIMUM FOUND 2 edges | ref 2 | agree yes
+[psychology] node-separator minimum cardinality christian_von_ehrenfels | piero_martinetti :: OPTIMUM FOUND 4 nodes | ref 4 | agree yes
+[psychology] edge-separator minimum cardinality christian_von_ehrenfels | piero_martinetti :: OPTIMUM FOUND 4 edges | ref 4 | agree yes
+[psychology] node-separator minimum cardinality amedeo_herlitzka | alfredo_coppola :: OPTIMUM FOUND 4 nodes | ref 4 | agree yes
+[psychology] edge-separator minimum cardinality amedeo_herlitzka | alfredo_coppola :: OPTIMUM FOUND 4 edges | ref 4 | agree yes
+[psychology] node-separator minimum cardinality agostino_gemelli | francesco_umberto_saffiotti :: OPTIMUM FOUND 3 nodes | ref 3 | agree yes
+[psychology] edge-separator minimum cardinality agostino_gemelli | francesco_umberto_saffiotti :: OPTIMUM FOUND 3 edges | ref 3 | agree yes
+[psychology] node-separator minimum cardinality aldo_franchini | elda_mazzocchi_scarzella :: OPTIMUM FOUND 1 nodes | ref 1 | agree yes
+[psychology] edge-separator minimum cardinality aldo_franchini | elda_mazzocchi_scarzella :: OPTIMUM FOUND 1 edges | ref 1 | agree yes
+[psychology] node-separator minimum cardinality gaetano_kanizsa | augusto_tebaldi :: OPTIMUM FOUND 6 nodes | ref 6 | agree yes
+[psychology] edge-separator minimum cardinality gaetano_kanizsa | augusto_tebaldi :: OPTIMUM FOUND 6 edges | ref 6 | agree yes
+[psychology] node-separator minimum cardinality fabrizio_napolitani | gastone_canziani :: OPTIMUM FOUND 4 nodes | ref 4 | agree yes
+[psychology] edge-separator minimum cardinality fabrizio_napolitani | gastone_canziani :: OPTIMUM FOUND 4 edges | ref 4 | agree yes
+[psychology] node-separator minimum cardinality luigi_baroncini | johann_friedrich_herbart :: OPTIMUM FOUND 2 nodes | ref 2 | agree yes
+[psychology] edge-separator minimum cardinality luigi_baroncini | johann_friedrich_herbart :: OPTIMUM FOUND 2 edges | ref 2 | agree yes
+[psychology] node-separator minimum cardinality giulio_cesare_ferrari | giuseppe_antonini_junior :: OPTIMUM FOUND 5 nodes | ref 5 | agree yes
+[psychology] edge-separator minimum cardinality giulio_cesare_ferrari | giuseppe_antonini_junior :: OPTIMUM FOUND 5 edges | ref 5 | agree yes
+[psychology] node-separator minimum cardinality antonio_slavich | augusto_ermentini :: OPTIMUM FOUND 3 nodes | ref 3 | agree yes
+[psychology] edge-separator minimum cardinality antonio_slavich | augusto_ermentini :: OPTIMUM FOUND 3 edges | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize secondo_dino_origlia :: OPTIMUM FOUND best containing t = 2; gap to global 3 | ref 2 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize istituto_nazionale_di_psicologia_del_consiglio_nazionale_delle_ricerche_cnr :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize achille_sacchi :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize nicola_perrotti :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize ugo_pizzoli :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize societ_psicoanalitica_italiana :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize charles_edward_spearman :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize augusto_guido_bianchi :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize ospedale_psichiatrico_provinciale_di_milano_in_mombello :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize antonio_slavich :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize domenico_antonio_pisani :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize istituto_psichiatrico_femminile_di_codogno :: OPTIMUM FOUND best containing t = 2; gap to global 3 | ref 2 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize giuseppe_amadei :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize silvio_tonnini :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize manfredo_massironi :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize ornella_andreani_dentici :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize gaetano_perusini :: OPTIMUM FOUND best containing t = 4; gap to global 1 | ref 4 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize istituto_di_psicologia_dell_universit_di_milano_presso_la_facolt_di_medicina :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize ottiero_ottieri :: OPTIMUM FOUND best containing t = 3; gap to global 2 | ref 3 | agree yes
+[psychology] clique-membership-why-not :- not in(t) + #maximize sergio_levi :: OPTIMUM FOUND best containing t = 2; gap to global 3 | ref 2 | agree yes
+[psychology] dominating-set #minimize (usc) group=Filosofia; n=29; m=31 :: OPTIMUM FOUND size 11; valid true | ref size 11 | agree yes
+[psychology] modularity exact (canonical partitions, integer objective) group=Filosofia; n=26; m=31 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[psychology] dominating-set #minimize (usc) group=Accademia; n=67; m=68 :: OPTIMUM FOUND size 29; valid true | ref size 29 | agree yes
+[psychology] dominating-set #minimize (usc) group=Psicologia; n=88; m=104 :: OPTIMUM FOUND size 42; valid true | ref size 42 | agree yes
+[psychology] saved 165 rows; checked 147, disagreements 0

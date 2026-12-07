@@ -1,0 +1,15 @@
+instance,encoding,wasm_status,wasm_result,wasm_wall_ms
+karate; n=34; m=78,community,TIMEOUT,TIMEOUT,300064
+karate; n=34; m=78,connected,TIMEOUT,TIMEOUT,300051
+karate; n=34; m=78,equivalence,TIMEOUT,TIMEOUT,300025
+karate; n=34; m=78,incremental,TIMEOUT,TIMEOUT,300037
+psychology group=Filosofia; n=26; m=31,community,TIMEOUT,TIMEOUT,300173
+"synthetic slice persons=12; community,connected",cross-encoding agreement,,0.100324 / 0.100324,
+synthetic slice persons=12; n=12; m=43,community,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",39636
+synthetic slice persons=12; n=12; m=43,connected,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",30612
+synthetic slice persons=24; n=24; m=82,community,TIMEOUT,TIMEOUT,300064
+synthetic slice persons=24; n=24; m=82,connected,TIMEOUT,TIMEOUT,300051
+synthetic slice persons=36; n=36; m=137,community,TIMEOUT,TIMEOUT,300107
+synthetic slice persons=36; n=36; m=137,connected,ERROR,ERROR,199795
+synthetic slice persons=48; n=48; m=193,community,ERROR,ERROR,166089
+synthetic slice persons=48; n=48; m=193,connected,ERROR,ERROR,98884
