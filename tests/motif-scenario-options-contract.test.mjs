@@ -1,11 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
 
-const component = await readFile(
-  new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url),
-  "utf8"
-);
+const component = await readMotifPanelSource();
 
 function disclosureAfter(marker) {
   const start = component.indexOf(marker);
@@ -37,5 +35,17 @@ test("signed-triad scenario comparison keeps its own requirements inside the dis
 });
 
 test("scenario disclosures retain a visible keyboard focus indicator", () => {
-  assert.match(component, /\.scenario-comparison-options > summary:focus-visible\s*\{[^}]*outline: 2px solid #0284c7/);
+  assert.match(component, /\.scenario-comparison-options > summary:focus-visible\s*\{[^}]*outline: 2px solid var\(--kq-focus\)/);
+});
+
+test("scenario comparisons are follow-up analyses placed after the result of each tab", () => {
+  for (const [resultHeading, furtherHeading, marker] of [
+    ['id="motif-result-heading"', 'id="motif-further-heading"', 'open={scenarioComparison !== null || pendingScenarioComparison === "motif"}'],
+    ['id="signed-triad-result-heading"', 'id="signed-triad-further-heading"', 'open={signedTriadScenarioComparison !== null || pendingScenarioComparison === "signedTriads"}']
+  ]) {
+    const result = component.indexOf(resultHeading);
+    const further = component.indexOf(furtherHeading);
+    const disclosure = component.indexOf(marker);
+    assert.ok(result >= 0 && further > result && disclosure > further, `${marker} must sit in Go further, after the result`);
+  }
 });

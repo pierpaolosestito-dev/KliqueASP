@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const componentPaths = [
   "ContextualCliquePanel.svelte",
@@ -10,12 +12,16 @@ const componentPaths = [
 ];
 const components = await Promise.all(componentPaths.map(async (name) => [
   name,
-  await readFile(new URL(`../src/lib/kliqueasp/components/${name}`, import.meta.url), "utf8")
+  name === "MotifAnalysisPanel.svelte"
+    ? await readMotifPanelSource()
+    : name === "StructuralAnalysisPanel.svelte"
+      ? await readStructuralPanelSource()
+      : await readFile(new URL(`../src/lib/kliqueasp/components/${name}`, import.meta.url), "utf8")
 ]));
 
 test("group pickers in analysis panels use searchable progressive options", () => {
   for (const [name, source] of components) {
-    assert.match(source, /import SearchableNodeSelect from "\.\/SearchableNodeSelect\.svelte"/, `${name} should use the shared accessible picker`);
+    assert.match(source, /import SearchableNodeSelect from "\.\.?\/SearchableNodeSelect\.svelte"/, `${name} should use the shared accessible picker`);
     assert.match(source, /availableGroups\.map\(\(group\) => \(\{ value: group, label: group \}\)\)/, `${name} should retain each group as a searchable value and label`);
     assert.doesNotMatch(source, /\{#each availableGroups as group/,
       `${name} should not mount a native option element for every group`);

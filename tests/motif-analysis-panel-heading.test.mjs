@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { getMotifPanelHeading } from "../src/lib/kliqueasp/components/motifPanelHeading.ts";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
 
-const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const motifPanel = await readMotifPanelSource();
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
 
 const base = {
@@ -13,32 +14,33 @@ const base = {
   contextualCliqueConfigured: false
 };
 
-test("il titolo identifica la clique contestuale attiva anche se sono configurate altre analisi", () => {
-  assert.equal(getMotifPanelHeading({
-    ...base,
-    activeAnalysisKind: "contextualClique",
-    signedTriadsEnabled: true,
-    hasMotifTemplates: true
-  }), "Contextual clique");
-});
-
-test("il titolo identifica analisi di triadi firmate e confronto di scenari", () => {
-  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriads" }), "Signed triads");
-  assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind: "signedTriadScenarioComparison" }), "Signed triads");
-});
-
-test("le analisi attive di motivi mantengono un titolo specifico", () => {
-  for (const activeAnalysisKind of ["typedMotif", "motifScenarioComparison", "motifCount", "motifNearMatch", "motifCounterfactual"]) {
-    assert.equal(getMotifPanelHeading({ ...base, activeAnalysisKind }), "Relational motifs");
+test("il titolo dipende solo dalle analisi configurate, non dall'ultima eseguita", () => {
+  for (const activeAnalysisKind of ["", "contextualClique", "signedTriads", "typedMotif", "motifCount"]) {
+    assert.equal(getMotifPanelHeading({
+      ...base,
+      activeAnalysisKind,
+      hasMotifTemplates: true,
+      signedTriadsEnabled: true,
+      contextualCliqueConfigured: true
+    }), "Motifs, signed triads and contextual cliques");
   }
 });
 
-test("senza un risultato attivo il titolo riassume le analisi configurate", () => {
+test("una sola analisi configurata dà il titolo di quell'analisi", () => {
   assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true }), "Relational motifs");
-  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true, signedTriadsEnabled: true }), "Motifs and triads");
   assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true }), "Signed triads");
   assert.equal(getMotifPanelHeading({ ...base, contextualCliqueConfigured: true }), "Contextual clique");
-  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true, contextualCliqueConfigured: true }), "Relational analyses");
+});
+
+test("più analisi configurate sono elencate nel titolo", () => {
+  assert.equal(getMotifPanelHeading({ ...base, hasMotifTemplates: true, signedTriadsEnabled: true }), "Motifs and signed triads");
+  assert.equal(getMotifPanelHeading({ ...base, signedTriadsEnabled: true, contextualCliqueConfigured: true }), "Signed triads and contextual cliques");
+  assert.equal(getMotifPanelHeading(base), "Relational analyses");
+});
+
+test("la voce di menu e il pannello usano lo stesso titolo", () => {
+  assert.match(graphApp, /\$: motifAnalysisTitle = getMotifPanelHeading\(/);
+  assert.match(graphApp, /\{`\$\{motifAnalysisTitle\}…`\}/);
 });
 
 test("il titolo visibile fornisce anche il nome accessibile aggiornato del pannello", () => {

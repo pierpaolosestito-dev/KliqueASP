@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { getStructuralTaskQuestion } from "../src/lib/kliqueasp/graph/structuralTaskQuestion.ts";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const base = {
   parameter: 2,
@@ -65,7 +66,7 @@ test("directed k-core and typed-path questions expose the selected degree and te
 });
 
 test("the structural panel displays the question generated from its active task settings", async () => {
-  const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+  const panel = await readStructuralPanelSource();
   assert.match(panel, /taskQuestion = getStructuralTaskQuestion\(/);
   assert.match(panel, /<p class="panel-description">\{taskQuestion\}<\/p>/);
   assert.doesNotMatch(panel, /Is there a simple path between the two terminals that follows the selected type sequence/);

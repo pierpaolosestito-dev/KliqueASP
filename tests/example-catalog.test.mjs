@@ -14,6 +14,7 @@ const [homePage, graphApp, editor, sandbox] = await Promise.all([
 test("the shared catalogue lists every bundled dataset and the psychology case study", () => {
   const catalog = getGraphExampleCatalog("/KliqueASP");
   assert.deepEqual(catalog.map(({ id }) => id), [
+    "running-example",
     "karate-club",
     "davis-southern-women",
     "gahuku-gama-signed",
@@ -22,6 +23,7 @@ test("the shared catalogue lists every bundled dataset and the psychology case s
     "sociopatterns-invs-full",
     "synthetic-graph",
     "synthetic-graph-directed",
+    "asp-mini-synthetic",
     "bitcoin-otc",
     "psychology-case-study"
   ]);
@@ -39,6 +41,7 @@ test("unknown example slugs fall back to the established Karate Club entry", () 
   assert.equal(parseWorkspaceExampleId("davis-southern-women"), "davis-southern-women");
   assert.equal(parseWorkspaceExampleId("synthetic-graph-directed"), "synthetic-graph-directed");
   assert.equal(parseWorkspaceExampleId("bitcoin-otc"), "bitcoin-otc");
+  assert.equal(parseWorkspaceExampleId("running-example"), "running-example");
   assert.equal(parseWorkspaceExampleId("not-an-example"), "karate-club");
   assert.equal(parseWorkspaceExampleId(null), "karate-club");
 });
@@ -54,6 +57,7 @@ test("the landing page, toolbar, and data panel share links that open isolated t
   assert.match(sandbox, /sessionPersistenceEnabled = false/);
   assert.match(sandbox, /sessionReady && sessionPersistenceEnabled/);
   assert.match(sandbox, /if \(!sessionReady \|\| !sessionPersistenceEnabled\) return/);
+  assert.match(sandbox, /case "running-example":\s*loadRunningExample\(\)/);
   assert.match(sandbox, /case "synthetic-graph":\s*loadSyntheticGraphExample\(false\)/);
   assert.match(sandbox, /case "synthetic-graph-directed":\s*loadSyntheticGraphExample\(true\)/);
   assert.match(sandbox, /case "bitcoin-otc":\s*await loadBitcoinOtcExample\(\)/);

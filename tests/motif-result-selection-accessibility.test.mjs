@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readMotifPanelSource();
 
 test("motif matches and diagnostics expose the selected witness row", () => {
   assert.match(panel, /aria-pressed=\{selectedMatchIndex === index\}/);

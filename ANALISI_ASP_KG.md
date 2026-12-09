@@ -6,6 +6,7 @@
 
 ---
 
+## Indice
 
 0. [Tesi in breve](#0-tesi-in-breve)
 1. [Architettura: il KG come EDB di un programma ASP generato](#1-architettura-il-kg-come-edb-di-un-programma-asp-generato)

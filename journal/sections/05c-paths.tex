@@ -1,7 +1,7 @@
 \subsection{Typed and Temporal Paths}
 \label{sec:typed-paths}
 
-Given terminals $s,t$ and a sequence of record types $\theta_1\cdots\theta_L$, a \emph{typed path} is a simple path $s=v_0,v_1,\dots,v_L=t$ such that, for each step $i$, some record of type $\theta_i$ connects $v_{i-1}$ and $v_i$. In graph-database terms this is a regular path query whose language is a single word, evaluated under simple-path semantics~\cite{AnglesABHRV17}; the problem is NP-complete when $L$ is part of the input, since it subsumes the Hamiltonian path problem~\cite{MendelzonW95}. The encoding guesses one node per position and one supporting record per step:
+Given terminals $x,y$ and a sequence of record types $\theta_1\cdots\theta_L$, a \emph{typed path} is a simple path $x=v_0,v_1,\dots,v_L=y$ such that, for each step $i$, some record of type $\theta_i$ connects $v_{i-1}$ and $v_i$. In graph-database terms this is a regular path query whose language is a single word, evaluated under simple-path semantics~\cite{AnglesABHRV17}; the problem is NP-complete when $L$ is part of the input, since it subsumes the Hamiltonian path problem~\cite{MendelzonW95}. The encoding guesses one node per position and one supporting record per step:
 \begin{asp}
 1 { typed_path_node(P,V) : node(V) } 1 :- typed_path_position(P).
 :- typed_path_node(0,V), typed_path_start(S), V != S.
@@ -48,7 +48,7 @@ Under \texttt{orderedByStart}, one supporting record is chosen per step, and the
 
 \begin{figure}[t]
 \centering
-\figplaceholder{5cm}{Timeline diagram (time on the horizontal axis) for a three-step path $x_0\!-\!x_1\!-\!x_2\!-\!x_3$ with one candidate record per step drawn as a horizontal interval bar. Top row (\texttt{coValid}): the three bars overlap; a vertical dashed line marks the least common instant chosen by \pred{typed_path_time/1}, and by Proposition~\ref{prop:helly} it is an interval endpoint. Bottom row (\texttt{orderedByStart}): the bars do not share an instant but their start points (marked with dots) increase along the path; a second, crossed-out configuration shows a start-time inversion between steps 1 and 2 that the constraint rejects. Optionally, a third row shows the span bound as a bracket from the first start to the last end.}
+\figplaceholder{5cm}{Timeline diagram (time on the horizontal axis) for a three-step path $x_0\!-\!x_1\!-\!x_2\!-\!x_3$ with one candidate record per step drawn as a horizontal interval bar. Top row (\texttt{coValid}): the three bars overlap; a vertical dashed line marks the least common instant chosen by \pred{typed_path_time/1}, and by Proposition~\ref{prop:helly} it is an interval endpoint. Bottom row (\texttt{orderedByStart}): the bars do not share an instant but their start points (marked with dots) increase along the path; a second, crossed-out configuration shows a start-time inversion between steps 1 and 2 that the constraint rejects. Optionally, a third row shows the span bound as a bracket from the first start to the last start.}
 \caption{Temporal semantics of typed paths and motifs: \texttt{coValid} requires one instant shared by all supporting records; \texttt{orderedByStart} requires non-decreasing (strictly increasing, in strict mode) start times along the path.}
 \label{fig:temporal}
 \end{figure}

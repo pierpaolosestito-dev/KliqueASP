@@ -2321,9 +2321,9 @@ export function buildPathEdgeFacts(
     reverseEdgeIndex[record] = identity;
     displayIdByEdgeId[identity] = mappedId !== undefined && mappedId !== null && String(mappedId).trim() !== ""
       ? link.sourceIdGenerated === true
-        ? `chiave locale generata: ${String(mappedId)}`
-        : `ID sorgente: ${String(mappedId)}`
-      : `coppia legacy: ${nodeLabelById.get(sourceId) ?? sourceId} — ${nodeLabelById.get(targetId) ?? targetId}`;
+        ? `generated local key: ${String(mappedId)}`
+        : `source edge ID: ${String(mappedId)}`
+      : `legacy pair: ${nodeLabelById.get(sourceId) ?? sourceId} — ${nodeLabelById.get(targetId) ?? targetId}`;
     lines.push(`path_edge_record(${record}).`);
     lines.push(`path_edge_source(${record},${source}).`);
     lines.push(`path_edge_target(${record},${target}).`);

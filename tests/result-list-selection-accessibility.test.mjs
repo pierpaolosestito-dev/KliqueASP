@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const [provenance, structural, counterfactual, readGraphApp] = await Promise.all([
   readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readStructuralPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8")
 ]);
@@ -20,13 +21,18 @@ test("scenario membership rows expose and reset their selected witness", () => {
 });
 
 test("community and k-core witness actions reflect the graph's current highlighted node set", () => {
-  assert.match(structural, /function isCurrentHighlightedWitness\(nodeIds: string\[\]\)[\s\S]*?nodeSetSignature\(nodeIds\) === nodeSetSignature\(highlightedNodeIds\)/);
-  assert.match(structural, /aria-pressed=\{isCurrentHighlightedWitness\(community\)\}/);
-  assert.match(structural, /aria-pressed=\{isCurrentHighlightedWitness\(members\)\}/);
-  assert.match(structural, /aria-pressed=\{isCurrentHighlightedWitness\(getKCoreNodeIdsAtThreshold\(level\.coreNumber\)\)\}/);
-  assert.equal((structural.match(/aria-pressed=\{isCurrentHighlightedWitness\(\[step\.nodeId, \.\.\.step\.survivingNeighborIds\]\)\}/g) ?? []).length, 2);
+  assert.match(structural, /\$: highlightedSignature = nodeSetSignature\(highlightedNodeIds\);/);
+  // Community rows and both community charts follow the graph's current highlight.
+  assert.match(structural, /aria-pressed=\{community\.length > 0 && nodeSetSignature\(community\) === highlightedSignature\}/);
+  assert.match(structural, /communities\.findIndex\(\(community\) => community\.length > 0 && nodeSetSignature\(community\) === highlightedSignature\)/);
+  assert.equal((structural.match(/selectedId=\{highlightedCommunityId === "-1" \? "" : highlightedCommunityId\}/g) ?? []).length, 2);
+  // The core-number chart marks a level only while its nodes are the highlighted set.
+  assert.match(structural, /nodeSetSignature\(getNodeIdsAtCoreThreshold\(kCoreNumbers, selectedCoreLevel\)\) === highlightedSignature/);
+  assert.match(structural, /selectedId=\{highlightedCoreLevel === null \? "" : String\(highlightedCoreLevel\)\}/);
+  // One shared peeling certificate serves the empty and the selected k-core.
+  assert.equal((structural.match(/aria-pressed=\{highlightedSignature === nodeSetSignature\(\[step\.nodeId, \.\.\.step\.survivingNeighborIds\]\)\}/g) ?? []).length, 1);
   assert.match(structural, /\.result\[aria-pressed="true"\]/);
-  assert.match(structural, /\.kcore-profile-level-heading button\[aria-pressed="true"\]/);
+  assert.match(structural, /\.kcore-peeling li > button\[aria-pressed="true"\]/);
 });
 
 test("counterfactual proposal selection clears on changed criteria, rerun, and replacement results", () => {

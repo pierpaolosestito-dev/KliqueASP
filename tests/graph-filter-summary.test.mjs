@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const summary = await readFile(new URL("../src/lib/kliqueasp/components/GraphFilterSummary.svelte", import.meta.url), "utf8");
-const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const motifPanel = await readMotifPanelSource();
 const provenancePanel = await readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8");
-const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const structuralPanel = await readStructuralPanelSource();
 const scopeSummary = await readFile(new URL("../src/lib/kliqueasp/components/AnalysisProjectionScopeSummary.svelte", import.meta.url), "utf8");
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
 const solverPanel = await readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8");
@@ -44,7 +46,7 @@ test("large scenario source lists are disclosed instead of concatenated", () => 
 test("analysis scope distinguishes node filters, active projection, and view-only focus", () => {
   assert.match(summary, /Node types/);
   assert.doesNotMatch(summary, /Edge types|Relationship types/);
-  assert.match(scopeSummary, /current projection/);
+  assert.match(scopeSummary, /filtered graph/);
   assert.match(scopeSummary, /source graph/);
   assert.match(scopeSummary, /scope\.periodLabel/);
   assert.match(scopeSummary, /scope\.confidenceThreshold/);

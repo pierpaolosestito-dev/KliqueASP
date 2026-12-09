@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import type { AnalysisProjectionScope } from "../graph/analysisProjectionScope.ts";
   import GraphFilterSummary from "./GraphFilterSummary.svelte";
 
@@ -8,13 +8,13 @@
   $: directionLabel = scope.direction === "directed" ? "directed graph" : "undirected graph";
   $: confidenceLabel = scope.confidenceThreshold === null
     ? ""
-    : formatItalianNumber(scope.confidenceThreshold, 6);
+    : formatNumber(scope.confidenceThreshold, 6);
 </script>
 
 <div class="analysis-scope-summary" role="group" aria-label="Analysis scope">
   <div class="scope-line">
     <strong>Scope:</strong>
-    {scope.usesVisibleProjection ? "current projection" : "source graph"}
+    {scope.usesVisibleProjection ? "filtered graph" : "source graph"}
     · {directionLabel}
     {#if scope.provenanceScenarioAvailable}
       · scenario {scope.provenanceScenarioLabel || "all sources"}
@@ -36,14 +36,13 @@
     gap: 3px;
     min-width: 0;
     padding: 6px 8px;
-    border-left: 3px solid #94a3b8;
-    background: #f8fafc;
-    color: #334155;
-    font-size: 0.82rem;
-    line-height: 1.4;
+    border-left: 3px solid var(--kq-border-strong);
+    background: var(--kq-surface-sunken);
+    color: var(--kq-ink);
+    font: var(--kq-text-sm)/1.4 var(--kq-font);
     overflow-wrap: anywhere;
   }
 
   .scope-line { min-width: 0; }
-  .analysis-scope-summary small { color: #475569; }
+  .analysis-scope-summary small { color: var(--kq-ink-muted); }
 </style>

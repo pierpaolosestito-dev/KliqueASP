@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const statusComponent = await readFile(
   new URL("../src/lib/kliqueasp/components/AnalysisCompletionStatus.svelte", import.meta.url),
@@ -10,18 +12,12 @@ const solverPanel = await readFile(
   new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url),
   "utf8"
 );
-const structuralPanel = await readFile(
-  new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url),
-  "utf8"
-);
+const structuralPanel = await readStructuralPanelSource();
 const integrityPanel = await readFile(
   new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url),
   "utf8"
 );
-const motifPanel = await readFile(
-  new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url),
-  "utf8"
-);
+const motifPanel = await readMotifPanelSource();
 const provenancePanel = await readFile(
   new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url),
   "utf8"

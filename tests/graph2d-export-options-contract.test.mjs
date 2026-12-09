@@ -15,7 +15,7 @@ test("common graph export choices stay visible while custom dimensions are secon
 
   const visibleControls = panel.slice(controlsStart, advancedStart);
   const advancedOptions = panel.slice(advancedStart, advancedEnd + "</details>".length);
-  assert.match(visibleControls, /Full projection/);
+  assert.match(visibleControls, /Whole filtered graph/);
   assert.match(visibleControls, /Selected result only/);
   assert.match(visibleControls, /<legend>Display<\/legend>/);
   assert.match(visibleControls, /Preview zoom/);
@@ -37,7 +37,7 @@ test("custom export dimensions continue to reach the generated image", () => {
 });
 
 test("invalid custom dimensions suspend the preview and disable both exports with linked guidance", () => {
-  assert.match(panel, /scene = open && \(!exportTooLarge \|\| isSampledProjectionPreview\) && resolvedWidth !== null && resolvedHeight !== null/);
+  assert.match(panel, /scene = active && \(!exportTooLarge \|\| isSampledProjectionPreview\) && resolvedWidth !== null && resolvedHeight !== null/);
   assert.match(panel, /dimensionBlocker = \[widthBlocker, heightBlocker\]/);
   assert.match(panel, /id="graph2d-export-dimensions-blocker"[\s\S]*?role="status"[\s\S]*?aria-live="polite"[\s\S]*?aria-atomic="true"[\s\S]*?>\{dimensionBlocker\}<\/small>/);
   assert.match(panel, /Fix the image dimensions/);

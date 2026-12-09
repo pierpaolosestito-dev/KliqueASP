@@ -7,6 +7,7 @@ import { buildGraph2DScene, buildGraph2DSvg } from "../src/lib/kliqueasp/graph/g
 import { buildSignedTriadProgram, parseSignedTriadResults, prepareSignedTriads } from "../src/lib/kliqueasp/graph/signedTriadTask.ts";
 import { getStructuralEdgeIdentity, hasCompleteModelEnumeration } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
 
 const config = {
   schemaVersion: 2,
@@ -113,7 +114,7 @@ test("an ASP signed triad exports only its dyads with polarity and source ID", a
 
 test("a triad click uses record identities and attaches polarity annotations to the 2D graph", async () => {
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-  const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+  const motifPanel = await readMotifPanelSource();
 
   assert.match(motifPanel, /dispatch\("highlightSignedTriad", triad\)/);
   assert.match(graphApp, /on:highlightSignedTriad=\{\(event\) => showSignedTriadInGraph\(event\.detail as SignedTriadResult\)\}/);

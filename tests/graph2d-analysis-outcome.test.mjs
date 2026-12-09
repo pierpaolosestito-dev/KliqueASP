@@ -12,9 +12,10 @@ import {
   getGraph2DActiveAnalysisError,
   selectGraph2DPanelSummary
 } from "../src/lib/kliqueasp/graph/graph2DAnalysisOutcome.ts";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const structuralPanel = await readStructuralPanelSource();
 const integrityPanel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8");
 
 test("a timed-out query is labeled as context only, without a witness", () => {

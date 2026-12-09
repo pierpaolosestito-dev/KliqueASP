@@ -3,9 +3,11 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { displayNodeResultLabelWithSourceId } from "../src/lib/kliqueasp/graph/nodeResultLabel.ts";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const contextualPanel = await readFile(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8");
-const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const motifPanel = await readMotifPanelSource();
 const provenancePanel = await readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8");
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
 
@@ -33,7 +35,7 @@ test("il confronto di provenienza mostra nome e ID sorgente tramite la mappa con
 
 test("i certificati dei completamenti strutturali mostrano nome e ID senza modificare gli archi proposti", async () => {
   const completionPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8");
-  const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+  const structuralPanel = await readStructuralPanelSource();
   assert.match(completionPanel, /function resultNodeLabel\(nodeId: string\): string\s*\{\s*return displayNodeResultLabel\(nodeId, nodeLabelById, sourceIdByNodeId\);/);
   assert.match(completionPanel, /resultNodeLabel\(edge\.sourceNodeId\)[\s\S]*?resultNodeLabel\(edge\.targetNodeId\)[\s\S]*?edge\.edgeType[\s\S]*?edge\.id/);
   assert.match(structuralPanel, /<StructuralCompletionCounterfactualPanel[\s\S]*?nodeLabelById=\{nodeLabelById\}/);

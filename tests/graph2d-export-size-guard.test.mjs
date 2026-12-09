@@ -10,7 +10,7 @@ test("the 2D export guard accounts for both rendered nodes and edge records", ()
   assert.match(panel, /estimateGraph2DSceneSize\(nodes, links, \{ mode, highlightedNodeIds, highlightedEdgeIds \}\)/);
   assert.match(panel, /exportEstimate\.nodeCount > MAX_PREVIEW_NODES \|\| exportEstimate\.edgeCount > MAX_PREVIEW_EDGES/);
   assert.match(panel, /is not trimmed automatically/);
-  assert.match(panel, /switch to “Selected result only”/);
+  assert.match(panel, /choose “Selected result only”/);
 });
 
 test("induced graph edges are visibly identified as context rather than analysis evidence", () => {

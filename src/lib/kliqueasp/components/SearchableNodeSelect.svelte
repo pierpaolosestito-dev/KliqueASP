@@ -256,48 +256,48 @@
   input {
     box-sizing: border-box;
     width: 100%;
-    border: 1px solid #b8c4d1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 0.4rem;
-    background: #fff;
-    color: #172536;
+    background: var(--kq-surface);
+    color: var(--kq-ink);
     padding: 0.45rem 0.55rem;
     font: inherit;
   }
-  input:focus-visible, button:focus-visible { outline: 2px solid #176b80; outline-offset: 2px; }
-  .selected-value, .empty-options { display: block; margin: 0.3rem 0; color: #536273; font-size: 0.78rem; }
+  input:focus-visible, button:focus-visible { outline: 2px solid var(--kq-focus); outline-offset: 2px; }
+  .selected-value, .empty-options { display: block; margin: 0.3rem 0; color: var(--kq-ink-muted); font-size: var(--kq-text-xs); }
   .option-list {
     display: grid;
     max-height: 11rem;
     overflow: auto;
     margin-top: 0.25rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 0.4rem;
-    background: #fff;
+    background: var(--kq-surface);
   }
   .option-list button, .show-more {
     border: 0;
-    background: #fff;
-    color: #172536;
+    background: var(--kq-surface);
+    color: var(--kq-ink);
     padding: 0.4rem 0.55rem;
     text-align: left;
     font: inherit;
     cursor: pointer;
   }
-  .option-list button:hover, .option-list button.active, .show-more:hover { background: #edf5f7; }
-  .option-list button.disabled { color: #8995a3; cursor: not-allowed; }
-  .show-more { width: 100%; margin-top: 0.2rem; color: #176b80; font-size: 0.8rem; }
+  .option-list button:hover, .option-list button.active, .show-more:hover { background: var(--kq-accent-soft); }
+  .option-list button.disabled { color: var(--kq-ink-subtle); cursor: not-allowed; }
+  .show-more { width: 100%; margin-top: 0.2rem; color: var(--kq-accent); font-size: var(--kq-text-sm); }
   .clear-search {
     justify-self: start;
     min-height: 32px;
     margin: 0 0 0.2rem;
     padding: 0.3rem 0.55rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 0.35rem;
-    background: #fff;
-    color: #176b80;
+    background: var(--kq-surface);
+    color: var(--kq-accent);
     font: inherit;
-    font-size: 0.8rem;
+    font-size: var(--kq-text-sm);
     cursor: pointer;
   }
-  .clear-search:hover { background: #edf5f7; }
+  .clear-search:hover { background: var(--kq-accent-soft); }
 </style>

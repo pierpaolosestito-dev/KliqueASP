@@ -18,7 +18,7 @@
 
 <main class="start-page">
   <header class="topbar">
-    <a class="brand" href={homeHref} aria-label="KliqueASP, pagina iniziale">
+    <a class="brand" href={homeHref} aria-label="KliqueASP, home page">
       <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M9 11.5 20 7l11 7.5-2 13-10 6-11-8zM9 11.5l10 14m12-11L19 25.5m10 2L9 11.5m10 14L8 25.5m11 0 10 2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
         <circle cx="9" cy="11.5" r="3.3" fill="#F4B860" />
@@ -33,7 +33,7 @@
     </a>
 
     <a class="case-study-link" href={caseStudyHref}>
-      <span>Caso studio</span>
+      <span>Case study</span>
       <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
         <path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
       </svg>

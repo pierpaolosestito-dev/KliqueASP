@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readStructuralPanelSource();
 
 test("community rows show a short member sample and keep the full highlight action", () => {
   assert.match(panel, /community\.slice\(0, 5\)\.map\(\(nodeId\) => resultNodeLabel\(nodeId\)\)\.join/);
@@ -20,7 +21,7 @@ test("community rows show a short member sample and keep the full highlight acti
 });
 
 test("full community membership is lazy and progressively paginated", () => {
-  assert.match(panel, /open=\{communityDetailsOpen\(partitionIndex, communityIndex\)\}/);
-  assert.match(panel, /\{#if communityDetailsOpen\(partitionIndex, communityIndex\)\}[\s\S]*?items=\{community\} resetKey=\{community\}/);
-  assert.match(panel, /if \(communityPartitions !== previousCommunityPartitions\)[\s\S]*?expandedCommunityKey = null/);
+  // The node list is mounted only inside the expanded (selected) community row.
+  assert.match(panel, /\{#if selectedCommunityKey === key\}[\s\S]*?items=\{community\} resetKey=\{community\}/);
+  assert.match(panel, /if \(communityPartitions !== previousCommunityPartitions\)[\s\S]*?selectedCommunityKey = null/);
 });

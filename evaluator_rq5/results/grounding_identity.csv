@@ -7,14 +7,17 @@ clique,maximal (certificate),persons=48; ,4230,4230,7071,7071,yes
 clique,maximal (certificate),persons=96; ,8139,8139,20790,20790,yes
 clique,maximal (certificate),persons=192; ,16200,16200,69174,69174,yes
 clique,maximal (certificate),persons=384; ,31602,31602,248250,248250,yes
+clique,maximal (certificate),persons=768; ,63949,63949,939484,939484,yes
 clique,maximum (optN),persons=48; ,4182,4182,5130,5130,yes
 clique,maximum (optN),persons=96; ,8043,8043,12261,12261,yes
 clique,maximum (optN),persons=192; ,16008,16008,33667,33667,yes
 clique,maximum (optN),persons=384; ,31218,31218,103435,103435,yes
+clique,maximum (optN),persons=768; ,63181,63181,355027,355027,yes
 components,reach + #min root,persons=48; ,6534,6534,6534,6534,yes
 components,reach + #min root,persons=96; ,17355,17355,17355,17355,yes
 components,reach + #min root,persons=192; ,53064,53064,53064,53064,yes
 components,reach + #min root,persons=384; ,179058,179058,179058,179058,yes
+components,reach + #min root,persons=768; ,653773,653773,653773,653773,yes
 contextual-clique,optN,persons=48; ,6919,6919,7749,7749,yes
 contextual-clique,optN,persons=96; ,13945,13945,17811,17811,yes
 contextual-clique,optN,persons=192; ,27137,27137,44227,44227,yes
@@ -45,6 +48,9 @@ kcore,#maximize,persons=192; k=6,18385,18385,18559,18559,yes
 kcore,#maximize,persons=384; k=4,35936,35936,36321,36321,yes
 kcore,#maximize,persons=384; k=5,35900,35900,36278,36278,yes
 kcore,#maximize,persons=384; k=6,35849,35849,36196,36196,yes
+kcore,#maximize,persons=768; k=5,72681,72681,73431,73431,yes
+kcore,#maximize,persons=768; k=6,72571,72571,73267,73267,yes
+kcore,#maximize,persons=768; k=7,72438,72438,73060,73060,yes
 kplex-maximum,#maximize,persons=48; s=2,5177,5177,5226,5226,yes
 kplex-maximum,#maximize,persons=96; s=2,12356,12356,12453,12453,yes
 kplex-maximum,#maximize,persons=192; s=2,33858,33858,34051,34051,yes
@@ -56,6 +62,8 @@ node-separator,minimum cardinality,persons=192; person_0037|person_0180,16394,16
 node-separator,minimum cardinality,persons=192; person_0181|person_0099,16394,16394,17557,17557,yes
 node-separator,minimum cardinality,persons=384; person_0004|person_0216,31988,31988,34244,34244,yes
 node-separator,minimum cardinality,persons=384; person_0300|person_0332,31988,31988,34242,34242,yes
+node-separator,minimum cardinality,persons=768; person_0604|person_0352,64719,64719,69316,69316,yes
+node-separator,minimum cardinality,persons=768; person_0674|person_0503,64719,64719,69314,69314,yes
 shortest-path,all shortest + certificate,persons=48; person_0011->person_0004; bound=8,6052,6052,6049,6049,yes
 shortest-path,all shortest + certificate,persons=48; person_0012->person_0025; bound=8,6393,6393,6449,6449,yes
 shortest-path,all shortest + certificate,persons=48; person_0045->person_0016; bound=8,6455,6455,6428,6428,yes
@@ -68,6 +76,9 @@ shortest-path,all shortest + certificate,persons=192; person_0145->person_0075; 
 shortest-path,all shortest + certificate,persons=384; person_0098->person_0332; bound=8,45251,45251,44924,44924,yes
 shortest-path,all shortest + certificate,persons=384; person_0149->person_0306; bound=8,45097,45097,44985,44985,yes
 shortest-path,all shortest + certificate,persons=384; person_0215->person_0178; bound=8,46782,46782,46176,46176,yes
+shortest-path,all shortest + certificate,persons=768; person_0508->person_0236; bound=8,90152,90152,90053,90053,yes
+shortest-path,all shortest + certificate,persons=768; person_0650->person_0327; bound=8,92443,92443,91440,91440,yes
+shortest-path,all shortest + certificate,persons=768; person_0684->person_0763; bound=8,90101,90101,90011,90011,yes
 signed-triads,stable dyads,persons=48; ,6067,6067,6067,6067,yes
 signed-triads,stable dyads,persons=96; ,11844,11844,11844,11844,yes
 signed-triads,stable dyads,persons=192; ,23407,23407,23407,23407,yes

@@ -254,8 +254,8 @@
     background: var(--tl-track-color);
   }
 
-  /* Firefox: senza queste regole i thumb ereditano pointer-events: none
-     e il doppio slider non è trascinabile. */
+  /* Firefox: without these rules the thumbs inherit pointer-events: none
+     and the dual slider cannot be dragged. */
   .slider::-moz-range-thumb {
     pointer-events: all;
     width: var(--tl-thumb-size);

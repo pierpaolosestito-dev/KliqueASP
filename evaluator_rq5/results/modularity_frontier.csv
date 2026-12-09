@@ -1,15 +1,26 @@
-instance,encoding,wasm_status,wasm_result,wasm_wall_ms
-karate; n=34; m=78,community,TIMEOUT,TIMEOUT,300064
-karate; n=34; m=78,connected,TIMEOUT,TIMEOUT,300051
-karate; n=34; m=78,equivalence,TIMEOUT,TIMEOUT,300025
-karate; n=34; m=78,incremental,TIMEOUT,TIMEOUT,300037
-psychology group=Filosofia; n=26; m=31,community,TIMEOUT,TIMEOUT,300173
-"synthetic slice persons=12; community,connected",cross-encoding agreement,,0.100324 / 0.100324,
-synthetic slice persons=12; n=12; m=43,community,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",39636
-synthetic slice persons=12; n=12; m=43,connected,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",30612
-synthetic slice persons=24; n=24; m=82,community,TIMEOUT,TIMEOUT,300064
-synthetic slice persons=24; n=24; m=82,connected,TIMEOUT,TIMEOUT,300051
-synthetic slice persons=36; n=36; m=137,community,TIMEOUT,TIMEOUT,300107
-synthetic slice persons=36; n=36; m=137,connected,ERROR,ERROR,199795
-synthetic slice persons=48; n=48; m=193,community,ERROR,ERROR,166089
-synthetic slice persons=48; n=48; m=193,connected,ERROR,ERROR,98884
+instance,encoding,modularity-frontier-t1-300s_status,modularity-frontier-t1-300s_result,modularity-frontier-t1-300s_wall_ms,reference,wasm_status,wasm_result,wasm_wall_ms
+karate; n=34; m=78,community,TIMEOUT,"Q=0.263314, 8 communities (best within budget)",300335,Louvain Q=0.419790; literature optimum 0.4197896120973044,TIMEOUT,TIMEOUT,300064
+karate; n=34; m=78,connected,TIMEOUT,"Q=0.304076, 5 communities (best within budget)",300322,Louvain Q=0.419790; literature optimum 0.4197896120973044,TIMEOUT,TIMEOUT,300051
+karate; n=34; m=78,equivalence,TIMEOUT,TIMEOUT,630032,,TIMEOUT,TIMEOUT,300025
+karate; n=34; m=78,incremental,TIMEOUT,TIMEOUT,630088,,TIMEOUT,TIMEOUT,300037
+psychology group=Filosofia; n=26; m=31,community,TIMEOUT,"Q=0.442248, 6 communities (best within budget)",300128,Louvain Q=0.563476,TIMEOUT,TIMEOUT,300173
+psychology group=Filosofia; n=26; m=31,connected,TIMEOUT,"Q=0.570760, 5 communities (best within budget)",300128,Louvain Q=0.563476,,,
+psychology group=Filosofia; n=26; m=31,equivalence,OPTIMUM FOUND,"Q=0.570760, 5 communities (proven)",156,Louvain Q=0.563476,,,
+psychology group=Filosofia; n=26; m=31,incremental,TIMEOUT,"Q=0.255983, 12 communities (best within budget)",300184,Louvain Q=0.563476,,,
+"synthetic slice persons=12; community,connected",cross-encoding agreement,,,,,,0.100324 / 0.100324,
+synthetic slice persons=12; n=12; m=43,community,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",81703,Louvain Q=0.100324,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",39636
+synthetic slice persons=12; n=12; m=43,connected,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",27948,Louvain Q=0.100324,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",30612
+synthetic slice persons=12; n=12; m=43,equivalence,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",105,Louvain Q=0.100324,,,
+synthetic slice persons=12; n=12; m=43,incremental,OPTIMUM FOUND,"Q=0.100324, 2 communities (proven)",9752,Louvain Q=0.100324,,,
+synthetic slice persons=24; n=24; m=82,community,TIMEOUT,TIMEOUT,630135,,TIMEOUT,TIMEOUT,300064
+synthetic slice persons=24; n=24; m=82,connected,TIMEOUT,TIMEOUT,630092,,TIMEOUT,TIMEOUT,300051
+synthetic slice persons=24; n=24; m=82,equivalence,OPTIMUM FOUND,"Q=0.357823, 3 communities (proven)",286299,Louvain Q=0.357823,,,
+synthetic slice persons=24; n=24; m=82,incremental,TIMEOUT,TIMEOUT,630045,,,,
+synthetic slice persons=36; n=36; m=137,community,TIMEOUT,"Q=0.267436, 2 communities (best within budget)",300409,Louvain Q=0.427380,TIMEOUT,TIMEOUT,300107
+synthetic slice persons=36; n=36; m=137,connected,TIMEOUT,"Q=0.267436, 2 communities (best within budget)",300777,Louvain Q=0.427380,ERROR,ERROR,199795
+synthetic slice persons=36; n=36; m=137,equivalence,TIMEOUT,TIMEOUT,630029,,,,
+synthetic slice persons=36; n=36; m=137,incremental,TIMEOUT,"Q=0.033033, 26 communities (best within budget)",300543,Louvain Q=0.427380,,,
+synthetic slice persons=48; n=48; m=193,community,TIMEOUT,"Q=0.251188, 5 communities (best within budget)",300591,Louvain Q=0.448482,ERROR,ERROR,166089
+synthetic slice persons=48; n=48; m=193,connected,TIMEOUT,"Q=0.273658, 6 communities (best within budget)",301020,Louvain Q=0.448482,ERROR,ERROR,98884
+synthetic slice persons=48; n=48; m=193,equivalence,TIMEOUT,"Q=0.294021, 9 communities (best within budget)",300136,Louvain Q=0.448482,,,
+synthetic slice persons=48; n=48; m=193,incremental,TIMEOUT,"Q=0.030323, 40 communities (best within budget)",301246,Louvain Q=0.448482,,,

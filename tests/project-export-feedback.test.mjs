@@ -20,7 +20,7 @@ test("project downloads announce the requested filename through a live status", 
   assert.match(sandbox, /buildKliqueAspProject\(JSON\.parse\(configText\), JSON\.parse\(datasetText\), projectName\)/);
   assert.match(sandbox, /onDatasetTextChange: \(value: string, sourceName\?: string\) => \{\s*datasetText = value;\s*if \(sourceName\) projectName = normalizeKliqueAspProjectName\(sourceName\);/);
   assert.match(sandbox, /anchor\.download = createKliqueAspProjectFilename\(projectName\)/);
-  assert.match(sandbox, /return `Richiesta di download inviata al browser: \$\{anchor\.download\}`/);
+  assert.match(sandbox, /return `Download request sent to the browser: \$\{anchor\.download\}`/);
   assert.match(graphApp, /<span class="project-name-control desktop-toolbar-control"[\s\S]*?jsonEditorProps\?\.projectName[\s\S]*?<\/span>/);
   assert.doesNotMatch(graphApp, /class="toolbar-export-status[^\"]*"[^>]*>Modifiche da esportare/);
   assert.doesNotMatch(graphApp, /project-name-control[^>]*on:click/);

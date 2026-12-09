@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import { csvCell, downloadCsvText } from "../csvExport";
   import AnalysisErrorMessage from "./AnalysisErrorMessage.svelte";
   import AnalysisCompletionStatus from "./AnalysisCompletionStatus.svelte";
@@ -16,6 +16,17 @@
   import { displayNodeResultLabel } from "../graph/nodeResultLabel.ts";
   import type { ClingoInvocationStats, ClingoInvocationTiming, WorkerWasmMemoryStats } from "../workerDiagnostics";
   import type { IntegrityRepairProposal, IntegrityViolation } from "../graph/integrityTask";
+  import PanelHeaderActions from "./analysis/PanelHeaderActions.svelte";
+  import ResultStatus from "./analysis/ResultStatus.svelte";
+  import ResultActions from "./analysis/ResultActions.svelte";
+  import MethodDetails from "./analysis/MethodDetails.svelte";
+  import StatTiles from "./charts/StatTiles.svelte";
+  import BarList from "./charts/BarList.svelte";
+  import {
+    countIntegrityRepairActions,
+    countIntegrityRepairActionsByType,
+    countIntegrityViolationsByKind
+  } from "../graph/integrityResultSummary.ts";
 
   export let open = false;
   export let compactModal = false;
@@ -54,46 +65,71 @@
   let visibleViolationLimit = violationPageSize;
   let visibleRepairActionLimit = repairActionPageSize;
   let previousViolations = violations;
+  const panelTitle = "Integrity check and repair";
+  let expanded = false;
   let selectedViolationKey = "";
   let expandedViolationIndex: number | null = null;
-  let repairProposalDetailsOpen = false;
+  /** Set by clicking a bar of the "Violations by constraint" chart: lists only that kind. */
+  let kindFilter = "";
+  /** Which result the graph highlight currently shows: the 2D actions export the current highlight. */
+  let highlightOwner: "" | "violation" | "repairProposal" | "repairEdge" = "";
   let previousRepairProposal = repairProposal;
   $: if (violations !== previousViolations) {
     previousViolations = violations;
     visibleViolationLimit = violationPageSize;
     selectedViolationKey = "";
     expandedViolationIndex = null;
+    kindFilter = "";
+    highlightOwner = "";
   }
-  $: visibleViolations = violations.slice(0, visibleViolationLimit);
+  $: violationKindCounts = countIntegrityViolationsByKind(violations);
+  $: violationKindBars = violationKindCounts.map(({ kind, count }) => ({
+    id: kind,
+    label: getIntegrityViolationLabel(kind),
+    value: count,
+    title: `${getIntegrityViolationLabel(kind)}: ${formatNumber(count)} ${count === 1 ? "violation" : "violations"}`
+  }));
+  $: listedViolations = kindFilter ? violations.filter((violation) => violation.kind === kindFilter) : violations;
+  $: visibleViolations = listedViolations.slice(0, visibleViolationLimit);
   $: if (repairProposal !== previousRepairProposal) {
     previousRepairProposal = repairProposal;
-    repairProposalDetailsOpen = false;
     visibleRepairActionLimit = repairActionPageSize;
+    if (highlightOwner === "repairProposal" || highlightOwner === "repairEdge") highlightOwner = "";
   }
   $: repairActions = buildRepairActions(repairProposal);
   $: visibleRepairActions = repairActions.slice(0, visibleRepairActionLimit);
-  $: repairProposalActionCount = repairProposal
-    ? repairProposal.edgeIds.length +
-      (repairProposal.nodeAttributes?.length ?? 0) +
-      (repairProposal.edgeAttributes?.length ?? 0) +
-      (repairProposal.nodeAttributeReplacements?.length ?? 0) +
-      (repairProposal.edgeAttributeReplacements?.length ?? 0) +
-      (repairProposal.nodeTypeReplacements?.length ?? 0) +
-      (repairProposal.edgeTypeReplacements?.length ?? 0) +
-      (repairProposal.edgeIntervalReplacements?.length ?? 0)
-    : 0;
+  $: repairProposalActionCount = countIntegrityRepairActions(repairProposal);
+  $: repairActionTypeBars = countIntegrityRepairActionsByType(repairProposal).map(({ type, label, count, cost }) => ({
+    id: type,
+    label,
+    value: count,
+    valueLabel: `${formatNumber(count)} · cost ${formatNumber(cost)}`,
+    title: `${label}: ${formatNumber(count)} ${count === 1 ? "action" : "actions"}, total cost ${formatNumber(cost)}`
+  }));
+  // The repair search also occupies the solver: it must not replace the violations.
+  $: checkRunning = running && !repairRunning;
+  $: resultState = checkRunning ? "running" : error ? "error" : hasRun ? "done" : "idle";
+  $: showRepairSection = !checkRunning && !error && ((hasRun && violations.length > 0) || Boolean(repairProposal) || Boolean(repairOutcomeMessage) || Boolean(repairError));
 
   function showMoreViolations() {
     visibleViolationLimit += violationPageSize;
   }
 
-  function violationDetailsOpen(index: number): boolean {
-    return expandedViolationIndex === index;
+  function selectViolationKind(event: CustomEvent<{ id: string }>) {
+    kindFilter = kindFilter === event.detail.id ? "" : event.detail.id;
+    visibleViolationLimit = violationPageSize;
+    expandedViolationIndex = null;
   }
 
-  function setViolationDetailsOpen(index: number, open: boolean) {
-    if (open) expandedViolationIndex = index;
-    else if (expandedViolationIndex === index) expandedViolationIndex = null;
+  function highlightRepairProposal() {
+    if (!repairProposal) return;
+    highlightOwner = "repairProposal";
+    dispatch("highlightRepairProposal", repairProposal);
+  }
+
+  function highlightRepairEdge(edgeId: string) {
+    highlightOwner = "repairEdge";
+    dispatch("highlight", { kind: "invalid_edge_interval", subjectId: edgeId, edgeIds: [edgeId], nodeIds: [] });
   }
 
   function showMoreRepairActions() {
@@ -177,8 +213,10 @@
     return JSON.stringify(violation);
   }
 
-  function highlightViolation(violation: IntegrityViolation) {
+  function highlightViolation(violation: IntegrityViolation, index: number) {
     selectedViolationKey = integrityViolationKey(violation);
+    expandedViolationIndex = index;
+    highlightOwner = "violation";
     dispatch("highlight", violation);
   }
 
@@ -206,6 +244,18 @@
     }
     const csv = rows.map((row) => row.map(csvCell).join(",")).join("\n");
     downloadCsvText("graph_integrity_violations.csv", csv);
+  }
+
+  function exportSelectedViolation(violation: IntegrityViolation) {
+    const rows: unknown[][] = [["kind", "subject_id", "node_ids", "edge_ids", "edge_provenance"]];
+    rows.push([
+      violation.kind,
+      violation.subjectId ?? "",
+      violation.nodeIds.join(" | "),
+      violationEdgeIds(violation).join(" | "),
+      provenanceForEdges(violationEdgeIds(violation))
+    ]);
+    downloadCsvText("graph_integrity_violation.csv", rows.map((row) => row.map(csvCell).join(",")).join("\n"));
   }
 
   function exportRepairProposal() {
@@ -307,6 +357,7 @@
 {#if open}
   <section
     class="integrity-panel"
+    class:analysis-panel-expanded={expanded}
     role={compactModal ? "dialog" : undefined}
     aria-modal={compactModal ? "true" : undefined}
     aria-labelledby="integrity-panel-title"
@@ -314,112 +365,197 @@
   >
     <header>
       <div>
-        <h3 id="integrity-panel-title">Graph integrity</h3>
-        <p>Checks the declared constraints; repair proposals remain hypothetical and do not modify the graph.</p>
+        <h3 id="integrity-panel-title">Integrity check and repair</h3>
+        <p>Which declared constraints does the graph violate, and what is the cheapest repair?</p>
       </div>
-      <button type="button" class="close" aria-label="Close integrity panel" title="Close integrity panel" on:click={() => dispatch("close")}>×</button>
+      <PanelHeaderActions title={panelTitle} bind:expanded on:close={() => dispatch("close")} />
     </header>
 
-    <AnalysisProjectionScopeSummary scope={analysisScope} />
-    <AnalysisCompletionStatus label={completionLabel} />
-
-    {#if integrityDiagnosisContract && integrityRepairContract}
-      <details class="asp-contract">
-        <summary>Technical details of the check</summary>
-        <div>
-          <strong>Diagnosis · {integrityDiagnosisContract.aspEncoding} v{integrityDiagnosisContract.encodingVersion}</strong>
-          <p>{integrityDiagnosisContract.querySemantics}</p>
-          <small>
-            {getTaskEnumerationDescription("graphIntegrity")} · parser: {integrityDiagnosisContract.parser} ·
-            atoms: {integrityDiagnosisContract.witnessPredicates.join(", ")} ·
-            interpreted fields: {integrityDiagnosisContract.resultFields.join(", ")}.
-          </small>
+    <section class="panel-section" aria-labelledby="integrity-configure-heading">
+      <h4 id="integrity-configure-heading" class="section-heading">Configure</h4>
+      {#if !requirementsAvailable}
+        <div id="integrity-check-readiness" class="requirements" role="status" aria-live="polite">
+          <strong>Check unavailable</strong>
+          <div class="requirement-reasons">
+            <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
+              <div>{item}</div>
+            </ProgressiveList>
+          </div>
+          <button type="button" on:click={onOpenData}>Open Data and configuration</button>
         </div>
-        <div>
-          <strong>Repair · {integrityRepairContract.aspEncoding} v{integrityRepairContract.encodingVersion}</strong>
-          <p>{integrityRepairContract.querySemantics}</p>
-          <small>
-            {getTaskEnumerationDescription("minimumIntegrityRepair")} · parser: {integrityRepairContract.parser} ·
-            atoms: {integrityRepairContract.witnessPredicates.join(", ")} ·
-            interpreted fields: {integrityRepairContract.resultFields.join(", ")}.
-          </small>
-        </div>
-      </details>
-    {/if}
+      {/if}
 
-    {#if !requirementsAvailable}
-      <div id="integrity-check-readiness" class="requirements" role="status" aria-live="polite">
-        <strong>Check unavailable</strong>
-        <div class="requirement-reasons">
-          <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
-            <div>{item}</div>
-          </ProgressiveList>
-        </div>
-        <button type="button" on:click={onOpenData}>Open Data and configuration</button>
-      </div>
-    {/if}
+      <button type="button" class="run" on:click={() => dispatch("run")} aria-describedby={!requirementsAvailable ? "integrity-check-readiness" : undefined} disabled={running || !requirementsAvailable}>
+        {running ? "Check in progress…" : "Run check"}
+      </button>
+    </section>
 
-    <button type="button" class="run" on:click={() => dispatch("run")} aria-describedby={!requirementsAvailable ? "integrity-check-readiness" : undefined} disabled={running || !requirementsAvailable}>
-      {running ? "Check in progress…" : "Run check"}
-    </button>
+    <section class="panel-section" aria-labelledby="integrity-result-heading">
+      <h4 id="integrity-result-heading" class="section-heading">Result</h4>
+      <AnalysisProjectionScopeSummary scope={analysisScope} />
 
-    {#if error}
-      <AnalysisErrorMessage message={error} />
-    {/if}
+      {#if resultState === "running"}
+        <ResultStatus state="running" message="Checking the declared constraints…" />
+      {:else if resultState === "error"}
+        <ResultStatus state="error" message="The check failed: no violation list is shown.">
+          <AnalysisErrorMessage message={error} />
+        </ResultStatus>
+      {:else if resultState === "idle"}
+        <ResultStatus state="idle" message="Not run yet. Run check lists the violations of the constraints declared in the configuration." />
+      {/if}
 
-    {#if repairError}
-      <AnalysisErrorMessage message={repairError} />
-    {/if}
+      <AnalysisCompletionStatus label={completionLabel} />
 
-    {#if repairOutcomeMessage}
-      <div class="repair-outcome" role="status" aria-live="polite">
-        <strong>Repair outcome</strong>
-        <p>{repairOutcomeMessage}</p>
-        <small>The search completed: none of the authorized actions resolves all constraints.</small>
-        <button type="button" on:click={onOpenData}>Review candidate actions</button>
-      </div>
-    {/if}
-
-    {#if hasRun && !error}
-      <div class="summary" role="status">
-        <strong>{violations.length}</strong> declared violations found
-        {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
-        <SolverDiagnosticsDetails
-          {workerWasmMemoryStats}
-          {clingoTiming}
-          {showClingoTiming}
-          {clingoStats}
-          {showClingoStats}
+      {#if hasRun && !error && !running}
+        <StatTiles
+          ariaLabel="Integrity check summary"
+          items={[
+            { label: "Declared violations", value: formatNumber(violations.length), emphasis: violations.length > 0 },
+            { label: "Constraint kinds violated", value: formatNumber(violationKindCounts.length) },
+            ...(timeMs !== undefined ? [{ label: "Time", value: `${formatNumber(timeMs, 1)} ms` }] : [])
+          ]}
         />
-        {#if violations.length === 0}<p>No violations of the configured constraints.</p>{/if}
-      </div>
-    {/if}
+        {#if violations.length === 0}<p class="no-violations" role="status">No violations of the configured constraints.</p>{/if}
 
-    {#if violations.length > 0}
-      <div class="results-heading">
-        <strong>Violations found</strong>
-        <button type="button" on:click={exportResults}>Export CSV</button>
-      </div>
-      <ul class="results">
-        {#each visibleViolations as violation, index}
-          <li>
-            <button
-              type="button"
-              class="violation"
-              aria-pressed={selectedViolationKey === integrityViolationKey(violation)}
-              on:click={() => highlightViolation(violation)}
-            >
-              <span class="title">{index + 1}. {getIntegrityViolationLabel(violation.kind)}</span>
-              {#if violation.subjectId}<span>ID: {violation.subjectId}</span>{/if}
-              <span>{violation.nodeIds.length} nodes · {violationEdgeIds(violation).length} edges involved</span>
-            </button>
-            <details
-              class="violation-evidence"
-              open={violationDetailsOpen(index)}
-              on:toggle={(event) => setViolationDetailsOpen(index, event.currentTarget.open)}
-            >
-              <summary>Violation details</summary>
-              {#if violationDetailsOpen(index)}
+        {#if violationKindBars.length > 0}
+          <div class="chart-block">
+            <h5>Violations by constraint</h5>
+            <BarList
+              items={violationKindBars}
+              ariaLabel="Number of violations per constraint kind. Select a kind to list only its violations."
+              labelHeader="Constraint"
+              valueHeader="Violations"
+              selectable
+              selectedId={kindFilter}
+              on:select={selectViolationKind}
+            />
+          </div>
+        {/if}
+      {/if}
+
+      {#if showRepairSection}
+        <section class="repair-section" aria-labelledby="integrity-repair-heading">
+          <h5 id="integrity-repair-heading">Minimum repair proposal</h5>
+          {#if hasRun && !error && violations.length > 0}
+            {#if repairEnabled}
+              <button type="button" class="run repair-run" on:click={() => dispatch("repair")} aria-describedby={!repairRequirementsAvailable ? "integrity-repair-readiness" : undefined} disabled={running || repairRunning || !repairRequirementsAvailable}>
+                {repairRunning ? "Searching for minimum proposal…" : "Compute minimum proposal"}
+              </button>
+              {#if !repairRequirementsAvailable}
+                <div id="integrity-repair-readiness" class="requirements repair-requirements" role="status" aria-live="polite">
+                  <strong>Repair proposal unavailable</strong>
+                  <div class="requirement-reasons">
+                    <ProgressiveList items={repairRequirementReasons} label="repair prerequisites" let:item>
+                      <div>{item}</div>
+                    </ProgressiveList>
+                  </div>
+                  <button type="button" on:click={onOpenData}>Open Data and configuration</button>
+                </div>
+              {/if}
+            {:else}
+              <div class="requirements repair-requirements" role="status">
+                <strong>Minimum proposal not configured</strong>
+                <p>To compute the minimum repair cost, add candidate actions in the advanced JSON editor.</p>
+                <button type="button" on:click={onOpenData}>Open Data and configuration</button>
+              </div>
+            {/if}
+          {/if}
+
+          {#if repairRunning}
+            <ResultStatus state="running" message="Searching for the minimum-cost proposal…" />
+          {/if}
+
+          {#if repairError}
+            <AnalysisErrorMessage message={repairError} />
+          {/if}
+
+          {#if repairOutcomeMessage}
+            <div class="repair-outcome" role="status" aria-live="polite">
+              <strong>Repair outcome</strong>
+              <p>{repairOutcomeMessage}</p>
+              <small>The search completed: none of the authorized actions resolves all constraints.</small>
+              <button type="button" on:click={onOpenData}>Review candidate actions</button>
+            </div>
+          {/if}
+
+          {#if repairProposal && !repairRunning}
+            <div class="repair-proposal" role="status">
+              <StatTiles
+                ariaLabel="Repair proposal summary"
+                items={[
+                  { label: "Total cost", value: formatNumber(repairProposal.cost), emphasis: true },
+                  { label: "Actions", value: formatNumber(repairProposalActionCount) }
+                ]}
+              />
+              {#if repairActionTypeBars.length > 0}
+                <div class="chart-block">
+                  <h5>Actions by type</h5>
+                  <BarList
+                    items={repairActionTypeBars}
+                    ariaLabel="Number of proposed repair actions per type, with their total cost"
+                    labelHeader="Action"
+                    valueHeader="Actions · cost"
+                  />
+                </div>
+              {/if}
+              <div class="repair-actions-row">
+                <button type="button" class="visualize-repair" aria-pressed={highlightOwner === "repairProposal"} on:click={highlightRepairProposal}>Highlight proposal</button>
+                <ResultActions
+                  resultName="repair proposal"
+                  show2D={highlightOwner === "repairProposal"}
+                  on:export2D={(event) => dispatch("export2D", event.detail)}
+                >
+                  <button type="button" aria-label="Download the repair proposal as CSV" title="Download the repair proposal as CSV" on:click={exportRepairProposal}>CSV</button>
+                </ResultActions>
+              </div>
+              <ul class="repair-action-list">
+                {#each visibleRepairActions as action}
+                  <li>{action.description}
+                    {#if action.highlightEdgeId}
+                      <button type="button" class="inline-action" on:click={() => highlightRepairEdge(action.highlightEdgeId ?? "")}>Highlight edge</button>
+                    {/if}
+                  </li>
+                {/each}
+              </ul>
+              <ResultListPager
+                total={repairActions.length}
+                visible={visibleRepairActions.length}
+                pageSize={repairActionPageSize}
+                label="repair actions"
+                showMore={showMoreRepairActions}
+              />
+            </div>
+          {/if}
+        </section>
+      {/if}
+
+      {#if hasRun && !error && !running && violations.length > 0}
+        <div class="results-heading">
+          <h5>Violations</h5>
+          <button type="button" aria-label="Download all violations as CSV" title="Download all violations as CSV" on:click={exportResults}>CSV</button>
+        </div>
+        {#if kindFilter}
+          <div class="chart-filter-chips" role="group" aria-label="Filter from the chart">
+            <span class="chart-filter-chip">{getIntegrityViolationLabel(kindFilter)} only
+              <button type="button" aria-label={`Remove the filter on ${getIntegrityViolationLabel(kindFilter)}`} title="Remove this filter" on:click={() => { kindFilter = ""; expandedViolationIndex = null; }}>×</button>
+            </span>
+          </div>
+        {/if}
+        <ul class="results">
+          {#each visibleViolations as violation, index}
+            <li class:selected-row={expandedViolationIndex === index && selectedViolationKey === integrityViolationKey(violation)}>
+              <button
+                type="button"
+                class="violation"
+                aria-pressed={selectedViolationKey === integrityViolationKey(violation)}
+                aria-expanded={expandedViolationIndex === index}
+                on:click={() => highlightViolation(violation, index)}
+              >
+                <span class="title">{index + 1}. {getIntegrityViolationLabel(violation.kind)}</span>
+                {#if violation.subjectId}<span>ID: {violation.subjectId}</span>{/if}
+                <span>{violation.nodeIds.length} nodes · {violationEdgeIds(violation).length} edges involved</span>
+              </button>
+              {#if expandedViolationIndex === index}
                 <div class="violation-evidence-content">
                   {#if violation.nodeIds.length}
                     <strong>Nodes involved · {violation.nodeIds.length}</strong>
@@ -441,94 +577,151 @@
                   {:else if violation.expected !== undefined}
                     <span>Expected: {violation.expected} · found: {violation.actual}</span>
                   {/if}
+                  <ResultActions
+                    resultName={`violation ${index + 1}`}
+                    show2D={highlightOwner === "violation"}
+                    on:export2D={(event) => dispatch("export2D", event.detail)}
+                  >
+                    <button type="button" aria-label={`Download violation ${index + 1} as CSV`} title="Download this violation as CSV" on:click={() => exportSelectedViolation(violation)}>CSV</button>
+                  </ResultActions>
                 </div>
               {/if}
-            </details>
-          </li>
-        {/each}
-      </ul>
-      <ResultListPager
-        total={violations.length}
-        visible={visibleViolations.length}
-        pageSize={violationPageSize}
-        label="violations"
-        showMore={showMoreViolations}
-      />
-      <small>Select a violation to highlight the nodes and edges involved in the current view. Results describe the configured constraints, not the truth of the data.</small>
-    {/if}
+            </li>
+          {/each}
+        </ul>
+        <ResultListPager
+          total={listedViolations.length}
+          visible={visibleViolations.length}
+          pageSize={violationPageSize}
+          label="violations"
+          showMore={showMoreViolations}
+        />
+      {/if}
+    </section>
 
-    {#if hasRun && !error && violations.length > 0}
-      {#if repairEnabled}
-        <button type="button" class="run repair-run" on:click={() => dispatch("repair")} aria-describedby={!repairRequirementsAvailable ? "integrity-repair-readiness" : undefined} disabled={running || repairRunning || !repairRequirementsAvailable}>
-          {repairRunning ? "Searching for minimum proposal…" : "Compute minimum proposal"}
-        </button>
-        {#if !repairRequirementsAvailable}
-          <div id="integrity-repair-readiness" class="requirements repair-requirements" role="status" aria-live="polite">
-            <strong>Repair proposal unavailable</strong>
-            <div class="requirement-reasons">
-              <ProgressiveList items={repairRequirementReasons} label="repair prerequisites" let:item>
-                <div>{item}</div>
-              </ProgressiveList>
-            </div>
-            <button type="button" on:click={onOpenData}>Open Data and configuration</button>
-          </div>
-        {/if}
-      {:else}
-        <div class="requirements repair-requirements" role="status">
-          <strong>Minimum proposal not configured</strong>
-          <p>To compute the minimum repair cost, add candidate actions in the advanced JSON editor.</p>
-          <details>
-            <summary>Field path in the JSON configuration</summary>
-            <code>graphIntegrity.repairSuggestions</code>
-          </details>
-          <button type="button" on:click={onOpenData}>Open Data and configuration</button>
+    <MethodDetails>
+      <p>
+        Selecting a violation highlights the nodes and edges involved in the current view. Results describe the configured constraints, not the truth of the data.
+        Repair proposals are hypothetical and do not modify the graph: they use only the candidate actions declared in the configuration (<code>graphIntegrity.repairSuggestions</code>) and minimize their total cost. Temporal replacements use closed intervals with integer endpoints or ISO dates.
+      </p>
+      {#if integrityDiagnosisContract && integrityRepairContract}
+        <div class="asp-contract">
+          <strong>Diagnosis · {integrityDiagnosisContract.aspEncoding} v{integrityDiagnosisContract.encodingVersion}</strong>
+          <p>{integrityDiagnosisContract.querySemantics}</p>
+          <small>
+            {getTaskEnumerationDescription("graphIntegrity")} · parser: {integrityDiagnosisContract.parser} ·
+            atoms: {integrityDiagnosisContract.witnessPredicates.join(", ")} ·
+            interpreted fields: {integrityDiagnosisContract.resultFields.join(", ")}.
+          </small>
+        </div>
+        <div class="asp-contract">
+          <strong>Repair · {integrityRepairContract.aspEncoding} v{integrityRepairContract.encodingVersion}</strong>
+          <p>{integrityRepairContract.querySemantics}</p>
+          <small>
+            {getTaskEnumerationDescription("minimumIntegrityRepair")} · parser: {integrityRepairContract.parser} ·
+            atoms: {integrityRepairContract.witnessPredicates.join(", ")} ·
+            interpreted fields: {integrityRepairContract.resultFields.join(", ")}.
+          </small>
         </div>
       {/if}
-    {/if}
-
-    {#if repairProposal}
-      <details class="repair-proposal" bind:open={repairProposalDetailsOpen}>
-        <summary><strong>Repair proposal · cost {repairProposal.cost} · {repairProposalActionCount} actions</strong></summary>
-        {#if repairProposalDetailsOpen}
-        <div role="status">
-        <button type="button" class="visualize-repair" on:click={() => dispatch("highlightRepairProposal", repairProposal)}>View proposal on the 2D graph</button>
-        {#each visibleRepairActions as action}
-          <span>{action.description}
-            {#if action.highlightEdgeId}
-              <button type="button" on:click={() => dispatch("highlight", { kind: "invalid_edge_interval", subjectId: action.highlightEdgeId, edgeIds: [action.highlightEdgeId], nodeIds: [] })}>Highlight edge</button>
-            {/if}
-          </span>
-        {/each}
-        <ResultListPager
-          total={repairActions.length}
-          visible={visibleRepairActions.length}
-          pageSize={repairActionPageSize}
-          label="repair actions"
-          showMore={showMoreRepairActions}
-        />
-        <button type="button" on:click={exportRepairProposal}>Export proposal CSV</button>
-        <small>The proposal uses only candidate actions declared in the configuration and does not modify the graph. Temporal replacements use closed intervals with integer endpoints or ISO dates.</small>
-        </div>
-        {/if}
-      </details>
-    {/if}
+      <SolverDiagnosticsDetails
+        {workerWasmMemoryStats}
+        {clingoTiming}
+        {showClingoTiming}
+        {clingoStats}
+        {showClingoStats}
+      />
+    </MethodDetails>
   </section>
 {/if}
 
 <style>
-  .asp-contract {
-    padding: 8px 10px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #f8fafc;
+  .integrity-panel {
+    position: absolute;
+    top: var(--solver-top);
+    right: var(--solver-right);
+    z-index: var(--solver-z);
+    display: flex;
+    flex-direction: column;
+    gap: var(--kq-space-3);
+    width: var(--solver-width);
+    max-height: var(--solver-max-height);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: var(--solver-padding);
+    border-radius: var(--solver-radius);
+    background: var(--solver-bg);
+    box-shadow: var(--solver-shadow);
+    color: var(--kq-ink);
+    font: var(--kq-text-md)/1.45 var(--kq-font);
+  }
+
+  .integrity-panel.analysis-panel-expanded {
+    width: min(720px, calc(100vw - 24px));
+  }
+
+  header,
+  .results-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .results-heading {
+    align-items: center;
+  }
+
+  h3,
+  h5,
+  header p,
+  .no-violations {
+    margin: 0;
+  }
+
+  h5 {
+    margin-bottom: var(--kq-space-1);
+    font: 650 var(--kq-text-md)/1.3 var(--kq-font);
+  }
+
+  header p,
+  small {
+    color: var(--kq-ink-muted);
+  }
+
+  .panel-section {
+    display: grid;
+    gap: var(--kq-space-2);
+    min-width: 0;
+  }
+
+  .section-heading {
+    margin: 0;
+    color: var(--kq-ink-subtle);
+    font: 700 var(--kq-text-xs)/1.3 var(--kq-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .no-violations {
+    color: var(--kq-status-success);
+    font-weight: 600;
+  }
+
+  .chart-block {
+    min-width: 0;
   }
 
   .requirements {
     padding: 9px 10px;
-    border: 1px solid #e8c785;
-    border-radius: 8px;
-    background: #fff9ec;
-    color: #713f12;
+    border: 1px solid #fde68a;
+    border-radius: var(--kq-radius-md);
+    background: var(--kq-status-warning-bg);
+    color: var(--kq-status-warning);
+  }
+
+  .requirements p {
+    margin: 4px 0 8px;
   }
 
   .requirements .requirement-reasons {
@@ -540,166 +733,148 @@
     overflow-wrap: anywhere;
   }
 
-  .requirements button {
-    padding: 6px 8px;
-    border: 1px solid #bd8c37;
-    border-radius: 6px;
-    background: #fff;
-    color: #713f12;
+  .requirements button,
+  .repair-outcome button,
+  .results-heading button,
+  .inline-action,
+  .chart-filter-chip button {
+    padding: 4px 9px;
+    border: 1px solid var(--kq-border-strong);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    color: var(--kq-accent);
+    font: 600 var(--kq-text-sm)/1.2 var(--kq-font);
     cursor: pointer;
   }
 
-  .asp-contract summary {
-    cursor: pointer;
-    font-weight: 650;
-  }
-
-  .asp-contract div {
-    margin-top: 8px;
+  .asp-contract {
+    display: grid;
+    gap: var(--kq-space-1);
   }
 
   .asp-contract p {
-    margin: 4px 0;
+    margin: 0;
   }
 
   .asp-contract small {
     display: block;
-    color: #475569;
-  }
-
-  .integrity-panel {
-    position: absolute;
-    top: var(--solver-top);
-    right: var(--solver-right);
-    z-index: var(--solver-z);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: var(--solver-width);
-    max-height: var(--solver-max-height);
-    overflow: auto;
-    box-sizing: border-box;
-    padding: var(--solver-padding);
-    border-radius: var(--solver-radius);
-    background: var(--solver-bg);
-    box-shadow: var(--solver-shadow);
-    color: #0f172a;
-    font: 13px/1.45 Arial, Helvetica, sans-serif;
-  }
-
-  header,
-  .results-heading {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  h3,
-  header p,
-  .summary p {
-    margin: 0;
-  }
-
-  header p,
-  small {
-    color: #475569;
-  }
-
-  .close {
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-    font-size: 22px;
   }
 
   .run {
+    justify-self: start;
     min-height: 36px;
-    padding: 7px 10px;
-    border: 1px solid #1e645d;
-    border-radius: 8px;
-    background: #1e645d;
-    color: #fff;
-    font-weight: 650;
+    padding: 7px 12px;
+    border: 1px solid var(--kq-accent);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-accent);
+    color: var(--kq-accent-ink);
+    font: 650 var(--kq-text-md)/1.2 var(--kq-font);
     cursor: pointer;
   }
 
   .run:hover:not(:disabled) {
-    border-color: #174f49;
-    background: #174f49;
+    border-color: var(--kq-accent-hover);
+    background: var(--kq-accent-hover);
   }
 
-  .results-heading button {
-    padding: 7px 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #f8fafc;
-    color: #0f172a;
-    cursor: pointer;
+  button:focus-visible {
+    outline: 2px solid var(--kq-focus);
+    outline-offset: 2px;
   }
 
   button:disabled {
-    cursor: wait;
+    cursor: not-allowed;
     opacity: 0.6;
   }
 
-  .summary {
-    padding: 9px;
-    border-radius: 7px;
-    background: #eff6ff;
-  }
-
-  .repair-run {
-    border-color: #fdba74;
-    background: #fff7ed;
+  .repair-section {
+    display: grid;
+    gap: var(--kq-space-2);
+    padding: var(--kq-space-2) var(--kq-space-3);
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-md);
+    background: var(--kq-surface-sunken);
   }
 
   .repair-proposal {
     display: grid;
-    gap: 4px;
-    padding: 9px;
-    border-radius: 7px;
-    background: #f0fdf4;
+    gap: var(--kq-space-2);
     overflow-wrap: anywhere;
+  }
+
+  .repair-actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kq-space-2);
+  }
+
+  .visualize-repair {
+    min-height: 30px;
+    padding: 5px 10px;
+    border: 1px solid var(--kq-accent);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-accent);
+    color: var(--kq-accent-ink);
+    font: 650 var(--kq-text-sm)/1.2 var(--kq-font);
+    cursor: pointer;
+  }
+
+  .visualize-repair:hover {
+    background: var(--kq-accent-hover);
+  }
+
+  .repair-action-list {
+    display: grid;
+    gap: var(--kq-space-1);
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .inline-action {
+    margin-left: var(--kq-space-1);
+    padding: 2px 7px;
   }
 
   .repair-outcome {
     display: grid;
     gap: 4px;
     padding: 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 7px;
-    background: #f8fafc;
-    color: #334155;
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    color: var(--kq-ink-muted);
   }
 
   .repair-outcome p { margin: 0; }
-  .repair-outcome button {
-    justify-self: start;
-    padding: 6px 8px;
-    border: 1px solid #94a3b8;
-    border-radius: 6px;
-    background: #fff;
-    color: #0f172a;
-    cursor: pointer;
+  .repair-outcome button { justify-self: start; }
+
+  .chart-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kq-space-1);
   }
 
-  .repair-proposal button {
-    margin: 4px 5px 4px 0;
-    padding: 6px 8px;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
-    background: #fff;
-    color: #0f172a;
-    cursor: pointer;
+  .chart-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kq-space-1);
+    padding: 2px 4px 2px 9px;
+    border: 1px solid var(--kq-selected-border);
+    border-radius: 999px;
+    background: var(--kq-selected-bg);
+    font-size: var(--kq-text-sm);
+    overflow-wrap: anywhere;
   }
 
-  .repair-proposal .visualize-repair {
-    border-color: #0f766e;
-    background: #f0fdfa;
-    color: #115e59;
-    font-weight: 650;
+  .chart-filter-chip button {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--kq-ink-muted);
   }
 
   .results {
@@ -712,9 +887,13 @@
 
   .results > li {
     overflow: hidden;
-    border: 1px solid #fed7aa;
-    border-radius: 6px;
-    background: #fff;
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+  }
+
+  .results > li.selected-row {
+    border-color: var(--kq-selected-border);
   }
 
   .violation {
@@ -723,43 +902,31 @@
     width: 100%;
     padding: 8px;
     border: 0;
-    border-radius: 5px;
-    background: #fff7ed;
+    border-left: 3px solid var(--kq-chart-negative);
+    background: var(--kq-surface);
     color: inherit;
+    font: inherit;
     text-align: left;
     cursor: pointer;
     overflow-wrap: anywhere;
   }
 
   .violation:hover {
-    background: #ffedd5;
+    background: var(--kq-surface-sunken);
   }
 
   .violation[aria-pressed="true"] {
-    background: #ffedd5;
-    outline: 2px solid #9a3412;
+    background: var(--kq-selected-bg);
+    outline: 2px solid var(--kq-selected-border);
     outline-offset: -2px;
-  }
-
-  .violation-evidence {
-    margin: 0 8px 7px;
-    color: #475569;
-    font-size: 0.78rem;
-  }
-
-  .violation-evidence summary {
-    width: fit-content;
-    cursor: pointer;
-    font-weight: 600;
   }
 
   .violation-evidence-content {
     display: grid;
     gap: 4px;
-    margin-top: 6px;
-    padding: 8px;
-    border-radius: 5px;
-    background: #fff7ed;
+    padding: 8px 10px;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-sm);
     overflow-wrap: anywhere;
   }
 
@@ -773,6 +940,10 @@
       width: min(var(--solver-width), calc(100vw - 24px));
       top: calc(var(--toolbar-top) + var(--toolbar-height, 180px) + 10px);
       max-height: calc(100vh - var(--toolbar-height, 180px) - var(--toolbar-top) - 20px - var(--mobile-status-reserve, 48px));
+    }
+
+    .integrity-panel.analysis-panel-expanded {
+      width: min(720px, calc(100vw - 24px));
     }
   }
 </style>

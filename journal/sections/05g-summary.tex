@@ -13,12 +13,13 @@ Table~\ref{tab:complexity} places the encodings in one view. Several tasks are p
 \textbf{Problem} & \textbf{Complexity} & \textbf{Encoding} & \textbf{Witness or certificate} \\
 \midrule
 Components (connected, weak, strong) & linear & S & canonical root \\
-$k$-core & linear & OPT / S & peeling rounds (Prop.~\ref{prop:kcore}) \\
+$k$-core & linear & OPT / S & peeling rounds (Lemma~\ref{lem:staged-peeling}) \\
 Shortest path, bounded no-route & linear & S + choice & all shortest paths, minimality \\
 Node and edge separators & polynomial (max-flow) & G\&C + OPT & reachable side; all optima \\
 Integrity diagnosis, signed triads & polynomial & S & reified violations, dyads \\
-Maximum clique, maximum $s$-plex & NP-hard & G\&C + OPT & missing ties \\
-Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM & blockers (Prop.~\ref{prop:maximal-kplex}) \\
+Maximum clique & NP-hard & G\&C + OPT & edge supports \\
+Maximum $s$-plex & NP-hard & G\&C decision + binary search & missing ties \\
+Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM; S verifier & \pred{out/1}; blockers (Prop.~\ref{prop:maximal-kplex}) \\
 Minimum dominating set & NP-hard & G\&C + OPT & domination support \\
 Typed simple path ($L$ in input) & NP-complete & G\&C & supporting records, instant \\
 Typed motif (template in input) & NP-complete & G\&C / S for counts & edge supports \\

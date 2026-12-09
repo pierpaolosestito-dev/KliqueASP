@@ -1138,9 +1138,9 @@ export function summarizeProvenanceScenarioDominatingSets(
       }
       return [...normalized].sort(compareIds);
     };
-    const projectedNodeIds = normalizeDomain(scenario.projectedNodeIds, "Dominio proiettato");
+    const projectedNodeIds = normalizeDomain(scenario.projectedNodeIds, "Projected domain");
     const candidateNodeIds = normalizeDomain(scenario.candidateNodeIds, "Candidate domain");
-    const targetNodeIds = normalizeDomain(scenario.targetNodeIds, "Dominio obiettivo");
+    const targetNodeIds = normalizeDomain(scenario.targetNodeIds, "Target domain");
     const projectedNodeSet = new Set(projectedNodeIds);
     if (projectedNodeIds.length !== scenario.projectedNodeCount ||
       candidateNodeIds.some((nodeId) => !projectedNodeSet.has(nodeId)) ||

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import { displayNodeResultLabel } from "../graph/nodeResultLabel.ts";
   import { buildGraph2DOptimizationCompletionLabel } from "../graph/graph2DAnalysisOutcome.ts";
   import AnalysisCompletionStatus from "./AnalysisCompletionStatus.svelte";
@@ -12,6 +12,7 @@
   import { csvCell, downloadCsvText } from "../csvExport";
   import { buildKCoreCompletionWhyNotCsv, buildKCoreMembershipCompletionWhyNotCsv, buildKPlexCompletionWhyNotCsv } from "../graph/structuralCsvExport.ts";
   import ResultListPager from "./ResultListPager.svelte";
+  import ResultActions from "./analysis/ResultActions.svelte";
   import type { KPlexCompletionWhyNot, KCoreCompletionWhyNot, KCoreMembershipCompletionWhyNot, StructuralEdgeCompletionProposal } from "../graph/structuralTasks";
 
   export let running = false;
@@ -322,7 +323,7 @@
   {#if hasRun}
     <AnalysisCompletionStatus label={completionLabel} />
     {#if excludedCandidateCount > 0}
-      <p>{excludedCandidateCount} candidates excluded because they are outside the witness, outside the visible projection, or already adjacent.</p>
+      <p>{excludedCandidateCount} candidates excluded because they are outside the witness, outside the filtered graph, or already adjacent.</p>
     {/if}
     <div class="counterfactual-result">
       {#if proposals.length === 0}
@@ -354,7 +355,7 @@
           <small>Missing pairs that cannot be filled: {whyNot.unfillableMissingPairs.length}.</small>
           <div class="why-not-actions">
             <button type="button" on:click={highlightWhyNot}>Highlight blocking nodes and neighbors</button>
-            <button type="button" on:click={exportWhyNot}>Export certificate CSV</button>
+            <button type="button" class="csv-button" aria-label="Download the k-plex completion diagnosis as CSV" on:click={exportWhyNot}>CSV</button>
           </div>
         {:else if kCoreWhyNot}
           <p>The check shows why a k-core with threshold {kCoreWhyNot.targetK} cannot be obtained using the authorized candidates. For these nodes, even after adding all relevant candidates, the maximum internal degree stays below k:</p>
@@ -364,7 +365,7 @@
                 <strong>{resultNodeLabel(blocker.nodeId)}</strong>: current degree {blocker.currentNeighborIds.length}; maximum achievable {blocker.maximumAchievableDegree} &lt; {kCoreWhyNot.targetK}.
                 {#if blocker.additionalCandidateNeighborIds.length > 0}
                   <div class="counterfactual-evidence-list">
-                    <strong>Addable neighbors ·  {blocker.additionalCandidateNeighborIds.length}</strong>
+                    <strong>Addable neighbors · {blocker.additionalCandidateNeighborIds.length}</strong>
                     <ProgressiveList items={blocker.additionalCandidateNeighborIds} resetKey={blocker} label="addable neighbors" let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
@@ -384,7 +385,7 @@
           />
           <div class="why-not-actions">
             <button type="button" on:click={highlightKCoreWhyNot}>Highlight blocking nodes and neighbors</button>
-            <button type="button" on:click={exportKCoreWhyNot}>Export certificate CSV</button>
+            <button type="button" class="csv-button" aria-label="Download the k-core completion diagnosis as CSV" on:click={exportKCoreWhyNot}>CSV</button>
           </div>
         {:else if kCoreMembershipWhyNot}
           {@const targetStep = kCoreMembershipWhyNot.peeling.find((step) => step.nodeId === kCoreMembershipWhyNot.targetNodeId)}
@@ -395,7 +396,7 @@
                 Round {step.round}: <strong>{resultNodeLabel(step.nodeId)}</strong> has {step.survivingNeighborIds.length} neighbors still active, fewer than the threshold {kCoreMembershipWhyNot.targetK}.
                 {#if step.survivingNeighborIds.length > 0}
                   <div class="counterfactual-evidence-list">
-                    <strong>Neighbors still active ·  {step.survivingNeighborIds.length}</strong>
+                    <strong>Neighbors still active · {step.survivingNeighborIds.length}</strong>
                     <ProgressiveList items={step.survivingNeighborIds} resetKey={step} label="neighbors still active" let:item>
                       <span>{resultNodeLabel(item)}</span>
                     </ProgressiveList>
@@ -413,7 +414,7 @@
           />
           <div class="why-not-actions">
           <button type="button" on:click={highlightKCoreMembershipWhyNot}>Highlight the rounds that remove the target node</button>
-            <button type="button" on:click={exportKCoreMembershipWhyNot}>Export certificate CSV</button>
+            <button type="button" class="csv-button" aria-label="Download the k-core membership diagnosis as CSV" on:click={exportKCoreMembershipWhyNot}>CSV</button>
           </div>
         {:else}
           <p>The authorized candidates are not enough to reach the required value.</p>
@@ -423,7 +424,7 @@
         {/if}
         <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review candidate edges</button>
       {:else}
-        <strong>{proposals.length}</strong> minimum-cost proposal{proposals.length === 1 ? "" : "s"} {#if timeMs !== undefined}<span>· {formatItalianNumber(timeMs, 1)} ms</span>{/if}
+        <strong>{proposals.length}</strong> minimum-cost proposal{proposals.length === 1 ? "" : "s"} {#if timeMs !== undefined}<span>· {formatNumber(timeMs, 1)} ms</span>{/if}
         {#each visibleProposals as proposal, proposalIndex}
           {@const visibleAddedEdges = proposal.addedEdges.slice(0, visibleProposalEdgeLimits[proposalIndex] ?? counterfactualPageSize)}
           <div class="counterfactual-proposal" class:selected={selectedProposalIndex === proposalIndex}>
@@ -449,10 +450,15 @@
                 label="proposed edges"
                 showMore={() => showMoreProposalEdges(proposalIndex)}
               />
-              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>Highlight the proposed endpoints</button>
+              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} aria-label={`Highlight proposal ${proposalIndex + 1}: proposed endpoints`} on:click={() => highlight(proposal)}>Highlight</button>
             {:else}
               <p>{targetNodeSelection ? "The target node already belongs to a k-core with this threshold; no edges need to be added." : "The selected nodes already satisfy the required value; no edges need to be added."}</p>
-              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} on:click={() => highlight(proposal)}>View result in 2D</button>
+              <button type="button" aria-pressed={selectedProposalIndex === proposalIndex} aria-label={`Highlight proposal ${proposalIndex + 1}`} on:click={() => highlight(proposal)}>Highlight</button>
+            {/if}
+            {#if selectedProposalIndex === proposalIndex}
+              <ResultActions resultName={`proposal ${proposalIndex + 1}`} on:export2D>
+                <button type="button" aria-label="Download the minimum proposals as CSV" on:click={exportProposals}>CSV</button>
+              </ResultActions>
             {/if}
           </div>
         {/each}
@@ -463,7 +469,7 @@
           label="minimum proposals"
           showMore={() => visibleProposalLimit += counterfactualPageSize}
         />
-        <button type="button" on:click={exportProposals}>Export proposals CSV</button>
+        <button type="button" class="csv-button" aria-label="Download the minimum proposals as CSV" on:click={exportProposals}>CSV</button>
       {/if}
     </div>
   {/if}
@@ -475,9 +481,9 @@
     min-width: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 8px;
-    background: #f8fafc;
+    background: var(--kq-surface-sunken);
   }
 
   .kplex-counterfactual > summary {
@@ -490,7 +496,7 @@
   }
 
   .kplex-counterfactual > summary small {
-    color: #475569;
+    color: var(--kq-ink-muted);
     font-weight: 500;
     text-align: right;
   }
@@ -523,7 +529,7 @@
 
   .counterfactual-content > small {
     display: block;
-    color: #475569;
+    color: var(--kq-ink-muted);
     line-height: 1.45;
   }
 
@@ -540,10 +546,10 @@
     justify-self: start;
     max-width: 100%;
     padding: 6px 9px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 6px;
-    background: #fff;
-    color: #0f172a;
+    background: var(--kq-surface);
+    color: var(--kq-ink);
     font: inherit;
     cursor: pointer;
   }
@@ -566,7 +572,7 @@
     margin-top: 4px;
     padding: 7px;
     border-radius: 5px;
-    background: #f8fafc;
+    background: var(--kq-surface-sunken);
     overflow-wrap: anywhere;
   }
 
@@ -585,19 +591,19 @@
   .counterfactual-proposal {
     padding: 8px;
     border-radius: 6px;
-    background: #fff;
+    background: var(--kq-surface);
   }
 
   .counterfactual-proposal.selected {
-    outline: 2px solid #0f766e;
+    outline: 2px solid var(--kq-focus);
     outline-offset: 1px;
   }
 
   .counterfactual-proposal button[aria-pressed="true"] {
-    border-color: #0f766e;
-    background: #ccfbf1;
-    color: #134e4a;
-    outline: 2px solid #0f766e;
+    border-color: var(--kq-selected-border);
+    background: var(--kq-selected-bg);
+    color: var(--kq-accent);
+    outline: 2px solid var(--kq-focus);
     outline-offset: 1px;
   }
 

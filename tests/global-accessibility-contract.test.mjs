@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { getCliqueTaskLabel } from "../src/lib/kliqueasp/graph/cliqueTaskCopy.ts";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const layout = await readFile(new URL("../src/routes/+layout.svelte", import.meta.url), "utf8");
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
@@ -9,10 +11,10 @@ const graph2DExportPanel = await readFile(new URL("../src/lib/kliqueasp/componen
 const workerMemoryReadout = await readFile(new URL("../src/lib/kliqueasp/components/WorkerMemoryReadout.svelte", import.meta.url), "utf8");
 const solverPanel = await readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8");
 const solverDiagnostics = await readFile(new URL("../src/lib/kliqueasp/components/SolverDiagnosticsDetails.svelte", import.meta.url), "utf8");
-const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const structuralPanel = await readStructuralPanelSource();
 const structuralCompletionPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8");
 const typedPathCounterfactualPanel = await readFile(new URL("../src/lib/kliqueasp/components/TypedPathCounterfactualPanel.svelte", import.meta.url), "utf8");
-const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const motifPanel = await readMotifPanelSource();
 const integrityPanel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8");
 const contextualPanel = await readFile(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8");
 
@@ -78,7 +80,7 @@ test("analysis menu controls include accessible naming markup for their visible 
   }
   assert.match(menu, /aria-labelledby="analysis-menu-label"[\s\S]*?<span id="analysis-menu-label">Analysis<\/span>/);
   assert.match(menu, /aria-labelledby="analysis-clique-label"[\s\S]*?<span id="analysis-clique-label">\{solverRunning \?/);
-  for (const label of ["Analysis", "Computing…", "Restart analysis", "k-plex, k-core and structure…", "Motifs, triads and contextual groups…", "Check and repair…", "Missing requirements", "Repair requirements", "Compare maximum cliques", "Comparing…", "Open Data and mapping", "Open Data and scenario configuration", "Configure scenarios"]) {
+  for (const label of ["Analysis", "Computing…", "Restart analysis", "Structural analysis…", "Integrity check and repair…", "Missing requirements", "Repair requirements", "Compare maximum cliques", "Comparing…", "Open Data and configuration", "Configure scenarios"]) {
     assert.ok(menu.includes(label), `etichetta visibile mancante: ${label}`);
   }
   assert.deepEqual(["maximal", "all", "maximum"].map(getCliqueTaskLabel), [
@@ -178,10 +180,10 @@ test("clique filters and actions use the shared panel control styling", () => {
   assert.match(solverPanel, /<label class="solver-toggle">\s*<input type="checkbox"/);
   assert.match(solverPanel, /class="solver-export-action"/);
   assert.match(solverPanel, /<SearchableNodeSelect[\s\S]*?id="clique-analysis-group"/);
-  assert.match(solverPanel, /\.solver-controls input\[type="number"\]\s*\{[^}]*min-height:\s*32px;[^}]*border:\s*1px solid #cbd5e1;[^}]*background:\s*#fff;/);
+  assert.match(solverPanel, /\.solver-controls input\[type="number"\]\s*\{[^}]*min-height:\s*32px;[^}]*border:\s*1px solid var\(--kq-border-strong\);[^}]*background:\s*var\(--kq-surface\);/);
   assert.match(solverPanel, /\.solver-filter-field :global\(\.searchable-node-select\)\s*\{[^}]*min-width:\s*132px;[^}]*margin-left:\s*auto;/);
-  assert.match(solverPanel, /\.solver-toggle input\[type="checkbox"\]\s*\{[^}]*accent-color:\s*#1e645d;/);
-  assert.match(solverPanel, /\.clique-item\[aria-pressed="true"\]\s*\{[^}]*outline:\s*2px solid #1e645d;/);
+  assert.match(solverPanel, /\.solver-toggle input\[type="checkbox"\]\s*\{[^}]*accent-color:\s*var\(--kq-accent\);/);
+  assert.match(solverPanel, /\.clique-item\[aria-pressed="true"\]\s*\{[^}]*outline:\s*2px solid var\(--kq-selected-border\);/);
   assert.ok(contrastRatio(hexRgb("#334155"), hexRgb("#ffffff")) >= 4.5);
 });
 
@@ -193,11 +195,12 @@ test("expanded calculation details explain when a reopened result has no diagnos
 });
 
 test("structural filters use readable fields and distinguish the primary run action", () => {
-  assert.match(structuralPanel, /input:not\(\[type="checkbox"\]\),\s*select\s*\{[^}]*min-height:\s*34px;/);
-  assert.match(structuralPanel, /input,\s*select\s*\{[^}]*box-sizing:\s*border-box;/);
-  assert.match(structuralPanel, /input,\s*select\s*\{[^}]*border:\s*1px solid #cbd5e1;[^}]*border-radius:\s*8px;[^}]*background:\s*#fff;/);
-  assert.match(structuralPanel, /input\[type="checkbox"\]\s*\{[^}]*accent-color:\s*#1e645d;/);
-  assert.match(structuralPanel, /\.run\s*\{[^}]*background:\s*#1e645d;[^}]*color:\s*#fff;/);
+  // The shell styles its own fields and those of the result components under structural/ via :global().
+  assert.match(structuralPanel, /input:not\(\[type="checkbox"\]\)\),\s*\.structural-panel :global\(select\)\s*\{[^}]*min-height:\s*34px;/);
+  assert.match(structuralPanel, /:global\(input\),\s*\.structural-panel :global\(select\)\s*\{[^}]*box-sizing:\s*border-box;/);
+  assert.match(structuralPanel, /:global\(input\),\s*\.structural-panel :global\(select\)\s*\{[^}]*border:\s*1px solid var\(--kq-border-strong\);[^}]*border-radius:\s*var\(--kq-radius-md\);[^}]*background:\s*var\(--kq-surface\);/);
+  assert.match(structuralPanel, /input\[type="checkbox"\]\)\s*\{[^}]*accent-color:\s*var\(--kq-accent\);/);
+  assert.match(structuralPanel, /:global\(\.run\)\s*\{[^}]*background:\s*var\(--kq-accent\);[^}]*color:\s*var\(--kq-accent-ink\);/);
   assert.match(structuralPanel, /\.run:hover:not\(:disabled\)/);
   assert.ok(contrastRatio(hexRgb("#ffffff"), hexRgb("#1e645d")) >= 4.5);
 });
@@ -215,10 +218,10 @@ test("primary actions in structural, motif, integrity, and contextual analysis s
     ["integrità", integrityPanel],
     ["gruppo contestuale", contextualPanel]
   ]) {
-    const rule = source.match(/\.run\s*\{([^}]+)\}/)?.[1];
+    const rule = source.match(/\.run\)?\s*\{([^}]+)\}/)?.[1];
     assert.ok(rule, `manca lo stile dell'azione principale nel pannello ${name}`);
-    assert.match(rule, /background:\s*#1e645d;/);
-    assert.match(rule, /color:\s*#fff;/);
+    assert.match(rule, /background:\s*(?:#1e645d|var\(--kq-accent\));/);
+    assert.match(rule, /color:\s*(?:#fff|var\(--kq-accent-ink\));/);
     assert.match(source, /\.run:hover:not\(:disabled\)/);
   }
   assert.ok(contrastRatio(hexRgb("#ffffff"), hexRgb("#1e645d")) >= 4.5);
@@ -243,7 +246,7 @@ test("scenario comparisons stay secondary and name the active comparison", () =>
     assert.match(source, /pendingScenarioComparison:.*\| null/);
     assert.match(source, /!running && pendingScenarioComparison !== null/);
     assert.match(source, /"Comparison in progress…"/);
-    assert.match(source, /\.scenario-run\s*\{[^}]*background:\s*#fff;[^}]*color:\s*#174d47;/);
+    assert.match(source, /\.scenario-run\)?\s*\{[^}]*background:\s*(?:#fff|var\(--kq-surface\));[^}]*color:\s*(?:#174d47|var\(--kq-accent-hover\));/);
     assert.match(source, /\.scenario-run:hover:not\(:disabled\)/);
   }
 });

@@ -9,32 +9,37 @@ clique,maximal (certificate),persons=48; ,48,50037,SATISFIABLE,SATISFIABLE,solve
 clique,maximal (certificate),persons=96; ,96,97123,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,223 maximal cliques,223 maximal cliques,223,,8139,8139,20790,20790,262,264,40,42,42,117
 clique,maximal (certificate),persons=192; ,192,197734,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,436 maximal cliques,436 maximal cliques,436,,16200,16200,69174,69174,508,506,73,71,109,177
 clique,maximal (certificate),persons=384; ,384,393518,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,875 maximal cliques,875 maximal cliques,875,,31602,31602,248250,248250,976,986,102,112,386,433
-clique,maximal (certificate),persons=768; ,768,811540,SATISFIABLE,not run,solved,not run,yes,,1758 maximal cliques,,1758,,63949,,939484,,2004,,247,,2053,
-clique,maximal (certificate),persons=1536; ,1536,1668220,INPUT_LIMIT,not run,input limit,not run,n/a,,0 maximal cliques,,3567,,,,,,,,,,16,
+clique,maximal (certificate),persons=768; ,768,811540,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1758 maximal cliques,1758 maximal cliques,1758,,63949,63949,939484,939484,2004,2000,247,243,2053,1337
+clique,maximal (certificate),persons=1536; ,1536,1668220,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0 maximal cliques,3567 maximal cliques,3567,,,129565,,3649939,,4061,,495,16,6157
+clique,maximal (certificate),persons=3072; ,3072,3350870,not run,SATISFIABLE,not run,solved,,yes,,7134 maximal cliques,7134,,,255774,,14374788,,8106,,973,,33025
 clique,maximum (optN),persons=48; ,48,49980,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"omega=5, 4 optima","omega=5, 4 optima","omega=5, 4 optima",,4182,4182,5130,5130,139,141,131,133,17,98
 clique,maximum (optN),persons=96; ,96,97066,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"omega=5, 2 optima","omega=5, 2 optima","omega=5, 2 optima",,8043,8043,12261,12261,282,285,234,237,28,113
 clique,maximum (optN),persons=192; ,192,197677,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"omega=6, 1 optima","omega=6, 1 optima","omega=6, 1 optima",,16008,16008,33667,33667,534,558,404,424,62,157
 clique,maximum (optN),persons=384; ,384,393461,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"omega=6, 1 optima","omega=6, 1 optima","omega=6, 1 optima",,31218,31218,103435,103435,2562,3921,836,1046,178,276
-clique,maximum (optN),persons=768; ,768,811483,OPTIMUM FOUND,not run,solved,not run,yes,,"omega=6, 3 optima",,"omega=6, 3 optima",,63181,,355027,,14146,,2519,,882,
-clique,maximum (optN),persons=1536; ,1536,1668163,INPUT_LIMIT,not run,input limit,not run,n/a,,"omega=0, 0 optima",,"omega=6, 9 optima",,,,,,,,,,15,
+clique,maximum (optN),persons=768; ,768,811483,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"omega=6, 3 optima","omega=6, 3 optima","omega=6, 3 optima",,63181,63181,355027,355027,14146,14785,2519,2612,882,756
+clique,maximum (optN),persons=1536; ,1536,1668163,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,"omega=0, 0 optima","omega=6, 9 optima","omega=6, 9 optima",,,128029,,1301488,,62042,,6159,15,3094
+clique,maximum (optN),persons=3072; ,3072,3350813,not run,OPTIMUM FOUND,not run,solved,,yes,,"omega=6, 3 optima","omega=6, 3 optima",,,252702,,4959041,,225926,,13128,,14340
 components,reach + #min root,persons=48; ,48,50156,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1 components,1 components,1,,6534,6534,6534,6534,0,0,0,0,70,109
 components,reach + #min root,persons=96; ,96,97242,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1 components,1 components,1,,17355,17355,17355,17355,0,0,0,0,56,127
 components,reach + #min root,persons=192; ,192,197853,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1 components,1 components,1,,53064,53064,53064,53064,0,0,0,0,176,230
 components,reach + #min root,persons=384; ,384,393637,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1 components,1 components,1,,179058,179058,179058,179058,0,0,0,0,678,685
-components,reach + #min root,persons=768; ,768,811659,SATISFIABLE,not run,solved,not run,yes,,1 components,,1,,653773,,653773,,0,,0,,3939,
-components,reach + #min root,persons=1536; ,1536,1668339,INPUT_LIMIT,not run,input limit,not run,n/a,,0 components,,1,,,,,,,,,,15,
+components,reach + #min root,persons=768; ,768,811659,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1 components,1 components,1,,653773,653773,653773,653773,0,0,0,0,3939,2602
+components,reach + #min root,persons=1536; ,1536,1668339,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0 components,1 components,1,,,2488861,,2488861,,0,,0,15,10725
+components,reach + #min root,persons=3072; ,3072,3350989,not run,SATISFIABLE,not run,solved,,yes,,1 components,1,,,9692958,,9692958,,0,,0,,46071
 contextual-clique,optN,persons=48; ,48,67616,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"size 14, 1 optima","size 14, 1 optima","size 14, 1 optima",,6919,6919,7749,7749,111,111,90,90,33,98
 contextual-clique,optN,persons=96; ,96,131945,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"size 15, 3 optima","size 15, 3 optima","size 15, 3 optima",,13945,13945,17811,17811,345,345,296,296,44,124
 contextual-clique,optN,persons=192; ,192,266339,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"size 15, 1 optima","size 15, 1 optima","size 15, 1 optima",,27137,27137,44227,44227,403,400,356,355,100,186
 contextual-clique,optN,persons=384; ,384,535673,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"size 16, 2 optima","size 16, 2 optima","size 16, 2 optima",,54082,54082,124980,124980,1042,994,947,898,383,332
-contextual-clique,optN,persons=768; ,768,1096271,INPUT_LIMIT,not run,input limit,not run,n/a,,"size 0, 0 optima",,"size 16, 1 optima",,,,,,,,,,10,
-contextual-clique,optN,persons=1536; ,1536,2233962,INPUT_LIMIT,not run,input limit,not run,n/a,,"size 0, 0 optima",,"size 16, 2 optima",,,,,,,,,,17,
+contextual-clique,optN,persons=768; ,768,1096271,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,"size 0, 0 optima","size 16, 1 optima","size 16, 1 optima",,,108627,,397961,,1716,,1553,10,864
+contextual-clique,optN,persons=1536; ,1536,2233962,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,"size 0, 0 optima","size 16, 2 optima","size 16, 2 optima",,,217402,,1386192,,3358,,3093,17,2739
+contextual-clique,optN,persons=3072; ,3072,4551910,not run,OPTIMUM FOUND,not run,solved,,yes,,"size 16, 5 optima","size 16, 5 optima",,,431397,,5128271,,49701,,7192,,10198
 dominating-set,#minimize (usc),persons=48; ,48,50215,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,size 7; valid true,size 7; valid true,size 7,,4736,4736,5147,5147,303,281,285,268,18,93
 dominating-set,#minimize (usc),persons=96; ,96,97301,OPTIMUM FOUND,OPTIMUM FOUND,solved (unchecked),solved (unchecked),n/a,n/a,size 14; valid true,size 14; valid true,budget exhausted,,9113,9113,9896,9896,4051,4051,3859,3859,65,141
 dominating-set,#minimize (usc),persons=192; ,192,197912,TIMEOUT,TIMEOUT,timeout,timeout,n/a,n/a,size 0 (not proven); valid false,size 0 (not proven); valid false,budget exhausted,,,18132,,19681,,4388633,,4293186,120013,120099
 dominating-set,#minimize (usc),persons=384; ,384,393696,TIMEOUT,TIMEOUT,timeout,timeout,n/a,n/a,size 0 (not proven); valid false,size 0 (not proven); valid false,budget exhausted,,,35394,,38419,,2777174,,2689567,120012,120118
-dominating-set,#minimize (usc),persons=768; ,768,811718,TIMEOUT,not run,timeout,not run,n/a,,size 0 (not proven); valid false,,budget exhausted,,,,,,,,,,120017,
-dominating-set,#minimize (usc),persons=1536; ,1536,1668398,INPUT_LIMIT,not run,input limit,not run,n/a,,size 0 (not proven); valid false,,budget exhausted,,,,,,,,,,14,
+dominating-set,#minimize (usc),persons=768; ,768,811718,TIMEOUT,TIMEOUT,timeout,timeout,n/a,n/a,size 0 (not proven); valid false,size 0 (not proven); valid false,budget exhausted,,,71619,,77754,,7544138,,4598573,120017,120118
+dominating-set,#minimize (usc),persons=1536; ,1536,1668398,INPUT_LIMIT,TIMEOUT,input limit,timeout,n/a,n/a,size 0 (not proven); valid false,size 0 (not proven); valid false,budget exhausted,,,145017,,157398,,9573666,,4829140,14,120123
+dominating-set,#minimize (usc),persons=3072; ,3072,3351048,not run,TIMEOUT,not run,timeout,,n/a,,size 0 (not proven); valid false,budget exhausted,,,286426,,310935,,6538489,,3730525,,120142
 edge-separator,minimum cardinality,persons=48; person_0004|person_0047,48,69487,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,4 edge records,4 edge records,4,,5149,5149,5477,5477,1027,1024,138,138,17,96
 edge-separator,minimum cardinality,persons=48; person_0037|person_0018,48,69488,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,5 edge records,5 edge records,5,,5149,5149,5483,5483,617,693,164,155,17,98
 edge-separator,minimum cardinality,persons=96; person_0049|person_0006,96,134647,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,10 edge records,10 edge records,10,,9895,9895,10531,10531,5398,7076,1714,2218,44,127
@@ -43,16 +48,19 @@ edge-separator,minimum cardinality,persons=192; person_0037|person_0180,192,2727
 edge-separator,minimum cardinality,persons=192; person_0181|person_0099,192,272780,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,6 edge records,6 edge records,6,,19665,19665,20932,20932,1622,1620,277,277,56,147
 edge-separator,minimum cardinality,persons=384; person_0004|person_0216,384,541918,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,5 edge records,5 edge records,5,,38320,38320,40774,40774,2991,2950,327,329,166,222
 edge-separator,minimum cardinality,persons=384; person_0300|person_0332,384,541920,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,2 edge records,2 edge records,2,,38320,38320,40772,40772,8359,9081,151,155,182,218
-edge-separator,minimum cardinality,persons=768; person_0604|person_0352,768,1117841,INPUT_LIMIT,not run,input limit,not run,n/a,,0 edge records,,6,,,,,,,,,,13,
-edge-separator,minimum cardinality,persons=768; person_0674|person_0503,768,1117841,INPUT_LIMIT,not run,input limit,not run,n/a,,0 edge records,,7,,,,,,,,,,15,
-edge-separator,minimum cardinality,persons=1536; person_0674|person_0602,1536,2301109,INPUT_LIMIT,not run,input limit,not run,n/a,,0 edge records,,6,,,,,,,,,,18,
-edge-separator,minimum cardinality,persons=1536; person_1167|person_0723,1536,2301110,INPUT_LIMIT,not run,input limit,not run,n/a,,0 edge records,,9,,,,,,,,,,18,
+edge-separator,minimum cardinality,persons=768; person_0604|person_0352,768,1117841,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,0 edge records,6 edge records,6,,,77593,,82585,,99876,,31206,13,2296
+edge-separator,minimum cardinality,persons=768; person_0674|person_0503,768,1117841,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,0 edge records,7 edge records,7,,,77593,,82583,,109189,,35507,15,1897
+edge-separator,minimum cardinality,persons=1536; person_0674|person_0602,1536,2301109,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,0 edge records,6 edge records,6,,,157371,,167562,,705418,,298258,18,30109
+edge-separator,minimum cardinality,persons=1536; person_1167|person_0723,1536,2301110,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,0 edge records,9 edge records,9,,,157371,,167565,,240849,,57575,18,6337
+edge-separator,minimum cardinality,persons=3072; person_0956|person_2391,3072,4613765,not run,TIMEOUT,not run,timeout (incumbent),,n/a,,76 edge records,8,76,,310394,,330392,,2210843,,652798,,120132
+edge-separator,minimum cardinality,persons=3072; person_1057|person_2487,3072,4613766,not run,TIMEOUT,not run,timeout (incumbent),,n/a,,17 edge records,9,17,,310394,,330392,,2067642,,677758,,120131
 integrity,"diagnosis, 8 injected faults",persons=48; ,48,72093,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,8 violations on 8 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,10429,10429,10429,10429,0,0,0,0,22,109
 integrity,"diagnosis, 8 injected faults",persons=96; ,96,136421,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,8 violations on 8 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,20442,20442,20442,20442,0,0,0,0,38,130
 integrity,"diagnosis, 8 injected faults",persons=192; ,192,270820,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,8 violations on 8 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,40300,40300,40300,40300,0,0,0,0,76,181
 integrity,"diagnosis, 8 injected faults",persons=384; ,384,540149,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,8 violations on 8 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,79389,79389,79389,79389,0,0,0,0,199,258
-integrity,"diagnosis, 8 injected faults",persons=768; ,768,1100751,INPUT_LIMIT,not run,input limit,not run,n/a,,0 violations on 0 subjects,,recall 0/8; precision 0/0,,,,,,,,,,10,
-integrity,"diagnosis, 8 injected faults",persons=1536; ,1536,2238437,INPUT_LIMIT,not run,input limit,not run,n/a,,0 violations on 0 subjects,,recall 0/8; precision 0/0,,,,,,,,,,17,
+integrity,"diagnosis, 8 injected faults",persons=768; ,768,1100751,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0 violations on 0 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,,159963,,159963,,0,,0,10,459
+integrity,"diagnosis, 8 injected faults",persons=1536; ,1536,2238437,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0 violations on 0 subjects,8 violations on 8 subjects,recall 8/8; precision 8/8,,,322290,,322290,,0,,0,17,858
+integrity,"diagnosis, 8 injected faults",persons=3072; ,3072,4556385,not run,SATISFIABLE,not run,solved,,yes,,8 violations on 8 subjects,recall 8/8; precision 8/8,,,638110,,638110,,0,,0,,1531
 kcore,#maximize,persons=48; k=4,48,50194,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=48,|core|=48,|core|=48,,4821,4821,4870,4870,181,181,10,10,32,97
 kcore,#maximize,persons=48; k=5,48,50194,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=40,|core|=40,|core|=40,,4816,4816,4865,4865,47,47,4,4,23,106
 kcore,#maximize,persons=48; k=6,48,50194,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=0,|core|=0,|core|=0,,4811,4811,4856,4856,0,0,0,0,14,97
@@ -65,18 +73,22 @@ kcore,#maximize,persons=192; k=6,192,197891,OPTIMUM FOUND,OPTIMUM FOUND,solved,s
 kcore,#maximize,persons=384; k=4,384,393675,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=374,|core|=374,|core|=374,,35936,35936,36321,36321,3775,3616,57,57,1325,259
 kcore,#maximize,persons=384; k=5,384,393675,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=275,|core|=275,|core|=275,,35900,35900,36278,36278,461,461,32,32,454,212
 kcore,#maximize,persons=384; k=6,384,393675,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=0,|core|=0,|core|=0,,35849,35849,36196,36196,0,0,0,0,85,191
-kcore,#maximize,persons=768; k=5,768,811697,OPTIMUM FOUND,not run,solved,not run,yes,,|core|=413,,|core|=413,,72681,,73431,,897,,77,,1051,
-kcore,#maximize,persons=768; k=6,768,811697,OPTIMUM FOUND,not run,solved,not run,yes,,|core|=9,,|core|=9,,72571,,73267,,4,,2,,264,
-kcore,#maximize,persons=768; k=7,768,811697,OPTIMUM FOUND,not run,solved,not run,yes,,|core|=0,,|core|=0,,72438,,73060,,0,,0,,278,
-kcore,#maximize,persons=1536; k=4,1536,1668377,INPUT_LIMIT,not run,input limit,not run,n/a,,|core|=0,,|core|=1487,,,,,,,,,,14,
-kcore,#maximize,persons=1536; k=5,1536,1668377,INPUT_LIMIT,not run,input limit,not run,n/a,,|core|=0,,|core|=1174,,,,,,,,,,14,
-kcore,#maximize,persons=1536; k=6,1536,1668377,INPUT_LIMIT,not run,input limit,not run,n/a,,|core|=0,,|core|=0,,,,,,,,,,14,
+kcore,#maximize,persons=768; k=5,768,811697,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=413,|core|=413,|core|=413,,72681,72681,73431,73431,897,984,77,50,1051,330
+kcore,#maximize,persons=768; k=6,768,811697,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=9,|core|=9,|core|=9,,72571,72571,73267,73267,4,4,2,2,264,305
+kcore,#maximize,persons=768; k=7,768,811697,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,|core|=0,|core|=0,|core|=0,,72438,72438,73060,73060,0,0,0,0,278,303
+kcore,#maximize,persons=1536; k=4,1536,1668377,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,|core|=0,|core|=1487,|core|=1487,,,147321,,148856,,7732,,944,14,1962
+kcore,#maximize,persons=1536; k=5,1536,1668377,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,|core|=0,|core|=1174,|core|=1174,,,147208,,148716,,4444,,229,14,893
+kcore,#maximize,persons=1536; k=6,1536,1668377,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,|core|=0,|core|=0,|core|=0,,,146999,,148403,,0,,0,14,551
+kcore,#maximize,persons=3072; k=4,3072,3351027,not run,OPTIMUM FOUND,not run,solved,,yes,,|core|=2936,|core|=2936,,,290886,,293952,,14750,,2007,,6979
+kcore,#maximize,persons=3072; k=5,3072,3351027,not run,OPTIMUM FOUND,not run,solved,,yes,,|core|=2156,|core|=2156,,,290655,,293657,,6262,,438,,2410
+kcore,#maximize,persons=3072; k=6,3072,3351027,not run,OPTIMUM FOUND,not run,solved,,yes,,|core|=0,|core|=0,,,290246,,293042,,0,,0,,1039
 kplex-maximum,#maximize,persons=48; s=2,48,50080,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,size 7,size 7,size 7,,5177,5177,5226,5226,1047,1034,1008,995,34,104
 kplex-maximum,#maximize,persons=96; s=2,96,97166,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,size 6,size 6,size 6,,12356,12356,12453,12453,4421,4425,4320,4327,239,260
 kplex-maximum,#maximize,persons=192; s=2,192,197777,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,size 6,size 6,size 6,,33858,33858,34051,34051,44119,49292,24683,27284,4051,3185
 kplex-maximum,#maximize,persons=384; s=2,384,393561,TIMEOUT,TIMEOUT,timeout,timeout (incumbent),n/a,n/a,size 0 (not proven),size 6 (not proven),size 6,-6,,103818,,104203,,890959,,305172,120049,120158
-kplex-maximum,#maximize,persons=768; s=2,768,811583,TIMEOUT,not run,timeout,not run,n/a,,size 0 (not proven),,size 7,,,,,,,,,,120060,
-kplex-maximum,#maximize,persons=1536; s=2,1536,1668263,INPUT_LIMIT,not run,input limit,not run,n/a,,size 0 (not proven),,size 7,,,,,,,,,,15,
+kplex-maximum,#maximize,persons=768; s=2,768,811583,TIMEOUT,TIMEOUT,timeout,timeout (incumbent),n/a,n/a,size 0 (not proven),size 6 (not proven),size 7,-6,,355794,,356563,,529113,,121324,120060,120366
+kplex-maximum,#maximize,persons=1536; s=2,1536,1668263,INPUT_LIMIT,TIMEOUT,input limit,timeout (incumbent),n/a,n/a,size 0 (not proven),size 5 (not proven),size 7,-5,,1303023,,1304560,,54326,,11254,15,123577
+kplex-maximum,#maximize,persons=3072; s=2,3072,3350913,not run,TIMEOUT,not run,timeout (incumbent),,n/a,,size 5 (not proven),"incomplete, >= 7",-5,,4962112,,4965185,,24882,,3633,,258112
 node-separator,minimum cardinality,persons=48; person_0004|person_0047,48,50231,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"4 nodes, cost 4","4 nodes, cost 4",cost 4,,4280,4280,4586,4586,148,148,57,57,17,91
 node-separator,minimum cardinality,persons=48; person_0037|person_0018,48,50232,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"5 nodes, cost 5","5 nodes, cost 5",cost 5,,4280,4280,4593,4593,307,305,183,182,14,96
 node-separator,minimum cardinality,persons=96; person_0049|person_0006,96,97317,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"10 nodes, cost 10","10 nodes, cost 10",cost 10,,8237,8237,8822,8822,5167,4671,3761,3332,57,138
@@ -85,10 +97,12 @@ node-separator,minimum cardinality,persons=192; person_0037|person_0180,192,1979
 node-separator,minimum cardinality,persons=192; person_0181|person_0099,192,197930,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"6 nodes, cost 6","6 nodes, cost 6",cost 6,,16394,16394,17557,17557,8036,10387,4058,5441,110,204
 node-separator,minimum cardinality,persons=384; person_0004|person_0216,384,393713,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"5 nodes, cost 5","5 nodes, cost 5",cost 5,,31988,31988,34244,34244,15161,15098,8263,7234,407,355
 node-separator,minimum cardinality,persons=384; person_0300|person_0332,384,393715,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"2 nodes, cost 2","2 nodes, cost 2",cost 2,,31988,31988,34242,34242,3235,1838,1333,697,251,211
-node-separator,minimum cardinality,persons=768; person_0604|person_0352,768,811737,OPTIMUM FOUND,not run,solved,not run,yes,,"6 nodes, cost 6",,cost 6,,64719,,69316,,1221916,,475287,,35832,
-node-separator,minimum cardinality,persons=768; person_0674|person_0503,768,811737,OPTIMUM FOUND,not run,solved,not run,yes,,"6 nodes, cost 6",,cost 6,,64719,,69314,,126577,,72910,,4449,
-node-separator,minimum cardinality,persons=1536; person_0674|person_0602,1536,1668417,INPUT_LIMIT,not run,input limit,not run,n/a,,"0 nodes, cost 0",,cost 5,,,,,,,,,,14,
-node-separator,minimum cardinality,persons=1536; person_1167|person_0723,1536,1668418,INPUT_LIMIT,not run,input limit,not run,n/a,,"0 nodes, cost 0",,cost 9,,,,,,,,,,15,
+node-separator,minimum cardinality,persons=768; person_0604|person_0352,768,811737,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"6 nodes, cost 6","6 nodes, cost 6",cost 6,,64719,64719,69316,69316,1221916,834775,475287,305053,35832,14295
+node-separator,minimum cardinality,persons=768; person_0674|person_0503,768,811737,OPTIMUM FOUND,OPTIMUM FOUND,solved,solved,yes,yes,"6 nodes, cost 6","6 nodes, cost 6",cost 6,,64719,64719,69314,69314,126577,67591,72910,40163,4449,2037
+node-separator,minimum cardinality,persons=1536; person_0674|person_0602,1536,1668417,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,"0 nodes, cost 0","5 nodes, cost 5",cost 5,,,131103,,140406,,238270,,128688,14,9136
+node-separator,minimum cardinality,persons=1536; person_1167|person_0723,1536,1668418,INPUT_LIMIT,OPTIMUM FOUND,input limit,solved,n/a,yes,"0 nodes, cost 0","9 nodes, cost 9",cost 9,,,131103,,140407,,1682589,,906934,15,69058
+node-separator,minimum cardinality,persons=3072; person_0956|person_2391,3072,3351068,not run,TIMEOUT,not run,timeout (incumbent),,n/a,,"388 nodes, cost 388",cost 8,388,,258848,,277209,,4222163,,531524,,120136
+node-separator,minimum cardinality,persons=3072; person_1057|person_2487,3072,3351069,not run,TIMEOUT,not run,timeout (incumbent),,n/a,,"13 nodes, cost 13",cost 8,13,,258848,,277209,,2312656,,751837,,120144
 shortest-path,all shortest + certificate,persons=48; person_0011->person_0004; bound=8,48,66642,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 1, 1 paths, certificate true","length 1, 1 paths, certificate true","length 1, 1 paths",,6052,6052,6049,6049,0,0,0,0,17,98
 shortest-path,all shortest + certificate,persons=48; person_0012->person_0025; bound=8,48,66643,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 3, 5 paths, certificate true","length 3, 5 paths, certificate true","length 3, 5 paths",,6393,6393,6449,6449,7,7,3,3,21,109
 shortest-path,all shortest + certificate,persons=48; person_0045->person_0016; bound=8,48,66643,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 4, 21 paths, certificate true","length 4, 21 paths, certificate true","length 4, 21 paths",,6455,6455,6428,6428,28,27,6,5,32,102
@@ -101,27 +115,33 @@ shortest-path,all shortest + certificate,persons=192; person_0145->person_0075; 
 shortest-path,all shortest + certificate,persons=384; person_0098->person_0332; bound=8,384,505524,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 3, 2 paths, certificate true","length 3, 2 paths, certificate true","length 3, 2 paths",,45251,45251,44924,44924,2,2,1,1,187,238
 shortest-path,all shortest + certificate,persons=384; person_0149->person_0306; bound=8,384,505525,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 3, 1 paths, certificate true","length 3, 1 paths, certificate true","length 3, 1 paths",,45097,45097,44985,44985,0,0,0,0,272,247
 shortest-path,all shortest + certificate,persons=384; person_0215->person_0178; bound=8,384,505525,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 4, 4 paths, certificate true","length 4, 4 paths, certificate true","length 4, 4 paths",,46782,46782,46176,46176,13,13,10,10,305,303
-shortest-path,all shortest + certificate,persons=768; person_0508->person_0236; bound=8,768,1040510,SATISFIABLE,not run,solved,not run,yes,,"length 3, 1 paths, certificate true",,"length 3, 1 paths",,90152,,90053,,0,,0,,462,
-shortest-path,all shortest + certificate,persons=768; person_0650->person_0327; bound=8,768,1040510,SATISFIABLE,not run,solved,not run,yes,,"length 4, 2 paths, certificate true",,"length 4, 2 paths",,92443,,91440,,1,,0,,900,
-shortest-path,all shortest + certificate,persons=768; person_0684->person_0763; bound=8,768,1040510,SATISFIABLE,not run,solved,not run,yes,,"length 3, 1 paths, certificate true",,"length 3, 1 paths",,90101,,90011,,0,,0,,393,
-shortest-path,all shortest + certificate,persons=1536; person_0251->person_0347; bound=8,1536,2140170,INPUT_LIMIT,not run,input limit,not run,n/a,,"length NaN, 0 paths, certificate true",,"length 5, 1 paths",,,,,,,,,,17,
-shortest-path,all shortest + certificate,persons=1536; person_0681->person_0032; bound=8,1536,2140169,INPUT_LIMIT,not run,input limit,not run,n/a,,"length NaN, 0 paths, certificate true",,"length 4, 1 paths",,,,,,,,,,17,
-shortest-path,all shortest + certificate,persons=1536; person_1261->person_0560; bound=8,1536,2140171,INPUT_LIMIT,not run,input limit,not run,n/a,,"length NaN, 0 paths, certificate true",,"length 4, 1 paths",,,,,,,,,,18,
+shortest-path,all shortest + certificate,persons=768; person_0508->person_0236; bound=8,768,1040510,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 3, 1 paths, certificate true","length 3, 1 paths, certificate true","length 3, 1 paths",,90152,90152,90053,90053,0,0,0,0,462,433
+shortest-path,all shortest + certificate,persons=768; person_0650->person_0327; bound=8,768,1040510,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 4, 2 paths, certificate true","length 4, 2 paths, certificate true","length 4, 2 paths",,92443,92443,91440,91440,1,1,0,0,900,659
+shortest-path,all shortest + certificate,persons=768; person_0684->person_0763; bound=8,768,1040510,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,"length 3, 1 paths, certificate true","length 3, 1 paths, certificate true","length 3, 1 paths",,90101,90101,90011,90011,0,0,0,0,393,434
+shortest-path,all shortest + certificate,persons=1536; person_0251->person_0347; bound=8,1536,2140170,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,"length NaN, 0 paths, certificate true","length 5, 1 paths, certificate true","length 5, 1 paths",,,193716,,191739,,0,,0,17,3370
+shortest-path,all shortest + certificate,persons=1536; person_0681->person_0032; bound=8,1536,2140169,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,"length NaN, 0 paths, certificate true","length 4, 1 paths, certificate true","length 4, 1 paths",,,184322,,182875,,0,,0,17,1153
+shortest-path,all shortest + certificate,persons=1536; person_1261->person_0560; bound=8,1536,2140171,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,"length NaN, 0 paths, certificate true","length 4, 1 paths, certificate true","length 4, 1 paths",,,185798,,184050,,0,,0,18,1314
+shortest-path,all shortest + certificate,persons=3072; person_2259->person_0630; bound=8,3072,4292527,not run,SATISFIABLE,not run,solved,,yes,,"length 5, 4 paths, certificate true","length 5, 4 paths",,,371043,,366269,,9,,3,,7334
+shortest-path,all shortest + certificate,persons=3072; person_2750->person_1145; bound=8,3072,4292528,not run,SATISFIABLE,not run,solved,,yes,,"length 5, 1 paths, certificate true","length 5, 1 paths",,,373045,,368201,,0,,0,,8391
+shortest-path,all shortest + certificate,persons=3072; person_2993->person_1404; bound=8,3072,4292528,not run,SATISFIABLE,not run,solved,,yes,,"length 6, 3 paths, certificate true","length 6, 3 paths",,,381387,,377365,,16,,14,,14148
 signed-triads,stable dyads,persons=48; ,48,74460,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,55/31,55/31,55/31,,6067,6067,6067,6067,0,0,0,0,17,96
 signed-triads,stable dyads,persons=96; ,96,144814,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,75/38,75/38,75/38,,11844,11844,11844,11844,0,0,0,0,31,117
 signed-triads,stable dyads,persons=192; ,192,292710,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,129/73,129/73,129/73,,23407,23407,23407,23407,0,0,0,0,59,158
 signed-triads,stable dyads,persons=384; ,384,587843,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,221/145,221/145,221/145,,46074,46074,46074,46074,0,0,0,0,161,229
-signed-triads,stable dyads,persons=768; ,768,1202254,INPUT_LIMIT,not run,input limit,not run,n/a,,0/0,,476/305,,,,,,,,,,10,
-signed-triads,stable dyads,persons=1536; ,1536,2454343,INPUT_LIMIT,not run,input limit,not run,n/a,,0/0,,1035/606,,,,,,,,,,19,
+signed-triads,stable dyads,persons=768; ,768,1202254,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0/0,476/305,476/305,,,92942,,92942,,0,,0,10,383
+signed-triads,stable dyads,persons=1536; ,1536,2454343,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,0/0,1035/606,1035/606,,,187185,,187185,,0,,0,19,698
+signed-triads,stable dyads,persons=3072; ,3072,4995571,not run,SATISFIABLE,not run,solved,,yes,,1872/1087,1872/1087,,,370474,,370474,,0,,0,,1257
 typed-motif,#count (orderedByStart),persons=48; ordered-research-chain,48,67316,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,832,832,832,,6554,6554,6554,6554,0,0,0,0,27,108
 typed-motif,#count (orderedByStart),persons=96; ordered-research-chain,96,131645,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,1448,1448,1448,,12871,12871,12871,12871,0,0,0,0,32,120
 typed-motif,#count (orderedByStart),persons=192; ordered-research-chain,192,266039,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,2826,2826,2826,,25428,25428,25428,25428,0,0,0,0,62,173
 typed-motif,#count (orderedByStart),persons=384; ordered-research-chain,384,535373,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,5449,5449,5449,,50120,50120,50120,50120,0,0,0,0,131,256
-typed-motif,#count (orderedByStart),persons=768; ordered-research-chain,768,1095971,INPUT_LIMIT,not run,input limit,not run,n/a,,NaN,,11024,,,,,,,,,,10,
-typed-motif,#count (orderedByStart),persons=1536; ordered-research-chain,1536,2233662,INPUT_LIMIT,not run,input limit,not run,n/a,,NaN,,22471,,,,,,,,,,18,
+typed-motif,#count (orderedByStart),persons=768; ordered-research-chain,768,1095971,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,NaN,11024,11024,,,101038,,101038,,0,,0,10,400
+typed-motif,#count (orderedByStart),persons=1536; ordered-research-chain,1536,2233662,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,NaN,22471,22471,,,203390,,203390,,0,,0,18,722
+typed-motif,#count (orderedByStart),persons=3072; ordered-research-chain,3072,4551610,not run,SATISFIABLE,not run,solved,,yes,,44088,44088,,,402944,,402944,,0,,0,,1320
 typed-motif,#count (static),persons=48; mentoring-pair,48,67046,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,25,25,25,,6439,6439,6439,6439,0,0,0,0,53,95
 typed-motif,#count (static),persons=96; mentoring-pair,96,131375,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,49,49,49,,12644,12644,12644,12644,0,0,0,0,29,122
 typed-motif,#count (static),persons=192; mentoring-pair,192,265769,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,90,90,90,,24977,24977,24977,24977,0,0,0,0,107,157
 typed-motif,#count (static),persons=384; mentoring-pair,384,535103,SATISFIABLE,SATISFIABLE,solved,solved,yes,yes,170,170,170,,49221,49221,49221,49221,0,0,0,0,240,222
-typed-motif,#count (static),persons=768; mentoring-pair,768,1095701,INPUT_LIMIT,not run,input limit,not run,n/a,,NaN,,375,,,,,,,,,,10,
-typed-motif,#count (static),persons=1536; mentoring-pair,1536,2233392,INPUT_LIMIT,not run,input limit,not run,n/a,,NaN,,782,,,,,,,,,,18,
+typed-motif,#count (static),persons=768; mentoring-pair,768,1095701,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,NaN,375,375,,,99243,,99243,,0,,0,10,382
+typed-motif,#count (static),persons=1536; mentoring-pair,1536,2233392,INPUT_LIMIT,SATISFIABLE,input limit,solved,n/a,yes,NaN,782,782,,,199803,,199803,,0,,0,18,673
+typed-motif,#count (static),persons=3072; mentoring-pair,3072,4551340,not run,SATISFIABLE,not run,solved,,yes,,1505,1505,,,395773,,395773,,0,,0,,1192

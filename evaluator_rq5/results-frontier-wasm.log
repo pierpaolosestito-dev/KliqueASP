@@ -1,0 +1,11 @@
+(node:48532) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+clingo-WASM, slices=1,2, timeout=300s, encodings=incremental,equivalence, instances=slices,filosofia -> c:\Users\pierp\Desktop\KliqueASP\evaluator_rq5\results\modularity-frontier-wasm-300s
+[modularity-frontier-wasm] modularity exact (incremental) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-wasm] modularity exact (equivalence) synthetic slice persons=12; n=12; m=43 :: OPTIMUM FOUND Q=0.100324, 2 communities (proven) | ref Louvain Q=0.100324 | agree yes
+[modularity-frontier-wasm] modularity cross-encoding agreement :: 0.100324 / 0.100324 | agree yes
+[modularity-frontier-wasm] modularity exact (incremental) synthetic slice persons=24; n=24; m=82 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-wasm] modularity exact (equivalence) synthetic slice persons=24; n=24; m=82 :: OPTIMUM FOUND Q=0.357823, 3 communities (proven) | ref Louvain Q=0.357823 | agree yes
+[modularity-frontier-wasm] modularity exact (incremental) psychology group=Filosofia; n=26; m=31 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-wasm] modularity exact (equivalence) psychology group=Filosofia; n=26; m=31 :: OPTIMUM FOUND Q=0.570760, 5 communities (proven) | ref Louvain Q=0.563476 | agree yes
+[modularity-frontier-wasm] saved 7 rows; checked 5, disagreements 0

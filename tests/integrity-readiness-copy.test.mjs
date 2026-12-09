@@ -30,14 +30,16 @@ test("the integrity readiness copy gives user actions and keeps JSON keys out of
 test("the repair panel keeps the exact JSON path available only in an optional disclosure", async () => {
   const panel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8");
   const unconfigured = panel.indexOf('<strong>Minimum proposal not configured</strong>');
-  const details = panel.indexOf("<details>", unconfigured);
-  const detailsEnd = panel.indexOf("</details>", details);
-  assert.ok(unconfigured >= 0 && details > unconfigured && detailsEnd > details);
+  const unconfiguredEnd = panel.indexOf("</div>", unconfigured);
+  const method = panel.indexOf("<MethodDetails>");
+  const methodEnd = panel.indexOf("</MethodDetails>", method);
+  assert.ok(unconfigured >= 0 && unconfiguredEnd > unconfigured && method > unconfiguredEnd && methodEnd > method);
 
-  const primaryState = panel.slice(unconfigured, details);
+  const primaryState = panel.slice(unconfigured, unconfiguredEnd);
   assert.match(primaryState, /add candidate actions in the advanced JSON editor/);
   assert.doesNotMatch(primaryState, /graphIntegrity\.repairSuggestions/);
-  assert.match(panel.slice(details, detailsEnd), /<code>graphIntegrity\.repairSuggestions<\/code>/);
+  assert.equal((panel.match(/graphIntegrity\.repairSuggestions/g) ?? []).length, 1);
+  assert.match(panel.slice(method, methodEnd), /<code>graphIntegrity\.repairSuggestions<\/code>/);
   assert.match(panel, /on:click=\{onOpenData\}>Open Data and configuration/);
 });
 

@@ -27,8 +27,14 @@ Supports and certificates are derived by stratified rules over the solution and 
 
 \begin{figure}[t]
 \centering
-\figplaceholder{6cm}{Two-panel screenshot. (a) A maximum 2-plex on a psychology macro-area in the 3D view: members highlighted, the missing ties drawn as dashed red segments, and the witness table listing \pred{missing_tie/2} rows with decoded names. (b) A $k$-core why-not explanation: the target node and the nodes peeled before it coloured by peeling round, with the table of \pred{peeled_at/2} and \pred{peel_support/3} rows.}
-\caption{Witnesses in the interface: (a) the missing ties of a maximum $2$-plex; (b) the peeling rounds that explain why a node is not in the $k$-core.}
+\figplaceholder{4.5cm}{Two-panel screenshot of result panels on the running example. (a) The cohort $\{a,b,c,d\}$ checked as a $2$-plex: the witness table with the decoded \pred{missing_tie/2} rows $b$--$d$ and $c$--$d$, and the counterfactual proposal (add $x_1$, $b$--$d$, cost~1, optimum proven). (b) The $k$-core why-not explanation for $d$ and $k=2$: $d$ peeled in round~1, with \pred{peel_support/3} naming $a$ as its only neighbour.}\\[8pt]
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/witness-missing-ties.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/witness-counterfactual.pdf}
+\end{minipage}
+\caption{Witnesses in the interface, on the running example. Top: (a) the missing ties of a cohort and its cheapest completion, (b) the peeling round that explains why a node is not in the $2$-core. Bottom: the Export 2D drawings in witness view, which keep only the nodes of the result. Left: the non-adjacent pairs of the cohort $\{a,b,c,d\}$, dotted red, certify that it is not a $2$-plex. Right: the completion of Example~\ref{ex:counterfactual}, with the proposed tie $b$--$d$ dashed violet. Record colours as in Figure~\ref{fig:running-system}.}
 \label{fig:witness}
 \end{figure}
 
@@ -45,7 +51,7 @@ cf_plex_adjacent(V,U) :- cf_add_edge(E), cf_plex_candidate(E,U,V,_,_).
                                not cf_plex_adjacent(V,U) } >= s.
 #minimize { Cost,E : cf_add_edge(E), cf_plex_candidate(E,_,_,_,Cost) }.
 \end{asp}
-For typed paths and motifs the hypothetical records are full records: rules such as \pred{edge_record(E) :- cf_add_edge(E).} and \pred{edge_type(E,T) :- cf_add_edge(E), ...} extend every extensional predicate the task reads, and the task program is then included \emph{unchanged}. The same program defines the property on observed data, on hypothetical data and, with the inertia rules of Section~\ref{sec:integrity}, on repaired data; only the extensional layer varies. This is abduction over a declared hypothesis space~\cite{EiterGL97}. Membership of a node $t$ in the $k$-core is encoded existentially instead: $t$ is in the $k$-core of a graph iff some set $W\ni t$ induces a subgraph of minimum degree $k$, so the program guesses $W$ together with the changes, admits a candidate record only if both its endpoints are in $W$, and requires every member of $W$ to have at least $k$ neighbours in $W$; this avoids encoding the peeling process under a choice.
+For typed paths and motifs the hypothetical records are full records: rules such as \pred{edge_record(E) :- cf_add_edge(E).} and \pred{edge_type(E,T) :- cf_add_edge(E), ...} extend every extensional predicate the task reads, and the task program is then included \emph{unchanged}. The same program defines the property on observed data, on hypothetical data and, with the inertia rules of Section~\ref{sec:integrity}, on repaired data; only the extensional layer varies. This is abduction over a declared hypothesis space~\cite{EiterGL97}. Membership of a node $t$ in the $k$-core is encoded existentially instead (Proposition~\ref{prop:core-witness}): the program guesses a set $W\ni t$ together with the changes, admits a candidate record only if both its endpoints are in $W$, and requires every member of $W$ to have at least $k$ neighbours in $W$; this avoids encoding the peeling process under a choice.
 
 \begin{proposition}
 \label{prop:core-witness}
@@ -54,13 +60,12 @@ A node $t$ belongs to the $k$-core of $G$ iff there is $W\subseteq N$ with $t\in
 \begin{proof}[Proof sketch]
 The $k$-core is the union of all subgraphs of minimum degree at least $k$ (Section~\ref{sec:cohesive}), so it contains every such $W$, and it is itself such a $W$ when it contains $t$. A candidate record outside $G[W]$ cannot raise any degree inside $W$, so restricting additions to records with both endpoints in $W$ loses no optimal solution.
 \end{proof}
-The projection in the proposition is necessary: different witnesses $W$ may support the same change set. This gives the general criterion used by the system: \texttt{\#project} on the action predicate is needed exactly when the program guesses auxiliary atoms besides the changes.
 
 Three properties follow from the construction. The space of changes is finite and explicit. An optimal answer set is a change of minimum total cost, not merely a subset-minimal one. Each optimal \emph{set of changes} is reported once. In the cohort completions the changes are the only guess, so answer sets and change sets coincide. In the $k$-core membership counterfactual several witness sets $W$ may support the same change, and \texttt{optN} with a \texttt{\#project} directive on the action predicate enumerates each change set once~\cite{GebserKS09}. For typed paths and motifs, the duplicates of a change set produced by different witnesses are merged when the answer sets are decoded.
 
 \begin{example}
 \label{ex:counterfactual}
-In the running example the cohort $\{a,b,c,d\}$ is not a $2$-plex, because $d$ misses both $b$ and $c$. With candidate ties $b$--$d$ (cost~1) and $c$--$d$ (cost~2), the unique optimal answer set adds $b$--$d$: afterwards $d$ misses only $c$, and $c$ misses only $d$.
+In the running example the cohort $\{a,b,c,d\}$ is not a $2$-plex, because $d$ misses both $b$ and $c$. With the candidate ties of Example~\ref{ex:running-config}, $b$--$d$ (cost~1) and $c$--$d$ (cost~2), the unique optimal answer set adds $b$--$d$: afterwards $d$ misses only $c$, and $c$ misses only $d$ (Figure~\ref{fig:witness}).
 \end{example}
 
 \paragraph{Why-not by monotonicity.}
@@ -68,9 +73,9 @@ When no candidate set achieves the property, the system explains why without sea
 
 \begin{lemma}
 \label{lem:monotone}
-Let $P$ be a property of graphs that is monotone under the addition of records, $G$ the observed graph and $H$ the set of candidate records. Some $S\subseteq H$ makes $P(G\cup S)$ true iff $P(G\cup H)$ is true.
+Let $\varphi$ be a property of graphs that is monotone under the addition of records, $G$ the set of observed records and $H$ the set of candidate records. Some $S\subseteq H$ makes $\varphi(G\cup S)$ true iff $\varphi(G\cup H)$ is true.
 \end{lemma}
-For monotone properties, a why-not explanation is the \emph{deterministic} evaluation of the task on the largest admissible graph $G\cup H$. Membership in the $k$-core is monotone, so the system peels $G\cup H$ with the staged rounds of Section~\ref{sec:cohesive} and stops at the round in which the target is removed: by the lemma, this prefix of the peeling is already a complete certificate that no subset of $H$ places the target in the $k$-core, and its supports explain why. Rounds are grouped into calls of up to four, and into single rounds when a round removes more than one vertex. The $s$-plex property of a fixed cohort is monotone as well: a pair that is neither adjacent nor a candidate can never be filled, and a member with at least $s$ such pairs certifies infeasibility. For typed paths, walk reachability in $G\cup H$ is a sound over-approximation (Section~\ref{sec:typed-paths}).
+For monotone properties, a why-not explanation is the \emph{deterministic} evaluation of the task on the largest admissible graph $G\cup H$. Membership in the $k$-core is monotone, so the system peels $G\cup H$ with the staged rounds of Section~\ref{sec:cohesive} and stops at the round in which the target is removed: by the lemma, this prefix of the peeling is already a complete certificate that no subset of $H$ places the target in the $k$-core, and its supports explain why. To save calls, up to four consecutive rounds may be solved in one call with the round-indexed rules of Proposition~\ref{prop:kcore} restricted to those rounds; the rounds obtained are the same. The $s$-plex property of a fixed cohort is monotone as well: a pair that is neither adjacent nor a candidate can never be filled, and a member with at least $s$ such pairs certifies infeasibility. For typed paths, walk reachability in $G\cup H$ is a sound over-approximation (Section~\ref{sec:typed-paths}).
 
 \subsection{Counterfactuals over Optima}
 
@@ -80,7 +85,7 @@ Some questions involve an optimum: ``which ties would make $t$ a member of \emph
   \item an \emph{oracle} evaluates $G\cup S$ with two exact optimization calls, for instance the global optimum and the optimum constrained to contain $t$;
   \item if the property holds, $S$ is returned; otherwise the nogood \pred{:- add(e1), ..., add(ek), not add(f1), ..., not add(fj).} excluding exactly $S$ is added to the selector, and the loop repeats.
 \end{enumerate}
-Since the selector returns changes in non-decreasing cost order (the system checks this at run time and rejects duplicates), the first accepted change is optimal. Checking a fixed change compares optimization values, i.e.\ it is in $\Theta_2^p$, so the problem lies in $\mathrm{NP}^{\Theta_2^p}\subseteq\Sigma_2^p$, the level of disjunctive ASP~\cite{EiterG95}. The loop excludes one set per iteration and is exponential in the number of candidates in the worst case. The system therefore caps the candidates at eight and presents these tasks as exact answers on small, declared edit spaces. For community topology the edit space may also contain the removal of existing records, and the target relation between two nodes (always, sometimes or never together) must hold exactly; Lemma~\ref{lem:monotone} and the abductive reading above concern addition-only spaces and do not apply to these edits.
+Since the selector returns changes in non-decreasing cost order (the system checks this at run time and rejects duplicates), the first accepted change is optimal. Checking a fixed change compares optimization values, i.e.\ it is in $\Theta_2^p$~\cite{Wagner90}, so the problem lies in $\mathrm{NP}^{\Theta_2^p}\subseteq\Sigma_2^p$, the level of disjunctive ASP~\cite{EiterG95}. The loop excludes one set per iteration and is exponential in the number of candidates in the worst case. The system therefore caps the candidates at eight and presents these tasks as exact answers on small, declared edit spaces. For community topology the edit space may also contain the removal of existing records, and the target relation between two nodes (always, sometimes or never together) must hold exactly; Lemma~\ref{lem:monotone} and the abductive reading above concern addition-only spaces and do not apply to these edits.
 
 \subsection{Diagnosing Infeasible Constraints}
 

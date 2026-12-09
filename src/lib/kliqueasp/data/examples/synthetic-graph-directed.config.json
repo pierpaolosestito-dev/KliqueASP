@@ -252,7 +252,7 @@
       },
       {
         "id": "ordered-research-chain",
-        "label": "Due collaborazioni in ordine temporale",
+        "label": "Two collaborations in temporal order",
         "roles": {
           "first": {
             "nodeTypes": [

@@ -247,7 +247,7 @@ export function buildTypedMotifProgram(
   }
   if (maximumSpan && !temporalEncoding?.metricAvailable(maximumSpan.unit)) {
     const numericUnitHint = temporalEncoding?.domain === "integer" && !temporalEncoding.numericUnit
-      ? "; dichiarare graphMapping.edge.validity.numericUnit per i timestamp numerici"
+      ? "; declare graphMapping.edge.validity.numericUnit for numeric timestamps"
       : "";
     throw new RangeError(`motif.temporal.maximumSpan is not applicable: the graph times cannot be represented exactly in ${maximumSpan.unit}${numericUnitHint}`);
   }

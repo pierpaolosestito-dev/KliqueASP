@@ -1,7 +1,7 @@
 \section{Graph Model}
 \label{sec:model}
 
-The CILC version of the framework modelled a Knowledge Graph as a JSON-labelled graph $(G,\lambda)$ whose edges carried no information. Most analytical questions on heterogeneous data, however, concern \emph{which} relation connects two entities, \emph{when} it holds, \emph{who} asserted it, and \emph{what} it would cost to remove it. This section fixes a model that makes these dimensions first-class, separates it from its JSON serialisation, and states the assumptions under which absent information is interpreted.
+The previous version of the framework~\cite{alviano2026declarative} modelled a Knowledge Graph as a JSON-labelled graph $(G,\lambda)$ whose edges carried no information. Most analytical questions on heterogeneous data, however, concern \emph{which} relation connects two entities, \emph{when} it holds, \emph{who} asserted it, and \emph{what} it would cost to remove it. This section fixes a model that makes these dimensions first-class, separates it from its JSON serialisation, and states the assumptions under which absent information is interpreted.
 
 \subsection{What a Knowledge Graph Is in This Work}
 
@@ -38,7 +38,7 @@ where
 
 Records, rather than pairs of nodes, are the unit of the model, so $\KG$ is a multigraph. A source dataset may instead declare that its relations have no identity of their own (\texttt{identity: simple}); the system then keeps one record per pair of endpoints (ordered or unordered, according to $\mathit{dir}$) and rejects the dataset if two records of the same pair disagree on any mapped component (type, attributes, interval, weight, cost, confidence or provenance). Every function except $\mathit{src}$, $\mathit{tgt}$ and $\mathit{grp}$ is partial, and an undefined value is \emph{absent}, not \emph{null}; Section~\ref{sec:facts} translates absence into the lack of a fact, which is what makes default negation meaningful on this data. The node interval $\iota_N$, the confidence $\kappa$ and the provenance $\pi$ are used only to select views (Section~\ref{sec:projections}); all the other components can be read by task programs.
 
-The structural tasks of the CILC paper operate on a simpler object. The \emph{simple projection} of $\KG$ is the graph $G(\KG)=(N,E)$ with $E=\{\{\mathit{src}(r),\mathit{tgt}(r)\} \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ if $\mathit{dir}=\mathit{undirected}$, and $E=\{(\mathit{src}(r),\mathit{tgt}(r)) \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ otherwise. Several records may map to the same adjacency, and self-loops are dropped. Given a set $D\subseteq N$ of candidates, $G[D]$ denotes the subgraph induced by $D$.
+The structural tasks of~\cite{alviano2026declarative} operate on a simpler object. The \emph{simple projection} of $\KG$ is the graph $G(\KG)=(N,E)$ with $E=\{\{\mathit{src}(r),\mathit{tgt}(r)\} \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ if $\mathit{dir}=\mathit{undirected}$, and $E=\{(\mathit{src}(r),\mathit{tgt}(r)) \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ otherwise. Several records may map to the same adjacency, and self-loops are dropped. Given a set $D\subseteq N$ of candidates, $G[D]$ denotes the subgraph induced by $D$.
 
 \begin{figure}[t]
 \centering
@@ -71,23 +71,79 @@ Figure~\ref{fig:running} shows the KG used in the rest of the paper. Records hav
 
 \subsection{Data and Configuration}
 
-As in the CILC framework, a KG is supplied as two JSON resources. The \emph{data} document lists \texttt{nodes} and \texttt{edges} with arbitrary, domain-specific fields. The \emph{configuration} document declares, through JSONPath expressions, which fields realise each component of Definition~\ref{def:kg}; fields that are not declared never reach the reasoner. Listing~\ref{lst:mapping} shows the mapping used by the synthetic datasets of Section~\ref{sec:case-studies}.
+As in~\cite{alviano2026declarative}, a KG is supplied as two JSON resources. The \emph{data} document lists \texttt{nodes} and \texttt{edges} with arbitrary, domain-specific fields. The \emph{configuration} document declares, through JSONPath expressions (Example~\ref{ex:bg-jsonpath}), which fields realise each component of Definition~\ref{def:kg}; fields that are not declared never reach the reasoner. Examples~\ref{ex:running-data} and~\ref{ex:running-config} give the two documents of the running example, which is distributed with the system and can be opened at \runningexampleurl; Figure~\ref{fig:running-system} shows it in the interface.
 
-\begin{lstlisting}[language=json, caption={Excerpt of a schema-v2 mapping. Each entry names the JSONPath that realises one component of Definition~\ref{def:kg}.}, label={lst:mapping}]
+\begin{example}[Data document]
+\label{ex:running-data}
+The data document of the running example lists the nodes and records of Figure~\ref{fig:running}. Field names are chosen by the data owner; \texttt{sources} lists the sources that attest a record and is used in Section~\ref{sec:worlds}.
+\begin{lstlisting}[language=json]
+{ "nodes": [
+    { "id": "a", "type": "person", "careerStage": "senior", "groups": ["lab"] },
+    { "id": "b", "type": "person", "careerStage": "mid" },
+    { "id": "c", "type": "person", "careerStage": "early", "groups": ["lab"] },
+    { "id": "d", "type": "person", "careerStage": "early" },
+    { "id": "u", "type": "unit" } ],
+  "edges": [
+    { "id": "r1", "source": "a", "target": "b", "type": "social-tie",
+      "validFrom": 2018, "validTo": 2021, "sources": ["survey"] },
+    { "id": "r2", "source": "b", "target": "c", "type": "social-tie",
+      "validFrom": 2020, "validTo": 2023, "sources": ["survey"] },
+    { "id": "r3", "source": "a", "target": "c", "type": "social-tie",
+      "validFrom": 2019, "validTo": 2020, "sources": ["survey", "registry"] },
+    { "id": "r4", "source": "a", "target": "d", "type": "mentoring",
+      "validFrom": 2021, "validTo": 2024, "sources": ["survey"] },
+    { "id": "r5", "source": "a", "target": "u", "type": "member-of",
+      "validFrom": 2015, "validTo": 2024, "sources": ["registry"] },
+    { "id": "r6", "source": "c", "target": "u", "type": "member-of",
+      "validFrom": 2019, "validTo": 2024, "sources": ["registry"] },
+    { "id": "r7", "source": "a", "target": "b", "type": "collaboration",
+      "validFrom": 2022, "validTo": 2022, "sources": ["registry"] } ] }
+\end{lstlisting}
+\end{example}
+
+\begin{example}[Configuration document]
+\label{ex:running-config}
+The configuration of the running example maps the fields of Example~\ref{ex:running-data} to Definition~\ref{def:kg} and declares two analyses, used in Sections~\ref{sec:explanations} and~\ref{sec:worlds}: the provenance scenarios \textit{survey} and \textit{registry}, and two candidate ties for counterfactual completions. Presentation entries (colours of node and record types) are omitted.
+\begin{lstlisting}[language=json]
 { "schemaVersion": 2,
   "graphMapping": {
-    "node": { "idField": "$.id", "typeField": "$.type",
+    "node": { "idField": "$.id", "labelField": "$.id", "typeField": "$.type",
               "groupFields": ["$.groups[*]"],
-              "removalCostField": "$.removalCost",
               "attributes": { "careerStage": "$.careerStage" } },
-    "edge": { "sourceField": "$.source", "targetField": "$.target",
-              "typeField": "$.type", "direction": "undirected",
-              "identity": "multigraph",
+    "edge": { "idField": "$.id", "sourceField": "$.source",
+              "targetField": "$.target", "typeField": "$.type",
+              "direction": "undirected", "identity": "multigraph",
               "validity": { "fromField": "$.validFrom", "toField": "$.validTo" },
-              "weightField": "$.weight", "removalCostField": "$.cutCost",
-              "provenanceField": "$.provenance",
-              "attributes": { "polarity": "$.polarity" } } } }
+              "provenanceField": "$.sources" } },
+  "graphAnalysis": {
+    "provenanceScenarios": {
+      "scenarios": [
+        { "id": "survey", "label": "Survey", "sources": ["survey"] },
+        { "id": "registry", "label": "Registry", "sources": ["registry"] } ],
+      "referenceMatching": "any", "unattributedEdges": "exclude",
+      "worldAssumption": "finite-exhaustive-worlds" },
+    "counterfactuals": {
+      "edgeAdditions": [
+        { "id": "x1", "sourceNodeId": "b", "targetNodeId": "d",
+          "edgeType": "social-tie", "cost": 1 },
+        { "id": "x2", "sourceNodeId": "c", "targetNodeId": "d",
+          "edgeType": "social-tie", "cost": 2 } ] } } }
 \end{lstlisting}
+The other components of Definition~\ref{def:kg} are mapped in the same way, for instance \texttt{"weightField": "\$.weight"} or \texttt{"removalCostField": "\$.cutCost"} on records.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\figplaceholder{5.5cm}{Screenshot of the system with the running example loaded (example ``Running example'' of the Sandbox): the graph view with its legend, and the clique result panel after the maximum-clique run, with $\{a,b,c\}$ highlighted and the second optimum $\{a,c,u\}$ listed.}\\[8pt]
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/running-graph.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/running-max-clique.pdf}
+\end{minipage}
+\caption{The running example in the system. Top: the workspace with the result panel of the maximum-clique task. Bottom: the drawings produced by the Export 2D action of the result panel, for the whole graph (left) and for the first of the two maximum cliques of Example~\ref{ex:clique} (right). Record types are coloured grey (\textit{social-tie}), green (\textit{collaboration}), amber (\textit{mentoring}) and violet (\textit{member-of}); persons are blue, the unit is green, and the nodes of the result are orange, with the records among them drawn thicker.}
+\label{fig:running-system}
+\end{figure}
 
 Besides \texttt{graphMapping}, the configuration contains two declarative sections that are compiled into ASP: \texttt{graphAnalysis} (motif templates, community constraints, counterfactual edit spaces, provenance scenarios) and \texttt{graphIntegrity} (integrity constraints and repair actions). They are described with the corresponding encodings in Sections~\ref{sec:encodings} and~\ref{sec:explanations}.
 
@@ -101,7 +157,7 @@ Whether a task is meaningful depends on the data: a temporal motif requires inte
 \subsection{Projections and World Assumptions}
 \label{sec:projections}
 
-A \emph{projection} restricts $\KG$ before reasoning. It is the composition of the following operators, applied in this order: a provenance scenario keeps the records attested by trusted sources (Section~\ref{sec:worlds}); a temporal window $[t_1,t_2]$ keeps the records whose validity interval $\iota$ intersects it, and is applied to records only when every record has an interval (capability \texttt{edgeIntervals}); a confidence threshold keeps the records whose confidence $\kappa$ reaches it; node filters keep the nodes with a selected type or group and, when the window is set, the nodes whose activity interval $\iota_N$ intersects it (a node without activity interval is kept); optional degree filters drop, in a single pass, the nodes left without incident records; finally, a record is kept only if both its endpoints are kept. A projection is therefore again a typed temporal KG. Node activity intervals and the types that are always visible are declared per node type in the presentation part of the configuration, not in the graph mapping. Projections are \emph{extensional}: they select nodes and records and are applied before fact generation, so every task program is evaluated on the facts of the selected view only. The exception is integrity checking (Section~\ref{sec:integrity}), which validates the source data: it is restricted by the provenance scenario but not by the other operators. A second, finer restriction is the \emph{candidate domain} of a task, a set $D$ of nodes among which solutions are chosen while the rest of the graph remains visible; the group filter of the CILC paper is an instance.
+A \emph{projection} restricts $\KG$ before reasoning. It is the composition of the following operators, applied in this order: a provenance scenario keeps the records attested by trusted sources (Section~\ref{sec:worlds}); a temporal window $[t_1,t_2]$ keeps the records whose validity interval $\iota$ intersects it, and is applied to records only when every record has an interval (capability \texttt{edgeIntervals}); a confidence threshold keeps the records whose confidence $\kappa$ reaches it; node filters keep the nodes with a selected type or group and, when the window is set, the nodes whose activity interval $\iota_N$ intersects it (a node without activity interval is kept); optional degree filters drop, in a single pass, the nodes left without incident records; finally, a record is kept only if both its endpoints are kept. A projection is therefore again a typed temporal KG. Node activity intervals and the types that are always visible are declared per node type in the presentation part of the configuration, not in the graph mapping. Projections are \emph{extensional}: they select nodes and records and are applied before fact generation, so every task program is evaluated on the facts of the selected view only. The exception is integrity checking (Section~\ref{sec:integrity}), which validates the source data: it is restricted by the provenance scenario but not by the other operators. A second, finer restriction is the \emph{candidate domain} of a task, a set $D$ of nodes among which solutions are chosen while the rest of the graph remains visible; the group filter of~\cite{alviano2026declarative} is an instance.
 
 Since every component of $\KG$ is partial, an encoding that uses default negation must say how absence is read. The model fixes four rules, enforced by the compilers of Section~\ref{sec:encodings}:
 \begin{enumerate}

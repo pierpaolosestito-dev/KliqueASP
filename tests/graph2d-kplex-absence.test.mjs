@@ -19,6 +19,7 @@ import {
   parseWitnessMaximalKPlexExplanations
 } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 test("an ASP 2-plex witness exports observed edges and absent pairs as different evidence", async () => {
   const graph = normalizeGraphData({
@@ -117,10 +118,10 @@ test("absence markers are canonicalized, deduplicated, and kept out of source id
 
 test("the selected k-plex missing-pair evidence reaches the 3D highlight and 2D export flows", async () => {
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-  const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+  const structuralPanel = await readStructuralPanelSource();
   const exportPanel = await readFile(new URL("../src/lib/kliqueasp/components/Graph2DExportPanel.svelte", import.meta.url), "utf8");
 
-  assert.match(structuralPanel, /dispatch\("highlightKPlexWitness", \{\s*nodeIds,\s*missingTiePairs: kPlexMissingPairsBySet\[nextKplexSignature\] \?\? \[\],/);
+  assert.match(structuralPanel, /dispatch\("highlightKPlexWitness", \{\s*nodeIds,\s*missingTiePairs: kPlexMissingPairsBySet\[nextSignature\] \?\? \[\],/);
   assert.match(graphApp, /on:highlightKPlexWitness=\{\(event\) => highlightKPlexWitness\(event\.detail\)\}/);
   const highlightStart = graphApp.indexOf("function highlightKPlexWitness(witness:");
   const highlightEnd = graphApp.indexOf("\n  function highlightTypedMotif", highlightStart);

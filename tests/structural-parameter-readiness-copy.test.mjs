@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const component = await readFile(
-  new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url),
-  "utf8"
-);
+const component = await readStructuralPanelSource();
 
 test("disabled structural runs explain invalid numeric parameters beside the input", () => {
   assert.match(component, /aria-invalid=\{parameterBlocker \? "true" : undefined\}/);

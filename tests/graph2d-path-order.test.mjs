@@ -14,6 +14,7 @@ import {
   parseWitnessMinimumHopPathWitness
 } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const directedConfig = {
   schemaVersion: 2,
@@ -132,7 +133,7 @@ test("repeated nodes or edge records in a temporal walk retain every step withou
 test("ordinary path results and temporal why-not witnesses provide ordered edge records to the graph view", async () => {
   const [graphApp, structuralPanel] = await Promise.all([
     readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8"),
-    readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8")
+    readStructuralPanelSource()
   ]);
 
   assert.match(graphApp, /buildGraph2DPathAnnotations\(path\.nodeIds, path\.edgeIdsByStep \?\? \[\]\)/);

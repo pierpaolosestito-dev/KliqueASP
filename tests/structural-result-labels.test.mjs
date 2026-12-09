@@ -3,8 +3,9 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 import { displayNodeResultLabel } from "../src/lib/kliqueasp/graph/nodeResultLabel.ts";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readStructuralPanelSource();
 
 test("i risultati strutturali mostrano etichetta leggibile e ID sorgente", () => {
   assert.equal(displayNodeResultLabel("n1", { n1: "Alice Rossi" }, { n1: "node-17" }), "Alice Rossi (node-17)");

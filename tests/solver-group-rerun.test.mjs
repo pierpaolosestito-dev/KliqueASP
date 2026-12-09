@@ -7,7 +7,8 @@ const solverPanel = readFileSync(new URL("../src/lib/kliqueasp/components/Solver
 
 test("clique group changes expose an explicit rerun action", () => {
   assert.match(solverPanel, /groupSelectionChanged = \(selectedGroup \|\| ""\) !== \(stats\?\.selectedGroup \|\| ""\)/);
-  assert.match(solverPanel, /Analyzed group:<\/strong> \{stats\?\.selectedGroup \|\| "all nodes"\}/);
+  assert.match(solverPanel, /Analyzed group: \{stats\?\.selectedGroup \|\| "all nodes"\}/);
+  assert.equal((solverPanel.match(/Analyzed group:/g) ?? []).length, 1, "the analyzed group is shown once");
   assert.match(solverPanel, /on:click=\{\(\) => dispatch\("rerun"\)\}/);
   assert.match(graphApp, /on:rerun=\{\(\) => runMaximumClique\(\)\}/);
 });

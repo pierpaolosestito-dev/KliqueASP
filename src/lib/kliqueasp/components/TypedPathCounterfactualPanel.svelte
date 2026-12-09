@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import { displayNodeResultLabel } from "../graph/nodeResultLabel.ts";
   import { buildGraph2DOptimizationCompletionLabel } from "../graph/graph2DAnalysisOutcome.ts";
   import AnalysisCompletionStatus from "./AnalysisCompletionStatus.svelte";
@@ -11,6 +11,7 @@
   import { buildTypedPathCounterfactualCsv, buildTypedPathCounterfactualWhyNotCsv, buildTypedPathTemporalCounterfactualCsv, buildTypedPathTemporalNoRouteCsv } from "../graph/structuralCsvExport";
   import ResultListPager from "./ResultListPager.svelte";
   import ProgressiveList from "./ProgressiveList.svelte";
+  import ResultActions from "./analysis/ResultActions.svelte";
   import type { TypedPathCounterfactualProposal, TypedPathCounterfactualWhyNot, TypedPathTemporalResult, TypedPathTemporalSemantics } from "../graph/structuralTasks";
 
   export let running = false;
@@ -102,6 +103,21 @@
       ...visibleReachableLimits,
       [step]: (visibleReachableLimits[step] ?? counterfactualPageSize) + counterfactualPageSize
     };
+  }
+
+  /** Proposal shown in the 2D view; its export actions appear once it is highlighted. */
+  let highlightedProposal: TypedPathCounterfactualProposal | null = null;
+  $: if (highlightedProposal && !proposals.includes(highlightedProposal)) highlightedProposal = null;
+
+  function highlightProposal(proposal: TypedPathCounterfactualProposal) {
+    highlightedProposal = proposal;
+    dispatch("highlight", proposal.path.nodeIds);
+    dispatch("highlightCounterfactual", {
+      proposal,
+      nodeIds: proposal.path.nodeIds,
+      title: "Counterfactual typed path",
+      completionLabel
+    });
   }
 
   function requestRun() {
@@ -205,8 +221,8 @@
 {#if error}<AnalysisErrorMessage message={error} />{/if}
   {#if hasRun}
     <AnalysisCompletionStatus label={completionLabel} />
-    {#if timeMs !== undefined}<small>Computation time: {formatItalianNumber(timeMs, 1)} ms.</small>{/if}
-    {#if excludedCandidateCount > 0}<small>{excludedCandidateCount} candidates excluded because they are outside the projection/group, irrelevant to the sequence, or already observed with the same type and direction.</small>{/if}
+    {#if timeMs !== undefined}<small>Computation time: {formatNumber(timeMs, 1)} ms.</small>{/if}
+    {#if excludedCandidateCount > 0}<small>{excludedCandidateCount} candidates excluded because they are outside the filtered graph or group, irrelevant to the sequence, or already observed with the same type and direction.</small>{/if}
     {#if proposals.length === 0}
       <p>No combination of the authorized candidate edges realizes the required sequence.</p>
       {#if whyNot}
@@ -289,7 +305,7 @@
               {/each}
             </ol>
           {/if}
-          <button type="button" on:click={exportWhyNot}>Export diagnosis CSV</button>
+          <button type="button" class="csv-button" aria-label="Download the typed path diagnosis as CSV" on:click={exportWhyNot}>CSV</button>
         </div>
       {:else if whyNotError}
         <AnalysisErrorMessage message={whyNotError} />
@@ -302,16 +318,13 @@
           <li>
             <div class="proposal-heading">
               <strong>Proposal {index + 1} · total cost {proposal.totalCost}</strong>
-              <button type="button" on:click={() => {
-                dispatch("highlight", proposal.path.nodeIds);
-                dispatch("highlightCounterfactual", {
-                  proposal,
-                  nodeIds: proposal.path.nodeIds,
-                  title: "Counterfactual typed path",
-                  completionLabel
-                });
-              }}>View proposal in 2D</button>
+              <button type="button" aria-pressed={highlightedProposal === proposal} aria-label={`Highlight proposal ${index + 1}`} on:click={() => highlightProposal(proposal)}>Highlight</button>
             </div>
+            {#if highlightedProposal === proposal}
+              <ResultActions resultName={`proposal ${index + 1}`} on:export2D>
+                <button type="button" aria-label="Download the typed path proposals as CSV" on:click={exportProposals}>CSV</button>
+              </ResultActions>
+            {/if}
             <div class="path-sequence">
               <strong>Path · {proposal.path.nodeIds.length} nodes</strong>
               <ProgressiveList items={proposal.path.nodeIds} resetKey={proposal} label="path nodes" let:item let:index>
@@ -357,13 +370,13 @@
       <small>{enumerateAllOptima ? "All feasible minimum-cost combinations are shown." : "One minimum combination is shown; other combinations of the same cost may exist."}</small>
     {/if}
     {#if proposals.length > 0}
-      <button type="button" on:click={exportProposals}>Export proposals CSV</button>
+      <button type="button" class="csv-button" aria-label="Download the typed path proposals as CSV" on:click={exportProposals}>CSV</button>
     {/if}
   {/if}
 </section>
 
 <style>
-  .typed-path-counterfactual { display: grid; gap: 0.55rem; margin-top: 0.8rem; padding: 0.75rem; border: 1px solid var(--panel-border, #555); border-radius: 0.5rem; }
+  .typed-path-counterfactual { display: grid; gap: 0.55rem; margin-top: 0.8rem; padding: 0.75rem; border: 1px solid var(--kq-border); border-radius: var(--kq-radius-md); font-family: var(--kq-font); }
   .typed-path-counterfactual p, .typed-path-counterfactual small { margin: 0; }
   .proposal-list, .proposal-list ul { margin: 0; padding-left: 1.25rem; }
   .proposal-list > li { margin-top: 0.5rem; }
@@ -374,6 +387,6 @@
   .prefix-list { margin: 0; padding-left: 1.25rem; }
   .prefix-list > li { margin-top: 0.25rem; }
   .proposal-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .readiness-action { justify-self: start; color: #1e4d68; }
+  .readiness-action, .csv-button { justify-self: start; color: var(--kq-accent); }
   .requirement-reasons { display: grid; gap: 3px; max-height: 140px; overflow: auto; overflow-wrap: anywhere; }
 </style>

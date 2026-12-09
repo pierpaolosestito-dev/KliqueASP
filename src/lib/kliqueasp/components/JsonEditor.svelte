@@ -698,7 +698,7 @@
               {draftValidation.direction === "directed" ? "Directed" : "Undirected"} network;
               recognized types: {draftValidation.nodeTypeCount} {draftValidation.nodeTypeCount === 1 ? "node type" : "node types"}
               and {draftValidation.edgeTypeCount} {draftValidation.edgeTypeCount === 1 ? "edge type" : "edge types"};
-              attributi opzionali mappati: {draftValidation.mappedAttributeCount} {draftValidation.mappedAttributeCount === 1 ? "attributo" : "attributi"}.
+              mapped optional attributes: {draftValidation.mappedAttributeCount} {draftValidation.mappedAttributeCount === 1 ? "attribute" : "attributes"}.
             </p>
           {:else}
             <p>Counts will be available once both JSONs are readable.</p>
@@ -1017,7 +1017,7 @@
         bind:this={resetExampleButton}
         on:click={requestResetConfirmation}
       >
-        Ripristina esempio iniziale
+        Restore the initial example
       </button>
       {#if showResetConfirmation}
         <div

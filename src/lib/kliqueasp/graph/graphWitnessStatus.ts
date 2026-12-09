@@ -1,4 +1,4 @@
-import { formatItalianNumber } from "./formatItalianNumber.ts";
+import { formatNumber } from "./formatNumber.ts";
 
 function safeCount(value: number): number {
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : 0;
@@ -10,8 +10,8 @@ export function buildGraphWitnessStatus(nodeCount: number, edgeCount: number): s
   const edges = safeCount(edgeCount);
   const parts: string[] = [];
 
-  if (nodes > 0) parts.push(`${formatItalianNumber(nodes, 0)} ${nodes === 1 ? "node" : "nodes"}`);
-  if (edges > 0) parts.push(`${formatItalianNumber(edges, 0)} ${edges === 1 ? "edge" : "edges"}`);
+  if (nodes > 0) parts.push(`${formatNumber(nodes, 0)} ${nodes === 1 ? "node" : "nodes"}`);
+  if (edges > 0) parts.push(`${formatNumber(edges, 0)} ${edges === 1 ? "edge" : "edges"}`);
   if (parts.length === 0) return "No result highlighted";
 
   return `Result highlighted · ${parts.join(" · ")}`;

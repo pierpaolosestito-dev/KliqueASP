@@ -42,6 +42,11 @@ node --experimental-strip-types --import ./evaluator_rq5/lib/register.mjs \
      evaluator_rq5/run-frontier.mjs [--threads=1] [--timeout=300] [--encodings=community,connected,incremental,equivalence]
 #   -> results/modularity-frontier-t{threads}-{timeout}s/summary.csv
 
+# WASM counterpart for the modularity encodings that evaluation/ does not run on WASM
+# (incremental, equivalence); no register hook
+node --experimental-strip-types evaluator_rq5/run-frontier-wasm.mjs      --instances=slices,filosofia --slices=1,2 --encodings=incremental,equivalence
+#   -> results/modularity-frontier-wasm-300s/summary.csv
+
 # k-core as the least model of a positive aggregate program (paper, RQ2 remark)
 node --experimental-strip-types evaluator_rq5/kcore-positive.mjs
 #   -> results/kcore_positive_aggregate.csv

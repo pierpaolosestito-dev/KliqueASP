@@ -1,34 +1,35 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readStructuralPanelSource();
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
 
 test("optional structural explanations and profiles are grouped under task-specific disclosures", () => {
+  // One "More options" disclosure per task: every option is gated by its task inside it.
   const disclosures = panel.match(/<details class="optional-task-options">[\s\S]*?<\/details>/g) ?? [];
-  assert.equal(disclosures.length, 4);
+  assert.equal(disclosures.length, 1);
+  const [disclosure] = disclosures;
+  assert.match(disclosure, /<summary>More options\{#if moreOptionsActiveCount > 0\} · \{moreOptionsActiveCount\} on\{\/if\}<\/summary>/);
 
   const expectedOptions = [
-    ["explainPathMinimality", "Certificazione", "certificato attivo"],
-    ["explainTypedPathNoRoute", "Diagnosi", "diagnosi attiva"],
-    ["explainCommunityContributions", "explainCommunityInfeasibility", "2 attive", "1 attiva"],
-    ["includeKCoreNumbers", "explainKCoreExclusions", "2 attive", "1 attiva"]
+    ["path", ["explainPathMinimality"]],
+    ["typedPath", ["explainTypedPathNoRoute"]],
+    ["communities", ["explainCommunityContributions", "explainCommunityInfeasibility"]],
+    ["kCore", ["includeKCoreNumbers", "explainKCoreExclusions"]],
+    ["maximalKPlex", ["enumerateAllMaximalKPlex"]]
   ];
-  for (const option of expectedOptions) {
-    const disclosure = disclosures.find((source) => option.some((name) => source.includes(`bind:checked={${name}}`)));
-    assert.ok(disclosure, `disclosure missing option: ${option[0]}`);
-    assert.match(disclosure, /<summary>Altre opzioni/);
-    assert.match(disclosure, /bind:checked=/);
-  }
-
-  for (const [index, task] of ["path", "typedPath", "communities", "kCore"].entries()) {
-    const disclosureStart = panel.indexOf(disclosures[index]);
-    const taskStart = panel.lastIndexOf(`{#if task === "${task}"}`, disclosureStart);
+  for (const [task, options] of expectedOptions) {
+    const taskStart = disclosure.indexOf(`{#if task === "${task}"}`);
     assert.ok(taskStart >= 0, `${task} options should only appear for that task`);
+    for (const name of options) {
+      const optionStart = disclosure.indexOf(`bind:checked={${name}}`);
+      assert.ok(optionStart > taskStart, `disclosure missing option: ${name}`);
+      assert.match(panel, new RegExp(`task === "${task}" && ${name}`), `${name} should count as an active option`);
+    }
   }
-  assert.match(disclosures[2], /explainCommunityContributions && explainCommunityInfeasibility/);
-  assert.match(disclosures[3], /includeKCoreNumbers && explainKCoreExclusions/);
+  assert.match(disclosure, /bind:checked=\{enumerateAllOptima\}/);
 });
 
 test("advanced-option values remain in the saved and restored analysis state", () => {

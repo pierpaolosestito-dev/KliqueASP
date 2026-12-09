@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { getStructuralResultPressedState } from "../src/lib/kliqueasp/graph/structuralResultSelection.ts";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const selection = {
   activeSeparatorSignature: "cut-1\u0000cut-2",
@@ -58,7 +59,7 @@ test("component and path result rows reflect the node witness highlighted in the
 
 test("the structural panel receives the graph witness used by its pressed-state buttons", async () => {
   const [panel, graphApp] = await Promise.all([
-    readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8"),
+    readStructuralPanelSource(),
     readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8")
   ]);
   assert.match(panel, /export let highlightedNodeIds: string\[\] = \[\]/);

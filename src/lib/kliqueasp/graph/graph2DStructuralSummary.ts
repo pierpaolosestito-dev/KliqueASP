@@ -1,5 +1,5 @@
 import type { StructuralTask } from "./structuralTasks.ts";
-import { formatItalianNumber } from "./formatItalianNumber.ts";
+import { formatNumber } from "./formatNumber.ts";
 
 export type Graph2DStructuralSummaryInput = {
   task: StructuralTask;
@@ -36,7 +36,7 @@ function modularityDetails(input: Graph2DStructuralSummaryInput): string {
     ? Number(input.modularityResolution)
     : undefined;
   const details = [
-    Number.isFinite(input.modularity) ? `Qγ=${formatItalianNumber(input.modularity, 4)}` : "",
+    Number.isFinite(input.modularity) ? `Qγ=${formatNumber(input.modularity, 4)}` : "",
     typeof resolution === "number" && Number.isFinite(resolution)
       ? `γ=${new Intl.NumberFormat("en-US", { maximumFractionDigits: 4 }).format(resolution)}`
       : "",

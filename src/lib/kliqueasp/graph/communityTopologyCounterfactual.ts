@@ -240,7 +240,7 @@ export function validateCommunityTopologyCounterfactualConfig(
     if (typeof edit.id !== "string" || edit.id.trim() === "") {
       return `${path}.id must be a non-empty string.`;
     }
-    if (seenIds.has(edit.id)) return `topologyCounterfactuals.edgeEdits ripete l'ID '${edit.id}'.`;
+    if (seenIds.has(edit.id)) return `topologyCounterfactuals.edgeEdits repeats the ID '${edit.id}'.`;
     seenIds.add(edit.id);
     if (!Number.isSafeInteger(edit.cost) || Number(edit.cost) <= 0) {
       return `${path}.cost must be a safe positive integer.`;

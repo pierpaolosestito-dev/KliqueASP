@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, onDestroy, tick } from "svelte";
+  import "./styles/tokens.css";
   type AnalysisPanelKind = "clique" | "structural" | "integrity" | "motif" | "provenance";
   import { base } from "$app/paths";
   import * as THREE from "three";
@@ -30,6 +31,7 @@
   } from "./graph/graph2dExport.ts";
   import { buildGraph2DCliqueResultLabel } from "./graph/graph2DCliqueSummary.ts";
   import { getCliqueTaskLabel } from "./graph/cliqueTaskCopy.ts";
+  import { getMotifPanelHeading } from "./components/motifPanelHeading.ts";
   import {
     buildGraph2DOptimizationCompletionLabel,
     buildGraph2DStructuralCompletionLabel,
@@ -1173,16 +1175,22 @@
   $: capabilityRows = GRAPH_CAPABILITY_IDS.map((key) => [key, GRAPH_CAPABILITY_LABELS[key]] as const);
   $: activeCliqueMode = resolveCliqueMode(GRAPH_CONFIG.solver?.cliqueMode);
   $: activeCliqueTaskLabel = getCliqueTaskLabel(activeCliqueMode);
+  $: motifAnalysisTitle = getMotifPanelHeading({
+    activeAnalysisKind: "",
+    hasMotifTemplates: motifTemplates.length > 0,
+    signedTriadsEnabled: Boolean(signedTriadConfig),
+    contextualCliqueConfigured: Boolean(contextualCliqueConfig)
+  });
   $: analysisTaskRows = (() => {
     const rows: Array<{ label: string; available: boolean; reasons: string[] }> = [
       { label: activeCliqueTaskLabel, available: cliqueDataReadiness.available, reasons: cliqueDataReadiness.reasons },
-      { label: "Maximum k-plex", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
-      { label: "k-plex massimali", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
+      { label: "Maximum-cardinality k-plex", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
+      { label: "Inclusion-maximal k-plexes", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
       { label: "k-core", available: kCoreDataReadiness.available, reasons: kCoreDataReadiness.reasons },
-      { label: "Dominating set", available: dominatingSetDataReadiness.available, reasons: dominatingSetDataReadiness.reasons },
-      { label: "Node separator", available: nodeSeparatorDataReadiness.available, reasons: nodeSeparatorDataReadiness.reasons },
+      { label: "Minimum dominating set", available: dominatingSetDataReadiness.available, reasons: dominatingSetDataReadiness.reasons },
+      { label: "Minimum node separator", available: nodeSeparatorDataReadiness.available, reasons: nodeSeparatorDataReadiness.reasons },
       { label: "Minimum-cost node separator", available: costNodeSeparatorDataReadiness.available, reasons: costNodeSeparatorDataReadiness.reasons },
-      { label: "Edge cut", available: edgeSeparatorDataReadiness.available, reasons: edgeSeparatorDataReadiness.reasons },
+      { label: "Minimum edge cut", available: edgeSeparatorDataReadiness.available, reasons: edgeSeparatorDataReadiness.reasons },
       { label: "Minimum-cost edge cut", available: costEdgeSeparatorDataReadiness.available, reasons: costEdgeSeparatorDataReadiness.reasons },
       { label: "Communities by modularity", available: communitiesDataReadiness.available, reasons: communitiesDataReadiness.reasons },
       { label: "Integrity check", available: integrityDataReadiness.available, reasons: integrityDataReadiness.reasons }
@@ -1200,17 +1208,17 @@
     if (motifTemplates.length > 0) rows.push({ label: "Typed motifs", available: typedMotifDataReadiness.available, reasons: typedMotifDataReadiness.reasons });
     if (motifTemplates.some((template) => template.temporal)) rows.push({ label: "Temporal motifs", available: temporalMotifDataReadiness.available, reasons: temporalMotifDataReadiness.reasons });
     if (signedTriadConfig) rows.push({ label: "Signed triads", available: signedTriadPreparation.available, reasons: signedTriadPreparation.reasons });
-    if (contextualCliqueConfig) rows.push({ label: "Contextual group", available: contextualCliqueAvailable, reasons: contextualCliqueRequirementReasons });
+    if (contextualCliqueConfig) rows.push({ label: "Contextual clique", available: contextualCliqueAvailable, reasons: contextualCliqueRequirementReasons });
     return rows;
   })();
   $: structuralMenuReadiness = summarizeAnalysisReadiness(analysisTaskRows.filter((row) => [
-    "Maximum k-plex", "Maximal k-plexes", "k-core", "Dominating set",
-    "Node separator", "Minimum-cost node separator", "Edge cut",
+    "Maximum-cardinality k-plex", "Inclusion-maximal k-plexes", "k-core", "Minimum dominating set",
+    "Minimum node separator", "Minimum-cost node separator", "Minimum edge cut",
     "Minimum-cost edge cut", "Communities by modularity", "Connected components",
     "Weakly connected components", "Strongly connected components"
   ].includes(row.label)));
   $: motifMenuReadiness = summarizeAnalysisReadiness(analysisTaskRows.filter((row) => [
-    "Typed motifs", "Temporal motifs", "Signed triads", "Contextual group"
+    "Typed motifs", "Temporal motifs", "Signed triads", "Contextual clique"
   ].includes(row.label)));
   $: integrityRepairDataReadiness = (() => {
     const reasons = [...integrityDataReadiness.reasons];
@@ -1318,6 +1326,27 @@
   let showProvenanceScenarioAnalysisPanel = false;
   let lastAnalysisPanel: "clique" | "structural" | "integrity" | "motif" | "provenance" | null = null;
   let showGraph2DExportPanel = false;
+  let graph2DOpenedFromResult = false;
+  let graph2DDirectDownloadRequest: { format: "svg" | "png"; nonce: number } | null = null;
+
+  /**
+   * "2D" action of a selected analysis result. The result is already highlighted, so the
+   * export uses the current highlight and overlay: SVG/PNG download it directly,
+   * "customize" opens the export dialog on the selected result.
+   */
+  function exportSelectedResultIn2D(format: "svg" | "png" | "customize") {
+    if (format === "customize") {
+      graph2DOpenedFromResult = true;
+      showGraph2DExportPanel = true;
+      return;
+    }
+    graph2DDirectDownloadRequest = { format, nonce: (graph2DDirectDownloadRequest?.nonce ?? 0) + 1 };
+  }
+
+  function handleResultExport2D(event: CustomEvent<{ format?: unknown } | undefined>) {
+    const format = event.detail?.format;
+    exportSelectedResultIn2D(format === "svg" || format === "png" ? format : "customize");
+  }
   let graph2DNodeAnnotations: Record<string, string> = {};
   let graph2DEdgeAnnotations: Record<string, Graph2DEdgeAnnotation> = {};
   let graph2DHypotheticalLinks: Graph2DLinkInput[] = [];
@@ -1350,9 +1379,9 @@
     ...(selectedTypes.size ? [`${selectedTypes.size} types`] : []),
     ...(selectedGroupsFilter.size ? [`${selectedGroupsFilter.size} groups`] : []),
     ...(Object.values(nodeDegreeFilters).some(Boolean)
-      ? [`grado (${Object.values(nodeDegreeFilters).filter(Boolean).length})`]
+      ? [`degree (${Object.values(nodeDegreeFilters).filter(Boolean).length})`]
       : []),
-    ...(minimumEdgeConfidence !== getDefaultEdgeConfidenceThreshold() ? ["confidenza"] : []),
+    ...(minimumEdgeConfidence !== getDefaultEdgeConfidenceThreshold() ? ["confidence"] : []),
     ...(selectedProvenanceScenarioId ? ["scenario"] : []),
     ...(timelineControlEnabled && (currentStart !== GRAPH_CONFIG.timeline.start || currentEnd !== GRAPH_CONFIG.timeline.end) ? ["time window"] : [])
   ];
@@ -1771,6 +1800,8 @@
     ? configuredCommunityConstraints.maxCount
     : 0;
   let structuralEdgeSourceIdById: Record<string, string> = {};
+  /** Removal cost of each node or edge, used by the separator result chart. */
+  let structuralSeparatorRemovalCostById: Record<string, number> = {};
   let structuralEdgeSourceIdentityById: Record<string, { sourceId?: string; generatedRecordKey?: string; legacyEndpointPair?: [string, string] }> = {};
   let structuralEdgeProvenanceById: Record<string, string> = {};
   let edgeProvenanceBySourceId: Record<string, string> = {};
@@ -1875,7 +1906,7 @@
   };
 
   let minCliqueSize = 3;
-  let topPerSize = 5;
+  let topPerSize = 10;
 
   // ---------------- FILTERS ----------------
   const filtersEnabled =
@@ -2435,6 +2466,7 @@
     integrityRepairOutcomeMessage = "";
     integrityRepairProposal = null;
     clearMotifAnalysis();
+    clearContextualCliqueAnalysis();
     clearSignedTriadAnalysis();
   }
 
@@ -3355,24 +3387,24 @@
     if (panel === "structural") {
       const task = state.structural?.task;
       const taskLabels: Record<string, string> = {
-        kPlex: "maximum k-plex",
-        maximalKPlex: "k-plex massimali",
+        kPlex: "Maximum-cardinality k-plex",
+        maximalKPlex: "Inclusion-maximal k-plexes",
         kCore: "k-core",
-        components: "connected components",
-        weakComponents: "weakly connected components",
-        strongComponents: "strongly connected components",
-        path: "shortest path",
-        typedPath: "typed path",
-        dominatingSet: "dominating set",
-        minimumNodeSeparator: "minimum node separator",
-        minimumCostNodeSeparator: "minimum-cost node separator",
-        minimumEdgeSeparator: "minimum edge cut",
-        minimumCostEdgeSeparator: "minimum-cost edge cut",
-        communities: "communities by modularity"
+        components: "Connected components",
+        weakComponents: "Weakly connected components",
+        strongComponents: "Strongly connected components",
+        path: "Constrained shortest path",
+        typedPath: "Path with an edge-type sequence",
+        dominatingSet: "Minimum dominating set",
+        minimumNodeSeparator: "Minimum node separator",
+        minimumCostNodeSeparator: "Minimum-cost node separator",
+        minimumEdgeSeparator: "Minimum edge cut",
+        minimumCostEdgeSeparator: "Minimum-cost edge cut",
+        communities: "Communities by modularity"
       };
       const label = typeof task === "string" && task
         ? taskLabels[task] ?? task.replaceAll(/[-_]/g, " ")
-        : "structural analysis";
+        : "Structural analysis";
       const parameter = Number(state.structural?.parameter);
       const parameterLabel = Number.isFinite(parameter) && (task === "kPlex" || task === "maximalKPlex")
         ? ` · s=${parameter}`
@@ -3381,14 +3413,14 @@
           : "";
       return `${label}${parameterLabel}`;
     }
-    if (panel === "integrity") return "Integrity check";
+    if (panel === "integrity") return "Integrity check and repair";
     if (panel === "motif") {
       if (state.motif?.signedTriadHasRun) return "Signed triads";
       if (state.motif?.contextualCliqueHasRun) return "Contextual clique";
       const template = state.motif?.selectedTemplateIndex;
       return Number.isInteger(template) ? `Relational motif · configuration ${template + 1}` : "Relational motifs";
     }
-    if (panel === "provenance") return "Provenance comparison";
+    if (panel === "provenance") return "Maximum clique comparison";
     return "Graph analysis";
   }
 
@@ -3572,7 +3604,7 @@
         };
       }
       solverError = typeof clique.error === "string" ? clique.error : "";
-      minCliqueSize = Number.isInteger(clique.minSize) ? clique.minSize : minCliqueSize;
+      minCliqueSize = Number.isInteger(clique.minSize) ? Math.max(3, clique.minSize) : minCliqueSize;
       topPerSize = Number.isInteger(clique.topPerSize) ? clique.topPerSize : topPerSize;
       selectedGroup = typeof clique.selectedGroup === "string" && availableGroups.includes(clique.selectedGroup) ? clique.selectedGroup : "";
       if (isRecord(clique.membershipDiagnosis)) cliqueMembershipDiagnosis = clique.membershipDiagnosis as any;
@@ -6331,10 +6363,24 @@
     };
 
     showSolverPanel = true;
-    clearGraphNeighborhoodFocus();
-    cliqueNodes = new Set(maxCliques[0] ?? []);
-    refreshNodeVisuals();
+    highlightCliqueResult(maxCliques[0] ?? []);
     persistCurrentAnalysisSession(false, true);
+  }
+
+  /** Highlight a clique with its supporting edges; used for the first result and for clicks. */
+  function highlightCliqueResult(clique: string[]) {
+    clearGraphNeighborhoodFocus();
+    clearGraph2DOverlay();
+    const supportingEdges = cliqueSupportingEdgesByKey[getCliqueSignature(clique)] ?? [];
+    highlightedEdgeIds = new Set(supportingEdges.map((edge) => getStructuralEdgeIdentity({
+      source: edge.sourceNodeId,
+      target: edge.targetNodeId,
+      sourceId: edge.edgeId
+    })));
+    refreshLinkVisuals();
+    cliqueNodes = new Set(clique);
+    if (clique.length > 0) selectWitnessRoot(clique);
+    refreshNodeVisuals();
   }
 
   async function explainMaximumCliqueMembership(targetNodeId: string) {
@@ -6637,6 +6683,7 @@
     structuralDominatingSetSupportBySetKey = {};
     structuralDominatingSetUncoverableTargetNodeIds = [];
     structuralSeparatorReachableBySetKey = {};
+    structuralSeparatorRemovalCostById = {};
     structuralPathEdgeIdsByStep = [];
     structuralPathCommonTimeValue = undefined;
     structuralPathStartTimeValuesByStep = [];
@@ -6795,7 +6842,7 @@
       }
       const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
       if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
-      if (configuredIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
+      if (configuredIds.has(id)) throw new TypeError(`edgeAdditions contains the duplicate ID '${id}'.`);
       if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
       configuredIds.add(id);
       const source = resolveConfiguredNode(candidate.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
@@ -6942,7 +6989,7 @@
         }
         const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
         if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
-        if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
+        if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contains the duplicate ID '${id}'.`);
         if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
         candidateIds.add(id);
         const source = resolveConfiguredNode(candidate.sourceNodeId, `edgeAdditions[${index}].sourceNodeId`);
@@ -8611,6 +8658,7 @@
           const cost = Number(node.analysis?.removalCost);
           return Number.isSafeInteger(cost) && cost > 0 ? [[node.id, cost]] : [];
         }));
+        structuralSeparatorRemovalCostById = request.task === "minimumCostNodeSeparator" ? removalCostByNodeId : {};
         structuralResults = request.task === "minimumCostNodeSeparator"
           ? selectMinimumCostNodeSets(removedNodeWitnesses, removalCostByNodeId)
           : selectMinimumNodeSets(removedNodeWitnesses);
@@ -8625,6 +8673,7 @@
           reverseIndex
         );
         const removedEdgeWitnesses = explanations.map((item) => item.removedIds);
+        structuralSeparatorRemovalCostById = request.task === "minimumCostEdgeSeparator" ? { ...(edgeSeparatorFacts?.removalCostByEdgeId ?? {}) } : {};
         structuralResults = request.task === "minimumCostEdgeSeparator"
           ? selectMinimumCostEdgeSets(removedEdgeWitnesses, edgeSeparatorFacts?.removalCostByEdgeId ?? {})
           : selectMinimumEdgeSets(removedEdgeWitnesses);
@@ -9169,7 +9218,7 @@
     integrityRepairProposal = null;
 
     if (graphSchemaVersion !== 2) {
-      integrityError = "La diagnosi ASP richiede schemaVersion: 2 e mappature semantiche esplicite.";
+      integrityError = "The ASP diagnosis requires schemaVersion: 2 and explicit semantic mappings.";
       return;
     }
     const blockingDiagnostic = graphDiagnostics.find((diagnostic) => diagnostic.severity === "error");
@@ -10056,7 +10105,7 @@
         }
         const id = typeof candidate.id === "string" ? candidate.id.trim() : "";
         if (!id) throw new TypeError(`edgeAdditions[${index}].id must be a non-empty string.`);
-        if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contiene l'ID duplicato '${id}'.`);
+        if (candidateIds.has(id)) throw new TypeError(`edgeAdditions contains the duplicate ID '${id}'.`);
         if (actualEdgeIds.has(id)) throw new TypeError(`Candidate ID '${id}' is already used by an observed edge.`);
         candidateIds.add(id);
 
@@ -10196,7 +10245,6 @@
     motifNearMatchTimeMs = undefined;
     clearMotifScenarioAnalysis();
     resetMotifCounterfactual();
-    clearContextualCliqueAnalysis();
   }
 
   function clearMotifScenarioAnalysis() {
@@ -10349,7 +10397,6 @@
     graph2DOverlayCompletionLabel = contextualCliqueEnumerateAllOptima
       ? "Optimum proven · complete enumeration of optima"
       : "Optimum proven";
-    showGraph2DExportPanel = true;
     refreshLinkVisuals();
     cliqueNodes = nodeIds;
     selectWitnessRoot([...nodeIds]);
@@ -10415,7 +10462,6 @@
       hasSolution: true,
       enumerateAllOptima: false
     });
-    showGraph2DExportPanel = true;
   }
 
   function clearGraph2DOverlay() {
@@ -10667,7 +10713,6 @@
     selectWitnessRoot(visualization.nodeIds);
     refreshLinkVisuals();
     refreshNodeVisuals();
-    showGraph2DExportPanel = true;
   }
 
   function highlightStructuralCounterfactual(request: {
@@ -10711,7 +10756,6 @@
     selectWitnessRoot(nodeIds);
     refreshLinkVisuals();
     refreshNodeVisuals();
-    showGraph2DExportPanel = true;
   }
 
   function highlightCommunityTopologyCounterfactual(result: CommunityTopologyCounterfactualResult) {
@@ -10733,7 +10777,6 @@
     selectWitnessRoot(overlay.nodeIds);
     refreshLinkVisuals();
     refreshNodeVisuals();
-    showGraph2DExportPanel = true;
   }
   async function runIntegrityRepair() {
     if (solverRunning || !clingoWorker || !integrityHasRun || integrityResults.length === 0) return;
@@ -11163,7 +11206,7 @@
         {/each}
       </ul>
       {#if JsonEditor}
-        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and mapping</button>
+        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and configuration</button>
       {/if}
     </div>
   {/if}
@@ -11182,7 +11225,7 @@
         {/each}
       </ul>
       {#if analysisTaskRows.some((row) => !row.available) && JsonEditor}
-        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and mapping</button>
+        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and configuration</button>
       {/if}
       <details class="capability-details">
         <summary>Field and relation details</summary>
@@ -11300,7 +11343,7 @@
   {/if}
 
   <details class="toolbar-menu examples-toolbar-menu desktop-toolbar-control">
-    <summary>Esempi <span class="menu-chevron" aria-hidden="true"></span></summary>
+    <summary>Examples <span class="menu-chevron" aria-hidden="true"></span></summary>
     <div class="menu-content" role="group" aria-label="Open an example in a new tab">
       {#each graphExampleCatalog as example (example.id)}
         <a class="toolbar-example-link" href={example.href} target="_blank" rel="noopener">
@@ -11319,7 +11362,7 @@
           <p class="menu-readiness blocked">Computation in progress. The other analyses will be available when it finishes.</p>
         {/if}
         <div class="menu-group">
-          <span>Dense groups</span>
+          <span>Cliques and structure</span>
           <button type="button" class="menu-primary" aria-labelledby="analysis-clique-label" aria-describedby={solverRunning ? "analysis-in-progress-status" : cliqueAnalysisMenuBlocker ? "clique-analysis-menu-blocker" : undefined} disabled={solverRunning || clingoWorkerStatus === "initializing" || (clingoWorkerStatus !== "error" && !cliqueDataReadiness.available)} on:click={launchMaximumCliqueOrRestart}>
             <span id="analysis-clique-label">{solverRunning ? "Computing…" : clingoWorkerStatus === "error" ? "Restart analysis" : activeCliqueTaskLabel}</span>
           </button>
@@ -11333,12 +11376,12 @@
           {:else if clingoWorkerStatus === "ready"}
             <p class="menu-readiness available">Prerequisites available</p>
           {/if}
-          <button type="button" aria-label="k-plex, k-core and structure…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("structural")}>
-            k-plex, k-core and structure…
+          <button type="button" aria-label="Structural analysis…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("structural")}>
+            Structural analysis…
           </button>
           <p class="menu-readiness" class:available={structuralMenuReadiness.blockedCount === 0} class:blocked={structuralMenuReadiness.blockedCount > 0}>
             {structuralMenuReadiness.availableCount}/{structuralMenuReadiness.totalCount} analyses ready
-            {#if structuralMenuReadiness.blockedCount > 0} · {structuralMenuReadiness.blockedCount} da configurare{/if}
+            {#if structuralMenuReadiness.blockedCount > 0} · {structuralMenuReadiness.blockedCount} need configuration{/if}
           </p>
           {#if structuralMenuReadiness.blockedCount > 0}
             <details class="menu-blockers">
@@ -11350,19 +11393,19 @@
               </ul>
             </details>
             {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and configuration" on:click={openDataPanel}>Open Data and configuration</button>
             {/if}
           {/if}
         </div>
         {#if motifTemplates.length > 0 || signedTriadConfig || contextualCliqueConfig}
           <div class="menu-group">
             <span>Motifs and relations</span>
-            <button type="button" aria-label="Motifs, triads and contextual groups…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("motif")}>
-              Motifs, triads and contextual groups…
+            <button type="button" aria-label={`${motifAnalysisTitle}…`} aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("motif")}>
+              {`${motifAnalysisTitle}…`}
             </button>
             <p class="menu-readiness" class:available={motifMenuReadiness.blockedCount === 0} class:blocked={motifMenuReadiness.blockedCount > 0}>
               {motifMenuReadiness.availableCount}/{motifMenuReadiness.totalCount} analyses ready
-              {#if motifMenuReadiness.blockedCount > 0} · {motifMenuReadiness.blockedCount} da configurare{/if}
+              {#if motifMenuReadiness.blockedCount > 0} · {motifMenuReadiness.blockedCount} need configuration{/if}
             </p>
             {#if motifMenuReadiness.blockedCount > 0}
               <details class="menu-blockers">
@@ -11374,7 +11417,7 @@
                 </ul>
               </details>
               {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and configuration" on:click={openDataPanel}>Open Data and configuration</button>
               {/if}
             {/if}
           </div>
@@ -11382,8 +11425,8 @@
         {#if integrityConfigured}
           <div class="menu-group">
             <span>Data quality</span>
-            <button type="button" aria-label="Check and repair…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("integrity")}>
-              Check and repair…
+            <button type="button" aria-label="Integrity check and repair…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("integrity")}>
+              Integrity check and repair…
             </button>
             <p class="menu-readiness" class:available={integrityDataReadiness.available} class:blocked={!integrityDataReadiness.available}>
               Check: {integrityDataReadiness.available ? "ready" : "to be configured"}
@@ -11400,7 +11443,7 @@
                 <ul>{#each integrityRepairDataReadiness.reasons as reason}<li><span>{reason}</span></li>{/each}</ul>
               </details>
               {#if JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Open Data and mapping" on:click={openDataPanel}>Open Data and mapping</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and configuration" on:click={openDataPanel}>Open Data and configuration</button>
               {/if}
             {/if}
           </div>
@@ -11433,7 +11476,7 @@
               Presence in all results: {provenanceScenarioConfig?.worldAssumption === "finite-exhaustive-worlds" ? "all scenarios are included" : "indicate whether the listed scenarios are all those to consider"}
             </p>
             {#if (provenanceScenarioConfig?.worldAssumption !== "finite-exhaustive-worlds" || provenanceScenarios.length < 2) && JsonEditor}
-              <button type="button" class="menu-data-action" aria-label="Open Data and scenario configuration" on:click={openDataPanel}>Open Data and scenario configuration</button>
+              <button type="button" class="menu-data-action" aria-label="Open Data and configuration" on:click={openDataPanel}>Open Data and configuration</button>
             {/if}
           </div>
         {:else if JsonEditor}
@@ -11547,7 +11590,7 @@
       <button type="button" on:click={() => { resetView(); closeToolbarMenus(); }}>Reset filters and view</button>
       {#if history.length > 0 || analysisArchiveEntries.length > 0}
         <div class="menu-group">
-          <span>Cronologia</span>
+          <span>History</span>
           <button type="button" aria-expanded={showHistoryPanel} aria-controls="history-panel" on:click={toggleHistoryPanel}>
             {showHistoryPanel ? "Hide history" : "Show history"}
           </button>
@@ -11637,7 +11680,7 @@
           <button type="button" on:click={() => { resetView(); closeToolbarMenusAndRestoreFocus(); }}>Reset filters and view</button>
           {#if history.length > 0 || analysisArchiveEntries.length > 0}
             <div class="menu-group">
-              <span>Cronologia</span>
+              <span>History</span>
               <button type="button" aria-expanded={showHistoryPanel} aria-controls="history-panel" on:click={toggleHistoryPanel}>
                 {showHistoryPanel ? "Hide history" : "Show history"}
               </button>
@@ -11905,7 +11948,7 @@
             ? "An edge is included only if all references belong to the scenario."
             : "An edge with multiple references is included if at least one belongs to the scenario."}
           Edges with no source are
-          {provenanceScenarioConfig.unattributedEdges === "include" ? " inclusi." : " esclusi."}
+          {provenanceScenarioConfig.unattributedEdges === "include" ? " included." : " excluded."}
         </small>
         <small>{provenanceExcludedLinkCount} edges excluded by the selected scenario.</small>
         <small>Changing scenario updates the analyzed network and removes the previous results.</small>
@@ -12003,6 +12046,8 @@
 
 {#if solverEnabled}
 <SolverPanel
+  on:export2D={handleResultExport2D}
+  title={activeCliqueTaskLabel}
   config={GRAPH_CONFIG.solver}
   open={showSolverPanel}
   compactModal={compactAnalysisViewport}
@@ -12037,24 +12082,7 @@
   on:openStructuralAnalysis={() => openAnalysisPanel("structural")}
   on:rerun={() => runMaximumClique()}
   on:diagnoseMaximumMembership={(e) => explainMaximumCliqueMembership(String(e.detail ?? ""))}
-  on:highlight={(e) => {
-    clearGraphNeighborhoodFocus();
-    clearGraph2DOverlay();
-    const clique = e.detail as string[];
-
-    const supportingEdges = cliqueSupportingEdgesByKey[getCliqueSignature(clique)] ?? [];
-    highlightedEdgeIds = new Set(supportingEdges.map((edge) => getStructuralEdgeIdentity({
-      source: edge.sourceNodeId,
-      target: edge.targetNodeId,
-      sourceId: edge.edgeId
-    })));
-    refreshLinkVisuals();
-    cliqueNodes = new Set(clique);
-
-    selectWitnessRoot(clique);
-
-    refreshNodeVisuals();
-  }}
+  on:highlight={(e) => highlightCliqueResult(e.detail as string[])}
   on:highlightMembershipWitness={(e) => {
     clearGraphNeighborhoodFocus();
     clearGraph2DOverlay();
@@ -12072,6 +12100,9 @@
 />
 
 <ProvenanceScenarioAnalysisPanel
+  comparisonRunning={solverRunning && lastGraph2DAnalysisKind === "provenanceClique"}
+  blocker={provenanceCliqueComparisonBlocker}
+  on:export2D={handleResultExport2D}
   open={showProvenanceScenarioAnalysisPanel}
   compactModal={compactAnalysisViewport}
   running={solverRunning}
@@ -12087,6 +12118,7 @@
   timelineWindow={provenanceScenarioTimelineWindow}
   viewFilters={provenanceScenarioViewFilters}
   on:close={() => closeAnalysisPanel("provenance")}
+  on:run={() => runProvenanceScenarioCliqueComparison()}
   on:openData={openDataPanel}
   on:highlight={(event) => {
     clearGraphNeighborhoodFocus();
@@ -12110,6 +12142,8 @@
 />
 
 <StructuralAnalysisPanel
+  separatorRemovalCostById={structuralSeparatorRemovalCostById}
+  on:export2D={handleResultExport2D}
   open={showStructuralPanel}
   compactModal={compactAnalysisViewport}
   running={solverRunning}
@@ -12505,6 +12539,7 @@
 />
 
 <IntegrityPanel
+  on:export2D={handleResultExport2D}
   open={showIntegrityPanel}
   compactModal={compactAnalysisViewport}
   running={solverRunning}
@@ -12542,6 +12577,7 @@
 
 {#if motifTemplates.length > 0 || signedTriadConfig || contextualCliqueConfig}
 <MotifAnalysisPanel
+  on:export2D={handleResultExport2D}
   open={showMotifPanel}
   compactModal={compactAnalysisViewport}
   activeAnalysisKind={lastGraph2DAnalysisKind}
@@ -12680,7 +12716,9 @@
   nodeTypeStyles={GRAPH_CONFIG.nodeTypes}
   scopeLabel={graph2DScopeLabel}
   allowSampledProjectionPreview={graphData?.datasetMetadata?.id === "bitcoin-otc"}
-  onClose={() => showGraph2DExportPanel = false}
+  openInWitnessMode={graph2DOpenedFromResult}
+  directDownloadRequest={graph2DDirectDownloadRequest}
+  onClose={() => { showGraph2DExportPanel = false; graph2DOpenedFromResult = false; }}
 />
 <DownloadAnnouncement />
 </div>
@@ -13793,7 +13831,7 @@
   .app-root :global(.scenario-comparison-panel) {
     top: calc(var(--toolbar-top) + var(--toolbar-height, 48px) + 42px);
     right: 12px;
-    width: min(440px, calc(100vw - 24px));
+    width: min(480px, calc(100vw - 24px));
     max-height: calc(100dvh - var(--toolbar-height, 48px) - 78px - var(--desktop-timeline-reserve, 0px));
     box-sizing: border-box;
     overflow: auto;
@@ -13803,6 +13841,10 @@
     background: rgba(255, 255, 255, .98);
     box-shadow: 0 18px 52px rgba(15, 23, 42, .19);
     color: #172033;
+  }
+
+  .app-root :global(.analysis-panel-expanded) {
+    width: min(720px, calc(100vw - 24px));
   }
 
   @media (max-width: 900px) {

@@ -1,7 +1,7 @@
 \section{Case Studies}
 \label{sec:case-studies}
 
-The system is applied to seven knowledge graphs, chosen so that together they cover every dimension of the model of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Three of them are presented as end-to-end use cases, in which an analyst starts from a domain question and each answer motivates the next task: the Psychology KG of the CILC paper (cohesion and its explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts), and a synthetic KG shipped with the system (validation, repair and constrained teams). The other four are benchmark datasets of social network analysis with published answers, described briefly. Every step of the use cases is checked against an independent reference, as in Section~\ref{sec:evaluation}; the 26 checks all agree.
+The system is applied to seven knowledge graphs, chosen so that together they cover every dimension of the model of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Three of them are presented as end-to-end use cases, in which an analyst starts from a domain question and each answer motivates the next task: the Psychology KG of~\cite{alviano2026declarative} (cohesion and its explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts), and a synthetic KG shipped with the system (validation, repair and constrained teams). The other four are benchmark datasets of social network analysis with published answers, described briefly. Every step of the use cases is checked against an independent reference (Table~\ref{tab:rq1}).
 
 \begin{table}[t]
 \centering
@@ -13,7 +13,7 @@ The system is applied to seven knowledge graphs, chosen so that together they co
 \textbf{Dataset} & \textbf{Nodes} & \textbf{Records} & \textbf{T} & \textbf{S} & \textbf{D} & \textbf{P} & \textbf{Main tasks} \\
 \midrule
 \multicolumn{8}{l}{\textit{Use cases}} \\
-Psychology KG (CILC) & 335 & 1{,}365 & \checkmark & & & & cliques, $s$-plexes, contextual cliques, why-not, shortest paths, separators, $k$-cores \\
+Psychology KG~\cite{alviano2026declarative} & 335 & 1{,}365 & \checkmark & & & & cliques, $s$-plexes, contextual cliques, why-not, shortest paths, separators, $k$-cores \\
 SocioPatterns InVS~\cite{GenoisVFCSB15,GenoisB18} & 45 & 134 & \checkmark & & & & temporal paths, no-route, counterfactual contacts, temporal motifs \\
 Synthetic showcase & 162 & 745 & \checkmark & \checkmark & & \checkmark & integrity, repair, constrained communities, worlds, counterfactuals \\
 \midrule
@@ -31,17 +31,17 @@ Bitcoin OTC~\cite{KumarSSF16} & 823 & 2{,}698 & \checkmark & \checkmark & \check
 \label{sec:uc-psychology}
 
 \paragraph{Data and configuration.}
-The KG of the CILC paper describes the history of Italian psychology. Its 275 persons carry birth and death years and one or more roles, each with a macro-area (Medicine, Psychology, Academia, Philosophy, Social Sciences, Arts \& Culture); its 60 places are cities, universities, hospitals, institutes and scientific societies. The 1{,}365 records have two types, \texttt{person-person} and \texttt{person-place}, and many relations are recorded in both directions. The macro-areas are extracted from the roles by JSONPath and act as groups (Section~\ref{sec:model}); the only analysis-specific configuration is the declaration of the contextual relation used in the last step:
+The Psychology KG describes the history of Italian psychology. Its 275 persons carry birth and death years and one or more roles, each with a macro-area (Medicine, Psychology, Academia, Philosophy, Social Sciences, Arts \& Culture); its 60 places are cities, universities, hospitals, institutes and scientific societies. The 1{,}365 records have two types, \texttt{person-person} and \texttt{person-place}, and many relations are recorded in both directions. The macro-areas are extracted from the roles by JSONPath and act as groups (Section~\ref{sec:model}); the only analysis-specific configuration is the declaration of the contextual relation used in the last step:
 \begin{lstlisting}[language=json, caption={Contextual clique declaration for the Psychology KG.}, label={lst:psy-context}]
 "contextualClique": { "focusNodeTypes": ["person"], "contextNodeTypes": ["place"],
                       "edgeTypes": ["person-place"], "minimumSize": 3 }
 \end{lstlisting}
 
-The CILC paper reported, per projection, the number of edges in the JSON document. Since parallel and reversed records collapse into one adjacency in the simple projection (Section~\ref{sec:model}), these counts overstate the input of the structural tasks. Table~\ref{tab:projections} corrects them; the node and component counts coincide with the CILC values.
+The earlier paper~\cite{alviano2026declarative} reported, per projection, the number of edges in the JSON document. Since parallel and reversed records collapse into one adjacency in the simple projection (Section~\ref{sec:model}), these counts overstate the input of the structural tasks. Table~\ref{tab:projections} corrects them; the node and component counts coincide with the published values.
 
 \begin{table}[t]
 \centering
-\caption{Projections of the Psychology KG: JSON records (the ``edges'' of the CILC paper), distinct adjacencies of the simple projection, and connected components.}
+\caption{Projections of the Psychology KG: JSON records (the ``edges'' of the earlier paper), distinct adjacencies of the simple projection, and connected components.}
 \label{tab:projections}
 \small
 \begin{tabular}{l rrrr rrrr}
@@ -77,7 +77,7 @@ The historian relaxes the notion of group to $s$-plexes. The maximum $2$-plex, i
 Direct ties are sparse, but most relations of a person in the KG are with places. The contextual clique of Listing~\ref{lst:psy-context} relates two persons if they share a place. In the Psychology area it has a unique maximum of ten persons, De Sanctis included, and the witness \pred{contextual_pair_context/3} names, for each of the 45 pairs, the shared places: the Societ\`a italiana di psicologia supports all of them, and the CNR Institute of Psychology three. The group that the direct ties could not show is the membership of the national society (Figure~\ref{fig:psychology}c).
 
 \paragraph{Step 5: bridges between the schools.}
-The CILC analysis stopped at groups. The two Gestalt schools of Step~1 belong to the same connected component of the whole \texttt{person} projection (269 of 275 persons), and the historian asks how they are connected. The shortest-path program of Section~\ref{sec:reachability} enumerates \emph{all} shortest paths, each with its minimality certificate. Wertheimer and Kanizsa are two steps apart, through a unique path via Paolo Bozzi; K\"ohler and Metelli are two steps apart through two paths, via Bozzi or via Ernesto Valentini. In the data, Bozzi is the point of contact between the Berlin school and its Italian continuation.
+The earlier analysis stopped at groups. The two Gestalt schools of Step~1 belong to the same connected component of the whole \texttt{person} projection (269 of 275 persons), and the historian asks how they are connected. The shortest-path program of Section~\ref{sec:reachability} enumerates \emph{all} shortest paths, each with its minimality certificate. Wertheimer and Kanizsa are two steps apart, through a unique path via Paolo Bozzi; K\"ohler and Metelli are two steps apart through two paths, via Bozzi or via Ernesto Valentini. In the data, Bozzi is the point of contact between the Berlin school and its Italian continuation.
 
 \paragraph{Step 6: who holds the connection?}
 A single path does not say how robust the connection is. The minimum node separator between Wertheimer and Kanizsa has five members, and \texttt{optN} returns two optimal separators: $\{$Stumpf, Christian von Ehrenfels, Oswald K\"ulpe, Bozzi, K\"ohler$\}$ and the same set with Valentini in place of K\"ohler. Four persons belong to every minimum separator, i.e.\ cautiously: Stumpf, von Ehrenfels and K\"ulpe, among the founders of Gestalt theory and of the psychology of thought, and Bozzi, the Italian bridge of Step~5. Every route from one school to the other passes through this small set of intermediaries.
@@ -87,7 +87,7 @@ Steps 2 and 3 showed that De Sanctis is not in a dense \emph{group}. The $k$-cor
 
 \begin{figure}[t]
 \centering
-\figplaceholder{8cm}{Four-panel screenshot of the Psychology KG; panels (a)--(c) on the \texttt{person} projection filtered by the Psychology macro-area. (a) The two maximum cliques highlighted in two colours (Berlin Gestalt school; Trieste--Padua Gestalt school), with the panel showing ``2 optima, 8 brave, 0 cautious''. (b) Sante De Sanctis selected: the membership diagnosis (best clique of size 3 with Weiss and Banissoni, gap 1) and a maximum $3$-plex containing him, with its four missing ties drawn as dashed segments. (c) The maximum contextual clique (10 persons) in the \texttt{person+place} view, with the Societ\`a italiana di psicologia highlighted as the context node supporting every pair, and the witness table. (d) Whole \texttt{person} projection: the shortest path Wertheimer--Bozzi--Kanizsa highlighted, the members of a minimum separator in a contrasting colour (the four cautious ones marked), and the nodes of the $4$-core shaded.}
+\figplaceholder{8cm}{Four panels on the Psychology KG. Each graph drawing is produced by the Export 2D action of the result panel (as in Figure~\ref{fig:running-system}); the counts and tables are screenshots of the result panels. Panels (a)--(c) on the \texttt{person} projection filtered by the Psychology macro-area. (a) The two maximum cliques highlighted in two colours (Berlin Gestalt school; Trieste--Padua Gestalt school), with the panel showing ``2 optima, 8 brave, 0 cautious''. (b) Sante De Sanctis selected: the membership diagnosis (best clique of size 3 with Weiss and Banissoni, gap 1) and a maximum $3$-plex containing him, with its four missing ties drawn as dashed segments. (c) The maximum contextual clique (10 persons) in the \texttt{person+place} view, with the Societ\`a italiana di psicologia highlighted as the context node supporting every pair, and the witness table. (d) Whole \texttt{person} projection: the shortest path Wertheimer--Bozzi--Kanizsa highlighted, the members of a minimum separator in a contrasting colour (the four cautious ones marked), and the nodes of the $4$-core shaded.}
 \caption{Use case 1: (a) two disjoint maximum cliques in the Psychology area; (b) why De Sanctis is not in them, and a relaxed group that contains him; (c) a larger group whose pairs are related through a shared institution; (d) the bridge and a minimum separator between the two Gestalt schools, and the innermost core of the network.}
 \label{fig:psychology}
 \end{figure}
@@ -164,7 +164,7 @@ The repair program chooses among the actions declared in the configuration: the 
 On the ten active persons of the cohort, exact modularity maximisation (Section~\ref{sec:communities}) finds two optimal partitions with $\mathcal{Q}=0.1866$: $\{1,\dots,6\}\,|\,\{7,\dots,10\}$ and $\{1,\dots,4\}\,|\,\{5,\dots,10\}$ (persons are numbered within the cohort). Persons 5 and 6 are the hinge between the two teams, and no partition is better than the other.
 
 \paragraph{Step 4: which pairs are stable?}
-Instead of enumerating optima, the coordinator probes pairs with the three optimization calls of Proposition~\ref{prop:probes}. Persons 1 and 5 can be together or apart at no loss ($\mathcal{Q}=0.1866$ in both probes): they share a team in some optimal partition but not in all. Persons 1 and 10 are never together: the best partition that joins them has $\mathcal{Q}=0.1241$.
+Instead of enumerating optima, the coordinator probes pairs with the three optimization calls of Proposition~\ref{prop:probes}. Persons 1 and 5 can be together or apart at no loss ($\mathcal{Q}=0.1866$ in both probes): they share a team in some optimal partition but not in all. Persons 1 and 10 are never together (Step~5 gives the price).
 
 \paragraph{Step 5: the price of a policy.}
 A unit policy requires persons 1 and 10 to work together. As a must-link constraint, it gives the optimal constrained partition $\{1,7,8,9,10\}\,|\,\{2,\dots,6\}$, and the drop of $\mathcal{Q}$ from 0.1866 to 0.1241 is the price of the policy.
@@ -174,18 +174,18 @@ Further requirements arrive: persons 10 and 2 must also work together, persons 1
 
 \begin{figure}[t]
 \centering
-\figplaceholder{6cm}{Two-panel screenshot of the synthetic showcase. (a) The integrity report: the two violations with their kind and subject, and the repair proposal (two actions, total cost 2). (b) The community panel on cohort-01: one of the two optimal partitions coloured by team, the pair-probe table (1--5: some optima; 1--10: never), and the constraint diagnosis listing the relaxed cannot-link.}
+\figplaceholder{6cm}{Two panels on the synthetic showcase. The partition in (b) is drawn with the Export 2D action of the community panel; the reports and tables are screenshots of the result panels. (a) The integrity report: the two violations with their kind and subject, and the repair proposal (two actions, total cost 2). (b) The community panel on cohort-01: one of the two optimal partitions coloured by team, the pair-probe table (1--5: some optima; 1--10: never), and the constraint diagnosis listing the relaxed cannot-link.}
 \caption{Use case 3: (a) diagnosis and minimum-cost repair of the data; (b) optimal teams, pair stability across optima, and the cheapest relaxation of incompatible requirements.}
 \label{fig:synthetic}
 \end{figure}
 
-The same KG supports the remaining tasks that need costs or sources: counterfactual completions of $s$-plexes, $k$-cores, typed paths and motifs, and reasoning across the three provenance scenarios declared in its configuration (Figure~\ref{fig:worlds}). They are evaluated in Section~\ref{sec:evaluation}. The generator of this KG, with the same schema, also produces the KGs of growing size used for scaling.
+The same KG supports the remaining tasks that need costs or sources: counterfactual completions of $s$-plexes, $k$-cores, typed paths and motifs, and reasoning across the three provenance scenarios declared in its configuration (Section~\ref{sec:worlds}). They are evaluated in Section~\ref{sec:evaluation}. The generator of this KG, with the same schema, also produces the KGs of growing size used for scaling.
 
 %-------------------------------------------------------------------------------------------
 \subsection{Benchmark Datasets}
 
 \paragraph{Karate club.}
-Zachary's network~\cite{Zachary77} is the standard benchmark of exact modularity maximisation, with a known optimum $\mathcal{Q}^*=0.4198$ over four communities~\cite{BrandesDGGHNW08,AloiseCCPHP10}. It is the reference point for the formulations of Section~\ref{sec:communities} and for the structural tasks on a graph whose answers are published.
+Zachary's network~\cite{Zachary77} is the standard benchmark of exact modularity maximisation, with a known optimum $\mathcal{Q}^*=0.4198$ over four communities~\cite{AgarwalK08,AloiseCCPHP10}. It is the reference point for the formulations of Section~\ref{sec:communities} and for the structural tasks on a graph whose answers are published.
 
 \paragraph{Southern Women.}
 Davis, Gardner and Gardner's dataset~\cite{DavisGG41} records the attendance of 18 women at 14 social events. It is mapped to a KG with two node types and one record type, \texttt{attended}, so that the woman--woman relation is never materialised: it is the contextual relation induced by shared events. The graph exercises typed motifs (two women at one event, three women at one event), with and without symmetry breaking, contextual cliques, and typed paths that alternate the two node types.

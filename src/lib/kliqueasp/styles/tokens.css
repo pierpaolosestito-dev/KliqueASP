@@ -1,0 +1,57 @@
+/*
+ * Design tokens shared by the analysis panels, their charts and the result rows.
+ * Chart colors were checked with the dataviz palette validator (light surface #ffffff):
+ * --kq-chart-positive / --kq-chart-negative pass lightness, chroma, CVD (ΔE 11.6) and contrast.
+ * --kq-chart-neutral is a neutral midpoint, never an identity color, and is always labelled.
+ */
+:root {
+  --kq-font: var(--body-font, Arial, Helvetica, sans-serif);
+  --kq-font-mono: Consolas, "Courier New", monospace;
+  --kq-text-xs: 11px;
+  --kq-text-sm: 12px;
+  --kq-text-md: 13px;
+  --kq-text-lg: 15px;
+  --kq-text-xl: 22px;
+
+  --kq-ink: #172033;
+  --kq-ink-muted: #475569;
+  --kq-ink-subtle: #64748b;
+  --kq-surface: #ffffff;
+  --kq-surface-sunken: #f6f8fb;
+  --kq-surface-raised: #ffffff;
+  --kq-border: #dbe3ee;
+  --kq-border-strong: #b8c4d1;
+
+  --kq-accent: #1e645d;
+  --kq-accent-hover: #174d47;
+  --kq-accent-ink: #ffffff;
+  --kq-accent-soft: #e3f1ee;
+  --kq-selected-bg: #d4ece7;
+  --kq-selected-border: #1e645d;
+  --kq-focus: #2563eb;
+
+  --kq-chart-bar: #008574;
+  --kq-chart-bar-emphasis: #0b4f46;
+  --kq-chart-bar-muted: #9fcfc8;
+  --kq-chart-track: #edf2f6;
+  --kq-chart-positive: #008574;
+  --kq-chart-negative: #c4580f;
+  --kq-chart-neutral: #7c8a9e;
+  --kq-chart-gap: 2px;
+
+  --kq-status-success: #166534;
+  --kq-status-success-bg: #ecfdf3;
+  --kq-status-warning: #92400e;
+  --kq-status-warning-bg: #fffbeb;
+  --kq-status-error: #b42318;
+  --kq-status-error-bg: #fef3f2;
+  --kq-status-info: #1e40af;
+  --kq-status-info-bg: #eff6ff;
+
+  --kq-space-1: 4px;
+  --kq-space-2: 8px;
+  --kq-space-3: 12px;
+  --kq-space-4: 16px;
+  --kq-radius-sm: 6px;
+  --kq-radius-md: 10px;
+}

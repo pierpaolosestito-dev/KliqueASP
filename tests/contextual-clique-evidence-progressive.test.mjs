@@ -18,7 +18,8 @@ test("every contextual pair witness exposes all supporting edge IDs progressivel
     "edge records should be available page by page instead of leaving the remainder as an inaccessible count");
 });
 
-test("large contextual groups expose their full focal-node membership progressively", () => {
-  assert.match(panel, /Full list of focal nodes · \{result\.sourceNodeIds\.length\}/);
-  assert.match(panel, /<ProgressiveList items=\{result\.sourceNodeIds\} resetKey=\{result\} label="focal nodes"/);
+test("large contextual groups expose their full membership of selected nodes progressively", () => {
+  assert.match(panel, /Full list of selected nodes · \{result\.sourceNodeIds\.length\}/);
+  assert.match(panel, /<ProgressiveList items=\{result\.sourceNodeIds\} resetKey=\{result\} label="selected nodes"/);
+  assert.doesNotMatch(panel, /focal nodes/i, "the panel speaks of selected nodes, not focal nodes");
 });

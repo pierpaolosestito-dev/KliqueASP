@@ -13,3 +13,17 @@ native clingo, threads=1, timeout=300s, encodings=community,connected,incrementa
 [modularity-frontier-native] modularity exact (community) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.267436, 2 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a
 [modularity-frontier-native] modularity exact (connected) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.267436, 2 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a
 [modularity-frontier-native] modularity exact (incremental) synthetic slice persons=36; n=36; m=137 :: TIMEOUT Q=0.033033, 26 communities (best within budget) | ref Louvain Q=0.427380 | agree n/a
+[modularity-frontier-native] modularity exact (equivalence) synthetic slice persons=36; n=36; m=137 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (community) synthetic slice persons=48; n=48; m=193 :: TIMEOUT Q=0.251188, 5 communities (best within budget) | ref Louvain Q=0.448482 | agree n/a
+[modularity-frontier-native] modularity exact (connected) synthetic slice persons=48; n=48; m=193 :: TIMEOUT Q=0.273658, 6 communities (best within budget) | ref Louvain Q=0.448482 | agree n/a
+[modularity-frontier-native] modularity exact (incremental) synthetic slice persons=48; n=48; m=193 :: TIMEOUT Q=0.030323, 40 communities (best within budget) | ref Louvain Q=0.448482 | agree n/a
+[modularity-frontier-native] modularity exact (equivalence) synthetic slice persons=48; n=48; m=193 :: TIMEOUT Q=0.294021, 9 communities (best within budget) | ref Louvain Q=0.448482 | agree n/a
+[modularity-frontier-native] modularity exact (community) karate; n=34; m=78 :: TIMEOUT Q=0.263314, 8 communities (best within budget) | ref Louvain Q=0.419790; literature optimum 0.4197896120973044 | agree n/a
+[modularity-frontier-native] modularity exact (connected) karate; n=34; m=78 :: TIMEOUT Q=0.304076, 5 communities (best within budget) | ref Louvain Q=0.419790; literature optimum 0.4197896120973044 | agree n/a
+[modularity-frontier-native] modularity exact (incremental) karate; n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (equivalence) karate; n=34; m=78 :: TIMEOUT TIMEOUT | ref  | agree n/a
+[modularity-frontier-native] modularity exact (community) psychology group=Filosofia; n=26; m=31 :: TIMEOUT Q=0.442248, 6 communities (best within budget) | ref Louvain Q=0.563476 | agree n/a
+[modularity-frontier-native] modularity exact (connected) psychology group=Filosofia; n=26; m=31 :: TIMEOUT Q=0.570760, 5 communities (best within budget) | ref Louvain Q=0.563476 | agree n/a
+[modularity-frontier-native] modularity exact (incremental) psychology group=Filosofia; n=26; m=31 :: TIMEOUT Q=0.255983, 12 communities (best within budget) | ref Louvain Q=0.563476 | agree n/a
+[modularity-frontier-native] modularity exact (equivalence) psychology group=Filosofia; n=26; m=31 :: OPTIMUM FOUND Q=0.570760, 5 communities (proven) | ref Louvain Q=0.563476 | agree yes
+[modularity-frontier-native] saved 25 rows; checked 7, disagreements 0

@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 2,
+  "features": {
+    "filters": true,
+    "timeline": true,
+    "labelVisibilityToggle": true,
+    "nodeLabelsVisibleByDefault": true
+  },
+  "timeline": {
+    "start": 2019,
+    "end": 2025,
+    "initialWindow": {
+      "start": 2019,
+      "end": 2025
+    },
+    "debounceMs": 120
+  },
+  "nodeTypes": {
+    "person": { "color": "#38bdf8" },
+    "unit": { "color": "#f59e0b" },
+    "project": { "color": "#c084fc" }
+  },
+  "colors": {
+    "edgeTypes": {
+      "social-tie": "#38bdf8",
+      "mentoring": "#f59e0b",
+      "collaboration": "#22c55e",
+      "member-of": "#a78bfa",
+      "participates-in": "#ec4899"
+    }
+  },
+  "graph": {
+    "backgroundColor": "#050816",
+    "nodeOpacity": 0.96,
+    "linkOpacity": 0.62,
+    "linkWidth": 1
+  },
+  "forces": {
+    "charge": -50,
+    "linkDistance": 72,
+    "linkStrength": 0.45,
+    "nodeCollisionRadius": 16
+  },
+  "graphMapping": {
+    "node": {
+      "idField": "$.id",
+      "labelField": "$.label",
+      "typeField": "$.type",
+      "roleField": "$.roles[*]",
+      "groupFields": ["$.groups[*]"],
+      "removalCostField": "$.removalCost",
+      "attributes": {
+        "careerStage": "$.careerStage",
+        "discipline": "$.discipline",
+        "registryCode": "$.registryCode"
+      }
+    },
+    "edge": {
+      "idField": "$.id",
+      "sourceField": "$.source",
+      "targetField": "$.target",
+      "typeField": "$.type",
+      "direction": "undirected",
+      "identity": "multigraph",
+      "validity": {
+        "fromField": "$.validFrom",
+        "toField": "$.validTo"
+      },
+      "weightField": "$.weight",
+      "removalCostField": "$.cutCost",
+      "confidenceField": "$.confidence",
+      "confidenceRange": { "min": 0, "max": 1 },
+      "provenanceField": "$.provenance",
+      "attributes": {
+        "polarity": "$.polarity",
+        "channel": "$.channel",
+        "eventRef": "$.eventRef"
+      }
+    }
+  },
+  "graphIntegrity": {
+    "requireNodeTypes": true,
+    "requireEdgeTypes": true,
+    "allowedNodeTypes": ["person", "unit", "project"],
+    "allowedEdgeTypes": ["social-tie", "mentoring", "collaboration", "member-of", "participates-in"],
+    "edgeTypeDomains": [
+      { "edgeType": "social-tie", "sourceNodeTypes": ["person"], "targetNodeTypes": ["person"] },
+      { "edgeType": "mentoring", "sourceNodeTypes": ["person"], "targetNodeTypes": ["person"] },
+      { "edgeType": "collaboration", "sourceNodeTypes": ["person"], "targetNodeTypes": ["person"] },
+      { "edgeType": "member-of", "sourceNodeTypes": ["person"], "targetNodeTypes": ["unit"] },
+      { "edgeType": "participates-in", "sourceNodeTypes": ["person"], "targetNodeTypes": ["project"] }
+    ],
+    "requiredNodeAttributes": [
+      { "nodeType": "person", "attributes": ["careerStage", "discipline", "registryCode"] },
+      { "nodeType": "unit", "attributes": ["registryCode"] },
+      { "nodeType": "project", "attributes": ["registryCode"] }
+    ],
+    "requiredEdgeAttributes": [
+      { "edgeType": "social-tie", "attributes": ["polarity", "channel", "eventRef"] }
+    ],
+    "nodeAttributeDomains": [
+      { "nodeType": "person", "attribute": "careerStage", "allowedValues": ["early", "mid", "senior"] }
+    ],
+    "edgeAttributeDomains": [
+      { "edgeType": "social-tie", "attribute": "polarity", "allowedValues": [-1, 1] }
+    ],
+    "requiredEdgeIntervals": ["social-tie", "mentoring", "collaboration", "member-of", "participates-in"],
+    "uniqueNodeAttributes": [
+      { "nodeType": "person", "attribute": "registryCode" },
+      { "nodeType": "unit", "attribute": "registryCode" },
+      { "nodeType": "project", "attribute": "registryCode" }
+    ],
+    "uniqueEdgeAttributes": [
+      { "edgeType": "social-tie", "attribute": "eventRef" }
+    ],
+    "cardinalities": [
+      { "nodeType": "person", "edgeType": "member-of", "incidence": "any", "min": 1, "max": 2 }
+    ],
+    "repairSuggestions": {
+      "edgeTypeReplacements": [
+        {
+          "edgeId": "mis-typed-alice-project",
+          "expectedType": "member-of",
+          "newType": "participates-in",
+          "cost": 1
+        }
+      ]
+    }
+  },
+  "graphAnalysis": {
+    "motifs": [
+      {
+        "id": "ordered-social-chain",
+        "label": "Sociale in tre passaggi temporali",
+        "roles": {
+          "first": { "nodeTypes": ["person"] },
+          "second": { "nodeTypes": ["person"] },
+          "third": { "nodeTypes": ["person"] },
+          "fourth": { "nodeTypes": ["person"] }
+        },
+        "edges": [
+          { "sourceRole": "first", "targetRole": "second", "edgeType": "social-tie" },
+          { "sourceRole": "second", "targetRole": "third", "edgeType": "social-tie" },
+          { "sourceRole": "third", "targetRole": "fourth", "edgeType": "social-tie" }
+        ],
+        "temporal": { "semantics": "orderedByStart", "strict": true }
+      },
+      {
+        "id": "senior-peer-mentoring",
+        "label": "Senior collegato a un profilo junior tramite un collega",
+        "roles": {
+          "senior": { "nodeTypes": ["person"], "attributes": { "careerStage": "senior" } },
+          "peer": { "nodeTypes": ["person"], "attributes": { "careerStage": "mid" } },
+          "junior": { "nodeTypes": ["person"], "attributes": { "careerStage": "early" } }
+        },
+        "edges": [
+          { "sourceRole": "senior", "targetRole": "peer", "edgeType": "social-tie" },
+          { "sourceRole": "peer", "targetRole": "junior", "edgeType": "mentoring" }
+        ]
+      }
+    ],
+    "motifCount": {
+      "partitionSize": 2,
+      "maxDurationMs": 300000
+    },
+    "communities": {
+      "useEdgeWeights": true,
+      "resolution": 1,
+      "minCount": 2,
+      "maxCount": 3,
+      "mustLink": [["alice", "bruno"]],
+      "cannotLink": [["alice", "dario"]],
+      "attributeBounds": [
+        { "attribute": "careerStage", "value": "early", "minPerCommunity": 1 }
+      ],
+      "topologyCounterfactuals": {
+        "edgeEdits": [
+          {
+            "id": "add-bruno-dario",
+            "action": "add",
+            "sourceNodeId": "bruno",
+            "targetNodeId": "dario",
+            "cost": 2,
+            "weight": 1
+          },
+          {
+            "id": "remove-carla-dario-social",
+            "action": "remove",
+            "edgeId": "social-cd",
+            "cost": 1
+          }
+        ]
+      }
+    },
+    "provenanceScenarios": {
+      "scenarios": [
+        { "id": "survey", "label": "Solo survey", "sources": ["survey"] },
+        { "id": "interviews", "label": "Solo interviste", "sources": ["interviews"] },
+        { "id": "combined", "label": "Fonti combinate", "sources": ["survey", "interviews"] }
+      ],
+      "unattributedEdges": "exclude",
+      "referenceMatching": "any",
+      "worldAssumption": "finite-exhaustive-worlds"
+    },
+    "counterfactuals": {
+      "edgeAdditions": [
+        {
+          "id": "candidate-bruno-dario-mentoring",
+          "sourceNodeId": "bruno",
+          "targetNodeId": "dario",
+          "edgeType": "mentoring",
+          "cost": 2,
+          "attributes": { "channel": "hypothetical" },
+          "validity": { "from": 2023, "to": 2025 }
+        }
+      ]
+    },
+    "contextualClique": {
+      "focusNodeTypes": ["person"],
+      "contextNodeTypes": ["unit"],
+      "edgeTypes": ["member-of"],
+      "minimumSize": 3
+    },
+    "signedTriads": {
+      "attribute": "polarity",
+      "positiveValues": [1],
+      "negativeValues": [-1],
+      "edgeTypes": ["social-tie"]
+    }
+  }
+}

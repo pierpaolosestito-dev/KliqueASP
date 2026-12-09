@@ -1,6 +1,23 @@
 \section{Background}
 \label{sec:background}
 
+The examples of this section use five entities of the running example of Section~\ref{sec:model} (Figure~\ref{fig:running}): the persons $a$, $b$, $c$, $d$ and the research unit $u$.
+
+\paragraph{JSON and JSONPath.}
+Graphs are supplied as JavaScript Object Notation (JSON) documents: objects are sets of key--value pairs delimited by braces, arrays are ordered lists delimited by brackets, and values are strings, numbers, Booleans, arrays or objects. A JSONPath expression selects values inside a document by following member names (\texttt{\$.validFrom}) and array wildcards (\texttt{[*]}) from the root \texttt{\$} of the object it is evaluated on. The system uses this fragment, which reaches any scalar of a nested record.
+
+\begin{example}[JSONPath]
+\label{ex:bg-jsonpath}
+The data document of the running example contains, among others, the following node and record:
+\begin{lstlisting}[language=json]
+{ "id": "a", "type": "person", "careerStage": "senior",
+  "groups": ["lab"] }
+{ "id": "r1", "source": "a", "target": "b", "type": "social-tie",
+  "validFrom": 2018, "validTo": 2021 }
+\end{lstlisting}
+Evaluated on the node, \texttt{\$.groups[*]} returns \texttt{lab} and \texttt{\$.careerStage} returns \texttt{senior}; evaluated on the record, \texttt{\$.validFrom} and \texttt{\$.validTo} return 2018 and 2021. A node without a \texttt{groups} field yields no value, not an error. Section~\ref{sec:model} uses such expressions to declare which field realises each component of the graph model (Example~\ref{ex:running-config}).
+\end{example}
+
 \paragraph{Answer Set Programming.}
 We use the language of \textit{clingo}~\cite{GebserKKS19} as standardised by ASP-Core-2~\cite{DBLP:journals/tplp/CalimeriFGIKKLM20}, and recall only the constructs used by the encodings.
 A \emph{rule} has the form $h \leftarrow b_1,\dots,b_n$, written \lstinline|h :- b1, ..., bn.|, where $h$ is an atom (or empty, for a \emph{constraint}) and each $b_i$ is a literal, that is, an atom $a$, its default negation \lstinline|not a|, a built-in comparison, or an aggregate.
@@ -11,9 +28,43 @@ A program with variables is first \emph{grounded}, i.e.\ replaced by an equivale
 
 Two properties are used throughout. First, a program without choice rules, disjunction and default negation through recursion is \emph{stratified}: it has at most one answer set, which the grounder computes without search. Second, constraints only remove answer sets, so adding a constraint to a program is a sound way to impose a property on its solutions.
 
+\begin{example}[Guess and check]
+\label{ex:bg-asp}
+The six adjacencies among $a,b,c,d,u$ are given as facts, together with a stratified rule that makes them symmetric:
+\begin{asp}
+node(a). node(b). node(c). node(d). node(u).
+edge(a,b). edge(b,c). edge(a,c). edge(a,d). edge(a,u). edge(c,u).
+edge(V,U) :- edge(U,V).
+\end{asp}
+The following program, the base of the clique encodings of Section~\ref{sec:cohesive}, guesses a set of nodes and checks that it is a clique:
+\begin{asp}
+{ in(V) : node(V) }.
+:- in(U), in(V), U < V, not edge(U,V).
+\end{asp}
+The choice rule admits the $2^5$ subsets of the nodes, and the constraint discards those containing two non-adjacent nodes. Fourteen answer sets remain, one per clique: the empty set, the five singletons, the six adjacent pairs, and the triangles $\{a,b,c\}$ and $\{a,c,u\}$.
+\end{example}
+
 \paragraph{Optimization and reasoning modes.}
-Weak constraints and the statements \lstinline|#minimize{ w@l,t : body }| and \lstinline|#maximize{...}| assign a cost vector to each answer set, compared lexicographically by priority level $l$. An answer set is \emph{optimal} if no answer set has a smaller cost. The encodings rely on the following solver behaviours of \textit{clingo}~\cite{GebserKKS12}: \texttt{--opt-mode=opt} returns one optimal answer set and reports \texttt{OPTIMUM FOUND} only after proving optimality; \texttt{--opt-mode=optN} enumerates all optimal answer sets; \texttt{--opt-mode=enum} enumerates answer sets ignoring the objective; \texttt{--enum-mode=brave} and \texttt{cautious} compute the union and the intersection of the answer sets~\cite{AlvianoDR14}; \texttt{--opt-strategy=usc} selects core-guided optimization~\cite{AndresKMS12}; and \lstinline|#project| restricts enumeration to distinct projections on the listed predicates~\cite{GebserKS09}.
+Weak constraints and the statements \lstinline|#minimize{ w@l,t : body }| and \lstinline|#maximize{...}| assign a cost vector to each answer set, compared lexicographically by priority level $l$. An answer set is \emph{optimal} if no answer set has a smaller cost. The encodings rely on the following solver behaviours of \textit{clingo}~\cite{GebserKKS12}: \texttt{--opt-mode=opt} returns one optimal answer set and reports \texttt{OPTIMUM FOUND} only after proving optimality; \texttt{--opt-mode=optN} enumerates all optimal answer sets; \texttt{--opt-mode=enum} enumerates answer sets ignoring the objective; \texttt{--enum-mode=brave} and \texttt{cautious} compute the union and the intersection of the answer sets~\cite{AlvianoDR14}, of the optimal ones when combined with \texttt{optN}; \texttt{--opt-strategy=usc} selects core-guided optimization~\cite{AndresKMS12}; and \lstinline|#project| restricts enumeration to distinct projections on the listed predicates~\cite{GebserKS09}.
 An enumeration is \emph{complete} when the solver reports that no further model exists.
 
-\paragraph{JSON and JSONPath.}
-Graphs are supplied as JavaScript Object Notation (JSON) documents. A JSONPath expression such as \texttt{\$.data.roles[*].group} selects values inside nested objects and arrays: the expression above returns the \texttt{group} field of every element of the \texttt{roles} array of the \texttt{data} object. The system uses the fragment made of member access and array wildcards, which is enough to reach any scalar in a nested record.
+\begin{example}[Optimization and reasoning modes]
+\label{ex:bg-opt}
+Adding \lstinline|#maximize { 1,V : in(V) }.| to the program of Example~\ref{ex:bg-asp} turns it into the maximum clique problem. A maximisation is reported as the minimisation of the negated cost, so the size of a clique appears as a negative value. With \texttt{--opt-mode=opt}, clingo prints a sequence of improving answer sets and stops when it has proved that no better one exists:
+\begin{lstlisting}
+Answer: 3
+in(a) in(c)
+Optimization: -2
+Answer: 4
+in(a) in(c) in(u)
+Optimization: -3
+OPTIMUM FOUND
+\end{lstlisting}
+The models found before the last one are not solutions, and the last one is proved optimal only by the status \texttt{OPTIMUM FOUND}; an interrupted run would leave an incumbent that may not be optimal. With \texttt{--opt-mode=optN} the solver enumerates the two optimal answer sets, \{\lstinline|in(a)|, \lstinline|in(b)|, \lstinline|in(c)|\} and \{\lstinline|in(a)|, \lstinline|in(c)|, \lstinline|in(u)|\}, both of cost $-3$. Adding \texttt{--enum-mode=brave} returns their union, \{\lstinline|in(a)|, \lstinline|in(b)|, \lstinline|in(c)|, \lstinline|in(u)|\}, and \texttt{--enum-mode=cautious} their intersection, \{\lstinline|in(a)|, \lstinline|in(c)|\}: $a$ and $c$ belong to every maximum clique, $b$ and $u$ to some, and $d$ to none. The system reads the JSON output of clingo, which summarises the call as
+\begin{lstlisting}[language=json]
+"Result": "OPTIMUM FOUND",
+"Models": { "Number": 6, "More": "no", "Optimum": "yes",
+            "Optimal": 2, "Costs": [-3] }
+\end{lstlisting}
+where \texttt{"More": "no"} attests that the enumeration is complete. Section~\ref{sec:architecture} turns these fields into the result statements shown to the user (Table~\ref{tab:status}), and Section~\ref{sec:worlds} uses brave and cautious reasoning across optima and scenarios.
+\end{example}

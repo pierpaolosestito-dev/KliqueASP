@@ -15,12 +15,13 @@ import { buildContextualCliqueProgram } from "../../src/lib/kliqueasp/graph/cont
 import { buildTypedMotifCountProgram, buildTypedMotifProgram } from "../../src/lib/kliqueasp/graph/motifTask.ts";
 import { buildGraphIntegrityProgram } from "../../src/lib/kliqueasp/graph/integrityTask.ts";
 
-const here = new URL(".", import.meta.url);
-const graph = normalizeGraphData(JSON.parse(readFileSync(new URL("data.json", here), "utf8")), JSON.parse(readFileSync(new URL("config.json", here), "utf8")));
-const b = buildAspFactsFromGraph(graph, undefined, {});
+// The running example is distributed with the system (Sandbox: "Running example").
+const examples = new URL("../../src/lib/kliqueasp/data/examples/", import.meta.url);
+const graph = normalizeGraphData(JSON.parse(readFileSync(new URL("running-example.json", examples), "utf8")), JSON.parse(readFileSync(new URL("running-example.config.json", examples), "utf8")));
+const b = buildAspFactsFromGraph(graph, undefined, { includeEdgeProvenance: false });
 const name = (i) => b.reverseIndex[Number(i)];
 const persons = project(graph, (n) => n.analysis?.type === "person");
-const pb = buildAspFactsFromGraph(persons, undefined, {});
+const pb = buildAspFactsFromGraph(persons, undefined, { includeEdgeProvenance: false });
 function project(g, keep) { const nodes = g.nodes.filter(keep); const ids = new Set(nodes.map((n) => n.id)); return { ...g, nodes, links: g.links.filter((l) => ids.has(l.source) && ids.has(l.target)) }; }
 
 function run(title, program, options = [], models = 0) {

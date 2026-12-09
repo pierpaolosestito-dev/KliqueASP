@@ -4232,7 +4232,7 @@ test("i cammini ASP restituiscono un cammino minimo corretto per tutte le coppie
           assert.ok(pairs.some(([source, target]) => [source, target].sort().join("|") === edge.join("|")));
           assert.ok(actual.edgeIdsByStep[index].length > 0, "ogni passo deve avere almeno un record testimone");
           assert.ok(actual.edgeIdsByStep[index].every((edgeId) =>
-            pathEdgeFacts.displayIdByEdgeId[edgeId]?.startsWith("coppia legacy:")
+            pathEdgeFacts.displayIdByEdgeId[edgeId]?.startsWith("legacy pair:")
           ));
         }
       }
@@ -4449,7 +4449,7 @@ test("i cammini ASP rispettano la direzione dichiarata e non inventano archi inv
   );
   assert.deepEqual(forwardPath?.nodeIds, ["a", "c"]);
   const generatedEdgeIdentity = Object.keys(pathEdgeFacts.displayIdByEdgeId)
-    .find((edgeId) => pathEdgeFacts.displayIdByEdgeId[edgeId].startsWith("chiave locale generata:"));
+    .find((edgeId) => pathEdgeFacts.displayIdByEdgeId[edgeId].startsWith("generated local key:"));
   assert.ok(generatedEdgeIdentity);
   assert.deepEqual(
     forwardPath?.edgeIdsByStep[0]?.slice().sort(),
@@ -4473,7 +4473,7 @@ test("i cammini ASP rispettano la direzione dichiarata e non inventano archi inv
     { depth: 1, nodeIds: ["a", "b", "c"] }
   ], "il certificato segue gli archi diretti e non include predecessori raggiungibili solo in senso inverso");
   assert.ok(!minimalityPath?.minimalityCertificate?.reachableByDepth[1].nodeIds.includes("predecessor"));
-  assert.ok(pathEdgeFacts.displayIdByEdgeId["source:ac"]?.startsWith("ID sorgente:"));
+  assert.ok(pathEdgeFacts.displayIdByEdgeId["source:ac"]?.startsWith("source edge ID:"));
 
   const backward = await runner.run(
     `${directedPathFacts}\n${buildMinimumHopPathProgram(indexByNodeId.get("c"), indexByNodeId.get("a"), 2, "", "directed")}`,

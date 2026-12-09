@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const structuralPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const structuralPanel = await readStructuralPanelSource();
 const jsonEditor = await readFile(new URL("../src/lib/kliqueasp/components/JsonEditor.svelte", import.meta.url), "utf8");
 const scenarioPanel = await readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8");
-const motifPanel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const motifPanel = await readMotifPanelSource();
 const infoPanel = await readFile(new URL("../src/lib/kliqueasp/components/InfoPanel.svelte", import.meta.url), "utf8");
 const contextualPanel = await readFile(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8");
 const solverPanel = await readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8");
@@ -21,9 +23,9 @@ const graph2DExportPanel = await readFile(new URL("../src/lib/kliqueasp/componen
 const analysisErrorMessage = await readFile(new URL("../src/lib/kliqueasp/components/AnalysisErrorMessage.svelte", import.meta.url), "utf8");
 const analysisErrorPanels = await Promise.all([
   readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readStructuralPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readMotifPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8"),
@@ -36,7 +38,7 @@ test("the home page metadata uses the same English graph-analysis language as th
 });
 
 test("k-core number export uses a concise English label", () => {
-  assert.match(structuralPanel, /Export core numbers \(CSV\)/);
+  assert.match(structuralPanel, /aria-label="Download the core number of every node as CSV"[^>]*>CSV<\/button>/);
   assert.doesNotMatch(structuralPanel, /Export core number CSV/i);
 });
 
@@ -55,8 +57,9 @@ test("community topology counterfactual uses concise English graph-analysis lang
 
   assert.match(topologySection, /Hypothetical topological changes for the pair/);
   assert.match(topologySection, /Find minimum-cost changes/);
-  assert.match(topologySection, /Exact modularity values/);
-  assert.match(topologySection, /not feasible/);
+  assert.match(topologySection, /Modularity of the changed graph/);
+  assert.match(topologySection, /topologyScore\(result\.togetherScaledScore, result\.modularityDenominator\)/);
+  assert.match(structuralPanel, /function topologyScore\(value: number \| null, denominator: string\): string \{\s*if \(value === null\) return "not feasible";/);
   assert.doesNotMatch(topologySection, /edge edit|minimum cost with ASP|Clingo searches the edits|infeasible/i);
 });
 
@@ -120,7 +123,9 @@ test("a new typed path step asks for its edge type before allowing execution", (
   const runButtonStart = structuralPanel.indexOf('class="run"');
   const runButtonEnd = structuralPanel.indexOf(">", runButtonStart);
   assert.ok(runButtonStart >= 0 && runButtonEnd > runButtonStart);
-  assert.match(structuralPanel.slice(runButtonStart, runButtonEnd), /invalidTypedPath/);
+  assert.match(structuralPanel.slice(runButtonStart, runButtonEnd), /disabled=\{runBlocked\}/);
+  assert.match(structuralPanel, /\$: runBlocked = isRunBlocked\([\s\S]*?invalidTypedPath/);
+  assert.match(structuralPanel, /function isRunBlocked\([\s\S]*?typedPathInvalid\) return true;/);
 });
 
 test("edge mapping placeholders use the same English terms as their visible field labels", () => {
@@ -130,14 +135,14 @@ test("edge mapping placeholders use the same English terms as their visible fiel
 });
 
 test("scenario clique comparison presents presence and stability without ASP jargon", () => {
-  assert.match(scenarioPanel, /Node presence in maximum cliques/);
-  assert.match(scenarioPanel, /present in all maximum cliques of every scenario/);
-  assert.match(scenarioPanel, /present in at least one maximum clique but not in all/);
+  assert.match(scenarioPanel, /Maximum clique comparison/);
+  assert.match(scenarioPanel, /Compares node presence in maximum cliques/);
+  assert.match(scenarioPanel, /present in all maximum cliques of every scenario/i);
+  assert.match(scenarioPanel, /present in at least one maximum clique but not in all/i);
   assert.match(scenarioPanel, /not present in all maximum cliques/);
   assert.match(scenarioPanel, /tied solutions/);
   assert.match(scenarioPanel, /assumes that the configured scenarios cover all the cases to consider/);
-  assert.match(scenarioPanel, /How to interpret node presence/);
-  assert.match(scenarioPanel, /\.semantics summary:focus-visible/);
+  assert.match(scenarioPanel, /<MethodDetails>[\s\S]*?“Present in all” requires[\s\S]*?<\/MethodDetails>/);
   assert.doesNotMatch(scenarioPanel, /plausible worlds/);
   assert.doesNotMatch(scenarioPanel, /Membership brave e cautious nei mondi|Cautious:|Not brave:|Answer set ottimi complessivi|proiezioni ASP/i);
 });
@@ -164,7 +169,7 @@ test("visible motif diagnostics and structural exports use English names", () =>
   assert.match(motifPanel, /Closest temporal matches/);
   assert.match(motifPanel, /Closest structural matches/);
   assert.doesNotMatch(motifPanel, /Diagnostica why-not temporale|Diagnostica why-not strutturale/);
-  assert.match(structuralPanel, /Export typed path diagnosis CSV/);
+  assert.match(structuralPanel, /aria-label="Download the typed path diagnosis as CSV"/);
   assert.match(structuralPanel, /Diagnosis of the covering in the scenario/);
   assert.doesNotMatch(structuralPanel, /Esporta certificato why-not|Esporta why-not dello scenario/);
 });
@@ -191,7 +196,7 @@ test("temporal path diagnostics and optional engine details use English graph-an
 test("graph context panels avoid exposing implementation jargon in primary copy", () => {
   assert.match(infoPanel, /Analysis and exports still refer to the entire filtered graph/);
   assert.doesNotMatch(infoPanel, /Proiezione ASP/);
-  assert.match(contextualPanel, /Configure the focal node types/);
+  assert.match(contextualPanel, /Configure the selected node types/);
   assert.doesNotMatch(contextualPanel, /graphAnalysis\.contextualClique|Solver in esecuzione/);
   assert.match(solverPanel, /Exclusion from the maximum clique verified/);
   assert.doesNotMatch(solverPanel, /Exclusion from the maximum clique verified by ASP|The ASP query found/);
@@ -230,7 +235,7 @@ test("scenario witness inspection is disabled while another analysis is running"
 });
 
 test("structural and toolbar copy explains comparisons without solver terminology", () => {
-  assert.match(structuralPanel, /present in all k-cores/);
+  assert.match(structuralPanel, /present in all k-cores/i);
   assert.match(structuralPanel, /Nodes in maximum k-plexes/);
   assert.match(structuralPanel, /Same component in at least one scenario/);
   assert.match(structuralPanel, /Check the pair's relationship/);
@@ -286,7 +291,7 @@ test("community pair scoring keeps exact solver values optional and in English",
 
 test("clique, k-plex, k-core, and typed-path explanations use English graph terms", () => {
   assert.match(structuralPanel, /Configured pair constraints \(together or separate\)/);
-  assert.match(structuralPanel, /Highlight the witness/);
+  assert.match(structuralPanel, /Highlight the result · \{kPlexMembershipDiagnosis\.witnessNodeIds\.length\} nodes/);
   assert.match(structuralPanel, /In each simultaneous round/);
   assert.match(structuralPanel, /temporal path with repetitions/);
   assert.match(structuralPanel, /Must be together[\s\S]*Must be separate/);
@@ -318,18 +323,19 @@ test("typed-path counterfactual explains repeated-node routes without English wa
 });
 
 test("k-plex summaries describe missing ties with correct singular and plural forms", () => {
-  assert.match(structuralPanel, /describeKPlexMissingTieAllowance\(Number\(parameter\)\)/);
+  assert.match(structuralPanel, /safeMissingTieAllowance\(Number\(parameter\)\)/);
+  assert.match(structuralPanel, /return describeKPlexMissingTieAllowance\(s\);/);
   assert.match(structuralPanel, /describeNonAdjacencyScope\(\)/);
-  assert.match(structuralPanel, /countForm\(Math\.max\(0, Number\(parameter\) - 1\), "pair", "pairs"\)/);
+  assert.match(structuralPanel, /\$: missingTieLimit = Math\.max\(0, Number\(parameter\) - 1\);/);
+  assert.match(structuralPanel, /\{missingTieLimit\} \{missingTieLimit === 1 \? "pair" : "pairs"\}/);
   assert.doesNotMatch(structuralPanel, /non più di \{Math\.max\(0, Number\(parameter\) - 1\)\} membri/);
   assert.doesNotMatch(structuralPanel, /parameter\) - 1\)\} coppie/);
 });
 
 test("separator summaries distinguish solution count from the selected witness size", () => {
-  assert.match(structuralPanel, /task === "minimumCostNodeSeparator" \? "minimum-cost solution" : "minimum solution"/);
-  assert.match(structuralPanel, /countForm\(resultSize, "node removed in the witness", "nodes removed in the witness"\)/);
-  assert.match(structuralPanel, /task === "minimumCostEdgeSeparator" \? "minimum-cost solution" : "minimum solution"/);
-  assert.match(structuralPanel, /countForm\(resultSize, "edge removed in the witness", "edges removed in the witness"\)/);
+  // Separate tiles: how many optimal solutions exist vs. how many elements the selected one removes.
+  assert.match(structuralPanel, /\{ label: edgeTask \? "Removed edges" : "Removed nodes", value: formatNumber\(resultSize, 0\)/);
+  assert.match(structuralPanel, /\{ label: costTask \? "Minimum-cost solutions" : "Minimum solutions", value: formatNumber\(resultSets\.length, 0\)/);
   assert.doesNotMatch(structuralPanel, /countForm\(resultSets\.length, "separatore minimo"|countForm\(resultSets\.length, "taglio minimo"/);
 });
 
@@ -376,8 +382,9 @@ test("integrity repair configuration paths stay optional and the primary guidanc
   assert.ok(repairStart >= 0 && repairEnd > repairStart);
   const repairHint = integrityPanel.slice(repairStart, repairEnd);
   assert.match(repairHint, /add candidate actions in the advanced JSON editor/);
-  assert.match(repairHint, /<details>[\s\S]*?<summary>Field path in the JSON configuration<\/summary>[\s\S]*?<code>graphIntegrity\.repairSuggestions<\/code>/);
-  assert.doesNotMatch(repairHint.slice(0, repairHint.indexOf("<details>")), /graphIntegrity\.repairSuggestions/);
+  assert.doesNotMatch(repairHint, /graphIntegrity\.repairSuggestions/);
+  const method = integrityPanel.slice(integrityPanel.indexOf("<MethodDetails>"), integrityPanel.indexOf("</MethodDetails>"));
+  assert.match(method, /<code>graphIntegrity\.repairSuggestions<\/code>/, "the exact JSON path stays available in the method details");
 });
 
 test("counterfactual results explain their status without solver jargon", () => {
@@ -395,7 +402,7 @@ test("counterfactual results explain their status without solver jargon", () => 
   assert.match(structuralCompletionPanel, /All minimum-cost proposals will be shown/);
   assert.doesNotMatch(structuralCompletionPanel, /saranno enumerati/i);
   assert.match(contextualPanel, /Show all maximum groups/);
-  assert.match(contextualPanel, /maximum groups listed/);
+  assert.match(contextualPanel, /Maximum groups listed/);
   assert.doesNotMatch(contextualPanel, /maximum groups enumerated/i);
 });
 
@@ -407,8 +414,9 @@ test("structural counterfactual parsing failures use concise English messages", 
 });
 
 test("integrity implementation metadata stays behind an optional technical disclosure", () => {
-  assert.match(integrityPanel, /<details class="asp-contract">\s*<summary>Technical details of the check<\/summary>/);
-  assert.match(integrityPanel, /integrityDiagnosisContract\.aspEncoding/);
+  const method = integrityPanel.slice(integrityPanel.indexOf("<MethodDetails>"), integrityPanel.indexOf("</MethodDetails>"));
+  assert.match(method, /<div class="asp-contract">\s*<strong>Diagnosis · \{integrityDiagnosisContract\.aspEncoding\}/);
+  assert.equal((integrityPanel.match(/integrityDiagnosisContract\.aspEncoding/g) ?? []).length, 1, "the contract appears only in the method details");
 });
 
 test("counterfactual configuration guidance stays readable and keeps the JSON path optional", () => {

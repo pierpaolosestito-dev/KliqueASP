@@ -5,7 +5,7 @@ Modularity~\cite{NewmanG04} scores a partition $\mathcal{P}$ of the nodes of a g
 \[
 \mathcal{Q}_\gamma(\mathcal{P})=\sum_{C\in\mathcal{P}}\left[\frac{L_C}{m}-\gamma\left(\frac{D_C}{2m}\right)^{2}\right],
 \]
-where $L_C$ is the number (or weight) of edges inside $C$, $D_C$ is the sum of the degrees of the members of $C$, and $\gamma$ is a resolution parameter. Maximising modularity is NP-hard~\cite{BrandesDGGHNW08}, and exact methods are limited to small graphs~\cite{AloiseCCPHP10}; heuristics such as Louvain~\cite{BlondelGLL08} scale but give no guarantee. The system offers exact modularity as an oracle on small projections, where it serves three purposes: certifying the optimum, imposing domain constraints that heuristics cannot take, and reasoning over all optimal partitions.
+where $L_C$ is the number (or weight) of edges inside $C$, $D_C$ is the sum of the degrees of the members of $C$, and $\gamma$ is a resolution parameter. Maximising modularity is NP-hard~\cite{BrandesDGGHNW08}, and exact methods are limited to small graphs~\cite{AloiseCCPHP10}; heuristics such as Louvain~\cite{BlondelGLL08} scale but give no guarantee. The system offers exact modularity as an oracle on small projections, where it serves three purposes: proving the optimum, imposing domain constraints that heuristics cannot take, and reasoning over all optimal partitions.
 
 \paragraph{Exact integer objective.}
 The input is given by \pred{modularity_candidate/1}, \pred{modularity_edge(E,U,V)}, \pred{modularity_degree(V,D)}, \pred{modularity_m(M)} and \pred{modularity_resolution(P,R)}, which encodes $\gamma=P/R$; weights are rescaled to integers beforehand (Section~\ref{sec:time}).
@@ -28,7 +28,7 @@ community_score(C,S) :- community_used(C), community_edge_count(C,L),
     S = 4*M*R*L - P*D*D.
 #maximize { S@1,C : community_score(C,S) }.
 \end{asp}
-Before generating the program the system bounds every coefficient and the largest attainable score; the bound is the exact integer range of JavaScript, so the caveat of Section~\ref{sec:time} on the 32-bit integers of the solver applies.
+The 32-bit caveat of Section~\ref{sec:time} applies.
 
 \paragraph{Canonical partitions.}
 A community is labelled by its smallest member: a node may only join a community whose label is not larger than itself, and a used label must belong to its own community.
@@ -59,12 +59,12 @@ Two optional constraints remove only non-optimal partitions. The first forbids a
 
 \begin{proposition}
 \label{prop:modularity-connected}
-In every partition of maximum modularity, every community is connected once zero-degree members are ignored. Hence neither constraint changes the set of optimal partitions with positive-degree members.
+In every partition of maximum modularity of the unconstrained problem, every community is connected once zero-degree members are ignored. Hence neither constraint changes the set of optimal partitions with positive-degree members.
 \end{proposition}
 \begin{proof}[Proof sketch]
 Let a community $C$ be the union of two non-empty parts $A$ and $B$ with no edge between them and $D_A,D_B>0$. Splitting $C$ into $A$ and $B$ preserves every internal edge and changes the score by $\gamma\,(D_C^2-D_A^2-D_B^2)/4m^2 = 2\gamma D_AD_B/4m^2>0$. So no optimal partition contains such a community~\cite{BrandesDGGHNW08}.
 \end{proof}
-The same argument justifies an exact factorisation: when the graph splits into components of positive weight, each component is solved separately with the global $m$ and $\gamma$, and the optima add up. The optimal partitions of the whole graph are then the products of the per-component optima, and the system caps this product at $10{,}000$ partitions.
+The same argument justifies an exact factorisation of the unconstrained problem: when the graph splits into components of positive weight, each component is solved separately with the global $m$ and $\gamma$, and the optima add up. The optimal partitions of the whole graph are then the products of the per-component optima, and the system caps this product at $10{,}000$ partitions.
 
 \paragraph{Constraints.}
 Since the objective is a sum of per-community scores, domain constraints are plain ASP constraints: must-link and cannot-link pairs, a minimum and maximum number of communities, and lower and upper bounds on the number of members of a community that satisfy an attribute condition, for example
@@ -82,7 +82,7 @@ The builders contain three further exact formulations of the same problem, not e
   \item an \emph{equivalence} formulation without labels, which guesses a symmetric, transitive \pred{same_community/2} relation, derives the canonical labels, and maximises the pairwise objective above, as in clique partitioning~\cite{GrotschelW89}; it is restricted to at most 18 candidates;
   \item a \emph{threshold} formulation, a decision program asking whether some canonical partition reaches a given scaled score, intended for external search on the objective.
 \end{itemize}
-Section~\ref{sec:evaluation} compares them; wherever optimality is proven, they return the same optimum.
+Section~\ref{sec:evaluation} compares them with the community-level objective; wherever optimality is proven they return the same optimum, and the threshold query confirms the optimal value.
 
 \begin{example}
 \label{ex:modularity}

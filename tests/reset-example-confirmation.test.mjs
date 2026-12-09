@@ -6,7 +6,7 @@ const editor = await readFile(new URL("../src/lib/kliqueasp/components/JsonEdito
 const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
 
 test("resetting the sample graph requires a clear inline confirmation before replacing user data", () => {
-  assert.match(editor, /on:click=\{requestResetConfirmation\}[\s\S]*?Ripristina esempio iniziale/);
+  assert.match(editor, /on:click=\{requestResetConfirmation\}[\s\S]*?Restore the initial example/);
   assert.match(editor, /The dataset and configuration will be replaced with the initial example\. Export the project to keep a copy\./);
   assert.match(editor, /<button[^>]*on:click=\{confirmResetExample\}[^>]*>Replace with the example<\/button>/);
 

@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readStructuralPanelSource();
 const counterfactualPanel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8");
 
 test("path certificates let users inspect every reachable node and supporting edge record", () => {
@@ -12,7 +13,7 @@ test("path certificates let users inspect every reachable node and supporting ed
   assert.match(panel, /items=\{pathEdgeIdsByStep\[step\] \?\? \[\]\}/);
   assert.match(panel, /items=\{edgeIds\} resetKey=\{resultSignature\} label="edge records of the step"/);
   assert.match(panel, /items=\{nodeSet\} resetKey=\{resultSignature\} label="path nodes"/);
-  assert.match(panel, /items=\{nodeSet\} resetKey=\{resultSignature\} label=\{task === "minimumEdgeSeparator"/);
+  assert.match(panel, /items=\{removedIds\} resetKey=\{resultSignature\} label=\{edgeTask \? "removed edges" : "removed nodes"\}/);
   assert.doesNotMatch(panel, /layer\.nodeIds\.slice\(0, 20\)/);
   assert.doesNotMatch(panel, /edgeIds\.slice\(0, 15\)/);
 });

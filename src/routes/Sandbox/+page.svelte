@@ -16,6 +16,10 @@
   import syntheticGraphConfig from "$lib/kliqueasp/data/examples/synthetic-graph.config.json";
   import syntheticGraphDirectedConfig from "$lib/kliqueasp/data/examples/synthetic-graph-directed.config.json";
   import syntheticGraphDataset from "$lib/kliqueasp/data/examples/synthetic-graph.json";
+  import runningExampleConfig from "$lib/kliqueasp/data/examples/running-example.config.json";
+  import runningExampleDataset from "$lib/kliqueasp/data/examples/running-example.json";
+  import aspMiniSyntheticConfig from "$lib/kliqueasp/data/examples/asp-mini-synthetic.config.json";
+  import aspMiniSyntheticDataset from "$lib/kliqueasp/data/examples/asp-mini-synthetic.json";
   import bitcoinOtcConfig from "$lib/kliqueasp/data/examples/bitcoin-otc.config.json";
   import bitcoinOtcManifest from "$lib/kliqueasp/data/examples/bitcoin-otc.manifest.json";
   import {
@@ -120,7 +124,7 @@
 
   const EXIT_SESSION_BACKUP_KEY = "kliqueasp-workbench-exit-backup";
   const EXIT_SESSION_BACKUP_MAX_CHARS = 1_500_000;
-  const DEFAULT_PROJECT_NAME = "Rete demo";
+  const DEFAULT_PROJECT_NAME = "Demo network";
 
   let configText = DEFAULT_CONFIG_TEXT;
   let datasetText = DEFAULT_DATASET_TEXT;
@@ -379,7 +383,7 @@
       errorTechnicalDetails = "";
       errorInput = "";
       projectDirty = false;
-      return `Richiesta di download inviata al browser: ${anchor.download}`;
+      return `Download request sent to the browser: ${anchor.download}`;
     } catch (error: any) {
       errorMessage = "The project was not exported. Check the configuration and dataset, then try again.";
       errorTechnicalDetails = error instanceof Error ? error.message : String(error ?? "Unspecified error.");
@@ -416,6 +420,9 @@
       case "davis-southern-women":
         loadDavisExample();
         break;
+      case "running-example":
+        loadRunningExample();
+        break;
       case "gahuku-gama-signed":
         loadGahukuGamaExample();
         break;
@@ -434,6 +441,9 @@
       case "synthetic-graph-directed":
         loadSyntheticGraphExample(true);
         break;
+      case "asp-mini-synthetic":
+        loadAspMiniSyntheticExample();
+        break;
       case "bitcoin-otc":
         await loadBitcoinOtcExample();
         break;
@@ -442,6 +452,14 @@
         loadKarateExample();
         break;
     }
+  }
+
+  function loadRunningExample() {
+    projectName = "Running example";
+    configText = JSON.stringify(runningExampleConfig, null, 2);
+    datasetText = JSON.stringify(runningExampleDataset, null, 2);
+    applyJson();
+    projectDirty = true;
   }
 
   function loadGahukuGamaExample() {
@@ -453,7 +471,7 @@
   }
 
   function loadTemporalEdgeExample() {
-    projectName = "Rete temporale";
+    projectName = "Temporal network";
     configText = JSON.stringify(temporalEdgeConfig, null, 2);
     datasetText = JSON.stringify(temporalEdgeDataset, null, 2);
     applyJson();
@@ -473,7 +491,7 @@
       const response = await fetch(`${base}/examples/sociopatterns-invs-full.json`);
       if (!response.ok) throw new Error(`HTTP ${response.status} while loading the full InVS dataset.`);
       const fullDataset = await response.json();
-      projectName = "SocioPatterns InVS completo";
+      projectName = "SocioPatterns InVS (full)";
       configText = JSON.stringify(invsFullConfig, null, 2);
       datasetText = JSON.stringify(fullDataset, null, 2);
       applyJson();
@@ -486,9 +504,17 @@
   }
 
   function loadSyntheticGraphExample(directed: boolean) {
-    projectName = directed ? "Synthetic Graph · orientato" : "Synthetic Graph";
+    projectName = directed ? "Synthetic Graph · directed" : "Synthetic Graph";
     configText = JSON.stringify(directed ? syntheticGraphDirectedConfig : syntheticGraphConfig, null, 2);
     datasetText = JSON.stringify(syntheticGraphDataset, null, 2);
+    applyJson();
+    projectDirty = true;
+  }
+
+  function loadAspMiniSyntheticExample() {
+    projectName = "Mini grafo ASP";
+    configText = JSON.stringify(aspMiniSyntheticConfig, null, 2);
+    datasetText = JSON.stringify(aspMiniSyntheticDataset, null, 2);
     applyJson();
     projectDirty = true;
   }

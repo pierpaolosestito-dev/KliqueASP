@@ -1,5 +1,5 @@
 /** Formats visible numeric values with English decimal and grouping separators. */
-export function formatItalianNumber(value: number | null | undefined, fractionDigits = 1): string {
+export function formatNumber(value: number | null | undefined, fractionDigits = 1): string {
   if (typeof value !== "number" || !Number.isFinite(value)) return "n/a";
 
   const digits = Number.isInteger(fractionDigits)

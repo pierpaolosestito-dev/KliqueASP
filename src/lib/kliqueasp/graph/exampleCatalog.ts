@@ -1,4 +1,5 @@
 export type WorkspaceExampleId =
+  | "running-example"
   | "karate-club"
   | "davis-southern-women"
   | "gahuku-gama-signed"
@@ -7,6 +8,7 @@ export type WorkspaceExampleId =
   | "sociopatterns-invs-full"
   | "synthetic-graph"
   | "synthetic-graph-directed"
+  | "asp-mini-synthetic"
   | "bitcoin-otc";
 
 export type GraphExampleCatalogEntry = {
@@ -21,6 +23,13 @@ export type GraphExampleCatalogEntry = {
 export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
   const workspaceHref = `${base}/Sandbox/`;
   return [
+    {
+      id: "running-example",
+      title: "Running example",
+      description: "5 nodes · 7 records · the example used in the paper",
+      href: `${workspaceHref}?start=example&example=running-example`,
+      opensWorkspaceExample: true
+    },
     {
       id: "karate-club",
       title: "Karate Club",
@@ -78,6 +87,13 @@ export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
       opensWorkspaceExample: true
     },
     {
+      id: "asp-mini-synthetic",
+      title: "Mini grafo ASP",
+      description: "7 nodi · 15 archi · pattern, tempo, provenienza e controfattuali",
+      href: `${workspaceHref}?start=example&example=asp-mini-synthetic`,
+      opensWorkspaceExample: true
+    },
+    {
       id: "bitcoin-otc",
       title: "Bitcoin OTC · SNAP",
       description: "35,592 ratings · most active initial 30-day window",
@@ -96,6 +112,7 @@ export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
 
 export function parseWorkspaceExampleId(value: string | null | undefined): WorkspaceExampleId {
   switch (value) {
+    case "running-example":
     case "davis-southern-women":
     case "gahuku-gama-signed":
     case "temporal-edge-projection":
@@ -103,6 +120,7 @@ export function parseWorkspaceExampleId(value: string | null | undefined): Works
     case "sociopatterns-invs-full":
     case "synthetic-graph":
     case "synthetic-graph-directed":
+    case "asp-mini-synthetic":
     case "bitcoin-otc":
       return value;
     case "karate-club":

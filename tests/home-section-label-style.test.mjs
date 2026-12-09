@@ -19,6 +19,6 @@ test("workspace labels stay sentence-case and analysis navigation does not simul
   assert.match(graphApp, /KliqueASP · Network analysis/);
   assert.match(graphApp, /\.toolbar-menu \.menu-group > span \{[^}]*letter-spacing: \.01em/);
   assert.doesNotMatch(graphApp, /\.toolbar-menu \.menu-group > span \{[^}]*text-transform: uppercase/);
-  assert.match(exportPanel, /<p class="eyebrow">Export in 2D<\/p>/);
+  assert.match(exportPanel, /<p class="eyebrow">2D graph<\/p>/);
   assert.doesNotMatch(exportPanel, /<p class="eyebrow">EXPORT<\/p>/);
 });

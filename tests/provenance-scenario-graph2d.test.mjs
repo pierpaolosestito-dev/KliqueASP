@@ -37,9 +37,10 @@ import {
   buildProvenanceScenarioStructuralMembershipGraph2DAnnotation
 } from "../src/lib/kliqueasp/graph/provenanceScenarioGraph2D.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
+import { readStructuralPanelSourceSync } from "./helpers/structuralPanelSource.mjs";
 
 const graphApp = readFileSync(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-const structuralPanel = readFileSync(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const structuralPanel = readStructuralPanelSourceSync();
 
 test("scenario membership 2D export explains one selected node as an aggregate", () => {
   const membership = {
@@ -74,9 +75,9 @@ test("scenario membership 2D export explains one selected node as an aggregate",
   assert.deepEqual(overlay.nodeIds, ["psychologist-1"]);
   assert.equal(scene.nodes.length, 1, "the aggregate membership selects only the chosen node");
   assert.equal(scene.links.length, 0, "no edges are attributed to the aggregate result");
-  assert.match(svg, /2\/3 scenarios · 4\/7 maximal cliques · present in only some optima/);
-  assert.match(svg, /Node presence in maximal cliques across scenarios/);
-  assert.match(svg, /Complete enumeration · 7 maximal cliques in 3 scenarios/);
+  assert.match(svg, /2\/3 scenarios · 4\/7 maximum cliques · present in only some maximum cliques/);
+  assert.match(svg, /Node presence in maximum cliques across scenarios/);
+  assert.match(svg, /Complete enumeration · 7 maximum cliques in 3 scenarios/);
 });
 
 test("scenario membership annotation handles a comparison with no optimal cliques", () => {
@@ -92,8 +93,8 @@ test("scenario membership annotation handles a comparison with no optimal clique
     totalOptimalAnswerSetCount: 0
   });
 
-  assert.equal(overlay.nodeAnnotations.candidate, "0/2 scenarios · no maximal clique computed · no optimum found");
-  assert.match(overlay.completionLabel, /Complete enumeration · 0 maximal cliques in 2 scenarios/);
+  assert.equal(overlay.nodeAnnotations.candidate, "0/2 scenarios · no maximum clique computed");
+  assert.match(overlay.completionLabel, /Complete enumeration · 0 maximum cliques in 2 scenarios/);
 });
 
 test("the scenario membership row wires its selected node into the annotated 2D overlay", () => {
@@ -278,8 +279,8 @@ test("clingo scenario clique membership flows from two projections to its annota
   assert.deepEqual(scene.nodes.map(({ id }) => id), ["c"]);
   assert.equal(scene.links.length, 0);
   assert.ok(svg.includes("1/2 scenarios"));
-  assert.ok(svg.includes("1/4 maximal cliques"));
-  assert.ok(svg.includes("Complete enumeration · 4 maximal cliques in 2 scenarios"));
+  assert.ok(svg.includes("1/4 maximum cliques"));
+  assert.ok(svg.includes("Complete enumeration · 4 maximum cliques in 2 scenarios"));
   assert.ok(!svg.includes('data-link-id="ab"'));
 });
 

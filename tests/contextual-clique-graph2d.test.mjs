@@ -12,6 +12,9 @@ import {
   validateContextualCliqueConfig
 } from "../src/lib/kliqueasp/graph/contextualCliqueTask.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+
+const motifPanelSource = await readMotifPanelSource();
 
 const projectFixture = parseKliqueAspProject(JSON.parse(readFileSync(new URL("./fixtures/contextual-clique-project.json", import.meta.url), "utf8")));
 const config = validateContextualCliqueConfig(projectFixture.graphConfig.graphAnalysis.contextualClique);
@@ -108,19 +111,21 @@ test("il comando contestuale collega l'evidenza alla vista 2D e all'export", () 
 
   assert.notEqual(start, -1, "GraphApp must define the contextual result handler");
   assert.match(handler, /buildContextualCliqueGraph2DOverlay\(result, data\?\.links \?\? \[\]\)/);
-  assert.match(handler, /showGraph2DExportPanel\s*=\s*true/);
+  assert.doesNotMatch(handler, /showGraph2DExportPanel\s*=\s*true/, "selecting a result highlights it; the 2D export opens only from its 2D action");
   assert.match(handler, /graph2DOverlayResultLabel\s*=\s*overlay\.resultLabel/);
-  assert.match(panel, /Highlight in 3D and open the 2D view/);
+  assert.doesNotMatch(panel, /Highlight in 3D and open the 2D view/, "selecting a group highlights it; the 2D download is an explicit action");
+  assert.match(panel, /class="group-row" aria-pressed=\{selectedResultKey === pairWitnessKey\(result\)\} on:click=\{\(\) => highlight\(result\)\}/);
+  assert.match(panel, /\{#if selectedResultKey === pairWitnessKey\(result\)\}[\s\S]*?<ResultActions resultName=\{`contextual group \$\{index \+ 1\}`\}[^>]*on:export2D/);
   assert.match(panel, /aria-pressed=\{selectedResultKey === pairWitnessKey\(result\)\}/);
   assert.match(panel, /selectedResultKey = pairWitnessKey\(result\);\s+dispatch\("highlight", result\)/);
   assert.match(panel, /if \(results !== previousResults\)[\s\S]*?selectedResultKey = null/);
   assert.match(panel, /function criteriaChanged\(\)[\s\S]*?selectedResultKey = null/);
-  assert.match(panel, /\.group-heading button\[aria-pressed="true"\]/);
+  assert.match(panel, /\.group-row\[aria-pressed="true"\]/);
 });
 
 test("cambiare i criteri contestuali scarta i risultati e il witness della ricerca precedente", () => {
   const graphApp = readFileSync(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-  const motifPanel = readFileSync(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+  const motifPanel = motifPanelSource;
   const panel = readFileSync(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8");
   const clearStart = graphApp.indexOf("  function clearContextualCliqueResultAndFocus() {");
   const clearEnd = graphApp.indexOf("\n  }", clearStart);

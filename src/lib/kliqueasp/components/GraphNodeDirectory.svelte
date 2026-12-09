@@ -44,7 +44,7 @@
   />
   <p class="node-directory-count" role="status" aria-live="polite">
     {matchingNodes.length} {matchingNodes.length === 1 ? "node" : "nodes"}
-    {normalizedQuery ? " trovati" : " visibili"}
+    {normalizedQuery ? " found" : " visible"}
   </p>
 
   {#if visibleNodes.length > 0}

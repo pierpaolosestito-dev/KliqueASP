@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import type { ClingoInvocationStats, ClingoInvocationTiming, WorkerWasmMemoryStats } from "../workerDiagnostics";
 
   export let stats: WorkerWasmMemoryStats | null = null;
@@ -9,11 +9,11 @@
   export let showClingoStats: boolean = false;
 
   function formatBytes(bytes: number): string {
-    return `${formatItalianNumber(bytes / (1024 * 1024), 2)} MiB`;
+    return `${formatNumber(bytes / (1024 * 1024), 2)} MiB`;
   }
 
   function formatMilliseconds(milliseconds: number): string {
-    return `${formatItalianNumber(milliseconds, 2)} ms`;
+    return `${formatNumber(milliseconds, 2)} ms`;
   }
 
   function formatClingoTiming(timing: ClingoInvocationTiming): string {

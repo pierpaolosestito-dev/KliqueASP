@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readMotifPanelSource();
 
 test("the motif-count cancel action is present only during an unfinished active count", () => {
   assert.match(panel, /\{#if motifCountProgress\.completed < motifCountProgress\.total && running\}\s*<button\s+type="button"\s+on:click=\{\(\) => dispatch\("cancelCount"\)\}\s+aria-describedby=\{motifCountNotice\.startsWith\("Cancellation"\) \? "motif-count-cancel-status" : undefined\}\s+disabled=\{motifCountNotice\.startsWith\("Cancellation"\)\}/);

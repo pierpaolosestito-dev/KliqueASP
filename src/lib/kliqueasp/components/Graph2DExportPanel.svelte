@@ -5,6 +5,8 @@
   import { describeNonAdjacencyScope } from "../graph/nonAdjacencyScope.ts";
   import { clampGraph2DPartitionIndex, parseGraph2DPartitionNumber, resolveGraph2DModeOnOpen } from "../graph/graph2DExportSelection.ts";
   import AnalysisErrorMessage from "./AnalysisErrorMessage.svelte";
+  import { tick } from "svelte";
+  import { announceWorkbenchStatus } from "../workbenchAnnouncement.ts";
 
   export let open = false;
   export let nodes: Graph2DNodeInput[] = [];
@@ -30,6 +32,14 @@
   export let scopeLabel = "";
   export let allowSampledProjectionPreview = false;
   export let onClose: () => void = () => {};
+  /**
+   * Download request issued from an analysis panel ("Download SVG/PNG" on a selected result).
+   * The image is built with the same pipeline as the dialog, in "Selected result only" mode
+   * and with the default display options, without opening the dialog.
+   */
+  /** Opened from a result's "Customize…" action: start on the selected result only. */
+  export let openInWitnessMode = false;
+  export let directDownloadRequest: { format: "svg" | "png"; nonce: number } | null = null;
 
   const MAX_PREVIEW_NODES = 5000;
   const MAX_PREVIEW_EDGES = 20000;
@@ -55,6 +65,9 @@
   let downloading = false;
   let dialogElement: HTMLDialogElement;
   let dialogTrigger: HTMLElement | null = null;
+  let directActive = false;
+  let handledDirectNonce = -1;
+  $: active = open || directActive;
 
   $: resolvedWidth = parseGraph2DDimension(width);
   $: resolvedHeight = parseGraph2DDimension(height);
@@ -146,7 +159,9 @@
       dialogTrigger = activeElement instanceof HTMLElement && activeElement !== document.body
         ? activeElement
         : null;
-      mode = resolveGraph2DModeOnOpen(mode, highlightedNodeIds.length > 0 || highlightedEdgeIds.length > 0);
+      mode = openInWitnessMode && (highlightedNodeIds.length > 0 || highlightedEdgeIds.length > 0)
+        ? "witness"
+        : resolveGraph2DModeOnOpen(mode, highlightedNodeIds.length > 0 || highlightedEdgeIds.length > 0);
       labelDisplayManuallyConfigured = false;
       exportError = "";
       exportErrorDetail = "";
@@ -160,11 +175,11 @@
     }
     wasOpen = open;
   }
-  $: exportEstimate = open
+  $: exportEstimate = active
     ? estimateGraph2DSceneSize(nodes, links, { mode, highlightedNodeIds, highlightedEdgeIds })
     : { nodeCount: 0, edgeCount: 0 };
   $: exportTooLarge = exportEstimate.nodeCount > MAX_PREVIEW_NODES || exportEstimate.edgeCount > MAX_PREVIEW_EDGES;
-  $: sampledProjection = open && allowSampledProjectionPreview && mode === "projection" && exportTooLarge
+  $: sampledProjection = active && allowSampledProjectionPreview && mode === "projection" && exportTooLarge
     ? sampleGraph2DProjectionPreview(nodes, links, {
         maxNodes: SAMPLED_PREVIEW_NODES,
         maxEdges: SAMPLED_PREVIEW_EDGES,
@@ -175,7 +190,7 @@
   $: isSampledProjectionPreview = sampledProjection !== null;
   $: sceneNodes = sampledProjection?.nodes ?? nodes;
   $: sceneLinks = sampledProjection?.links ?? links;
-  $: scene = open && (!exportTooLarge || isSampledProjectionPreview) && resolvedWidth !== null && resolvedHeight !== null
+  $: scene = active && (!exportTooLarge || isSampledProjectionPreview) && resolvedWidth !== null && resolvedHeight !== null
     ? buildGraph2DScene(sceneNodes, sceneLinks, {
         mode,
         width: resolvedWidth,
@@ -200,7 +215,7 @@
         showAnnotations: showNodeAnnotations || orderedNodeIds.length > 0
       })
     : 0;
-  $: if (open && scene && nodeTextAvailable && !labelDisplayManuallyConfigured) {
+  $: if (active && scene && nodeTextAvailable && !labelDisplayManuallyConfigured) {
     showLabels = estimatedLabelOverlaps === 0;
   }
   $: effectiveShowLabels = showLabels && nodeTextAvailable;
@@ -325,6 +340,39 @@
     }
   }
 
+  $: if (directDownloadRequest && directDownloadRequest.nonce !== handledDirectNonce) {
+    handledDirectNonce = directDownloadRequest.nonce;
+    if (!open) void runDirectDownload(directDownloadRequest.format);
+  }
+
+  async function runDirectDownload(format: "svg" | "png") {
+    mode = highlightedNodeIds.length > 0 || highlightedEdgeIds.length > 0 ? "witness" : "projection";
+    labelDisplayManuallyConfigured = false;
+    showNodeAnnotations = Object.keys(nodeAnnotations).length > 0;
+    showLegend = true;
+    transparentBackground = false;
+    if (highlightedCommunityPartitionIndex >= 0 && highlightedCommunityPartitionIndex < communityPartitions.length) {
+      selectPartitionIndex(highlightedCommunityPartitionIndex);
+    } else {
+      selectPartitionIndex(0);
+    }
+    clearExportError();
+    directActive = true;
+    await tick();
+    try {
+      if (exportTooLarge || !svg) {
+        announceWorkbenchStatus("The result is too large for a direct 2D download. Use Customize… to reduce it.");
+        return;
+      }
+      if (format === "svg") downloadSvg();
+      else await downloadPng();
+      if (exportError) announceWorkbenchStatus(exportError);
+      else if (downloadStatus) announceWorkbenchStatus(downloadStatus);
+    } finally {
+      directActive = false;
+    }
+  }
+
   function clearExportError() {
     exportError = "";
     exportErrorDetail = "";
@@ -362,8 +410,8 @@
     >
       <header class="dialog-header">
         <div>
-          <p class="eyebrow">Export in 2D</p>
-          <h2 id="graph-export-title">2D graph</h2>
+          <p class="eyebrow">2D graph</p>
+          <h2 id="graph-export-title">Export 2D</h2>
           <p class="scope">{exportScopeLabel}</p>
         </div>
         <button class="icon-button" type="button" aria-label="Close 2D export" title="Close 2D export" on:click={closeDialog}>×</button>
@@ -375,7 +423,7 @@
             <legend>Included elements</legend>
             <label class="radio-row">
               <input type="radio" name="graph-2d-mode" value="projection" bind:group={mode} />
-              <span><strong>Full projection</strong><small>{inputProjectionCountSummary}</small></span>
+              <span><strong>Whole filtered graph</strong><small>{inputProjectionCountSummary}</small></span>
             </label>
             <label class="radio-row" class:disabled={!hasWitness}>
               <input
@@ -466,7 +514,7 @@
               {#if svgOutputSizeLabel && !isSampledProjectionPreview}<span>Final SVG/PNG size: {svgOutputSizeLabel}.</span>{/if}
               {#if isSampledProjectionPreview && sampledProjection}
                 <span class="warning" role="status" aria-live="polite">
-                  Deterministic sampled preview: {scene.nodes.length.toLocaleString("en-US")} of {sampledProjection.totalNodeCount.toLocaleString("en-US")} nodes and {scene.links.length.toLocaleString("en-US")} of {sampledProjection.totalEdgeCount.toLocaleString("en-US")} ratings. This is not a complete image; narrow the range to export the exact graph.
+                  Deterministic sampled preview: {scene.nodes.length.toLocaleString("en-US")} of {sampledProjection.totalNodeCount.toLocaleString("en-US")} nodes and {scene.links.length.toLocaleString("en-US")} of {sampledProjection.totalEdgeCount.toLocaleString("en-US")} edges. Narrow the filters to export the exact graph.
                 </span>
               {/if}
               <span>{graphDirection === "directed" ? "Arrows indicate direction." : "Undirected network."}</span>
@@ -484,17 +532,17 @@
 
           {#if exportTooLarge}
             <div id="graph2d-export-size-blocker" class="warning" role="status" aria-live="polite">
-              {mode === "projection" ? "The full projection" : "The selected result"} includes {exportEstimate.nodeCount} {exportEstimate.nodeCount === 1 ? "node" : "nodes"} and {exportEstimate.edgeCount} {exportEstimate.edgeCount === 1 ? "edge" : "edges"}.
+              {mode === "projection" ? "The filtered graph" : "The selected result"} includes {exportEstimate.nodeCount} {exportEstimate.nodeCount === 1 ? "node" : "nodes"} and {exportEstimate.edgeCount} {exportEstimate.edgeCount === 1 ? "edge" : "edges"}.
               {#if exportEstimate.nodeCount > MAX_PREVIEW_NODES} Node limit: {MAX_PREVIEW_NODES}.{/if}
               {#if exportEstimate.edgeCount > MAX_PREVIEW_EDGES} Edge limit: {MAX_PREVIEW_EDGES}.{/if}
               {#if mode === "projection"}
                 {#if isSampledProjectionPreview}
-                  The preview uses a declared sample; full SVG and PNG remain disabled. Reduce the projection to export the exact graph.
+                  The preview is a sample, so full SVG and PNG remain disabled. Narrow the filters to export the exact graph.
                 {:else}
-                  Reduce the projection or select Selected result only; no elements are removed automatically.
+                  Narrow the filters or choose “Selected result only”.
                 {/if}
               {:else}
-                Narrow the selected result before generating the image; no elements are removed automatically.
+                Narrow the analysis scope before generating the image.
               {/if}
             </div>
           {/if}
@@ -523,11 +571,11 @@
                 <span aria-hidden="true">↗</span>
                 <strong>Preview suspended because of the result size</strong>
                 {#if mode === "projection" && hasWitness}
-                  <p>Reduce the filters in View or switch to “Selected result only”. The projection is not trimmed automatically.</p>
+                  <p>Narrow the filters in View or choose “Selected result only”. The graph is not trimmed automatically.</p>
                 {:else if mode === "projection"}
-                  <p>Reduce the filters in View and reopen the export window. The projection is not trimmed automatically.</p>
+                  <p>Narrow the filters in View and reopen this window. The graph is not trimmed automatically.</p>
                 {:else}
-                  <p>Narrow the analysis scope, recompute, and reopen the export window. The result is not trimmed automatically.</p>
+                  <p>Narrow the analysis scope, run it again and reopen this window. The result is not trimmed automatically.</p>
                 {/if}
               {/if}
             </div>

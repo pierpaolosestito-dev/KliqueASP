@@ -70,10 +70,13 @@ test("starting a new analysis clears a previous 2D overlay before validation or 
 
 test("selecting a result witness clears overlays from the previously selected analysis", () => {
   const solver = getComponentSection("<SolverPanel", "<ProvenanceScenarioAnalysisPanel");
-  for (const eventName of ["highlight", "highlightMembershipWitness"]) {
-    assert.match(getEventHandlerBlock(solver, eventName), /clearGraph2DOverlay\(\)/,
-      `SolverPanel ${eventName} must clear the previous 2D overlay`);
-  }
+  assert.match(getEventHandlerBlock(solver, "highlight"), /highlightCliqueResult\(/);
+  const cliqueHighlightStart = graphApp.indexOf("  function highlightCliqueResult(");
+  assert.notEqual(cliqueHighlightStart, -1, "GraphApp must define highlightCliqueResult");
+  const cliqueHighlight = graphApp.slice(cliqueHighlightStart, graphApp.indexOf("\n  }\n", cliqueHighlightStart));
+  assert.match(cliqueHighlight, /clearGraph2DOverlay\(\)/, "SolverPanel highlight must clear the previous 2D overlay");
+  assert.match(getEventHandlerBlock(solver, "highlightMembershipWitness"), /clearGraph2DOverlay\(\)/,
+    "SolverPanel highlightMembershipWitness must clear the previous 2D overlay");
 
   const provenance = getComponentSection("<ProvenanceScenarioAnalysisPanel", "<StructuralAnalysisPanel");
   assert.match(getEventHandlerBlock(provenance, "highlight"), /clearGraph2DOverlay\(\)/,

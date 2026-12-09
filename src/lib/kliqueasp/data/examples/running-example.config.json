@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 2,
+  "nodeTypes": { "person": { "color": "#60a5fa" }, "unit": { "color": "#34d399" } },
+  "colors": {
+    "edgeTypes": { "social-tie": "#64748b", "collaboration": "#22c55e", "mentoring": "#f59e0b", "member-of": "#a78bfa" }
+  },
+  "graphMapping": {
+    "node": { "idField": "$.id", "labelField": "$.id", "typeField": "$.type", "groupFields": ["$.groups[*]"],
+              "attributes": { "careerStage": "$.careerStage" } },
+    "edge": { "idField": "$.id", "sourceField": "$.source", "targetField": "$.target", "typeField": "$.type",
+              "direction": "undirected", "identity": "multigraph",
+              "validity": { "fromField": "$.validFrom", "toField": "$.validTo" },
+              "provenanceField": "$.sources" }
+  },
+  "graphAnalysis": {
+    "provenanceScenarios": {
+      "scenarios": [
+        { "id": "survey", "label": "Survey", "sources": ["survey"] },
+        { "id": "registry", "label": "Registry", "sources": ["registry"] }
+      ],
+      "referenceMatching": "any",
+      "unattributedEdges": "exclude",
+      "worldAssumption": "finite-exhaustive-worlds"
+    },
+    "counterfactuals": {
+      "edgeAdditions": [
+        { "id": "x1", "sourceNodeId": "b", "targetNodeId": "d", "edgeType": "social-tie", "cost": 1 },
+        { "id": "x2", "sourceNodeId": "c", "targetNodeId": "d", "edgeType": "social-tie", "cost": 2 }
+      ]
+    }
+  }
+}

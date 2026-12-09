@@ -28,8 +28,8 @@
   }
 
   .counterfactual-config-hint details {
-    color: #475569;
-    font-size: 0.82rem;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-sm);
   }
 
   .counterfactual-config-hint summary {
@@ -47,10 +47,10 @@
     justify-self: start;
     min-height: 32px;
     padding: 6px 9px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--kq-border-strong);
     border-radius: 6px;
-    background: #f8fafc;
-    color: #1e4d68;
+    background: var(--kq-surface-sunken);
+    color: var(--kq-accent);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
@@ -58,7 +58,7 @@
 
   .counterfactual-config-hint button:focus-visible,
   .counterfactual-config-hint summary:focus-visible {
-    outline: 3px solid #0284c7;
+    outline: 3px solid var(--kq-focus);
     outline-offset: 2px;
   }
 </style>

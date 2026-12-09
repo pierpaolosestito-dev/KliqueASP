@@ -7,7 +7,7 @@ const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", 
 test("task readiness and its data action stay primary while field-level capability detail is collapsed", () => {
   const outerStart = graphApp.indexOf('<details class="graph-capabilities">');
   const taskListStart = graphApp.indexOf('<ul class="analysis-readiness-list"', outerStart);
-  const dataActionStart = graphApp.indexOf('on:click={openDataPanel}>Open Data and mapping', taskListStart);
+  const dataActionStart = graphApp.indexOf('on:click={openDataPanel}>Open Data and configuration', taskListStart);
   const detailStart = graphApp.indexOf('<details class="capability-details">', dataActionStart);
   const innerEnd = graphApp.indexOf("</details>", detailStart);
 

@@ -3,7 +3,7 @@
 
   export let items: any[] = [];
   export let pageSize = 20;
-  export let label = "elementi";
+  export let label = "items";
   export let resetKey: unknown = items;
 
   let visibleLimit = pageSize;

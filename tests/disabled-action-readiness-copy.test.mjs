@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const [integrity, motif, structural, graphApp, jsonEditor, solverPanel, graph2DExportPanel, typedPathCounterfactual, structuralCompletionCounterfactual] = await Promise.all([
   readFile(new URL("../src/lib/kliqueasp/components/IntegrityPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readMotifPanelSource(),
+  readStructuralPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/JsonEditor.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8"),
@@ -45,12 +47,12 @@ test("community pair actions reference the visible selection or stale-analysis b
   assert.match(structural, /\$:\s*communityPairAnalysisDescriptionIds\s*=\s*\[[\s\S]*?running \? "analysis-in-progress-status" : ""[\s\S]*?communityPairMembershipRunning \? "community-pair-membership-in-progress" : ""[\s\S]*?communityTopologyCounterfactualRunning \? "community-topology-counterfactual-in-progress" : ""[\s\S]*?\.filter\(Boolean\)\.join\(" "\) \|\| undefined/);
   assert.equal((structural.match(/disabledDescriptionId=\{communityPairAnalysisDescriptionIds\}/g) ?? []).length, 2);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds \|\| \(communityPairMembershipBlocker \? "community-pair-membership-blocker" : undefined\)\}/);
-  assert.match(structural, /id="community-pair-membership-in-progress" class="scenario-status" role="status">Compares the best partitions/);
+  assert.match(structural, /id="community-pair-membership-in-progress" class="scenario-status" role="status">Checking the pair…/);
   assert.match(structural, /id="community-pair-membership-blocker" class="field-note" role="status" aria-live="polite">\{communityPairMembershipBlocker\}/);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds \|\| \(communityTopologyCounterfactualBlocker \? "community-topology-counterfactual-blocker" : undefined\)\}/);
   assert.match(structural, /aria-describedby=\{communityPairAnalysisDescriptionIds\} disabled=\{running \|\| communityPairAnalysisRunning\}/);
   assert.match(structural, /id="community-topology-counterfactual-blocker" class="field-note" role="status" aria-live="polite">\{communityTopologyCounterfactualBlocker\}/);
-  assert.match(structural, /id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">The search evaluates changes/);
+  assert.match(structural, /id="community-topology-counterfactual-in-progress" class="scenario-status" role="status">Evaluating hypothetical graphs in order of cost…/);
 });
 
 test("structural and typed-path counterfactual controls describe their running state", () => {
@@ -71,8 +73,9 @@ test("structural secondary actions reference their task, option, and scenario bl
     "requestScenarioDominatingSetComparison"
   ]) {
     const escaped = handler.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    assert.match(structural, new RegExp(`on:click=\\{${escaped}\\}\\s+aria-describedby=\\{structuralScenarioComparisonDescriptionIds\\}`));
+    assert.match(structural, new RegExp(`on:click=\\{${escaped}\\}\\s+aria-describedby=\\{descriptionIds\\}`));
   }
+  assert.match(structural, /descriptionIds=\{structuralScenarioComparisonDescriptionIds\}/);
   assert.match(structural, /id="component-scenario-reference-readiness"/);
   assert.match(structural, /id="kplex-scenario-optima-readiness"/);
   assert.match(structural, /id="dominating-set-scenario-optima-readiness"/);
@@ -93,13 +96,15 @@ test("structural secondary actions reference their task, option, and scenario bl
 test("scenario comparison help keeps the action clear and the detailed scope optional", () => {
   assert.match(structural, /Compares the maximum-cardinality k-plexes in each scenario, with the same parameters\./);
   assert.match(structural, /Compares the minimum dominating sets across all scenarios, with the same parameters\./);
-  assert.equal((structural.match(/<details class="field-note scenario-comparison-details">\s*<summary>Comparison details<\/summary>/g) ?? []).length, 2);
-  assert.match(structural, /Uses the same k, group, direction, filters, time range, and confidence threshold\. The computation limit is shared and the comparison may take time\./);
-  assert.match(structural, /Uses the same candidate and target groups, filters, time range, and confidence threshold\./);
-  assert.match(structural, /If a scenario has no covering or the search is incomplete, it shows no partial comparisons\./);
-  assert.match(structural, /An empty target group has a minimum covering of size zero\./);
-  assert.doesNotMatch(structural, /<details class="field-note scenario-comparison-details" open/);
-  assert.match(structural, /\.scenario-comparison-details summary:focus-visible/);
+  // The detailed comparison scope lives in the collapsed Method details block.
+  const methodStart = structural.indexOf("<MethodDetails>");
+  const method = structural.slice(methodStart, structural.indexOf("</MethodDetails>", methodStart));
+  assert.ok(methodStart >= 0);
+  assert.match(method, /<div class="scenario-comparison-details">/);
+  assert.match(method, /Uses the same k, group, direction, filters, time range, and confidence threshold\. The computation limit is shared and the comparison may take time\./);
+  assert.match(method, /Uses the same candidate and target groups, filters, time range, and confidence threshold\./);
+  assert.match(method, /If a scenario has no covering or the search is incomplete, it shows no partial comparisons\./);
+  assert.match(method, /An empty target group has a minimum covering of size zero\./);
 });
 
 test("the disabled clique menu action references visible data and engine readiness", () => {
@@ -142,6 +147,6 @@ test("disabled mapping and k-plex export actions identify their missing prerequi
   assert.match(jsonEditor, /aria-describedby=\{edgeAttributeAddBlocker \? "mapping-edge-add-blocker" : undefined\}[^\n]*disabled=\{Boolean\(edgeAttributeAddBlocker\)\}/);
   assert.match(jsonEditor, /id="mapping-edge-add-blocker" class="field-note" role="status" aria-live="polite">\{edgeAttributeAddBlocker\}/);
   assert.match(structural, /id="kplex-maximality-export-blocker" class="field-note scenario-readiness-note" role="status"/);
-  assert.match(structural, /aria-describedby=\{task === "maximalKPlex" && !selectedKplexMaximality \? "kplex-maximality-export-blocker" : undefined\} disabled=\{task === "maximalKPlex" && !selectedKplexMaximality\}/);
+  assert.match(structural, /aria-describedby=\{task === "maximalKPlex" && !selectedKplexMaximality \? "kplex-maximality-export-blocker" : undefined\}\s+disabled=\{task === "maximalKPlex" && !selectedKplexMaximality\}/);
   assert.match(structural, /id="typed-path-add-step-blocker" class="field-note scenario-readiness-note" role="status" aria-live="polite">\{typedPathStepAdditionBlocker\}/);
 });

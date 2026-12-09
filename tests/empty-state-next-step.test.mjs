@@ -1,17 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { readMotifPanelSource } from "./helpers/motifPanelSource.mjs";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
 const [solverPanel, contextualPanel, graphExportPanel, motifPanel, provenancePanel, graphApp, structuralCompletionPanel, typedPathCounterfactualPanel, structuralPanel, infoPanel] = await Promise.all([
   readFile(new URL("../src/lib/kliqueasp/components/SolverPanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/ContextualCliquePanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/Graph2DExportPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/MotifAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readMotifPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/components/ProvenanceScenarioAnalysisPanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/StructuralCompletionCounterfactualPanel.svelte", import.meta.url), "utf8"),
   readFile(new URL("../src/lib/kliqueasp/components/TypedPathCounterfactualPanel.svelte", import.meta.url), "utf8"),
-  readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8"),
+  readStructuralPanelSource(),
   readFile(new URL("../src/lib/kliqueasp/components/InfoPanel.svelte", import.meta.url), "utf8")
 ]);
 
@@ -20,7 +22,7 @@ test("clique empty state distinguishes no results, stale group scope, and client
   assert.match(solverPanel, /grouped\.length === 0 && cliqueAnalysisCompleted/);
   assert.match(solverPanel, /The selected group differs from the analyzed one\. Recompute to update the results\./);
   assert.match(solverPanel, /The minimum size or the result filters exclude all the cliques found\./);
-  assert.match(solverPanel, /function resetResultFilters\(\)[\s\S]*?minSize = 1;[\s\S]*?showOnlyMaximum = false;[\s\S]*?filterBySelectedNode = false;/);
+  assert.match(solverPanel, /function resetResultFilters\(\)[\s\S]*?minSize = MIN_LISTED_CLIQUE_SIZE;[\s\S]*?showOnlyMaximum = false;[\s\S]*?filterBySelectedNode = false;/);
   assert.match(solverPanel, /Remove result filters/);
 });
 
@@ -49,8 +51,8 @@ test("an unconfigured motif analysis points to motif configuration in Data", () 
 test("oversized graph export explains a recovery step for each export scope", () => {
   assert.match(graphExportPanel, /Preview suspended because of the result size/);
   assert.match(graphExportPanel, /mode === "projection" && hasWitness/);
-  assert.match(graphExportPanel, /Reduce the filters in View or switch to “Selected result only”/);
-  assert.match(graphExportPanel, /Narrow the analysis scope, recompute, and reopen the export window/);
+  assert.match(graphExportPanel, /Narrow the filters in View or choose “Selected result only”/);
+  assert.match(graphExportPanel, /Narrow the analysis scope, run it again and reopen this window/);
 });
 
 test("empty triad and scenario results point to their relevant graph configuration", () => {
@@ -72,28 +74,28 @@ test("empty triad and scenario results point to their relevant graph configurati
 });
 
 test("an empty k-core points to the threshold and projection settings to review", () => {
-  assert.ok(structuralPanel.includes('task === "kCore" ? "The k-core is empty for this threshold."'));
-  const kCoreEmptyState = structuralPanel.indexOf('<small class="empty-next-step">Review the value of k, the group, and the projection filters, then recompute.</small>');
-  const kCoreEmptyBranch = structuralPanel.indexOf('{#if task === "kCore" && explainKCoreExclusions}');
-  assert.ok(kCoreEmptyState >= 0 && kCoreEmptyState < kCoreEmptyBranch,
+  const kCoreEmpty = structuralPanel.indexOf('{#if resultEmpty}\n    <p class="empty">The k-core is empty for this threshold.</p>');
+  const kCoreEmptyState = structuralPanel.indexOf('<small class="empty-next-step">Review the value of k, the group and the filters, then run the analysis again.</small>', kCoreEmpty);
+  const kCoreEmptyBranch = structuralPanel.indexOf("{#if explainKCoreExclusions}", kCoreEmpty);
+  assert.ok(kCoreEmpty >= 0 && kCoreEmptyState > kCoreEmpty && kCoreEmptyState < kCoreEmptyBranch,
     "the next step must appear in the empty k-core state, before the certificate details");
 });
 
 test("an empty dominating-set target domain points to its group mapping and filters", () => {
-  const emptyWitnessBranch = structuralPanel.indexOf('{:else if resultSets[0].length === 0}');
+  const emptyWitnessBranch = structuralPanel.indexOf('<p class="empty">There are no selected nodes: the target domain is empty.</p>');
   const nextStep = structuralPanel.indexOf(
     "If you expected nodes to cover, review the target group and the filters in View, or check the group mapping in Data.",
     emptyWitnessBranch
   );
   const openDataAction = structuralPanel.indexOf('on:click={() => dispatch("openData")}>Review the groups in Data</button>', nextStep);
-  const kCoreBranch = structuralPanel.indexOf('{#if task === "kCore"}', emptyWitnessBranch);
+  const resultsBranch = structuralPanel.indexOf("{:else}", emptyWitnessBranch);
 
-  assert.ok(emptyWitnessBranch >= 0 && nextStep > emptyWitnessBranch && openDataAction > nextStep && openDataAction < kCoreBranch,
-    "the remedy must appear only in the empty dominating-set outcome, before the k-core-specific remedy");
+  assert.ok(emptyWitnessBranch >= 0 && nextStep > emptyWitnessBranch && openDataAction > nextStep && openDataAction < resultsBranch,
+    "the remedy must appear only in the empty dominating-set outcome, before the result list");
 });
 
 test("an empty k-plex domain explains how to change candidates and review group mapping", () => {
-  const emptyWitness = structuralPanel.indexOf("No node was returned in the witness.");
+  const emptyWitness = structuralPanel.indexOf("No node was returned in the result.");
   const domainNextStep = structuralPanel.indexOf("The candidate domain contains no nodes.", emptyWitness);
   const groupNextStep = structuralPanel.indexOf(
     "If you expected nodes, change the group or remove the filters; if the expected group does not appear, check the mapping in Data.",
@@ -103,10 +105,10 @@ test("an empty k-plex domain explains how to change candidates and review group 
     'on:click={() => dispatch("openData")}>Review the groups in Data</button>',
     groupNextStep
   );
-  const kCoreBranch = structuralPanel.indexOf('{#if task === "kCore"}', emptyWitness);
+  const resultsBranch = structuralPanel.indexOf("{:else}", emptyWitness);
 
   assert.ok(emptyWitness >= 0 && domainNextStep > emptyWitness && groupNextStep > domainNextStep);
-  assert.ok(openDataAction > groupNextStep && openDataAction < kCoreBranch,
+  assert.ok(openDataAction > groupNextStep && openDataAction < resultsBranch,
     "the next step must belong only to the empty k-plex and maximal states");
 });
 
@@ -160,7 +162,7 @@ test("counterfactual results without a solution link directly to candidate confi
 
 test("an unavailable k-plex membership counterfactual links to its candidate-edge configuration", () => {
   const notFoundStart = structuralPanel.indexOf('{:else if kPlexMembershipCounterfactual?.status === "not-found"}');
-  const notFoundEnd = structuralPanel.indexOf("\n            {/if}", notFoundStart);
+  const notFoundEnd = structuralPanel.indexOf("\n  {/if}", notFoundStart);
   const notFoundState = structuralPanel.slice(notFoundStart, notFoundEnd);
 
   assert.ok(notFoundStart >= 0 && notFoundEnd > notFoundStart);

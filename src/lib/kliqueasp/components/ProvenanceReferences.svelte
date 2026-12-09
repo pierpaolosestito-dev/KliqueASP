@@ -14,12 +14,28 @@
     </ProgressiveList>
   </details>
 {:else if fallback}
-  <small>Fonte dichiarata: {fallback}</small>
+  <small>Declared source: {fallback}</small>
 {/if}
 
 <style>
   .provenance-references {
     margin-top: 3px;
-    font-size: 0.9em;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-sm);
+  }
+
+  .provenance-references summary {
+    width: fit-content;
+    cursor: pointer;
+  }
+
+  .provenance-references summary:focus-visible {
+    outline: 2px solid var(--kq-focus);
+    outline-offset: 2px;
+  }
+
+  small {
+    color: var(--kq-ink-subtle);
+    font-size: var(--kq-text-xs);
   }
 </style>

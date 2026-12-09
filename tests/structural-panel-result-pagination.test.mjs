@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const panel = await readFile(new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url), "utf8");
+const panel = await readStructuralPanelSource();
 
 test("scenario why-not target certificates use progressive disclosure", () => {
   assert.match(panel, /uncoverableTargetNodeIds\s*\.slice\(0, visibleScenarioUncoverableTargetLimit\)/,
@@ -14,20 +15,17 @@ test("scenario why-not target certificates use progressive disclosure", () => {
 });
 
 test("k-core profiles progressively disclose levels as well as nodes within a level", () => {
-  assert.match(panel, /kCoreProfileLevels\.slice\(0, visibleKCoreProfileLevelLimit\)/);
-  assert.match(panel, /\{#each visibleKCoreProfileLevels as level\}/);
-  assert.match(panel, /total=\{kCoreProfileLevels\.length\}/);
-  assert.match(panel, /visible=\{visibleKCoreProfileLevels\.length\}/);
-  assert.match(panel, /label="core levels"/);
-  assert.match(panel, /level\.nodeIds\.slice\(0, visibleKCoreProfileLimits\[String\(level\.coreNumber\)\]/);
+  // Levels are a bar chart that shows 20 rows before "Show more"; the nodes of a level are paged.
+  assert.match(panel, /items=\{coreLevelBars\}[\s\S]*?limit=\{20\}/);
+  assert.match(panel, /items=\{selectedLevel\.nodeIds\} resetKey=\{selectedLevel\} pageSize=\{certificatePageSize\} label="nodes in the level"/);
 });
 
 test("community partitions and their optional certificates page nested lists", () => {
   assert.match(panel, /partition\.communities\.slice\([\s\S]*?visiblePartitionCommunityLimits\[partitionIndex\]/);
   assert.match(panel, /\{#each visibleCommunities as community, communityIndex\}/);
   assert.match(panel, /label="communities in the partition"/);
-  assert.match(panel, /partition\.communityContributions\.slice\([\s\S]*?visiblePartitionContributionLimits\[partitionIndex\]/);
-  assert.match(panel, /\{#each visibleContributions as contribution\}/);
+  assert.match(panel, /items=\{contributionBars\.slice\(0, visibleContributionLimit\)\}/);
+  assert.match(panel, /total=\{contributionBars\.length\}/);
   assert.match(panel, /supportingEdgeIds\.slice\([\s\S]*?visibleCommunityContributionEdgeLimits\[contributionKey\]/);
   assert.match(panel, /\{#each visibleSupportingEdgeIds as edgeId\}/);
   assert.match(panel, /label="community contributions"/);
@@ -40,7 +38,7 @@ test("dominating-set target certificates page coverage relations and supporting 
   assert.match(panel, /\{#each visibleSelectedDominatingTargetCoverage as item/);
   assert.match(panel, /total=\{selectedDominatingTargetCoverage\.length\}/);
   assert.match(panel, /visible=\{visibleSelectedDominatingTargetCoverage\.length\}/);
-  assert.match(panel, /showMore=\{showMoreDominatingTargetCoverage\}/);
+  assert.match(panel, /showMore=\{\(\) => visibleDominatingTargetCoverageLimit \+= certificatePageSize\}/);
   assert.match(panel, /item\.supportingRecords\.slice\(0, visibleDominatingSupportRecordLimits\[item\.coveringNodeId\]/,
     "multigraph evidence should be paginated independently for each covering node");
   assert.match(panel, /total=\{item\.supportingRecords\.length\}/);
@@ -51,10 +49,10 @@ test("dominating-set target certificates page coverage relations and supporting 
 });
 
 test("k-core certificates page parallel-edge evidence inside every neighbor record", () => {
-  assert.match(panel, /function visibleKcoreSupportRecords\(pair: KCoreSupportingPair\)[\s\S]*?pair\.supportingRecords\.slice\(0, visibleKcoreSupportRecordLimits/);
-  assert.equal([...panel.matchAll(/\{#each visibleKcoreRecords as record, recordIndex\}/g)].length, 3,
-    "the empty-core peeling, selected-node certificate, and exclusion peeling should all use the bounded edge-record view");
-  assert.equal([...panel.matchAll(/total=\{pair\.supportingRecords\.length\}[\s\S]*?visible=\{visibleKcoreRecords\.length\}[\s\S]*?showMore=\{\(\) => showMoreKcoreSupportRecords\(pair\)\}/g)].length, 3,
+  assert.equal([...panel.matchAll(/function visibleSupportRecords\(pair: KCoreSupportingPair\)[\s\S]*?pair\.supportingRecords\.slice\(0, visibleSupportRecordLimits/g)].length, 2);
+  assert.equal([...panel.matchAll(/\{#each visibleKcoreRecords as record, recordIndex\}/g)].length, 2,
+    "the selected-node certificate and the shared peeling certificate (empty core and exclusions) should use the bounded edge-record view");
+  assert.equal([...panel.matchAll(/total=\{pair\.supportingRecords\.length\}[\s\S]*?visible=\{visibleKcoreRecords\.length\}[\s\S]*?showMore=\{\(\) => showMoreSupportRecords\(pair\)\}/g)].length, 2,
     "each evidence list should report its complete count and expose a way to inspect the remaining records");
 });
 
@@ -78,6 +76,6 @@ test("per-node scenario evidence is disclosed and paged instead of concatenated"
 
 test("community repair and k-plex diagnosis expose full witness membership on demand", () => {
   assert.match(panel, /items=\{community\} resetKey=\{diagnosis\} label="nodes of the proposed partition"/);
-  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="k-plex witness nodes"/);
+  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="k-plex result nodes"/);
   assert.doesNotMatch(panel, /witnessNodeIds\.slice\(0, 20\)/);
 });

@@ -84,13 +84,13 @@ function validateConfig(
   for (const key of ["positiveValues", "negativeValues"] as const) {
     const values = config[key];
     if (!Array.isArray(values) || values.length === 0 || values.some((value) => !isJsonScalar(value))) {
-      const polarity = key === "positiveValues" ? "positivi" : "negativi";
+      const polarity = key === "positiveValues" ? "positive" : "negative";
       reasons.push(`Specify one or more ${polarity} values of the relation sign (text, number, or boolean).`);
       continue;
     }
     const signatures = values.map((value) => scalarSignature(value));
     if (new Set(signatures).size !== signatures.length) {
-      const polarity = key === "positiveValues" ? "positivi" : "negativi";
+      const polarity = key === "positiveValues" ? "positive" : "negative";
       reasons.push(`Remove the duplicate values from the ${polarity} sign list.`);
     }
   }

@@ -5,7 +5,7 @@ A single optimal answer set can mislead when the optimum is not unique: a node s
 
 \subsection{Across Optimal Solutions}
 
-The canonical encodings of Sections~\ref{sec:cohesive} and~\ref{sec:communities} ensure that distinct optimal answer sets are distinct objects. Hence, when enumeration with \texttt{optN} is complete, brave and cautious membership is the union and the intersection of the enumerated optima.
+The canonical encodings of Sections~\ref{sec:cohesive} and~\ref{sec:communities} ensure that distinct optimal answer sets are distinct objects. Hence, when the enumeration of the optima is complete (with \texttt{optN}, or at the proved size for $s$-plexes, Section~\ref{sec:cohesive}), brave and cautious membership is the union and the intersection of the enumerated optima.
 
 Enumeration is avoidable when the question concerns a single element or pair. For co-membership in optimal modularity partitions, let $\mathit{Opt}$ be the optimal scaled score, and let $\mathit{Opt}_\mathit{tog}$ and $\mathit{Opt}_\mathit{sep}$ be the optima of the program extended with a must-link, respectively a cannot-link, constraint on the pair $\{u,v\}$ (the value is $-\infty$ if the extended program is unsatisfiable).
 
@@ -16,7 +16,7 @@ $u$ and $v$ share a community in some optimal partition iff $\mathit{Opt}_\mathi
 \begin{proof}[Proof sketch]
 Every partition either joins or separates the pair, so $\mathit{Opt}=\max(\mathit{Opt}_\mathit{tog},\mathit{Opt}_\mathit{sep})$, and an optimal partition with the pair together (separate) exists iff $\mathit{Opt}_\mathit{tog}=\mathit{Opt}$ ($\mathit{Opt}_\mathit{sep}=\mathit{Opt}$).
 \end{proof}
-Three optimization calls thus decide the brave and cautious status of a pair, a $\Theta_2^p$ computation, independently of the number of optima. The same values give the exact price of a constraint on the pair: $\mathit{Opt}-\mathit{Opt}_\mathit{tog}$ and $\mathit{Opt}-\mathit{Opt}_\mathit{sep}$ are the losses in scaled modularity caused by a must-link and by a cannot-link, and an unsatisfiable probe is reported as such. At run time the system checks the identity $\mathit{Opt}=\max(\mathit{Opt}_\mathit{tog},\mathit{Opt}_\mathit{sep})$ on which the proof rests, and reports a constrained optimum above $\mathit{Opt}$, or two constrained optima below it, as an error. The probes omit the component-separation pruning of Proposition~\ref{prop:modularity-connected}, which is exact only for the unconstrained problem. The clique membership diagnosis of Section~\ref{sec:cohesive} is the one-node case of the same pattern.
+Three optimization calls thus decide the brave and cautious status of a pair, a computation in $\Theta_2^p=\mathrm{P}^{\mathrm{NP}[O(\log n)]}$~\cite{Krentel86,Wagner90}, independently of the number of optima, whenever the scaled scores are integers bounded by a polynomial in the size of the graph, as for unweighted graphs. The complexity of brave and cautious reasoning over the optimal answer sets of programs with weak constraints is studied in~\cite{BuccafurriLR00}. The same values give the exact price of a constraint on the pair: $\mathit{Opt}-\mathit{Opt}_\mathit{tog}$ and $\mathit{Opt}-\mathit{Opt}_\mathit{sep}$ are the losses in scaled modularity caused by a must-link and by a cannot-link, and an unsatisfiable probe is reported as such. At run time the system checks the identity $\mathit{Opt}=\max(\mathit{Opt}_\mathit{tog},\mathit{Opt}_\mathit{sep})$ on which the proof rests, and reports a constrained optimum above $\mathit{Opt}$, or two constrained optima below it, as an error. The probes omit the component-separation pruning of Proposition~\ref{prop:modularity-connected}, which is exact only for the unconstrained problem. The clique membership diagnosis of Section~\ref{sec:cohesive} is the one-node case of the same pattern.
 
 \subsection{Across Provenance Worlds}
 
@@ -28,12 +28,18 @@ Comparing worlds requires saying when two answers are the same. For maximum cliq
 
 \begin{figure}[t]
 \centering
-\figplaceholder{5.5cm}{Screenshot of the provenance-scenario panel on the synthetic showcase KG (Section~\ref{sec:case-studies}): the declared scenarios with their trusted sources and policy (any/all), the world-assumption selector, and the graph coloured by aggregate status (brave and cautious, brave only, not brave), with a per-scenario table of the solutions.}
-\caption{Reasoning across provenance worlds: the same task solved in each declared scenario, with nodes coloured by their brave/cautious status.}
+\figplaceholder{4.5cm}{Screenshot of the provenance-scenario panel on the running example (Example~\ref{ex:running-config}) after the maximum-clique comparison: the two scenarios with their trusted sources, the policy (any) and the world assumption (finite exhaustive worlds), the maximum clique of each world, and the aggregate status of every node.}\\[8pt]
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/worlds-survey.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/worlds-registry.pdf}
+\end{minipage}
+\caption{Reasoning across provenance worlds on the running example (Example~\ref{ex:worlds}). Top: the scenario panel. Bottom: the Export 2D drawings of the two worlds, each restricted to the records its source attests, with its maximum clique in orange and every node labelled with its status across the worlds. Record colours as in Figure~\ref{fig:running-system}.}
 \label{fig:worlds}
 \end{figure}
 
 \begin{example}
 \label{ex:worlds}
-In the running example, the maximum cliques are $\{a,b,c\}$ and $\{a,c,u\}$ (Example~\ref{ex:clique}): $a$ and $c$ are cautious, $b$ and $u$ brave only, $d$ not brave. If $r_3$ were attested only by a source that a scenario does not trust, the adjacency $\{a,c\}$ would disappear in that world, the maximum cliques there would have size two, and no node would remain cautious across the two worlds.
+In the running example, the maximum cliques are $\{a,b,c\}$ and $\{a,c,u\}$ (Example~\ref{ex:clique}): across these optima $a$ and $c$ are cautious, $b$ and $u$ brave only, $d$ not brave. The configuration of Example~\ref{ex:running-config} declares two exhaustive worlds. The \textit{survey} world keeps $r_1$--$r_4$ and its only maximum clique is $\{a,b,c\}$; the \textit{registry} world keeps $r_3$, $r_5$, $r_6$ and $r_7$, and its only maximum clique is $\{a,c,u\}$ (Figure~\ref{fig:worlds}). Across the worlds, $a$ and $c$ are therefore cautious, $b$ and $u$ brave only, and $d$ not brave. The cautious pair rests on $r_3$, the only record between $a$ and $c$, which both sources attest. If $r_3$ were attested by the survey alone, the adjacency $\{a,c\}$ would disappear from the registry world, whose maximum cliques would have size two, and no node would remain cautious across the two worlds.
 \end{example}

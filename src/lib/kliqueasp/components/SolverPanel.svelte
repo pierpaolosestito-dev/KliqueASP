@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import { deepMergeConfig } from "../config/deepMergeConfig";
   import { downloadCsvText, serializeCsv } from "../csvExport";
   import AnalysisErrorMessage from "./AnalysisErrorMessage.svelte";
@@ -10,6 +10,12 @@
   import ProgressiveList from "./ProgressiveList.svelte";
   import SearchableNodeSelect from "./SearchableNodeSelect.svelte";
   import AnalysisProjectionScopeSummary from "./AnalysisProjectionScopeSummary.svelte";
+  import PanelHeaderActions from "./analysis/PanelHeaderActions.svelte";
+  import ResultStatus from "./analysis/ResultStatus.svelte";
+  import ResultActions from "./analysis/ResultActions.svelte";
+  import MethodDetails from "./analysis/MethodDetails.svelte";
+  import StatTiles from "./charts/StatTiles.svelte";
+  import BarList from "./charts/BarList.svelte";
   import { DEFAULT_ANALYSIS_PROJECTION_SCOPE, type AnalysisProjectionScope } from "../graph/analysisProjectionScope.ts";
   import type { ClingoInvocationStats, ClingoInvocationTiming, WorkerWasmMemoryStats } from "../workerDiagnostics";
   import type { CliqueSupportingEdge } from "../graph/graphModel";
@@ -19,12 +25,19 @@
   import { buildCliqueMaximumMembershipDiagnosisCsv, buildCliqueSupportingExportRows } from "../graph/cliqueCsvExport";
   import { getOwnRecordValue } from "../graph/recordUtils";
   import { displayNodeResultLabel } from "../graph/nodeResultLabel.ts";
+  import {
+    MIN_LISTED_CLIQUE_SIZE,
+    normalizeCliqueMinimumSize,
+    rankNodesByCliqueParticipation
+  } from "../graph/cliqueResultSummary.ts";
 
   const cliqueMembershipQueryContract = getGraphTaskContract("clique")?.supportingQueries?.find(
     (query) => query.id === "cliqueMaximumMembershipDiagnosis"
   );
 
-  // Sezione "solver" del config già risolta dal parent (GraphApp).
+  // "solver" section of the configuration, already resolved by the parent (GraphApp).
+  /** Same label as the Analysis-menu entry that opens the panel (the active clique semantics). */
+  export let title = "Clique results";
   export let config: any = {};
 
   export let open: boolean = false;
@@ -73,19 +86,30 @@
   export let selectedGroup: string = "";
   export let availableGroups: string[] = [];
 
+  let expanded = false;
+
   $: groupSelectionChanged = (selectedGroup || "") !== (stats?.selectedGroup || "");
   $: cliqueAnalysisCompleted = Boolean(completionLabel) || stats?.timeMs !== undefined;
   $: hasCliqueSourceResults = (allCliques?.length ?? 0) > 0 || (maximumCliques?.length ?? 0) > 0;
   $: searchableGroupOptions = availableGroups.map((group) => ({ value: group, label: group }));
 
   function resetResultFilters() {
-    minSize = 1;
+    minSize = MIN_LISTED_CLIQUE_SIZE;
     showOnlyMaximum = false;
     filterBySelectedNode = false;
+    sizeFilter = null;
+    participationNodeFilter = "";
   }
 
   function displayResultNode(nodeId: string): string {
     return displayNodeResultLabel(nodeId, nodeLabelById, sourceIdByNodeId);
+  }
+
+  /** Short label for chart rows; the full label with the source ID stays in the tooltip. */
+  function shortNodeLabel(nodeId: string): string {
+    return getOwnRecordValue<string>(nodeLabelById, nodeId)?.trim() ||
+      getOwnRecordValue<string>(sourceIdByNodeId, nodeId) ||
+      nodeId;
   }
 
   function edgeProvenance(edgeId: string): string | undefined {
@@ -120,8 +144,13 @@
   let showOnlyMaximum = false;
   let showAll = false;
   let filterBySelectedNode = false;
+  /** Set by clicking a bar of the size chart: lists only cliques of that size. */
+  let sizeFilter: number | null = null;
+  /** Set by clicking a row of the "Nodes in most cliques" chart: lists only cliques containing that node. */
+  let participationNodeFilter = "";
 
   let filteredCliques: string[][] = [];
+  let listedCliques: string[][] = [];
   let grouped: { size: number; cliques: string[][] }[] = [];
   let visibleCliqueLimits: Record<number, number> = {};
   let visibleGrouped: { size: number; cliques: string[][]; visibleCliques: string[][] }[] = [];
@@ -132,10 +161,11 @@
   let previousShowAll = showAll;
   let previousTopPerSize = topPerSize;
   let selectedCliqueEvidenceLimit = 100;
-  let selectedCliqueMembersOpen = false;
   let membershipEvidenceLimit = 100;
   let previousSelectedCliqueSignature = selectedCliqueSignature;
   let previousMembershipDiagnosis = cliqueMembershipDiagnosis;
+  /** Which result the graph highlight currently shows: the 2D actions export the current highlight. */
+  let highlightOwner: "clique" | "membershipWitness" = "clique";
 
   function cliqueSignature(clique: string[]): string {
     return [...clique].sort().join("\u0000");
@@ -151,30 +181,39 @@
   $: if (maximumCliques !== previousMaximumCliques) {
     previousMaximumCliques = maximumCliques;
     selectedCliqueSignature = maximumCliques[0] ? cliqueSignature(maximumCliques[0]) : "";
+    highlightOwner = "clique";
+    sizeFilter = null;
+    participationNodeFilter = "";
   }
 
   $: if (selectedCliqueSignature !== previousSelectedCliqueSignature) {
     previousSelectedCliqueSignature = selectedCliqueSignature;
     selectedCliqueEvidenceLimit = 100;
-    selectedCliqueMembersOpen = false;
   }
   $: if (cliqueMembershipDiagnosis !== previousMembershipDiagnosis) {
     previousMembershipDiagnosis = cliqueMembershipDiagnosis;
     membershipEvidenceLimit = 100;
+    if (highlightOwner === "membershipWitness") highlightOwner = "clique";
   }
 
   function highlightClique(c: string[]) {
     selectedCliqueSignature = cliqueSignature(c);
+    highlightOwner = "clique";
     dispatch("highlight", c);
+  }
+
+  function highlightMembershipWitness() {
+    highlightOwner = "membershipWitness";
+    dispatch("highlightMembershipWitness", cliqueMembershipDiagnosis);
   }
 
   function closePanel() {
     dispatch("close");
   }
 
+  /** Cliques that pass the Configure filters (group scope, minimum size, maximum only, selected node). */
   function getFilteredCliques() {
-    const min = Number(minSize);
-    const safeMin = Number.isFinite(min) ? min : 0;
+    const safeMin = normalizeCliqueMinimumSize(minSize);
 
     let base: any = allCliques ?? [];
     if (!Array.isArray(base)) base = [];
@@ -197,7 +236,15 @@
     return base as string[][];
   }
 
-  // ✅ FIX REATTIVITÀ
+  /** Cliques shown in the list: the filtered cliques narrowed by the chart selections. */
+  function getListedCliques(cliques: string[][], size: number | null, nodeId: string): string[][] {
+    if (size === null && !nodeId) return cliques;
+    return cliques.filter((clique) =>
+      (size === null || clique.length === size) && (!nodeId || clique.includes(nodeId))
+    );
+  }
+
+  // Recompute explicitly whenever any input of the filters changes.
   $: {
     allCliques;
     maximumCliques;
@@ -208,6 +255,8 @@
 
     filteredCliques = getFilteredCliques();
   }
+
+  $: listedCliques = getListedCliques(filteredCliques, sizeFilter, participationNodeFilter);
 
   function groupCliques(cliques: string[][]) {
     if (!cliques || !cliques.length) return [];
@@ -228,21 +277,21 @@
     }));
   }
 
-  // ✅ FIX REATTIVITÀ
+  // Regroup explicitly whenever the listed cliques or the list options change.
   $: {
-    filteredCliques;
+    listedCliques;
     showAll;
     topPerSize;
 
-    grouped = groupCliques(filteredCliques ?? []);
+    grouped = groupCliques(listedCliques ?? []);
   }
 
   $: if (
-    filteredCliques !== previousFilteredCliques ||
+    listedCliques !== previousFilteredCliques ||
     showAll !== previousShowAll ||
     topPerSize !== previousTopPerSize
   ) {
-    previousFilteredCliques = filteredCliques;
+    previousFilteredCliques = listedCliques;
     previousShowAll = showAll;
     previousTopPerSize = topPerSize;
     visibleCliqueLimits = {};
@@ -279,31 +328,89 @@
     .sort((a, b) => b[0] - a[0]);
   $: taskQuestion = getCliqueTaskQuestion(stats?.cliqueMode);
 
-  $: histogramMax = Math.max(1, ...histogramRows.map(([, count]) => count));
+  $: sizeBars = histogramRows.map(([size, count]) => ({
+    id: String(size),
+    label: `Size ${size}`,
+    value: count,
+    valueLabel: formatNumber(count),
+    title: `${formatNumber(count)} cliques of ${size} nodes${size === stats?.maxSize ? " (maximum size)" : ""}`,
+    emphasis: size === stats?.maxSize
+  }));
+
+  $: participationRanking = rankNodesByCliqueParticipation(filteredCliques, 10);
+  $: participationBars = participationRanking.map(({ nodeId, cliqueCount }) => ({
+    id: nodeId,
+    label: shortNodeLabel(nodeId),
+    value: cliqueCount,
+    title: `${displayResultNode(nodeId)}: in ${formatNumber(cliqueCount)} of ${formatNumber(filteredCliques.length)} listed cliques`
+  }));
+
+  $: statTiles = [
+    { label: "Maximum size", value: `${stats?.maxSize ?? 0} nodes`, emphasis: true },
+    { label: "Maximum cliques", value: formatNumber(maximumCliques?.length ?? 0) },
+    {
+      label: `Listed (size ≥ ${normalizeCliqueMinimumSize(minSize)})`,
+      value: formatNumber(filteredCliques.length),
+      hint: `of ${formatNumber(stats?.totalCliques ?? 0)} found with at least ${MIN_LISTED_CLIQUE_SIZE} nodes`
+    },
+    ...(stats?.timeMs !== undefined ? [{ label: "Time", value: `${formatNumber(stats.timeMs, 2)} ms` }] : [])
+  ];
 
   $: selectedInMaximum =
     selectedNodeId
       ? (maximumCliquesForMembership ?? []).some(c => Array.isArray(c) && c.includes(selectedNodeId))
       : false;
 
+  // The exclusion diagnosis also occupies the solver: it must not replace the clique results.
+  $: mainRunning = running && !cliqueMembershipDiagnosisRunning;
+  $: resultState = mainRunning
+    ? "running"
+    : error
+      ? "error"
+      : grouped.length === 0 && cliqueAnalysisCompleted
+        ? "empty"
+        : !cliqueAnalysisCompleted && !hasCliqueSourceResults
+          ? "idle"
+          : "done";
+
+  function selectSizeBar(event: CustomEvent<{ id: string }>) {
+    const size = Number(event.detail.id);
+    sizeFilter = sizeFilter === size ? null : size;
+  }
+
+  function selectParticipationBar(event: CustomEvent<{ id: string }>) {
+    participationNodeFilter = participationNodeFilter === event.detail.id ? "" : event.detail.id;
+  }
+
   function downloadCSV() {
-    if (!filteredCliques?.length) return;
+    if (!listedCliques?.length) return;
 
     const rows: unknown[][] = [["size", "clique"]];
-    for (const clique of filteredCliques) rows.push([clique.length, clique.join(" | ")]);
+    for (const clique of listedCliques) rows.push([clique.length, clique.join(" | ")]);
     downloadCsvText("cliques_export.csv", serializeCsv(rows));
   }
 
   function downloadExplanationCSV() {
-    if (!filteredCliques.length) return;
+    if (!listedCliques.length) return;
     const rows = buildCliqueSupportingExportRows(
-      filteredCliques,
+      listedCliques,
       supportingEdgesByClique,
       edgeProvenanceBySourceId,
       edgeProvenanceReferencesBySourceId
     );
     const csv = serializeCsv(rows);
     downloadCsvText("cliques_with_supporting_edges.csv", csv);
+  }
+
+  function downloadSelectedCliqueCSV() {
+    if (!selectedCliqueNodes.length) return;
+    const rows = buildCliqueSupportingExportRows(
+      [selectedCliqueNodes],
+      supportingEdgesByClique,
+      edgeProvenanceBySourceId,
+      edgeProvenanceReferencesBySourceId
+    );
+    downloadCsvText("clique_supporting_edges.csv", serializeCsv(rows));
   }
 
   function downloadMembershipDiagnosisCSV() {
@@ -319,6 +426,7 @@
 {#if open}
 <section
   class="solver-panel"
+  class:analysis-panel-expanded={expanded}
   role={compactModal ? "dialog" : undefined}
   aria-modal={compactModal ? "true" : undefined}
   aria-labelledby="solver-panel-title"
@@ -327,115 +435,344 @@
 
   <div class="solver-header">
     <div>
-      <h3 id="solver-panel-title">Clique results</h3>
+      <h3 id="solver-panel-title">{title}</h3>
       <p class="task-question">{taskQuestion}</p>
     </div>
-    <button class="close-btn" aria-label="Close clique results" title="Close clique results" on:click={closePanel}>×</button>
+    <PanelHeaderActions {title} bind:expanded on:close={closePanel} />
   </div>
 
-  <AnalysisProjectionScopeSummary scope={analysisScope} />
+  <section class="panel-section" aria-labelledby="clique-configure-heading">
+    <h4 id="clique-configure-heading" class="section-heading">Configure</h4>
+    <div class="solver-controls">
 
-  {#if F.stats !== false}
-  <div class="solver-meta">
-    {#if stats?.cliqueMode}
-    <div><strong>Mode:</strong> {CLIQUE_MODE_LABELS[stats.cliqueMode] ?? stats.cliqueMode}</div>
-    {/if}
-    <div><strong>Analyzed group:</strong> {stats?.selectedGroup || "all nodes"}</div>
-    <div><strong>Cliques of at least 3 nodes found:</strong> {stats?.totalCliques ?? 0}</div>
-    <div><strong>Maximum size:</strong> {stats?.maxSize ?? 0}</div>
+      {#if F.groupFilter !== false}
+      <label class="solver-filter-field">
+       Group to analyze
+        <SearchableNodeSelect
+          id="clique-analysis-group"
+          bind:value={selectedGroup}
+          options={searchableGroupOptions}
+          ariaLabel="Search for the group to analyze"
+          placeholder="All nodes"
+          disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
+          disabled={running}
+        />
+      </label>
+      {/if}
 
-    {#if stats?.timeMs}
-      <div><strong>Computation time:</strong> {formatItalianNumber(stats.timeMs, 2)} ms</div>
-    {/if}
+      {#if F.minSize !== false}
+      <label class="solver-filter-field">
+       Minimum size
+        <input type="number" bind:value={minSize} min="3" />
+      </label>
+      {/if}
 
-    {#if stats?.nodesCount}
-      <div><strong>Nodes analyzed:</strong> {stats.nodesCount}</div>
-    {/if}
+      {#if F.onlyMaximum !== false}
+      <label class="solver-toggle">
+        <input type="checkbox" bind:checked={showOnlyMaximum} />
+        Show only maximum cliques
+      </label>
+      {/if}
 
-    {#if stats?.linksCount}
-      <div><strong>Edges analyzed:</strong> {stats.linksCount}</div>
-    {/if}
+      {#if F.filterBySelectedNode !== false && selectedNodeId}
+      <label class="solver-toggle">
+        <input type="checkbox" bind:checked={filterBySelectedNode} />
+        Only cliques that include "{displayResultNode(selectedNodeId)}"
+      </label>
+      {/if}
 
-    <SolverDiagnosticsDetails
-      {workerWasmMemoryStats}
-      {clingoTiming}
-      {showClingoTiming}
-      {clingoStats}
-      {showClingoStats}
-    />
-  </div>
-  {/if}
+      {#if F.topPerSize !== false || F.showAll !== false}
+      <details class="solver-advanced-options">
+        <summary>More options</summary>
+        {#if F.topPerSize !== false}
+          <label class="solver-filter-field">
+            Initial number per size
+            <input type="number" bind:value={topPerSize} min="1" max="50" aria-describedby="clique-list-limit-help" />
+          </label>
+          <small id="clique-list-limit-help">Number of cliques initially visible per size; the computation does not change.</small>
+        {/if}
+        {#if F.showAll !== false}
+          <label class="solver-toggle">
+            <input type="checkbox" bind:checked={showAll} aria-describedby="clique-list-all-help" />
+            Allow browsing the entire list
+          </label>
+          <small id="clique-list-all-help">Progressively loads the cliques in the current list without rerunning the analysis.</small>
+        {/if}
+      </details>
+      {/if}
 
-  <AnalysisCompletionStatus label={completionLabel} />
+      {#if F.groupFilter !== false}
+      <button
+        type="button"
+        class="solver-rerun-action"
+        aria-describedby={running ? "analysis-in-progress-status" : undefined}
+        disabled={running}
+        on:click={() => dispatch("rerun")}
+      >
+        {running
+          ? "Computing…"
+          : groupSelectionChanged
+            ? selectedGroup
+              ? `Recompute cliques in group: ${selectedGroup}`
+              : "Recompute cliques on all nodes"
+            : "Recompute cliques"}
+      </button>
+      {#if groupSelectionChanged && !running}
+        <small class="solver-stale-note">The selected group differs from the analyzed one: recompute to update the results.</small>
+      {/if}
+      {/if}
 
-  {#if error}
-    <div class="solver-error">
-      <strong>Computation error</strong>
-      <AnalysisErrorMessage message={error} />
     </div>
-  {/if}
+  </section>
 
-  {#if F.histogram !== false && histogramRows.length > 0}
-  <div class="histogram" aria-label="Distribution of cliques by size">
-    <ProgressiveList items={histogramRows} label="distribution sizes" let:item>
-      {@const [size, count] = item}
-      <div class="histogram-row">
-        <span class="histogram-label">Size {size}</span>
-        <span class="histogram-track">
-          <span class="histogram-bar" style="width: {(count / histogramMax) * 100}%"></span>
-        </span>
-        <span class="histogram-count">{count}</span>
+  <section class="panel-section" aria-labelledby="clique-result-heading">
+    <h4 id="clique-result-heading" class="section-heading">Result</h4>
+
+    <AnalysisProjectionScopeSummary scope={analysisScope} />
+
+    {#if resultState === "running"}
+      <ResultStatus state="running" message="Computing cliques…" />
+    {:else if resultState === "error"}
+      <ResultStatus state="error" message="Computation error: the previous results are hidden.">
+        <AnalysisErrorMessage message={error} />
+      </ResultStatus>
+    {:else if resultState === "idle"}
+      <ResultStatus state="idle" message="Not run yet. Start the analysis from the Analysis menu or with Recompute cliques." />
+    {/if}
+
+    {#if resultState !== "running" && resultState !== "error" && resultState !== "idle"}
+      {#if F.stats !== false}
+      <StatTiles items={statTiles} ariaLabel="Clique result summary" />
+      <p class="solver-context">
+        {#if stats?.cliqueMode}<span>Mode: {CLIQUE_MODE_LABELS[stats.cliqueMode] ?? stats.cliqueMode}</span>{/if}
+        <span>Analyzed group: {stats?.selectedGroup || "all nodes"}</span>
+        {#if stats?.nodesCount}<span>{formatNumber(stats.nodesCount)} nodes analyzed</span>{/if}
+        {#if stats?.linksCount}<span>{formatNumber(stats.linksCount)} edges analyzed</span>{/if}
+      </p>
+      {/if}
+
+      <AnalysisCompletionStatus label={completionLabel} />
+
+      {#if F.histogram !== false && sizeBars.length > 0}
+        <div class="chart-block">
+          <h5 id="clique-size-chart-heading">Cliques by size</h5>
+          <BarList
+            items={sizeBars}
+            ariaLabel="Number of cliques found per size; the maximum size is emphasized. Select a size to list only those cliques."
+            labelHeader="Size"
+            valueHeader="Cliques"
+            selectable
+            selectedId={sizeFilter === null ? "" : String(sizeFilter)}
+            limit={12}
+            on:select={selectSizeBar}
+          />
+        </div>
+      {/if}
+
+      {#if participationBars.length > 0}
+        <div class="chart-block">
+          <h5 id="clique-participation-chart-heading">Nodes in most cliques</h5>
+          <BarList
+            items={participationBars}
+            ariaLabel="Top 10 nodes by number of listed cliques that contain them. Select a node to list only its cliques."
+            labelHeader="Node"
+            valueHeader="Cliques"
+            selectable
+            selectedId={participationNodeFilter}
+            on:select={selectParticipationBar}
+          />
+        </div>
+      {/if}
+
+      <div class="solver-cliques">
+        <div class="results-heading">
+          <h4>Results</h4>
+          {#if F.downloadCSV !== false && listedCliques.length > 0}
+          <div class="results-heading-actions">
+            <button type="button" class="solver-export-action" aria-label="Download the listed cliques as CSV" title="Download the listed cliques as CSV" on:click={downloadCSV}>
+              CSV
+            </button>
+            {#if Object.keys(supportingEdgesByClique).length > 0}
+            <button type="button" class="solver-export-action solver-export-secondary" aria-label="Download the listed cliques with their supporting edge records as CSV" title="Download the listed cliques with their supporting edge records as CSV" on:click={downloadExplanationCSV}>
+              Edges CSV
+            </button>
+            {/if}
+          </div>
+          {/if}
+        </div>
+
+        {#if sizeFilter !== null || participationNodeFilter}
+          <div class="chart-filter-chips" role="group" aria-label="Filters from the charts">
+            {#if sizeFilter !== null}
+              <span class="chart-filter-chip">Size {sizeFilter} only
+                <button type="button" aria-label={`Remove the size ${sizeFilter} filter`} title="Remove this filter" on:click={() => sizeFilter = null}>×</button>
+              </span>
+            {/if}
+            {#if participationNodeFilter}
+              <span class="chart-filter-chip">Only cliques that include "{shortNodeLabel(participationNodeFilter)}"
+                <button type="button" aria-label={`Remove the filter on ${shortNodeLabel(participationNodeFilter)}`} title="Remove this filter" on:click={() => participationNodeFilter = ""}>×</button>
+              </span>
+            {/if}
+          </div>
+        {/if}
+
+        {#if grouped.length === 0 && cliqueAnalysisCompleted}
+          <ResultStatus state="empty">
+            {#if stats?.maxSize > 0 && stats.maxSize < 3}
+              <strong>The largest clique has {stats.maxSize} nodes; none reaches the minimum threshold of 3.</strong>
+            {:else}
+              <strong>No clique matches the current view.</strong>
+            {/if}
+            {#if groupSelectionChanged}
+              <p>The selected group differs from the analyzed one. Recompute to update the results.</p>
+            {:else if hasCliqueSourceResults}
+              <p>The minimum size or the result filters exclude all the cliques found.</p>
+            {:else if stats?.maxSize > 0 && stats.maxSize < 3}
+              <p>The list shows groups of at least 3 nodes.</p>
+            {:else}
+              <p>The search returned no cliques for the analyzed scope. Review the graph filters or the group and repeat the analysis.</p>
+            {/if}
+            {#if !groupSelectionChanged && !hasCliqueSourceResults && stats?.maxSize > 0 && stats.maxSize < 3}
+              <button
+                type="button"
+                class="clique-threshold-next-step"
+                on:click={() => dispatch("openStructuralAnalysis")}
+              >Open k-plex and k-core</button>
+            {/if}
+            {#if !groupSelectionChanged && hasCliqueSourceResults}
+              <button type="button" class="empty-action" on:click={resetResultFilters}>Remove result filters</button>
+            {/if}
+          </ResultStatus>
+        {/if}
+
+        {#each visibleGrouped as group}
+          <div class="size-group">
+            <h5 class="size-title">
+             Size {group.size} · {formatNumber(group.cliques.length)} {group.cliques.length === 1 ? "clique" : "cliques"}
+            </h5>
+
+            <ul class="clique-list">
+            {#each group.visibleCliques as c}
+              <li class="clique-row" class:selected={cliqueSignature(c) === selectedCliqueSignature}>
+              <button type="button" class="clique-item" aria-pressed={cliqueSignature(c) === selectedCliqueSignature} on:click={() => highlightClique(c)}>
+                <span class="clique-label">{c.length} nodes · {c.slice(0, 5).map(displayResultNode).join(", ")}{c.length > 5 ? ` · +${c.length - 5} more` : ""}</span>
+                {#if c.length === stats?.maxSize}
+                  <span class="max-badge">Maximum</span>
+                {/if}
+              </button>
+              {#if F.selectedAnalysis !== false && cliqueSignature(c) === selectedCliqueSignature}
+                <div class="clique-explanation">
+                  <p class="clique-evidence-summary">
+                    {selectedCliqueNodes.length} nodes
+                    {#if selectedCliqueSupportingEdges.length > 0}
+                      · {formatNumber(selectedCliqueSupportingEdges.length)} supporting records
+                    {/if}
+                  </p>
+                  <strong class="evidence-heading">Nodes</strong>
+                  <div class="clique-member-list">
+                    <ProgressiveList items={selectedCliqueNodes} resetKey={selectedCliqueSignature} label="clique nodes" let:item>
+                      <span>{displayResultNode(item)}</span>
+                    </ProgressiveList>
+                  </div>
+                  <strong class="evidence-heading">Supporting edge records</strong>
+                  {#if selectedCliqueSupportingEdges.length > 0}
+                    <ul class="evidence-list">
+                      {#each visibleSelectedCliqueSupportingEdges as edge}
+                        <li>
+                          {displayResultNode(edge.sourceNodeId)} — {displayResultNode(edge.targetNodeId)}
+                          {#if edge.edgeId}
+                            <small>{edge.edgeIdGenerated ? "local record key" : "source edge ID"}: {edge.edgeId}</small>
+                            {#if edgeProvenance(edge.edgeId)}
+                              <small>declared source: {edgeProvenance(edge.edgeId)}</small>
+                            {/if}
+                          {/if}
+                        </li>
+                      {/each}
+                    </ul>
+                    <ResultListPager
+                      total={selectedCliqueSupportingEdges.length}
+                      visible={visibleSelectedCliqueSupportingEdges.length}
+                      pageSize={100}
+                      label="witness edges"
+                      showMore={() => selectedCliqueEvidenceLimit += 100}
+                    />
+                  {:else}
+                    <small>Edge record details are not available for this result.</small>
+                  {/if}
+                  <ResultActions
+                    resultName={`clique of ${selectedCliqueNodes.length} nodes`}
+                    show2D={highlightOwner === "clique"}
+                    on:export2D={(event) => dispatch("export2D", event.detail)}
+                  >
+                    {#if F.downloadCSV !== false && selectedCliqueSupportingEdges.length > 0}
+                      <button type="button" aria-label="Download the supporting edge records of this clique as CSV" title="Download the supporting edge records of this clique as CSV" on:click={downloadSelectedCliqueCSV}>CSV</button>
+                    {/if}
+                  </ResultActions>
+                  {#if highlightOwner !== "clique"}
+                    <small>Select the clique again to highlight it before downloading its 2D graph.</small>
+                  {/if}
+                </div>
+              {/if}
+              </li>
+            {/each}
+            </ul>
+            {#if showAll}
+              <ResultListPager
+                total={group.cliques.length}
+                visible={group.visibleCliques.length}
+                pageSize={cliquePageSize}
+                label={`cliques of size ${group.size}`}
+                showMore={() => showMoreCliques(group.size)}
+              />
+            {/if}
+          </div>
+        {/each}
       </div>
-    </ProgressiveList>
-  </div>
-  {/if}
+    {/if}
+  </section>
 
-  {#if F.selectedAnalysis !== false && selectedNodeId}
-  <div class="selected-analysis">
-    <div><strong>Selected node:</strong> {selectedNodeId}</div>
-    <div><strong>Displayed cliques that include it:</strong> {selectedCliqueCount}</div>
-    <div>
-      <strong>In a maximum clique:</strong>
-      {selectedInMaximum ? "Yes" : "No"}
-    </div>
-    <div><strong>Analyzed group:</strong> {stats?.selectedGroup || "all nodes"}</div>
+  {#if F.selectedAnalysis !== false && selectedNodeId && resultState !== "running" && resultState !== "error"}
+  <section class="panel-section selected-analysis" aria-labelledby="clique-go-further-heading">
+    <h4 id="clique-go-further-heading" class="section-heading">Go further</h4>
+    <p class="selected-node-line"><strong>Selected node:</strong> {displayResultNode(selectedNodeId)}</p>
+    <p class="selected-node-line">
+      In {formatNumber(selectedCliqueCount)} {selectedCliqueCount === 1 ? "clique" : "cliques"} found ·
+      in a maximum clique: <strong>{selectedInMaximum ? "Yes" : "No"}</strong>
+    </p>
     {#if !selectedInMaximum && stats?.maxSize > 0}
       <button
         type="button"
+        class="go-further-action"
         aria-describedby={running || cliqueMembershipDiagnosisRunning ? "analysis-in-progress-status" : undefined}
         disabled={running || cliqueMembershipDiagnosisRunning}
         on:click={() => dispatch("diagnoseMaximumMembership", selectedNodeId)}
       >
       {cliqueMembershipDiagnosisRunning ? "Verification in progress…" : "Explain exclusion from the optimum"}
       </button>
-      {#if cliqueMembershipQueryContract}
-        <details class="membership-query-contract">
-          <summary>Technical details of the explanation</summary>
-          <p>{cliqueMembershipQueryContract.querySemantics}</p>
-          <p><strong>Enumerazione:</strong> {cliqueMembershipQueryContract.supportedEnumeration.join(" / ")}.</p>
-          <p><strong>Input data:</strong> {cliqueMembershipQueryContract.inputPredicates.join(", ")}.</p>
-          <p><strong>Witness:</strong> {cliqueMembershipQueryContract.witnessPredicates.join(", ")}.</p>
-          <p><strong>Fields:</strong> {cliqueMembershipQueryContract.resultFields.join(", ")}.</p>
-          <small>Encoding `{cliqueMembershipQueryContract.aspEncoding}` v{cliqueMembershipQueryContract.encodingVersion}; parser `{cliqueMembershipQueryContract.parser}`.</small>
-        </details>
-      {/if}
     {/if}
     {#if cliqueMembershipDiagnosisTargetNodeId === selectedNodeId && cliqueMembershipDiagnosisError}
       <AnalysisErrorMessage message={"Diagnosis unavailable: " + cliqueMembershipDiagnosisError} />
     {/if}
     {#if cliqueMembershipDiagnosisTargetNodeId === selectedNodeId && cliqueMembershipDiagnosis}
+      <div class="membership-diagnosis">
       {#if cliqueMembershipDiagnosis.outcome === "excluded-from-maximum"}
         <strong>Exclusion from the maximum clique verified</strong>
+        <StatTiles
+          ariaLabel="Exclusion diagnosis"
+          items={[
+            { label: "Global maximum", value: `${cliqueMembershipDiagnosis.globalMaximumSize} nodes` },
+            { label: "Best with the node", value: `${cliqueMembershipDiagnosis.maximumContainingSize} nodes`, emphasis: true },
+            { label: "Gap", value: String(cliqueMembershipDiagnosis.sizeGap) }
+          ]}
+        />
         <p>
           The best clique containing the node has size {cliqueMembershipDiagnosis.maximumContainingSize};
           the global optimum is {cliqueMembershipDiagnosis.globalMaximumSize} (gap {cliqueMembershipDiagnosis.sizeGap}).
-          The search constrained to the node was compared with the global maximum, and the witness was verified on the current graph.
         </p>
       {:else}
         <strong>Counterexample: the node belongs to a maximum clique</strong>
         <p>A check found a clique of size {cliqueMembershipDiagnosis.maximumContainingSize} containing the node; the previous list is not consistent with this witness.</p>
       {/if}
-      <p>This is a structural explanation of the analyzed projection, not a historical or social cause.</p>
       <div class="membership-witness">
         <strong>Witness ({cliqueMembershipDiagnosis.witnessNodeIds.length} nodes)</strong>
         <ProgressiveList
@@ -449,7 +786,7 @@
         </ProgressiveList>
       </div>
       {#if cliqueMembershipDiagnosis.supportingEdges.length > 0}
-        <ul>
+        <ul class="evidence-list">
           {#each visibleMembershipSupportingEdges as edge}
             <li>
               {displayResultNode(edge.sourceNodeId)} — {displayResultNode(edge.targetNodeId)}
@@ -466,212 +803,46 @@
         />
       {/if}
       <div class="membership-diagnosis-actions">
-        <button type="button" on:click={() => dispatch("highlightMembershipWitness", cliqueMembershipDiagnosis)}>
-          Highlight witness in 3D
+        <button type="button" class="go-further-action" aria-pressed={highlightOwner === "membershipWitness"} on:click={highlightMembershipWitness}>
+          Highlight witness
         </button>
-        <button type="button" on:click={downloadMembershipDiagnosisCSV}>Export diagnosis CSV</button>
+        <ResultActions
+          resultName="exclusion witness"
+          show2D={highlightOwner === "membershipWitness"}
+          on:export2D={(event) => dispatch("export2D", event.detail)}
+        >
+          <button type="button" aria-label="Download the exclusion diagnosis as CSV" title="Download the exclusion diagnosis as CSV" on:click={downloadMembershipDiagnosisCSV}>CSV</button>
+        </ResultActions>
+      </div>
       </div>
     {/if}
-  </div>
+  </section>
   {/if}
 
-  <div class="solver-controls">
-
-    {#if F.groupFilter !== false}
-    <label class="solver-filter-field">
-     Group to analyze
-      <SearchableNodeSelect
-        id="clique-analysis-group"
-        bind:value={selectedGroup}
-        options={searchableGroupOptions}
-        ariaLabel="Search for the group to analyze"
-        placeholder="All nodes"
-        disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
-        disabled={running}
-      />
-    </label>
-    {#if groupSelectionChanged}
-      <button
-        type="button"
-        class="solver-rerun-action"
-        aria-describedby={running ? "analysis-in-progress-status" : undefined}
-        disabled={running}
-        on:click={() => dispatch("rerun")}
-      >
-        {running
-          ? "Computing…"
-          : selectedGroup
-            ? `Recompute cliques in group: ${selectedGroup}`
-            : "Recompute cliques on all nodes"}
-      </button>
-    {/if}
-    {/if}
-
-    {#if F.minSize !== false}
-    <label class="solver-filter-field">
-     Minimum size
-      <input type="number" bind:value={minSize} min="3" />
-    </label>
-    {/if}
-
-    {#if F.onlyMaximum !== false}
-    <label class="solver-toggle">
-      <input type="checkbox" bind:checked={showOnlyMaximum} />
-      Show only maximum cliques
-    </label>
-    {/if}
-
-    {#if F.filterBySelectedNode !== false && selectedNodeId}
-    <label class="solver-toggle">
-      <input type="checkbox" bind:checked={filterBySelectedNode} />
-      Only cliques that include "{selectedNodeId}"
-    </label>
-    {/if}
-
-    {#if F.topPerSize !== false || F.showAll !== false}
-    <details class="solver-advanced-options">
-      <summary>More options</summary>
-      {#if F.topPerSize !== false}
-        <label class="solver-filter-field">
-          Initial number per size
-          <input type="number" bind:value={topPerSize} min="1" max="50" aria-describedby="clique-list-limit-help" />
-        </label>
-        <small id="clique-list-limit-help">Number of cliques initially visible per size; the computation does not change.</small>
-      {/if}
-      {#if F.showAll !== false}
-        <label class="solver-toggle">
-          <input type="checkbox" bind:checked={showAll} aria-describedby="clique-list-all-help" />
-          Allow browsing the entire list
-        </label>
-        <small id="clique-list-all-help">Progressively loads the cliques in the current list without rerunning the analysis.</small>
-      {/if}
-    </details>
-    {/if}
-
-    {#if F.downloadCSV !== false}
-    <button type="button" class="solver-export-action" on:click={downloadCSV}>
-      Export results CSV
-    </button>
-    {#if Object.keys(supportingEdgesByClique).length > 0}
-    <button type="button" class="solver-export-action solver-export-secondary" on:click={downloadExplanationCSV}>
-      Export witness edges CSV
-    </button>
-    {/if}
-    {/if}
-
-  </div>
-
-  {#if F.selectedAnalysis !== false && selectedCliqueSignature}
-    <details class="selected-analysis clique-explanation">
-      <summary>
-        Clique evidence
-        · {selectedCliqueNodes.length} nodes
-        {#if selectedCliqueSupportingEdges.length > 0}
-          · {formatItalianNumber(selectedCliqueSupportingEdges.length)} supporting records
-        {/if}
-      </summary>
-      <p>Every pair of nodes in the clique is supported by at least one edge record.</p>
-      <details
-        class="clique-member-evidence"
-        open={selectedCliqueMembersOpen}
-        on:toggle={(event) => selectedCliqueMembersOpen = event.currentTarget.open}
-      >
-        <summary>Node list</summary>
-        {#if selectedCliqueMembersOpen}
-          <div class="clique-member-list">
-            <ProgressiveList items={selectedCliqueNodes} resetKey={selectedCliqueSignature} label="clique nodes" let:item>
-              <span>{displayResultNode(item)}</span>
-            </ProgressiveList>
-          </div>
-        {/if}
-      </details>
-      {#if selectedCliqueSupportingEdges.length > 0}
-        <ul>
-          {#each visibleSelectedCliqueSupportingEdges as edge}
-            <li>
-              {displayResultNode(edge.sourceNodeId)} — {displayResultNode(edge.targetNodeId)}
-              {#if edge.edgeId}
-                <small>{edge.edgeIdGenerated ? "local record key" : "source edge ID"}: {edge.edgeId}</small>
-                {#if edgeProvenance(edge.edgeId)}
-                  <small>declared source: {edgeProvenance(edge.edgeId)}</small>
-                {/if}
-              {/if}
-            </li>
-          {/each}
-        </ul>
-        <ResultListPager
-          total={selectedCliqueSupportingEdges.length}
-          visible={visibleSelectedCliqueSupportingEdges.length}
-          pageSize={100}
-          label="witness edges"
-          showMore={() => selectedCliqueEvidenceLimit += 100}
-        />
-      {:else}
-        <small>Edge record details are not available for this result.</small>
-      {/if}
-    </details>
-  {/if}
-
-  <div class="solver-cliques">
-    <h4>Results</h4>
-
-    {#if grouped.length === 0 && cliqueAnalysisCompleted}
-      <div class="empty">
-        <div role="status">
-          {#if stats?.maxSize > 0 && stats.maxSize < 3}
-            <strong>The largest clique has {stats.maxSize} nodes; none reaches the minimum threshold of 3.</strong>
-          {:else}
-            <strong>No clique matches the current view.</strong>
-          {/if}
-          {#if groupSelectionChanged}
-            <p>The selected group differs from the analyzed one. Recompute to update the results.</p>
-          {:else if hasCliqueSourceResults}
-            <p>The minimum size or the result filters exclude all the cliques found.</p>
-          {:else if stats?.maxSize > 0 && stats.maxSize < 3}
-            <p>The list shows groups of at least 3 nodes.</p>
-          {:else}
-            <p>The search returned no cliques for the analyzed scope. Review the graph filters or the group and repeat the analysis.</p>
-          {/if}
-        </div>
-        {#if !groupSelectionChanged && !hasCliqueSourceResults && stats?.maxSize > 0 && stats.maxSize < 3}
-          <button
-            type="button"
-            class="clique-threshold-next-step"
-            on:click={() => dispatch("openStructuralAnalysis")}
-          >Open k-plex and k-core</button>
-        {/if}
-        {#if !groupSelectionChanged && hasCliqueSourceResults}
-          <button type="button" on:click={resetResultFilters}>Remove result filters</button>
-        {/if}
+  <MethodDetails>
+    <p>
+      {#if stats?.cliqueMode}The panel lists {CLIQUE_MODE_LABELS[stats.cliqueMode] ?? stats.cliqueMode}. {/if}"Found" counts the cliques of at least {MIN_LISTED_CLIQUE_SIZE} nodes returned for the analyzed group and filtered graph; the minimum size, "maximum only", node filters and chart selections narrow the list without rerunning the analysis.
+      Every pair of nodes in a clique is supported by at least one edge record. The exclusion diagnosis compares the search constrained to the node with the global maximum and verifies its witness on the current graph: it is a structural explanation of the analyzed filtered graph, not a historical or social cause.
+    </p>
+    {#if cliqueMembershipQueryContract}
+      <div class="membership-query-contract">
+        <strong>Exclusion diagnosis</strong>
+        <p>{cliqueMembershipQueryContract.querySemantics}</p>
+        <p><strong>Enumeration:</strong> {cliqueMembershipQueryContract.supportedEnumeration.join(" / ")}.</p>
+        <p><strong>Input data:</strong> {cliqueMembershipQueryContract.inputPredicates.join(", ")}.</p>
+        <p><strong>Witness:</strong> {cliqueMembershipQueryContract.witnessPredicates.join(", ")}.</p>
+        <p><strong>Fields:</strong> {cliqueMembershipQueryContract.resultFields.join(", ")}.</p>
+        <small>Encoding <code>{cliqueMembershipQueryContract.aspEncoding}</code> v{cliqueMembershipQueryContract.encodingVersion}; parser <code>{cliqueMembershipQueryContract.parser}</code>.</small>
       </div>
     {/if}
-
-    {#each visibleGrouped as group}
-      <div class="size-group">
-        <div class="size-title">
-         Size {group.size}
-        </div>
-
-        {#each group.visibleCliques as c}
-          <button type="button" class="clique-item" aria-pressed={cliqueSignature(c) === selectedCliqueSignature} on:click={() => highlightClique(c)}>
-            <span class="clique-label">{c.length} nodes · {c.slice(0, 5).map(displayResultNode).join(", ")}{c.length > 5 ? ` · +${c.length - 5} more` : ""}</span>
-            {#if c.length === stats?.maxSize}
-              <span class="max-badge">MAXIMUM</span>
-            {/if}
-          </button>
-        {/each}
-        {#if showAll}
-          <ResultListPager
-            total={group.cliques.length}
-            visible={group.visibleCliques.length}
-            pageSize={cliquePageSize}
-            label={`cliques of size ${group.size}`}
-            showMore={() => showMoreCliques(group.size)}
-          />
-        {/if}
-      </div>
-    {/each}
-  </div>
+    <SolverDiagnosticsDetails
+      {workerWasmMemoryStats}
+      {clingoTiming}
+      {showClingoTiming}
+      {clingoStats}
+      {showClingoStats}
+    />
+  </MethodDetails>
 
 </section>
 {/if}
@@ -684,136 +855,198 @@
     width: var(--solver-width);
     max-height: var(--solver-max-height);
     overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kq-space-3);
     background: var(--solver-bg);
     padding: var(--solver-padding);
     border-radius: var(--solver-radius);
     box-shadow: var(--solver-shadow);
     z-index: var(--solver-z);
+    color: var(--kq-ink);
+    font-family: var(--kq-font);
     font-size: var(--solver-font-size);
+  }
+
+  .solver-panel.analysis-panel-expanded {
+    width: min(720px, calc(100vw - 24px));
   }
 
   .solver-header {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 12px;
+    gap: var(--kq-space-3);
+  }
+
+  .solver-header h3 {
+    margin: 0;
   }
 
   .task-question {
     margin: 3px 0 0;
-    color: #526174;
+    color: var(--kq-ink-muted);
     font-size: 0.92em;
     line-height: 1.35;
   }
 
-  .close-btn {
-    background: none;
-    border: none;
-    color: var(--solver-close-color);
-    cursor: pointer;
-    font-size: 16px;
+  .panel-section {
+    display: grid;
+    gap: var(--kq-space-2);
+    min-width: 0;
   }
 
-  .solver-meta div {
-    margin-bottom: var(--solver-meta-gap);
-    opacity: var(--solver-meta-opacity);
+  .section-heading {
+    margin: 0;
+    color: var(--kq-ink-subtle);
+    font: 700 var(--kq-text-xs)/1.3 var(--kq-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  h5 {
+    margin: 0 0 var(--kq-space-1);
+    color: var(--kq-ink);
+    font: 650 var(--kq-text-md)/1.3 var(--kq-font);
+  }
+
+  .solver-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px var(--kq-space-3);
+    margin: 0;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-sm);
+  }
+
+  .chart-block {
+    min-width: 0;
   }
 
   .selected-analysis {
-    margin-top: var(--solver-selected-mt);
-    padding: var(--solver-selected-padding);
-    background: var(--solver-selected-bg);
-    border-radius: var(--solver-selected-radius);
+    padding: var(--kq-space-2) var(--kq-space-3);
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-md);
+    background: var(--kq-surface-sunken);
+  }
+
+  .selected-node-line {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .membership-diagnosis {
+    display: grid;
+    gap: var(--kq-space-2);
+  }
+
+  .membership-diagnosis p {
+    margin: 0;
   }
 
   .membership-diagnosis-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 8px;
+    align-items: center;
+    gap: var(--kq-space-2);
   }
 
   .membership-query-contract {
-    margin-top: 8px;
-    font-size: 0.82rem;
-    line-height: 1.35;
+    display: grid;
+    gap: var(--kq-space-1);
   }
 
-  .membership-query-contract summary {
-    cursor: pointer;
-  }
-
-  .membership-query-contract p {
-    margin: 5px 0 0;
-    overflow-wrap: anywhere;
-  }
-
+  .membership-query-contract p,
   .membership-query-contract small {
-    display: block;
-    margin-top: 5px;
+    margin: 0;
     overflow-wrap: anywhere;
   }
 
   .clique-threshold-next-step {
+    justify-self: start;
     min-height: 34px;
     margin: 0;
-    border: 1px solid #1e645d;
-    border-radius: 8px;
+    border: 1px solid var(--kq-accent);
+    border-radius: var(--kq-radius-sm);
     padding: 7px 10px;
-    background: #1e645d;
-    color: #fff;
+    background: var(--kq-accent);
+    color: var(--kq-accent-ink);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
   }
 
   .clique-threshold-next-step:hover {
-    border-color: #174d47;
-    background: #174d47;
+    border-color: var(--kq-accent-hover);
+    background: var(--kq-accent-hover);
   }
 
   .clique-threshold-next-step:focus-visible {
-    outline: 3px solid #72c7ba;
+    outline: 3px solid var(--kq-focus);
     outline-offset: 2px;
   }
 
-  .clique-explanation p {
-    margin: 5px 0;
-  }
-
-  .clique-explanation summary {
+  .empty-action {
+    justify-self: start;
+    min-height: 32px;
+    padding: 6px 9px;
+    border: 1px solid var(--kq-border-strong);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    color: var(--kq-accent);
+    font: inherit;
+    font-weight: 650;
     cursor: pointer;
-    font-weight: 600;
   }
 
-  .clique-explanation ul {
+  .empty-action:focus-visible {
+    outline: 3px solid var(--kq-focus);
+    outline-offset: 2px;
+  }
+
+  .clique-explanation {
+    display: grid;
+    gap: var(--kq-space-1);
+    margin: 0 0 var(--kq-space-2);
+    padding: var(--kq-space-2) var(--kq-space-3);
+    border: 1px solid var(--kq-selected-border);
+    border-top: 0;
+    border-radius: 0 0 var(--kq-radius-sm) var(--kq-radius-sm);
+    background: var(--kq-surface);
+  }
+
+  .clique-evidence-summary {
+    margin: 0;
+    color: var(--kq-ink-muted);
+  }
+
+  .evidence-heading {
+    font-size: var(--kq-text-sm);
+  }
+
+  .evidence-list {
     max-height: 180px;
     overflow: auto;
-    margin: 6px 0 0;
+    margin: 0;
     padding-left: 20px;
+    overflow-wrap: anywhere;
   }
 
-  .clique-member-evidence {
-    margin: 7px 0;
+  .evidence-list small,
+  .clique-explanation > small {
+    display: block;
+    color: var(--kq-ink-subtle);
   }
 
   .clique-member-list {
     display: grid;
     gap: 3px;
     max-height: 180px;
-    margin-top: 5px;
     overflow: auto;
     overflow-wrap: anywhere;
   }
 
-  .clique-explanation small {
-    display: block;
-    opacity: 0.75;
-  }
-
   .solver-controls {
-    margin-top: var(--solver-controls-mt);
-    margin-bottom: var(--solver-controls-mb);
     display: flex;
     flex-direction: column;
     gap: var(--solver-controls-gap);
@@ -823,26 +1056,22 @@
     display: grid;
     gap: 6px;
     padding: 7px 9px;
-    border: 1px solid #dbe3ee;
-    border-radius: 8px;
-    background: #f8fafc;
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface-sunken);
   }
 
   .solver-advanced-options summary {
-    color: #334155;
+    color: var(--kq-ink-muted);
     cursor: pointer;
     font-size: 0.9rem;
     font-weight: 600;
   }
 
-  .solver-advanced-options small {
-    color: #526174;
+  .solver-advanced-options small,
+  .solver-stale-note {
+    color: var(--kq-ink-muted);
     line-height: 1.35;
-  }
-
-  .solver-controls input[type="number"] {
-    width: min(var(--solver-input-width), 100%);
-    margin-left: auto;
   }
 
   .solver-filter-field {
@@ -851,20 +1080,24 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    color: #334155;
+    color: var(--kq-ink-muted);
     font-weight: 550;
   }
 
   .solver-controls input[type="number"] {
     box-sizing: border-box;
+    width: min(var(--solver-input-width), 100%);
     min-height: 32px;
+    margin-left: auto;
     padding: 5px 9px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #fff;
-    color: #172033;
+    border: 1px solid var(--kq-border-strong);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    color: var(--kq-ink);
     font: inherit;
     font-weight: 450;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
   }
 
   .solver-filter-field :global(.searchable-node-select) {
@@ -873,17 +1106,12 @@
     margin-left: auto;
   }
 
-  .solver-controls input[type="number"] {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-  }
-
   .solver-toggle {
     display: flex;
     min-height: 28px;
     align-items: center;
     gap: 9px;
-    color: #334155;
+    color: var(--kq-ink-muted);
     line-height: 1.35;
   }
 
@@ -892,61 +1120,140 @@
     height: 16px;
     margin: 0;
     flex: 0 0 auto;
-    accent-color: #1e645d;
+    accent-color: var(--kq-accent);
   }
 
   .solver-rerun-action,
   .solver-export-action,
-  .membership-diagnosis-actions button,
-  .selected-analysis > button {
+  .go-further-action {
     min-height: 34px;
-    border: 1px solid #1e645d;
-    border-radius: 8px;
+    border: 1px solid var(--kq-accent);
+    border-radius: var(--kq-radius-sm);
     padding: 7px 10px;
-    background: #1e645d;
-    color: #fff;
+    background: var(--kq-accent);
+    color: var(--kq-accent-ink);
     font: inherit;
     font-weight: 600;
     cursor: pointer;
   }
 
+  .solver-rerun-action,
+  .go-further-action {
+    justify-self: start;
+    align-self: flex-start;
+  }
+
   .solver-rerun-action:hover:not(:disabled),
   .solver-export-action:hover,
-  .membership-diagnosis-actions button:hover,
-  .selected-analysis > button:hover {
-    border-color: #174d47;
-    background: #174d47;
+  .go-further-action:hover:not(:disabled) {
+    border-color: var(--kq-accent-hover);
+    background: var(--kq-accent-hover);
+  }
+
+  .solver-rerun-action:focus-visible,
+  .solver-export-action:focus-visible,
+  .go-further-action:focus-visible,
+  .clique-item:focus-visible {
+    outline: 2px solid var(--kq-focus);
+    outline-offset: 2px;
   }
 
   .solver-rerun-action:disabled,
-  .solver-export-action:disabled,
-  .membership-diagnosis-actions button:disabled,
-  .selected-analysis > button:disabled {
+  .go-further-action:disabled {
     cursor: not-allowed;
     opacity: 0.55;
   }
 
-  .solver-controls .solver-export-secondary,
-  .membership-diagnosis-actions button + button {
-    border-color: #cbd5e1;
-    background: #fff;
-    color: #334155;
+  .results-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kq-space-2);
+    margin-bottom: var(--kq-space-2);
   }
 
-  .solver-controls .solver-export-secondary:hover,
-  .membership-diagnosis-actions button + button:hover {
-    border-color: #94a3b8;
-    background: #f1f5f9;
+  .results-heading h4 {
+    margin: 0;
+  }
+
+  .results-heading-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kq-space-1);
+  }
+
+  .results-heading .solver-export-action {
+    min-height: 28px;
+    padding: 3px 9px;
+    font-size: var(--kq-text-sm);
+  }
+
+  .solver-export-secondary {
+    border-color: var(--kq-border-strong);
+    background: var(--kq-surface);
+    color: var(--kq-accent);
+  }
+
+  .solver-export-secondary:hover {
+    border-color: var(--kq-accent);
+    background: var(--kq-accent-soft);
+  }
+
+  .chart-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kq-space-1);
+    margin-bottom: var(--kq-space-2);
+  }
+
+  .chart-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kq-space-1);
+    padding: 2px 4px 2px 9px;
+    border: 1px solid var(--kq-selected-border);
+    border-radius: 999px;
+    background: var(--kq-selected-bg);
+    color: var(--kq-ink);
+    font-size: var(--kq-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .chart-filter-chip button {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--kq-ink-muted);
+    font: 600 14px/1 var(--kq-font);
+    cursor: pointer;
+  }
+
+  .chart-filter-chip button:focus-visible {
+    outline: 2px solid var(--kq-focus);
+  }
+
+  .clique-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .clique-item[aria-pressed="true"] {
-    outline: 2px solid #1e645d;
-    outline-offset: 1px;
-    background: #bfe7df;
+    outline: 2px solid var(--kq-selected-border);
+    outline-offset: -2px;
+    background: var(--kq-selected-bg);
+  }
+
+  .clique-row.selected .clique-item {
+    margin-bottom: 0;
+    border-radius: var(--kq-radius-sm) var(--kq-radius-sm) 0 0;
   }
 
   .solver-cliques {
-    margin-top: var(--solver-cliques-mt);
+    min-width: 0;
   }
 
   .size-group {
@@ -954,7 +1261,6 @@
   }
 
   .size-title {
-    font-weight: 600;
     margin-bottom: 6px;
   }
 
@@ -966,8 +1272,8 @@
     font-family: inherit;
     padding: var(--solver-item-padding);
     margin-bottom: var(--solver-item-mb);
-    background: var(--solver-item-bg);
-    border-radius: var(--solver-item-radius);
+    background: var(--kq-surface-sunken);
+    border-radius: var(--kq-radius-sm);
     cursor: pointer;
     font-size: var(--solver-item-font);
     display: flex;
@@ -980,108 +1286,18 @@
   }
 
   .clique-item:hover {
-    background: var(--solver-item-hover);
+    background: var(--kq-accent-soft);
   }
 
   .max-badge {
     font-size: var(--solver-badge-font);
-    background: var(--solver-badge-bg);
-    color: var(--solver-badge-color);
+    background: var(--kq-chart-bar-emphasis);
+    color: var(--kq-accent-ink);
     padding: var(--solver-badge-padding);
     border-radius: var(--solver-badge-radius);
     margin-left: 6px;
     flex: 0 0 auto;
-  }
-
-  .empty {
-    display: grid;
-    justify-items: start;
-    gap: 8px;
-    padding: 10px;
-    border: 1px solid #dbe5ec;
-    border-radius: 8px;
-    background: #f8fafc;
-  }
-
-  .empty > div {
-    display: grid;
-    gap: 4px;
-    color: #475569;
-  }
-
-  .empty strong {
-    color: #334155;
-  }
-
-  .empty p {
-    margin: 0;
-  }
-
-  .empty button {
-    justify-self: start;
-    min-height: 32px;
-    padding: 6px 9px;
-    border: 1px solid #b7c8d2;
-    border-radius: 7px;
-    background: #fff;
-    color: #164e63;
-    font: inherit;
     font-weight: 650;
-    cursor: pointer;
-  }
-
-  .empty button:focus-visible {
-    outline: 3px solid #0284c7;
-    outline-offset: 2px;
-  }
-
-  .solver-error {
-    margin-top: 10px;
-    display: grid;
-    gap: 6px;
-  }
-
-  .solver-error > strong {
-    color: #803b2e;
-    font-size: 12px;
-  }
-
-  .histogram {
-    margin-top: 10px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-
-  .histogram-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .histogram-label {
-    width: 52px;
-    flex: none;
-  }
-
-  .histogram-track {
-    flex: 1;
-    height: 8px;
-    border-radius: 4px;
-    background: rgba(14, 165, 233, 0.1);
-    overflow: hidden;
-  }
-
-  .histogram-bar {
-    display: block;
-    height: 100%;
-    background: var(--solver-item-hover);
-  }
-
-  .histogram-count {
-    min-width: 32px;
-    text-align: right;
-    font-variant-numeric: tabular-nums;
   }
 
   @media (max-width: 1280px) {
@@ -1091,6 +1307,10 @@
       right: 10px;
       top: calc(var(--toolbar-top) + var(--toolbar-height, 180px) + 10px);
       max-height: calc(100vh - var(--toolbar-height, 180px) - var(--toolbar-top) - 20px - var(--mobile-status-reserve, 48px));
+    }
+
+    .solver-panel.analysis-panel-expanded {
+      width: min(720px, calc(100vw - 20px));
     }
   }
 </style>

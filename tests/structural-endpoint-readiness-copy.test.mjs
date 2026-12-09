@@ -1,11 +1,9 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { readStructuralPanelSource } from "./helpers/structuralPanelSource.mjs";
 
-const component = await readFile(
-  new URL("../src/lib/kliqueasp/components/StructuralAnalysisPanel.svelte", import.meta.url),
-  "utf8"
-);
+const component = await readStructuralPanelSource();
 
 test("disabled structural runs expose their endpoint blocker next to the controls", () => {
   const blockerPosition = component.indexOf('id="structural-endpoint-blocker"');

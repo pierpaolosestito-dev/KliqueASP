@@ -24,7 +24,6 @@ test("the selected clique exposes all members progressively without changing its
   assert.match(panel, /items=\{selectedCliqueNodes\} resetKey=\{selectedCliqueSignature\} label="clique nodes"/);
   assert.match(panel, /<span>\{displayResultNode\(item\)\}<\/span>/);
   assert.match(panel, /displayResultNode\(edge\.sourceNodeId\)\}[^\n]*displayResultNode\(edge\.targetNodeId\)/);
-  assert.match(panel, /selectedCliqueMembersOpen = false/);
   assert.match(panel, /\{#each visibleSelectedCliqueSupportingEdges as edge\}/);
 });
 

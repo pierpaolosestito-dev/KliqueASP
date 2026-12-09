@@ -24,25 +24,25 @@ export function buildProvenanceScenarioCliqueMembershipGraph2DOverlay(
   comparison: Pick<ProvenanceScenarioCliqueComparison, "scenarioCount" | "totalOptimalAnswerSetCount">
 ): ProvenanceScenarioCliqueMembershipGraph2DOverlay {
   const optimumParticipation = comparison.totalOptimalAnswerSetCount > 0
-    ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximal cliques`
-    : "no maximal clique computed";
+    ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximum cliques`
+    : "no maximum clique computed";
   const annotation = [
     `${membership.scenarioSupportCount}/${comparison.scenarioCount} scenarios`,
     optimumParticipation,
     comparison.totalOptimalAnswerSetCount > 0
       ? membership.stableAcrossEveryOptimalAnswerSet
-        ? "present in all optima"
+        ? "present in all maximum cliques"
         : membership.optimalAnswerSetCount > 0
-          ? "present in only some optima"
-          : "never present in optima"
-      : "no optimum found"
-  ].join(" · ");
+          ? "present in only some maximum cliques"
+          : "never present in a maximum clique"
+      : ""
+  ].filter(Boolean).join(" · ");
 
   return {
     nodeIds: [membership.nodeId],
     nodeAnnotations: { [membership.nodeId]: annotation },
-    resultLabel: "Node presence in maximal cliques across scenarios",
-    completionLabel: `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximal cliques in ${comparison.scenarioCount} scenarios`
+    resultLabel: "Node presence in maximum cliques across scenarios",
+    completionLabel: `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximum cliques in ${comparison.scenarioCount} scenarios`
   };
 }
 

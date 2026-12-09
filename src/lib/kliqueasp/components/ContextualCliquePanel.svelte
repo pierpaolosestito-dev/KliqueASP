@@ -1,6 +1,6 @@
 <script lang="ts">
   import { createEventDispatcher } from "svelte";
-  import { formatItalianNumber } from "../graph/formatItalianNumber.ts";
+  import { formatNumber } from "../graph/formatNumber.ts";
   import { displayNodeResultLabelWithSourceId } from "../graph/nodeResultLabel.ts";
   import { buildGraph2DOptimizationCompletionLabel } from "../graph/graph2DAnalysisOutcome.ts";
   import { downloadCsvText } from "../csvExport";
@@ -9,6 +9,10 @@
   import ResultListPager from "./ResultListPager.svelte";
   import ProgressiveList from "./ProgressiveList.svelte";
   import SearchableNodeSelect from "./SearchableNodeSelect.svelte";
+  import ResultStatus from "./analysis/ResultStatus.svelte";
+  import ResultActions from "./analysis/ResultActions.svelte";
+  import MethodDetails from "./analysis/MethodDetails.svelte";
+  import StatTiles from "./charts/StatTiles.svelte";
   import type { GraphContextualCliqueConfig } from "../graph/graphModel";
   import {
     buildContextualCliqueCsv,
@@ -31,6 +35,8 @@
   export let availableGroups: string[] = [];
   export let nodeLabelById: Record<string, string> = {};
   export let visibleLimit = 30;
+  /** False when another analysis owns the current graph highlight: the 2D actions follow the highlight. */
+  export let highlightActive = true;
 
   const dispatch = createEventDispatcher();
   const pairWitnessPageSize = 25;
@@ -39,6 +45,8 @@
   let selectedResultKey: string | null = null;
   let previousResults = results;
   let criteriaChangedAfterRun = false;
+  let searchPending = false;
+  $: if (!running && searchPending) searchPending = false;
   $: maximumSize = results[0]?.nodeIds.length ?? 0;
   $: completionLabel = hasRun
     ? buildGraph2DOptimizationCompletionLabel({
@@ -85,6 +93,7 @@
 
   function run() {
     visibleLimit = 30;
+    searchPending = true;
     criteriaChangedAfterRun = false;
     expandedResultKey = null;
     selectedResultKey = null;
@@ -122,155 +131,157 @@
   function evidenceSummary(result: ContextualCliqueResult): string {
     const { distinctPairCount, pairContextWitnessCount } = getContextualCliqueEvidenceCounts(result);
     const pairLabel = distinctPairCount === 1 ? "verified pair" : "verified pairs";
-    const witnessLabel = pairContextWitnessCount === 1 ? "pair-context witness" : "pair-context witnesses";
-    return `${distinctPairCount} ${pairLabel} · ${pairContextWitnessCount} ${witnessLabel}`;
+    const contextLabel = pairContextWitnessCount === 1 ? "shared context" : "shared contexts";
+    return `${distinctPairCount} ${pairLabel} · ${pairContextWitnessCount} ${contextLabel}`;
   }
 </script>
 
 <section class="contextual-clique" aria-labelledby="contextual-clique-title">
-  <div class="heading">
-    <div>
-      <h4 id="contextual-clique-title">Contextual cohesive group</h4>
+  <div class="tab-intro">
+    <h4 id="contextual-clique-title">Contextual clique</h4>
+    {#if config}
+      <p class="tab-question">Finds the largest group of selected nodes in which every pair shares a context node.</p>
+    {:else}
+      <p class="tab-question">Configure the selected node types, the context nodes, and the relationships that connect them to make this analysis available.</p>
+    {/if}
+  </div>
+
+  <section class="tab-section" aria-labelledby="contextual-clique-configure-heading">
+    <h5 id="contextual-clique-configure-heading" class="section-heading">Configure</h5>
+    <div class="controls">
+      <label>
+        Group of selected nodes
+        <SearchableNodeSelect
+          id="contextual-clique-group"
+          bind:value={selectedGroup}
+          options={searchableGroupOptions}
+          ariaLabel="Search for a group of selected nodes"
+          placeholder="All selected nodes"
+          disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
+          disabled={running}
+          on:change={criteriaChanged}
+        />
+      </label>
+      <label class="all-optima">
+        <input type="checkbox" bind:checked={enumerateAllOptima} aria-describedby={running ? "contextual-clique-enumeration-help analysis-in-progress-status" : "contextual-clique-enumeration-help"} disabled={running} on:change={criteriaChanged} />
+        Show all maximum groups
+      </label>
+      <small id="contextual-clique-enumeration-help" class="all-optima-help">Turn on to list all groups with the same maximum size.</small>
       {#if config}
-        <small>Finds the largest group of focal nodes in which every pair shares a context node, according to the configured types and relationships.</small>
-        <details class="contextual-config">
-          <summary>Included types and relationships</summary>
-          <dl>
-            <div><dt>Focal nodes</dt><dd><code>{JSON.stringify(config.focusNodeTypes)}</code></dd></div>
-            <div><dt>Context nodes</dt><dd><code>{JSON.stringify(config.contextNodeTypes)}</code></dd></div>
-            <div><dt>Relationships</dt><dd><code>{JSON.stringify(config.edgeTypes)}</code></dd></div>
-          </dl>
-        </details>
-      {:else}
-        <small>Configure the focal node types, the context nodes, and the relationships that connect them to make this analysis available.</small>
+        <small class="field-hint">Minimum group size: {config.minimumSize ?? 3} (set in Data).</small>
       {/if}
     </div>
-  </div>
 
-  <p class="semantics">
-    Every pair must share a context; different pairs may share different ones. The measure is structural.
-  </p>
-  <details class="semantics-detail">
-    <summary>How to interpret this measure</summary>
-    <p>It does not require a single context shared by the whole group and does not by itself attribute social meaning to the ties.</p>
-  </details>
-
-  <div class="controls">
-    <label>
-      Focal node group
-      <SearchableNodeSelect
-        id="contextual-clique-group"
-        bind:value={selectedGroup}
-        options={searchableGroupOptions}
-        ariaLabel="Search for a focal node group"
-        placeholder="All focal nodes"
-        disabledDescriptionId={running ? "analysis-in-progress-status" : undefined}
-        disabled={running}
-        on:change={criteriaChanged}
-      />
-    </label>
-    <label class="all-optima">
-      <input type="checkbox" bind:checked={enumerateAllOptima} aria-describedby={running ? "contextual-clique-enumeration-help analysis-in-progress-status" : "contextual-clique-enumeration-help"} disabled={running} on:change={criteriaChanged} />
-      Show all maximum groups
-    </label>
-    <small id="contextual-clique-enumeration-help" class="all-optima-help">Turn on to list all groups with the same maximum size.</small>
-    <button type="button" class="run" on:click={run} aria-describedby={actionDescriptionIds} disabled={running || !available || !config}>
-      {running ? "Search in progress…" : "Find maximum contextual group"}
-    </button>
-  </div>
-
-  {#if criteriaChangedAfterRun}
-    <p class="criteria-change" role="status">Criteria changed: run the search again to update the result.</p>
-  {/if}
-
-  <div id="contextual-clique-readiness" class="readiness" role="status">
-    <strong>{available ? "Prerequisites met" : "Prerequisites not met"}</strong>
-    <span>{graphNodesCount} nodes · {graphEdgesCount} visible edges · minimum size {config?.minimumSize ?? 3}</span>
-    {#if requirementReasons.length > 0}
-      <div class="readiness-reasons">
-        <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
-          <div>{item}</div>
-        </ProgressiveList>
+    {#if !available || !config}
+      <div id="contextual-clique-readiness" class="readiness" role="status">
+        <strong>Prerequisites not met</strong>
+        <span>{graphNodesCount} nodes · {graphEdgesCount} edges in the filtered graph · minimum size {config?.minimumSize ?? 3}</span>
+        {#if requirementReasons.length > 0}
+          <div class="readiness-reasons">
+            <ProgressiveList items={requirementReasons} label="missing prerequisites" let:item>
+              <div>{item}</div>
+            </ProgressiveList>
+          </div>
+        {/if}
+        <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
       </div>
-      <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Open Data and mapping</button>
     {/if}
-  </div>
 
-  {#if error}
-    <AnalysisErrorMessage message={error} />
-  {/if}
-
-  {#if hasRun}
-    <AnalysisCompletionStatus label={completionLabel} />
-    <div class="summary" role="status">
-      {#if results.length === 0}
-        No contextual group reaches the configured minimum size.
-      {:else}
-        {#if enumerateAllOptima}{results.length} maximum groups listed · {/if}
-        optimal size: <strong>{maximumSize}</strong> focal nodes
-      {/if}
-      {#if timeMs !== undefined}<span> · {formatItalianNumber(timeMs, 1)} ms</span>{/if}
+    <div class="actions">
+      <button type="button" class="run" on:click={run} aria-describedby={actionDescriptionIds} disabled={running || !available || !config}>
+        {running && searchPending ? "Search in progress…" : "Find maximum contextual group"}
+      </button>
     </div>
-    {#if results.length === 0}
-      <div class="no-result-next-step">
-        <p>Lower the minimum size or review, in Data, the node types and relationships used to define the context.</p>
+
+    {#if criteriaChangedAfterRun}
+      <p class="criteria-change" role="status">Criteria changed: run the search again to update the result.</p>
+    {/if}
+  </section>
+
+  <section class="tab-section" aria-labelledby="contextual-clique-result-heading">
+    <div class="section-heading-row">
+      <h5 id="contextual-clique-result-heading" class="section-heading">Result</h5>
+      {#if hasRun && !error}
+        <div class="heading-actions">
+          <button type="button" class="csv-button" aria-label="Download the contextual groups and their shared contexts as CSV" title="Download the contextual groups and their shared contexts as CSV" on:click={exportCsv}>CSV</button>
+          <button type="button" class="clear-results" aria-describedby={running ? "analysis-in-progress-status" : undefined} disabled={running} on:click={clear}>Clear results</button>
+        </div>
+      {/if}
+    </div>
+
+    {#if running && searchPending}
+      <ResultStatus state="running" message="Searching for the maximum contextual group…" />
+    {:else if error}
+      <AnalysisErrorMessage message={error} />
+    {:else if !hasRun}
+      <ResultStatus state="idle" message="Run the search to find the largest group whose pairs all share a context." />
+    {:else if results.length === 0}
+      <AnalysisCompletionStatus label={completionLabel} />
+      <ResultStatus state="empty" message="No contextual group reaches the configured minimum size.">
+        <small>Lower the minimum size or review, in Data, the node types and relationships used to define the context.</small>
         <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review configuration</button>
-      </div>
-    {/if}
-    <div class="results-heading">
-      <strong>Groups and witness contexts</strong>
-      <div>
-        <button type="button" on:click={exportCsv}>Export CSV</button>
-        <button type="button" on:click={clear}>Clear results</button>
-      </div>
-    </div>
-    {#if results.length > 0}
+      </ResultStatus>
+    {:else}
+      <AnalysisCompletionStatus label={completionLabel} />
+      <StatTiles
+        ariaLabel="Contextual group summary"
+        items={[
+          { label: "Optimal size", value: formatNumber(maximumSize, 0), hint: "selected nodes", emphasis: true },
+          { label: enumerateAllOptima ? "Maximum groups listed" : "Groups shown", value: formatNumber(results.length, 0), hint: enumerateAllOptima ? "all groups of maximum size" : "turn on “Show all maximum groups” to list every one" },
+          { label: "Time", value: timeMs === undefined ? "n/a" : `${formatNumber(timeMs, 1)} ms` }
+        ]}
+      />
       <ol class="results">
         {#each visibleResults as result, index (`${result.sourceNodeIds.join("\u0000")}-${index}`)}
-          <li>
-            <div class="group-heading">
-              <strong>Group {index + 1} · {result.sourceNodeIds.length} focal nodes</strong>
-              <button type="button" aria-pressed={selectedResultKey === pairWitnessKey(result)} on:click={() => highlight(result)}>Highlight in 3D and open the 2D view</button>
-            </div>
-            <span class="members">
-              {result.sourceNodeIds.slice(0, 20).map((sourceId, memberIndex) => displayNode(result.nodeIds[memberIndex], sourceId)).join(" · ")}
-              {#if result.sourceNodeIds.length > 20} · +{result.sourceNodeIds.length - 20} more nodes{/if}
-            </span>
-            <details class="member-evidence">
-              <summary>Full list of focal nodes · {result.sourceNodeIds.length}</summary>
-              <ProgressiveList items={result.sourceNodeIds} resetKey={result} label="focal nodes" let:item let:index>
-                <span>{displayNode(result.nodeIds[index], item)}</span>
-              </ProgressiveList>
-            </details>
-            <details
-              open={evidenceIsOpen(result)}
-              on:toggle={(event) => setEvidenceOpen(result, event.currentTarget.open)}
-            >
-              <summary>{evidenceSummary(result)}</summary>
-              {#if evidenceIsOpen(result)}
-                <ul>
-                  {#each visiblePairWitnesses(result) as pair, pairIndex (`${pair.focusSourceIds.join("\u0000")}-${pair.contextSourceId}-${pairIndex}`)}
-                    <li>
-                      <strong>{pair.focusSourceIds.join(" — ")}</strong> share
-                      <strong>{displayNode(pair.contextNodeId, pair.contextSourceId)}</strong>
-                      <div class="supporting-records">
-                        <small>Supporting records · {pair.supportingEdges.length}</small>
-                        <ProgressiveList items={pair.supportingEdges} resetKey={pair} label="edge records" let:item>
-                          <span>{item.edgeId}{item.edgeIdGenerated ? " (generated ID)" : ""}</span>
-                        </ProgressiveList>
-                      </div>
-                    </li>
-                  {/each}
-                </ul>
-                <ResultListPager
-                  total={result.pairWitnesses.length}
-                  visible={visiblePairWitnesses(result).length}
-                  pageSize={pairWitnessPageSize}
-                  label="pair-context witnesses"
-                  showMore={() => showMorePairWitnesses(result)}
-                />
-              {/if}
-            </details>
+          <li class:selected={selectedResultKey === pairWitnessKey(result)}>
+            <button type="button" class="group-row" aria-pressed={selectedResultKey === pairWitnessKey(result)} on:click={() => highlight(result)}>
+              <strong>Group {index + 1} · {result.sourceNodeIds.length} selected nodes</strong>
+              <span class="members">
+                {result.sourceNodeIds.slice(0, 20).map((sourceId, memberIndex) => displayNode(result.nodeIds[memberIndex], sourceId)).join(" · ")}
+                {#if result.sourceNodeIds.length > 20} · +{result.sourceNodeIds.length - 20} more nodes{/if}
+              </span>
+            </button>
+            {#if selectedResultKey === pairWitnessKey(result)}
+              <div class="row-expanded">
+                <ResultActions resultName={`contextual group ${index + 1}`} disabled={running} show2D={highlightActive} on:export2D />
+                <details class="member-evidence">
+                  <summary>Full list of selected nodes · {result.sourceNodeIds.length}</summary>
+                  <ProgressiveList items={result.sourceNodeIds} resetKey={result} label="selected nodes" let:item let:index>
+                    <span>{displayNode(result.nodeIds[index], item)}</span>
+                  </ProgressiveList>
+                </details>
+                <details
+                  class="member-evidence"
+                  open={evidenceIsOpen(result)}
+                  on:toggle={(event) => setEvidenceOpen(result, event.currentTarget.open)}
+                >
+                  <summary>{evidenceSummary(result)}</summary>
+                  {#if evidenceIsOpen(result)}
+                    <ul>
+                      {#each visiblePairWitnesses(result) as pair, pairIndex (`${pair.focusSourceIds.join("\u0000")}-${pair.contextSourceId}-${pairIndex}`)}
+                        <li>
+                          <strong>{pair.focusSourceIds.join(" — ")}</strong> share
+                          <strong>{displayNode(pair.contextNodeId, pair.contextSourceId)}</strong>
+                          <div class="supporting-records">
+                            <small>Supporting records · {pair.supportingEdges.length}</small>
+                            <ProgressiveList items={pair.supportingEdges} resetKey={pair} label="edge records" let:item>
+                              <span>{item.edgeId}{item.edgeIdGenerated ? " (generated ID)" : ""}</span>
+                            </ProgressiveList>
+                          </div>
+                        </li>
+                      {/each}
+                    </ul>
+                    <ResultListPager
+                      total={result.pairWitnesses.length}
+                      visible={visiblePairWitnesses(result).length}
+                      pageSize={pairWitnessPageSize}
+                      label="shared contexts"
+                      showMore={() => showMorePairWitnesses(result)}
+                    />
+                  {/if}
+                </details>
+              </div>
+            {/if}
           </li>
         {/each}
       </ol>
@@ -282,47 +293,295 @@
         showMore={() => visibleLimit += 30}
       />
     {/if}
-  {/if}
+  </section>
+
+  <MethodDetails>
+    <p class="semantics">
+      Every pair must share a context; different pairs may share different ones. The measure is structural.
+      It does not require a single context shared by the whole group and does not by itself attribute social meaning to the ties.
+    </p>
+    {#if config}
+      <dl class="method-config">
+        <div><dt>Selected node types</dt><dd><code>{JSON.stringify(config.focusNodeTypes)}</code></dd></div>
+        <div><dt>Context nodes</dt><dd><code>{JSON.stringify(config.contextNodeTypes)}</code></dd></div>
+        <div><dt>Relationships</dt><dd><code>{JSON.stringify(config.edgeTypes)}</code></dd></div>
+        <div><dt>Minimum size</dt><dd>{config.minimumSize ?? 3}</dd></div>
+      </dl>
+    {/if}
+    <p>Graph examined: {graphNodesCount} nodes · {graphEdgesCount} edges in the filtered graph. Without “Show all maximum groups”, one group of maximum size is shown; the size is proven optimal either way.</p>
+    <slot name="diagnostics" />
+  </MethodDetails>
 </section>
 
 <style>
-  .contextual-clique { display: grid; gap: 8px; padding: 12px 0; border-top: 1px solid #cbd5e1; }
-  h4 { margin: 0 0 3px; }
-  .heading small, .semantics, .readiness { color: #475569; }
-  .semantics { margin: 0; }
-  .contextual-config, .semantics-detail { min-width: 0; color: #475569; font-size: 0.82rem; }
-  .contextual-config summary, .semantics-detail summary { width: fit-content; cursor: pointer; font-weight: 650; }
-  .contextual-config summary:focus-visible, .semantics-detail summary:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
-  .contextual-config dl { display: grid; gap: 4px; margin: 5px 0 0; }
-  .contextual-config dl > div { display: grid; grid-template-columns: minmax(105px, auto) minmax(0, 1fr); gap: 8px; }
-  .contextual-config dt { font-weight: 650; }
-  .contextual-config dd { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-  .semantics-detail p { margin: 5px 0 0; line-height: 1.4; }
-  .member-evidence { min-width: 0; margin-top: 4px; color: #475569; font-size: 0.82rem; }
-  .member-evidence summary { width: fit-content; cursor: pointer; font-weight: 650; }
-  .controls { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; }
-  .criteria-change { margin: 0; color: #7c2d12; font-size: 0.9rem; }
-  label { display: grid; gap: 3px; font-size: 0.9rem; }
-  label :global(.searchable-node-select) { min-width: 150px; }
-  .all-optima { display: flex; align-items: center; gap: 6px; }
-  .all-optima-help { flex-basis: 100%; margin: -5px 0 0 22px; color: #475569; font-size: 0.78rem; line-height: 1.35; }
-  .readiness, .summary { display: grid; gap: 3px; padding: 7px; border-radius: 5px; background: #f8fafc; }
-  .readiness-reasons { max-height: 140px; overflow: auto; overflow-wrap: anywhere; }
-  .run { min-height: 36px; padding: 7px 10px; border: 1px solid #1e645d; border-radius: 8px; background: #1e645d; color: #fff; font: inherit; font-weight: 650; cursor: pointer; }
-  .run:hover:not(:disabled) { border-color: #174f49; background: #174f49; }
-  .readiness-action { justify-self: start; min-height: 30px; padding: 5px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; color: #0f172a; font: inherit; font-weight: 650; }
-  .readiness-action:focus-visible { outline: 3px solid #0284c7; outline-offset: 2px; }
-  .no-result-next-step { display: grid; justify-items: start; gap: 7px; padding: 9px; border: 1px solid #e2e8f0; border-radius: 7px; background: #fff; }
-  .no-result-next-step p { margin: 0; color: #475569; font-size: 0.84rem; line-height: 1.45; }
-  .results-heading, .group-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
-  .results-heading > div { display: flex; gap: 5px; }
-  .results { display: grid; gap: 8px; margin: 0; padding-left: 25px; }
-  .results > li { display: grid; gap: 5px; min-width: 0; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc; overflow-wrap: anywhere; }
-  .group-heading button[aria-pressed="true"] { border-color: #0f766e; background: #ccfbf1; color: #134e4a; outline: 2px solid #0f766e; outline-offset: 1px; }
-  .members { color: #334155; }
-  .supporting-records { display: grid; gap: 3px; margin-top: 4px; color: #475569; }
-  details summary { cursor: pointer; }
-  details ul { display: grid; gap: 5px; margin: 5px 0 0; padding-left: 18px; }
-  details small { display: block; color: #475569; }
-  button { cursor: pointer; }
+  .contextual-clique {
+    display: grid;
+    gap: var(--kq-space-3);
+    min-width: 0;
+  }
+
+  .tab-intro {
+    display: grid;
+    gap: var(--kq-space-1);
+  }
+
+  h4 {
+    margin: 0;
+    color: var(--kq-ink);
+    font: 650 var(--kq-text-md)/1.3 var(--kq-font);
+  }
+
+  .tab-question {
+    margin: 0;
+    color: var(--kq-ink-muted);
+  }
+
+  .tab-section {
+    display: grid;
+    gap: var(--kq-space-2);
+    min-width: 0;
+  }
+
+  .section-heading {
+    margin: 0;
+    color: var(--kq-ink-subtle);
+    font: 700 var(--kq-text-xs)/1.3 var(--kq-font);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .section-heading-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kq-space-2);
+  }
+
+  .heading-actions {
+    display: flex;
+    gap: var(--kq-space-1);
+  }
+
+  .controls {
+    display: grid;
+    gap: var(--kq-space-2);
+  }
+
+  label {
+    display: grid;
+    gap: 3px;
+    font-size: var(--kq-text-md);
+  }
+
+  label :global(.searchable-node-select) {
+    min-width: 150px;
+  }
+
+  .all-optima {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .all-optima-help {
+    margin: -5px 0 0 22px;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-xs);
+    line-height: 1.35;
+  }
+
+  .field-hint,
+  small {
+    color: var(--kq-ink-muted);
+  }
+
+  .field-hint {
+    font-size: var(--kq-text-xs);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kq-space-2);
+  }
+
+  button {
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+
+  .run {
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid var(--kq-accent);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-accent);
+    color: var(--kq-accent-ink);
+    font-weight: 650;
+  }
+
+  .run:hover:not(:disabled) {
+    border-color: var(--kq-accent-hover);
+    background: var(--kq-accent-hover);
+  }
+
+  .csv-button,
+  .clear-results,
+  .readiness-action {
+    min-height: 28px;
+    padding: 4px 10px;
+    border: 1px solid var(--kq-border-strong);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    color: var(--kq-ink);
+    font-weight: 600;
+  }
+
+  .readiness-action {
+    justify-self: start;
+  }
+
+  .csv-button:focus-visible,
+  .clear-results:focus-visible,
+  .readiness-action:focus-visible,
+  .group-row:focus-visible,
+  details summary:focus-visible {
+    outline: 2px solid var(--kq-focus);
+    outline-offset: 2px;
+  }
+
+  .criteria-change {
+    margin: 0;
+    color: var(--kq-status-warning);
+    font-size: var(--kq-text-md);
+  }
+
+  .readiness {
+    display: grid;
+    gap: 3px;
+    padding: var(--kq-space-2);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-status-warning-bg);
+    color: var(--kq-status-warning);
+  }
+
+  .readiness span {
+    color: var(--kq-ink-muted);
+  }
+
+  .readiness-reasons {
+    max-height: 140px;
+    overflow: auto;
+    overflow-wrap: anywhere;
+  }
+
+  .results {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .results > li {
+    display: grid;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--kq-border);
+    border-radius: var(--kq-radius-sm);
+    background: var(--kq-surface);
+    overflow-wrap: anywhere;
+  }
+
+  .results > li.selected {
+    border-color: var(--kq-selected-border);
+  }
+
+  .group-row {
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    padding: var(--kq-space-2);
+    border: 0;
+    background: var(--kq-surface);
+    color: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  .group-row:hover {
+    background: var(--kq-surface-sunken);
+  }
+
+  .group-row[aria-pressed="true"] {
+    background: var(--kq-selected-bg);
+    outline: 2px solid var(--kq-selected-border);
+    outline-offset: -2px;
+  }
+
+  .members {
+    color: var(--kq-ink-muted);
+  }
+
+  .row-expanded {
+    display: grid;
+    gap: var(--kq-space-2);
+    padding: 6px var(--kq-space-2) var(--kq-space-2);
+  }
+
+  .member-evidence {
+    min-width: 0;
+    color: var(--kq-ink-muted);
+    font-size: var(--kq-text-sm);
+  }
+
+  .member-evidence summary {
+    width: fit-content;
+    cursor: pointer;
+    font-weight: 650;
+  }
+
+  .supporting-records {
+    display: grid;
+    gap: 3px;
+    margin-top: var(--kq-space-1);
+  }
+
+  details ul {
+    display: grid;
+    gap: 5px;
+    margin: 5px 0 0;
+    padding-left: 18px;
+  }
+
+  details small {
+    display: block;
+  }
+
+  .method-config {
+    display: grid;
+    gap: var(--kq-space-1);
+    margin: 0;
+  }
+
+  .method-config > div {
+    display: grid;
+    grid-template-columns: minmax(120px, auto) minmax(0, 1fr);
+    gap: var(--kq-space-2);
+  }
+
+  .method-config dt {
+    font-weight: 650;
+  }
+
+  .method-config dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 </style>

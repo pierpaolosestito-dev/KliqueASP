@@ -2,7 +2,7 @@
 \label{sec:cohesive}
 
 \paragraph{Cliques.}
-The maximum clique problem is NP-hard~\cite{GareyJ79}. One base program supports three semantics that are often conflated:
+The maximum clique problem is NP-hard~\cite{GareyJ79}. The guess-and-check program of Example~\ref{ex:bg-asp} is the base of three semantics that are often conflated:
 \begin{asp}
 { in(V) : node(V) }.
 :- in(U), in(V), U < V, not edge(U,V).
@@ -23,11 +23,11 @@ Let $D$ be the candidate domain and $G[D]$ the induced subgraph. Under enumerati
 The choice rule generates every subset of $D$ and the constraint keeps the cliques, which gives (i), and (iii) follows by optimization. For (ii), \pred{out/1} is stratified over \pred{in/1}: $\texttt{out}(w)$ holds iff some selected vertex is not adjacent to $w$, i.e.\ iff $\mathit{in}(A)\cup\{w\}$ is not a clique. The second constraint therefore states that no unselected candidate extends the clique.
 \end{proof}
 
-Maximality is relative to $D$: a clique that is maximal among the members of a group may be extended by a vertex outside the group. The CILC tables use mode~(i) with a size threshold of three (Section~\ref{sec:evaluation}).
+Maximality is relative to $D$: a clique that is maximal among the members of a group may be extended by a vertex outside the group. The tables of~\cite{alviano2026declarative} use mode~(i) with a size threshold of three (Section~\ref{sec:evaluation}).
 
 \begin{example}
 \label{ex:clique}
-On the running example, the maximal mode returns three answer sets, $\{a,b,c\}$, $\{a,c,u\}$ and $\{a,d\}$; the maximum mode returns the first two. Restricting the domain to group \textit{lab} $=\{a,c\}$ gives the single maximal clique $\{a,c\}$, although $\{a,c\}$ is not maximal in the whole graph.
+On the running example, the maximum mode returns the two answer sets of Example~\ref{ex:bg-opt}, $\{a,b,c\}$ and $\{a,c,u\}$, and the maximal mode adds $\{a,d\}$. Restricting the domain to group \textit{lab} $=\{a,c\}$ gives the single maximal clique $\{a,c\}$, although $\{a,c\}$ is not maximal in the whole graph.
 \end{example}
 
 \paragraph{Membership diagnosis.}
@@ -137,11 +137,12 @@ with \pred{peel_active/1} given as facts for $S_t$, and sets $S_{t+1}=S_t\setmin
 
 \begin{lemma}
 \label{lem:staged-peeling}
-Let $P(S)=\{v\in S \mid |N(v)\cap S|<k\}$, $S_0=D$ and $S_{t+1}=S_t\setminus P(S_t)$. The program above, with \pred{peel_active/1} equal to $S_t$, has the unique answer set in which \pred{peeled/1} is $P(S_t)$. The sequence $(S_t)$ is the sequence of vertex sets alive in the rounds of Proposition~\ref{prop:kcore}, and it becomes constant after at most $|D|$ steps, at the $k$-core of $G[D]$.
+Let $\mathit{Low}(S)=\{v\in S \mid |N(v)\cap S|<k\}$, $S_0=D$ and $S_{t+1}=S_t\setminus \mathit{Low}(S_t)$. The program above, with \pred{peel_active/1} equal to $S_t$, has the unique answer set in which \pred{peeled/1} is $\mathit{Low}(S_t)$. The sequence $(S_t)$ is the sequence of vertex sets alive in the rounds of Proposition~\ref{prop:kcore}, and it becomes constant after at most $|D|$ steps, at the $k$-core of $G[D]$.
 \end{lemma}
 \begin{proof}[Proof sketch]
-The program is stratified, and its only non-fact rule defines \pred{peeled/1} by a count over facts, so its unique answer set contains exactly $P(S_t)$. The recurrence is the definition of synchronous peeling, whose fixpoint is the $k$-core.
-\end{proof} Each call has a unique answer set and computes one round of synchronous peeling on the live subgraph, so the sequence of calls yields exactly the atoms \pred{peeled_at/2} and \pred{peel_support/3} of Proposition~\ref{prop:kcore}, at a grounding cost linear in each live subgraph; the final comparison checks two independent computations of the core against each other. On directed graphs the degree must be chosen explicitly (in-, out- or mutual neighbours), and \pred{edge(V,U)} is replaced accordingly.
+The program is stratified, and the rule for \pred{peeled/1} counts over facts, so its unique answer set contains exactly $\mathit{Low}(S_t)$. The recurrence is the definition of synchronous peeling, whose fixpoint is the $k$-core.
+\end{proof}
+Each call has a unique answer set and computes one round of synchronous peeling on the live subgraph, so the sequence of calls yields exactly the atoms \pred{peeled_at/2} and \pred{peel_support/3} of Proposition~\ref{prop:kcore}, at a grounding cost linear in each live subgraph. On directed graphs the degree must be chosen explicitly (in-, out- or mutual neighbours), and \pred{edge(V,U)} is replaced accordingly.
 
 \begin{example}
 \label{ex:plex-core}

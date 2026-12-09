@@ -57,7 +57,7 @@
     "motifs": [
       {
         "id": "negative-rating",
-        "label": "Rating negativi registrati",
+        "label": "Recorded negative ratings",
         "roles": {
           "rater": {
             "nodeTypes": [
@@ -83,7 +83,7 @@
       },
       {
         "id": "opposed-reciprocal-ratings",
-        "label": "Rating reciproci con segno opposto",
+        "label": "Reciprocal ratings with opposite signs",
         "roles": {
           "first": {
             "nodeTypes": [
@@ -117,7 +117,7 @@
       },
       {
         "id": "ordered-negative-rating-chain",
-        "label": "Due rating negativi in sequenza",
+        "label": "Two negative ratings in sequence",
         "roles": {
           "first": {
             "nodeTypes": [
