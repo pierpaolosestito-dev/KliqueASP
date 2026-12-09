@@ -180,8 +180,8 @@ Minimum dominating set & 96 & S & 96 & S & & \\
 
 \begin{figure}[t]
 \centering
-\figplaceholder{5.5cm}{Log--log plot from \texttt{evaluator\_rq5/results/frontier\_matrix.csv}. x axis: persons of the synthetic KG (48 to 3{,}072); y axis: program size in bytes (\texttt{max\_program\_bytes}). One line per task of Table~\ref{tab:rq5}; horizontal dashed line at 1{,}000{,}000 bytes labelled ``WASM input limit''. Marker per point: filled circle = solved by both backends, hollow circle = solved by native only, cross = timeout on both, triangle = timeout with native incumbent.}
-\caption{RQ5: program size against KG size. Above the dashed line the WASM build refuses the program; native clingo solves every program of the polynomial tasks, and stops the optimization tasks only at a timeout.}
+\includegraphics[width=\linewidth]{figures/rq5-input.pdf}
+\caption{RQ5: (a) size of the program of each task of Table~\ref{tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the WASM build refuses the program. (b) Outcome of each task per backend and size: native clingo removes the input limit and stops only the optimization tasks, at a timeout. Generated from \texttt{evaluator\_rq5/results/frontier\_matrix.csv}.}
 \label{fig:rq5-input}
 \end{figure}
 

@@ -27,24 +27,32 @@ description inside the box says what the figure must show.
 |---|---|---|
 | `fig:running` | 3 | running example (TikZ, done) |
 | `fig:running-system` | 3 | screenshot of the running example in the system; 2D exports `running-graph`, `running-max-clique` (done) |
-| `fig:temporal` | 5.3 | `coValid` vs `orderedByStart` timelines (diagram) |
+| `fig:temporal` | 5.3 | `coValid` vs `orderedByStart` on the running example (TikZ, done) |
 | `fig:witness` | 6 | screenshots: 2-plex missing ties and completion, k-core why-not; 2D exports `witness-missing-ties`, `witness-counterfactual` (done) |
 | `fig:worlds` | 7 | screenshot: provenance-scenario panel; 2D exports `worlds-survey`, `worlds-registry` (done) |
 | `fig:ui` | 8 | screenshot: full interface |
-| `fig:pipeline` | 8 | block diagram of the solving pipeline |
-| `fig:psychology` | 9.1 | use case 1: cliques, why-not, s-plex, contextual clique, bridge/separator/core |
-| `fig:invs` | 9.2 | use case 2: contact timeline, no-route, chosen hypothetical contact |
-| `fig:synthetic` | 9.3 | use case 3: integrity + repair, teams, pair probes, constraint diagnosis |
-| `fig:rq5-input` | 10 | program size vs KG size per task, 1 MB line (`evaluator_rq5/results/frontier_matrix.csv`) |
+| `fig:pipeline` | 8 | solving pipeline, two lanes, two refusal points (TikZ, done) |
+| `fig:psychology` | 9.1 | use case 1: 2D exports `psychology-{cliques,splex,contextual,separator}` (done) |
+| `fig:invs` | 9.2 | use case 2: contact timeline `invs-timeline` (done) |
+| `fig:synthetic` | 9.3 | use case 3: screenshots (a) integrity report + repair, (c) pair probes + constraint diagnosis; 2D exports `synthetic-teams-{1,2}` (done) |
+| `fig:rq5-input` | 10 | program size and outcome per task, `rq5-input` (done) |
 
-The 2D drawings in `figures/` (`.svg` and `.pdf`) are produced by the system's Export 2D
-engine on the running example, with results computed by native clingo. To regenerate them
-(needs `python -m clingo` and Chrome or Edge; set `CHROME_PATH` if needed), run from the
-repository root:
+The files in `figures/` (`.svg` and `.pdf`) are generated; regenerate them from the
+repository root (needs Chrome or Edge, `CHROME_PATH` if it is not in its default place):
 
 ```sh
+# running example (Sections 3, 6, 7): Export 2D engine, native clingo (python -m clingo)
 node --experimental-strip-types journal/figures/render-2d.mjs
+# use case 1 (fig:psychology) and use case 3 (fig:synthetic): Export 2D engine, clingo-WASM;
+# both scripts stop if a result differs from the numbers in Section 9
+node --experimental-strip-types journal/figures/render-psychology.mjs
+node --experimental-strip-types journal/figures/render-synthetic.mjs
+# fig:invs (InVS window + hypotheses of evaluation/use-cases) and fig:rq5-input (frontier_matrix.csv)
+node journal/figures/charts.mjs
 ```
+
+The psychology and synthetic panels are witness views or projections of a few nodes; the
+layout seed is chosen by the script to minimise overlapping labels.
 
 The link to the running example in the deployed system is the macro `\runningexampleurl` in
 `main.tex` (a red placeholder for now). The page to link is

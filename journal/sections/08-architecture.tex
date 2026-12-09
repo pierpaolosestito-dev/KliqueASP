@@ -12,7 +12,45 @@ The system is a client-side web application (Figure~\ref{fig:ui}). Graph data an
 
 \begin{figure}[t]
 \centering
-\figplaceholder{4.5cm}{Left-to-right block diagram, two lanes. Main thread lane: JSON data + configuration $\rightarrow$ analytical context (filters, time window, groups) $\rightarrow$ projection $\rightarrow$ fact generator (plain/compact, Section~\ref{sec:facts}) + task builder (encoding, options) $\rightarrow$ [program text, $\leq$1\,MB] $\rightarrow$ Web Worker lane: clingo-WASM $\rightarrow$ JSON output (status, models, costs, \texttt{More}) $\rightarrow$ back to main thread: parser + independent checker (fail-closed) $\rightarrow$ 3D/2D view, witness tables, CSV export. Mark the two refusal points (scope checks before solving, verification mismatch after solving).}
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+  box/.style={rectangle, rounded corners=2pt, draw, thick, fill=white, text width=2.05cm, align=center, minimum height=10mm, inner sep=2pt},
+  check/.style={diamond, aspect=1.9, draw=red!70!black, thick, fill=red!4, align=center, inner sep=1pt},
+  refuse/.style={text=red!70!black, align=center, font=\scriptsize},
+  flow/.style={->, thick}]
+  % lanes
+  \fill[black!3] (-0.6,1.4) rectangle (13.75,-3.1);
+  \fill[blue!5] (-0.6,-3.1) rectangle (13.75,-4.5);
+  \draw[black!25] (-0.6,1.4) rectangle (13.75,-4.5);
+  \draw[black!25] (-0.6,-3.1) -- (13.75,-3.1);
+  \node[rotate=90, font=\scriptsize\itshape, text=black!60] at (-0.35,-0.85) {main thread};
+  \node[rotate=90, font=\scriptsize\itshape, text=black!60] at (-0.35,-3.8) {Web Worker};
+  % preparation
+  \node[box] (data) at (1.1,0) {JSON data\\+ configuration};
+  \node[box] (ctx)  at (3.85,0) {analytical context\\{\scriptsize filters, time window, groups}};
+  \node[box] (proj) at (6.6,0) {projection};
+  \node[box] (fact) at (9.35,0) {facts {\scriptsize(plain/compact)}\\+ task program};
+  \node[check] (scope) at (12.4,0) {in scope,\\$\le$1\,MB?};
+  % solving
+  \node[box, fill=blue!8] (clingo) at (12.4,-3.8) {clingo 5.8\\(WebAssembly)};
+  \node[box, fill=blue!8] (json)   at (9.35,-3.8) {JSON output\\{\scriptsize status, models, costs, \texttt{More}}};
+  % results
+  \node[box] (parse)  at (9.35,-1.55) {parser\\{\scriptsize status $\to$ statement}};
+  \node[check] (verify) at (6.6,-1.55) {checker\\agrees?};
+  \node[box, text width=3.0cm] (view) at (2.45,-1.55) {3D/2D view, witness tables, CSV export};
+  % flow
+  \draw[flow] (data) -- (ctx);
+  \draw[flow] (ctx) -- (proj);
+  \draw[flow] (proj) -- (fact);
+  \draw[flow] (fact) -- (scope);
+  \draw[flow] (scope) -- node[left, font=\scriptsize, align=right] {program text\\+ options} (clingo);
+  \draw[flow] (clingo) -- (json);
+  \draw[flow] (json) -- (parse);
+  \draw[flow] (parse) -- (verify);
+  \draw[flow] (verify) -- node[above, font=\scriptsize] {yes} (view);
+  % refusal points
+  \draw[->, thick, red!70!black] (scope.north) -- ++(0,0.3) node[refuse, above, inner sep=1pt] {refused before solving};
+  \draw[->, thick, red!70!black] (verify.south) -- ++(0,-0.45) node[refuse, below, inner sep=1pt] {mismatch: refused after solving};
+\end{tikzpicture}
 \caption{The solving pipeline shared by all tasks. Inputs outside the scope of an encoding are refused before solving; for the tasks with a checker, answer sets are re-checked against the facts before being shown.}
 \label{fig:pipeline}
 \end{figure}

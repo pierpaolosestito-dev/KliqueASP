@@ -71,7 +71,7 @@ The maximum clique has four members, and enumeration with \texttt{optN} returns 
 Sante De Sanctis, who held one of the first Italian chairs of experimental psychology, in Rome, has the highest degree in the area (nine). The membership diagnosis of Section~\ref{sec:cohesive} adds the constraint that he belongs to the clique and re-optimises: the largest clique containing him has three members, with Edoardo Weiss and Ferruccio Banissoni, one less than the maximum. The witness explains the gap: only 4 of the 36 pairs of his neighbours are tied, so De Sanctis is the centre of a star of relations rather than a member of a dense group.
 
 \paragraph{Step 3: relaxing cohesion.}
-The historian relaxes the notion of group to $s$-plexes. The maximum $2$-plex, in which every member may miss one tie, still has four members, but there are now 35 optimal sets, and six of them contain De Sanctis; one is $\{$De Sanctis, Weiss, Banissoni, Vittorio Benussi$\}$, whose only missing tie, \pred{missing_tie}, is Banissoni--Benussi. The maximum $3$-plex has five members and 53 optima, ten with De Sanctis, among them a group that joins him and Banissoni to Kanizsa and Metelli at the cost of four missing ties, all between the Roman and the Gestalt members (Figure~\ref{fig:psychology}b).
+The historian relaxes the notion of group to $s$-plexes. The maximum $2$-plex, in which every member may miss one tie, still has four members, but there are now 35 optimal sets, and six of them contain De Sanctis; one is $\{$De Sanctis, Weiss, Banissoni, Vittorio Benussi$\}$, whose only missing tie, \pred{missing_tie}, is Banissoni--Benussi. The maximum $3$-plex has five members and 53 optima, ten with De Sanctis, among them a group that joins him and Banissoni to Kanizsa and Metelli, with Angelo Majorana, at the cost of four missing ties, all between the Roman and the Gestalt members (Figure~\ref{fig:psychology}b).
 
 \paragraph{Step 4: cohesion through institutions.}
 Direct ties are sparse, but most relations of a person in the KG are with places. The contextual clique of Listing~\ref{lst:psy-context} relates two persons if they share a place. In the Psychology area it has a unique maximum of ten persons, De Sanctis included, and the witness \pred{contextual_pair_context/3} names, for each of the 45 pairs, the shared places: the Societ\`a italiana di psicologia supports all of them, and the CNR Institute of Psychology three. The group that the direct ties could not show is the membership of the national society (Figure~\ref{fig:psychology}c).
@@ -80,15 +80,26 @@ Direct ties are sparse, but most relations of a person in the KG are with places
 The earlier analysis stopped at groups. The two Gestalt schools of Step~1 belong to the same connected component of the whole \texttt{person} projection (269 of 275 persons), and the historian asks how they are connected. The shortest-path program of Section~\ref{sec:reachability} enumerates \emph{all} shortest paths, each with its minimality certificate. Wertheimer and Kanizsa are two steps apart, through a unique path via Paolo Bozzi; K\"ohler and Metelli are two steps apart through two paths, via Bozzi or via Ernesto Valentini. In the data, Bozzi is the point of contact between the Berlin school and its Italian continuation.
 
 \paragraph{Step 6: who holds the connection?}
-A single path does not say how robust the connection is. The minimum node separator between Wertheimer and Kanizsa has five members, and \texttt{optN} returns two optimal separators: $\{$Stumpf, Christian von Ehrenfels, Oswald K\"ulpe, Bozzi, K\"ohler$\}$ and the same set with Valentini in place of K\"ohler. Four persons belong to every minimum separator, i.e.\ cautiously: Stumpf, von Ehrenfels and K\"ulpe, among the founders of Gestalt theory and of the psychology of thought, and Bozzi, the Italian bridge of Step~5. Every route from one school to the other passes through this small set of intermediaries.
+A single path does not say how robust the connection is. The minimum node separator between Wertheimer and Kanizsa has five members, and \texttt{optN} returns two optimal separators: $\{$Stumpf, Christian von Ehrenfels, Oswald K\"ulpe, Bozzi, K\"ohler$\}$ and the same set with Valentini in place of K\"ohler. Four persons belong to every minimum separator, i.e.\ cautiously: Stumpf, von Ehrenfels and K\"ulpe, among the founders of Gestalt theory and of the psychology of thought, and Bozzi, the Italian bridge of Step~5. Every route from one school to the other passes through this small set of intermediaries (Figure~\ref{fig:psychology}d).
 
 \paragraph{Step 7: position in the whole network.}
 Steps 2 and 3 showed that De Sanctis is not in a dense \emph{group}. The $k$-core decomposition asks a different question: how deeply a person is embedded in the network. The innermost core of the whole \texttt{person} projection is the $4$-core, with 105 of the 275 persons; it contains De Sanctis, seven of the eight members of the two Gestalt schools, and 33 of the 88 persons of the Psychology area. De Sanctis is thus central by embedding, not by membership in a clique. The core numbers are computed by the application; the $4$-core itself is the optimum of the $k$-core encoding, and on request the staged peeling rounds of Section~\ref{sec:cohesive} certify it.
 
 \begin{figure}[t]
 \centering
-\figplaceholder{8cm}{Four panels on the Psychology KG. Each graph drawing is produced by the Export 2D action of the result panel (as in Figure~\ref{fig:running-system}); the counts and tables are screenshots of the result panels. Panels (a)--(c) on the \texttt{person} projection filtered by the Psychology macro-area. (a) The two maximum cliques highlighted in two colours (Berlin Gestalt school; Trieste--Padua Gestalt school), with the panel showing ``2 optima, 8 brave, 0 cautious''. (b) Sante De Sanctis selected: the membership diagnosis (best clique of size 3 with Weiss and Banissoni, gap 1) and a maximum $3$-plex containing him, with its four missing ties drawn as dashed segments. (c) The maximum contextual clique (10 persons) in the \texttt{person+place} view, with the Societ\`a italiana di psicologia highlighted as the context node supporting every pair, and the witness table. (d) Whole \texttt{person} projection: the shortest path Wertheimer--Bozzi--Kanizsa highlighted, the members of a minimum separator in a contrasting colour (the four cautious ones marked), and the nodes of the $4$-core shaded.}
-\caption{Use case 1: (a) two disjoint maximum cliques in the Psychology area; (b) why De Sanctis is not in them, and a relaxed group that contains him; (c) a larger group whose pairs are related through a shared institution; (d) the bridge and a minimum separator between the two Gestalt schools, and the innermost core of the network.}
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-cliques.pdf}\\[-2pt]{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-splex.pdf}\\[-2pt]{\small (b)}
+\end{minipage}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-contextual.pdf}\\[-2pt]{\small (c)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-separator.pdf}\\[-2pt]{\small (d)}
+\end{minipage}
+\caption{Use case 1, as exported by the system (witness views: the nodes of a result and the records among them). (a)~The two disjoint maximum cliques of the Psychology area, the Berlin school (blue) and the Trieste--Padua school (orange). (b)~Why De Sanctis (red) is not in them: a maximum $3$-plex that contains him, with its four missing ties dotted. (c)~The maximum contextual clique: ten persons whose 45 pairs all share the Societ\`a italiana di psicologia. (d)~Whole \texttt{person} projection: the unique shortest path from Wertheimer to Kanizsa (blue edges), and the two minimum node separators between them, whose four common members are in red and whose alternative members, K\"ohler and Valentini, in pink.}
 \label{fig:psychology}
 \end{figure}
 
@@ -122,8 +133,8 @@ Sensors miss contacts, and the epidemiologist declares four hypotheses of unreco
 
 \begin{figure}[t]
 \centering
-\figplaceholder{5cm}{Timeline view (time on the horizontal axis, 08:00--09:40; one row per participant 15, 95, 118, 80). Contacts drawn as short bars between rows: 80--95 at 08:26 and 80--118 at 08:26; 95--118 repeatedly 08:26--08:28; 95--15 at 09:19. The static path 15--95--80 shown in grey; the time-respecting walk from 15 (Step 2) shown as arrows only forward in time. The selected hypothesis $h_1$ (95--80 at 09:20) drawn dashed in a highlight colour, with the rejected hypotheses $h_2$--$h_4$ in light grey.}
-\caption{Use case 2: participant 15 reaches 80 in the aggregated graph but not in time; the dashed contact is the cheapest declared hypothesis that would create a time-respecting chain.}
+\includegraphics[width=\linewidth]{figures/invs-timeline.pdf}
+\caption{Use case 2: the contacts among the participants involved, one row each; a vertical segment is a 20-second contact between two rows. Top: the whole window, one tick per record, with the two intervals shown below (different scales). Participant 15 reaches 80 in the aggregated graph, but the contact 80--95 precedes 15--95 by almost an hour, and the longest time-respecting walk from 15 never reaches 80. The dashed contact $h_1$ is the cheapest declared hypothesis that creates a time-respecting chain; $h_2$--$h_4$ (costs 1, 2, 4) are not selected.}
 \label{fig:invs}
 \end{figure}
 
@@ -174,8 +185,15 @@ Further requirements arrive: persons 10 and 2 must also work together, persons 1
 
 \begin{figure}[t]
 \centering
-\figplaceholder{6cm}{Two panels on the synthetic showcase. The partition in (b) is drawn with the Export 2D action of the community panel; the reports and tables are screenshots of the result panels. (a) The integrity report: the two violations with their kind and subject, and the repair proposal (two actions, total cost 2). (b) The community panel on cohort-01: one of the two optimal partitions coloured by team, the pair-probe table (1--5: some optima; 1--10: never), and the constraint diagnosis listing the relaxed cannot-link.}
-\caption{Use case 3: (a) diagnosis and minimum-cost repair of the data; (b) optimal teams, pair stability across optima, and the cheapest relaxation of incompatible requirements.}
+\figplaceholder{3.2cm}{(a) Screenshot of the integrity report: the two violations with their kind and subject, and the repair proposal (two actions, total cost 2).}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/synthetic-teams-1.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/synthetic-teams-2.pdf}
+\end{minipage}\\[-2pt]{\small (b)}\\[6pt]
+\figplaceholder{3.2cm}{(c) Screenshot of the community panel: the pair-probe table (1--5: some optima; 1--10: never) and the constraint diagnosis listing the relaxed cannot-link.}
+\caption{Use case 3: (a)~diagnosis and minimum-cost repair of the data; (b)~the two optimal partitions of cohort-01 into teams, exported with the same layout: persons 5 and 6 change team, at no loss of modularity (dashed: social ties; solid: mentoring); (c)~pair stability across the optima, and the cheapest relaxation of incompatible requirements.}
 \label{fig:synthetic}
 \end{figure}
 
