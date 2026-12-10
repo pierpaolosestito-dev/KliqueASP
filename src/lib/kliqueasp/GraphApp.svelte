@@ -15,6 +15,7 @@
   import SolverPanel from "./components/SolverPanel.svelte";
   import StructuralAnalysisPanel from "./components/StructuralAnalysisPanel.svelte";
   import IntegrityPanel from "./components/IntegrityPanel.svelte";
+  import IntegrityCheckPrompt from "./components/IntegrityCheckPrompt.svelte";
   import MotifAnalysisPanel from "./components/MotifAnalysisPanel.svelte";
   import Graph2DExportPanel from "./components/Graph2DExportPanel.svelte";
   import DownloadAnnouncement from "./components/DownloadAnnouncement.svelte";
@@ -1322,6 +1323,7 @@
   let showSolverPanel = false;
   let showStructuralPanel = false;
   let showIntegrityPanel = false;
+  let showIntegrityCheckPrompt = false;
   let showMotifPanel = false;
   let showProvenanceScenarioAnalysisPanel = false;
   let lastAnalysisPanel: "clique" | "structural" | "integrity" | "motif" | "provenance" | null = null;
@@ -1369,6 +1371,7 @@
   let mobileMoreMenuElement: HTMLDetailsElement;
   let mobileViewMenuElement: HTMLDetailsElement;
   let mobileDataPanelFocusReturnTarget: HTMLElement | null = null;
+  let integrityPromptFocusReturnTarget: HTMLElement | null = null;
   let analysisViewportQuery: MediaQueryList | null = null;
   let analysisViewportChangeHandler: (() => void) | null = null;
   let compactAnalysisViewport = false;
@@ -2897,7 +2900,7 @@
       const hasNativeModal = documentForRoot.querySelector("dialog:modal") !== null;
       const modal = hasNativeModal
         ? null
-        : root.querySelector<HTMLElement>('[role="dialog"][aria-modal="true"]');
+        : root.querySelector<HTMLElement>('dialog[aria-modal="true"], [role="dialog"][aria-modal="true"]');
       const nextInert = new Set<HTMLElement>();
 
       if (modal) {
@@ -4652,6 +4655,30 @@
 
   function openDataPanelFromMobileMenu() {
     mobileDataPanelFocusReturnTarget = mobileMoreMenuElement?.querySelector("summary") ?? null;
+    openDataPanel();
+  }
+
+  function openIntegrityEntryPrompt() {
+    const activeElement = document.activeElement;
+    integrityPromptFocusReturnTarget = activeElement instanceof HTMLElement ? activeElement : null;
+    showIntegrityCheckPrompt = true;
+  }
+
+  async function continueToIntegrityPanel() {
+    const focusTarget = integrityPromptFocusReturnTarget;
+    showIntegrityCheckPrompt = false;
+    await tick();
+    focusTarget?.focus({ preventScroll: true });
+    integrityPromptFocusReturnTarget = null;
+    openAnalysisPanel("integrity");
+  }
+
+  async function openDataFromIntegrityPrompt() {
+    const focusTarget = integrityPromptFocusReturnTarget;
+    showIntegrityCheckPrompt = false;
+    await tick();
+    integrityPromptFocusReturnTarget = null;
+    mobileDataPanelFocusReturnTarget = focusTarget;
     openDataPanel();
   }
 
@@ -11425,7 +11452,7 @@
         {#if integrityConfigured}
           <div class="menu-group">
             <span>Data quality</span>
-            <button type="button" aria-label="Integrity check and repair…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={() => openAnalysisPanel("integrity")}>
+            <button type="button" aria-label="Integrity check and repair…" aria-describedby={solverRunning ? "analysis-in-progress-status" : undefined} disabled={solverRunning} on:click={openIntegrityEntryPrompt}>
               Integrity check and repair…
             </button>
             <p class="menu-readiness" class:available={integrityDataReadiness.available} class:blocked={!integrityDataReadiness.available}>
@@ -12537,6 +12564,13 @@
     refreshNodeVisuals();
   }}
 />
+
+{#if showIntegrityCheckPrompt}
+  <IntegrityCheckPrompt
+    on:openData={openDataFromIntegrityPrompt}
+    on:continue={continueToIntegrityPanel}
+  />
+{/if}
 
 <IntegrityPanel
   on:export2D={handleResultExport2D}

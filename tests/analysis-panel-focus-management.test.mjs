@@ -40,7 +40,7 @@ test("analysis panels focus on open and restore focus after close, with data-pan
 
 test("custom modal drawers inert the rest of the page and restore its previous state", () => {
   assert.match(graphApp, /class="app-root"\s+use:isolateModalBackground/);
-  assert.match(graphApp, /function isolateModalBackground\(root: HTMLElement\)[\s\S]*?root\.querySelector<HTMLElement>\('\[role="dialog"\]\[aria-modal="true"\]'\)/);
+  assert.match(graphApp, /function isolateModalBackground\(root: HTMLElement\)[\s\S]*?root\.querySelector<HTMLElement>\('dialog\[aria-modal="true"\], \[role="dialog"\]\[aria-modal="true"\]'\)/);
   assert.match(graphApp, /documentForRoot\.querySelector\("dialog:modal"\) !== null/);
   assert.match(graphApp, /for \(const sibling of Array\.from\(parent\.children\)\)[\s\S]*?nextInert\.add\(sibling\)/);
   assert.match(graphApp, /element\.inert = true/);
