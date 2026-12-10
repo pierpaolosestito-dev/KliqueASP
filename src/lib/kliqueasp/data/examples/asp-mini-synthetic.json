@@ -1,7 +1,7 @@
 {
   "metadata": {
-    "title": "Mini grafo ASP",
-    "description": "Grafo sintetico compatto per esplorare query strutturali, tipizzate, temporali e di qualita dati.",
+    "title": "ASP Mini Graph",
+    "description": "Compact synthetic graph for exploring structural, typed, temporal, and data-quality queries.",
     "synthetic": true,
     "observedNodeCount": 7,
     "observedEdgeCount": 15

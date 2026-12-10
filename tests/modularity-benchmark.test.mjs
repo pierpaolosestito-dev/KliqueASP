@@ -459,8 +459,8 @@ test("la soglia ASP conserva modularità pesata, risoluzione razionale e record 
     1
   );
   assert.equal(impossible.Result, "UNSATISFIABLE", impossible.Error ?? JSON.stringify(impossible));
-  assert.throws(() => buildExperimentalModularityThresholdProgram(1.5), /intero sicuro/);
-  assert.throws(() => buildExperimentalModularityThresholdProgram(0, { weighted: "yes" }), /weighted deve essere booleano/);
+  assert.throws(() => buildExperimentalModularityThresholdProgram(1.5), /safe integer/);
+  assert.throws(() => buildExperimentalModularityThresholdProgram(0, { weighted: "yes" }), /weighted must be a boolean/);
 });
 
 test("gli encoding sperimentali rifiutano Psychology prima del solver", () => {

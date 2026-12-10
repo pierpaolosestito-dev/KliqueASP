@@ -512,7 +512,7 @@
   }
 
   function loadAspMiniSyntheticExample() {
-    projectName = "Mini grafo ASP";
+    projectName = "ASP Mini Graph";
     configText = JSON.stringify(aspMiniSyntheticConfig, null, 2);
     datasetText = JSON.stringify(aspMiniSyntheticDataset, null, 2);
     applyJson();

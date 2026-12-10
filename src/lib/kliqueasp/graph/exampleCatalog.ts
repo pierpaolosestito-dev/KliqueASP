@@ -88,8 +88,8 @@ export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
     },
     {
       id: "asp-mini-synthetic",
-      title: "Mini grafo ASP",
-      description: "7 nodi · 15 archi · pattern, tempo, provenienza e controfattuali",
+      title: "ASP Mini Graph",
+      description: "7 nodes · 15 edges · patterns, time, provenance, and counterfactuals",
       href: `${workspaceHref}?start=example&example=asp-mini-synthetic`,
       opensWorkspaceExample: true
     },
