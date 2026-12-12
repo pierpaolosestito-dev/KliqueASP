@@ -206,3 +206,15 @@ test("community and k-core CSVs keep exact values and stable ordering", () => {
   assert.equal(peeling.filename, "k_core_2_peeling_witnesses.csv");
   assert.deepEqual(firstCells(peeling.csv.split("\n")[1], 10), ["n3", "1", "undirected", "2", "1", "A", "E-1", "E-1: report 1", "", ""]);
 });
+
+test("record descriptions list several declared sources in words, not as a JSON array", () => {
+  const multi = createStructuralEdgeEvidence({
+    sourceIdByNodeId: {},
+    sourceIdByEdgeId: {},
+    edgeSourceIdentityById: {},
+    edgeProvenanceById: { r3: JSON.stringify(["registry", "survey"]), r9: "[draft]" },
+    edgeProvenanceReferencesBySourceId: {}
+  });
+  assert.equal(multi.recordDescription({ edgeIdentity: "r3", edgeId: "r3", edgeIdGenerated: false }), "source edge ID r3 (declared sources: registry, survey)");
+  assert.equal(multi.recordDescription({ edgeIdentity: "r9", edgeId: "r9", edgeIdGenerated: false }), "source edge ID r9 (declared source: [draft])");
+});

@@ -28,8 +28,7 @@ export function normalizeProvenanceReferences(value: unknown): string[] | null {
 export function formatProvenanceReferences(value: unknown): string {
   const references = normalizeProvenanceReferences(value);
   if (!references?.length) return "";
-  // Display text only: exports keep the reference arrays (edgeProvenanceReferencesBySourceId).
-  return references.join(", ");
+  return references.length === 1 ? references[0] : JSON.stringify(references);
 }
 
 export interface ProvenanceScenarioFilter {

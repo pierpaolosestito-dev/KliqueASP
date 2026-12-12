@@ -94,7 +94,23 @@ export function createStructuralEdgeEvidence(context: StructuralEdgeEvidenceCont
         ? `${record.edgeIdGenerated ? "local record key" : "source edge ID"} ${record.edgeId}`
         : sourceIdByEdgeId[record.edgeIdentity] ?? "legacy endpoints";
       const provenance = edgeProvenanceById[record.edgeIdentity];
-      return provenance ? `${label} (declared source: ${provenance})` : label;
+      return provenance ? `${label} (${readableProvenance(provenance)})` : label;
     }
   };
+}
+
+/**
+ * On-screen wording of a record's provenance. Several references are stored as a JSON
+ * array (kept for exports); here they are listed in words, e.g. "declared sources: a, b".
+ */
+function readableProvenance(provenance: string): string {
+  if (provenance.startsWith("[")) {
+    try {
+      const references = JSON.parse(provenance);
+      if (Array.isArray(references) && references.length > 1) return `declared sources: ${references.map(String).join(", ")}`;
+    } catch {
+      // Not a JSON list: a single reference that starts with "[".
+    }
+  }
+  return `declared source: ${provenance}`;
 }
