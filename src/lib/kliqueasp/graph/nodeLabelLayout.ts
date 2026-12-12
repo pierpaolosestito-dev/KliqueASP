@@ -36,7 +36,8 @@ export function getReadableGraphNodeLabelSize(
   const safeMaximumScaleFactor = Number.isFinite(maximumScaleFactor) && maximumScaleFactor >= 1
     ? maximumScaleFactor
     : 8;
-  const width = Math.max(safeWidth, safeHeight * safeAspect);
+  // The width follows the texture: a configured minimum width would stretch short labels.
+  const width = safeHeight * safeAspect;
   const scaleFactor = safePixelsPerWorldUnit > 0
     ? Math.max(1, Math.min(
       safeMaximumScaleFactor,

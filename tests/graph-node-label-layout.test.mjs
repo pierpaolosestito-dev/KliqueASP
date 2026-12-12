@@ -56,6 +56,11 @@ test("mantiene la proporzione del testo e ingrandisce le etichette piccole alla 
   assert.ok(size.height * 0.5 >= 16);
 });
 
+test("short labels keep the aspect ratio of their texture instead of being stretched", () => {
+  const size = getReadableGraphNodeLabelSize(14, 6, 0.9, 0.01);
+  assert.ok(Math.abs(size.width / size.height - 0.9) < 1e-9);
+});
+
 test("limita l'ingrandimento e ignora misure non valide senza produrre scale non finite", () => {
   assert.deepEqual(getReadableGraphNodeLabelSize(18, 8, 4, 0.01), {
     width: 256,

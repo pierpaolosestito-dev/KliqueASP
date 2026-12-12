@@ -488,7 +488,7 @@
         scale: 8
       },
       label: {
-        font: "22px Arial, Helvetica, sans-serif",
+        font: "bold 22px Arial, Helvetica, sans-serif",
         scale: [14, 6],
         offsetY: -10
       }
