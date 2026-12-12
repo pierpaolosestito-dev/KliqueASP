@@ -96,7 +96,7 @@ test("Adatta alla rete corregge il fit conservando margine per nodi, etichette e
 });
 
 test("mantiene leggibili le etichette e usa un ingombro prudente per evitare contatti visivi", () => {
-  assert.match(graphApp, /font: "22px Arial, Helvetica, sans-serif"/);
+  assert.match(graphApp, /font: "bold 22px Arial, Helvetica, sans-serif"/);
   assert.match(graphApp, /scale: \[14, 6\]/);
   assert.match(graphApp, /getReadableGraphNodeLabelSize\(/);
   assert.match(graphApp, /width: labelSize\.width \* pixelsPerWorldUnit \* 1\.15/);
