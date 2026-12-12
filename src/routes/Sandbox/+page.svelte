@@ -20,6 +20,8 @@
   import runningExampleDataset from "$lib/kliqueasp/data/examples/running-example.json";
   import aspMiniSyntheticConfig from "$lib/kliqueasp/data/examples/asp-mini-synthetic.config.json";
   import aspMiniSyntheticDataset from "$lib/kliqueasp/data/examples/asp-mini-synthetic.json";
+  import enterpriseNetworkConfig from "$lib/kliqueasp/data/examples/enterprise-network.config.json";
+  import enterpriseNetworkDataset from "$lib/kliqueasp/data/examples/enterprise-network.json";
   import bitcoinOtcConfig from "$lib/kliqueasp/data/examples/bitcoin-otc.config.json";
   import bitcoinOtcManifest from "$lib/kliqueasp/data/examples/bitcoin-otc.manifest.json";
   import {
@@ -467,6 +469,9 @@
       case "asp-mini-synthetic":
         loadAspMiniSyntheticExample();
         break;
+      case "enterprise-network":
+        loadEnterpriseNetworkExample();
+        break;
       case "bitcoin-otc":
         await loadBitcoinOtcExample();
         break;
@@ -551,6 +556,14 @@
     projectName = "ASP Mini Graph";
     configText = JSON.stringify(aspMiniSyntheticConfig, null, 2);
     datasetText = JSON.stringify(aspMiniSyntheticDataset, null, 2);
+    applyJson();
+    projectDirty = true;
+  }
+
+  function loadEnterpriseNetworkExample() {
+    projectName = "Enterprise network";
+    configText = JSON.stringify(enterpriseNetworkConfig, null, 2);
+    datasetText = JSON.stringify(enterpriseNetworkDataset, null, 2);
     applyJson();
     projectDirty = true;
   }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Enterprise network: node type "router" (routing arrows on an indigo badge) -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#4f46e5"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="#c7d2fe" stroke-width="16"/>
+  <circle cx="256" cy="256" r="150" fill="#ffffff"/>
+  <g fill="#4f46e5">
+    <path d="M256 128l42 50h-26v52h-32v-52h-26z"/>
+    <path d="M256 384l-42-50h26v-52h32v52h26z"/>
+    <path d="M128 256l50-42v26h52v32h-52v26z"/>
+    <path d="M384 256l-50 42v-26h-52v-32h52v-26z"/>
+  </g>
+</svg>

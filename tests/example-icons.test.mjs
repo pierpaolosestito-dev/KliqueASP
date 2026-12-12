@@ -18,6 +18,7 @@ const EXAMPLES = {
   "synthetic-graph": `${examples}/synthetic-graph.json`,
   "synthetic-graph-directed": `${examples}/synthetic-graph.json`,
   "asp-mini-synthetic": `${examples}/asp-mini-synthetic.json`,
+  "enterprise-network": `${examples}/enterprise-network.json`,
   "bitcoin-otc": "static/examples/bitcoin-otc-bootstrap.json"
 };
 

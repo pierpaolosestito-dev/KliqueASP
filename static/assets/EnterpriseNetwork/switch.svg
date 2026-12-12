@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Enterprise network: node type "switch" (switch with ports and traffic arrows on a teal badge) -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#0d9488"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="#99f6e4" stroke-width="16"/>
+  <rect x="96" y="250" width="320" height="120" rx="18" fill="#ffffff"/>
+  <g fill="#0d9488"><rect x="128" y="320" width="34" height="26" rx="4"/><rect x="180" y="320" width="34" height="26" rx="4"/><rect x="232" y="320" width="34" height="26" rx="4"/><rect x="284" y="320" width="34" height="26" rx="4"/><rect x="336" y="320" width="34" height="26" rx="4"/></g>
+  <g fill="#0d9488"><circle cx="134" cy="282" r="8"/><circle cx="160" cy="282" r="8"/></g>
+  <g fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 140h200M318 110l32 30-32 30"/>
+    <path d="M362 204H162M194 174l-32 30 32 30"/>
+  </g>
+</svg>

@@ -9,6 +9,7 @@ export type WorkspaceExampleId =
   | "synthetic-graph"
   | "synthetic-graph-directed"
   | "asp-mini-synthetic"
+  | "enterprise-network"
   | "bitcoin-otc";
 
 export type GraphExampleCatalogEntry = {
@@ -94,6 +95,13 @@ export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
       opensWorkspaceExample: true
     },
     {
+      id: "enterprise-network",
+      title: "Enterprise network",
+      description: "59 nodes · 66 links · firewalls, zones, CMDB vs network scan",
+      href: `${workspaceHref}?start=example&example=enterprise-network`,
+      opensWorkspaceExample: true
+    },
+    {
       id: "bitcoin-otc",
       title: "Bitcoin OTC · SNAP",
       description: "35,592 ratings · most active initial 30-day window",
@@ -126,6 +134,7 @@ export function parseWorkspaceExampleId(value: string | null | undefined): Works
     case "synthetic-graph":
     case "synthetic-graph-directed":
     case "asp-mini-synthetic":
+    case "enterprise-network":
     case "bitcoin-otc":
       return value;
     case "karate-club":

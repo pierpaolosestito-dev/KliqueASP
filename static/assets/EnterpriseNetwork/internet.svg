@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Enterprise network: node type "internet" (cloud on a sky badge) -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#0284c7"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="#bae6fd" stroke-width="16"/>
+  <path d="M164 356c-42 0-72-30-72-68 0-36 28-64 62-68 8-52 52-90 104-90 46 0 84 28 98 70 48 2 86 38 86 80 0 42-36 76-82 76z" fill="#ffffff"/>
+</svg>

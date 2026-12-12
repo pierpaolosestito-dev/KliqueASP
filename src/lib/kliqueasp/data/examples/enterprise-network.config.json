@@ -1,0 +1,423 @@
+{
+  "schemaVersion": 2,
+  "features": {
+    "filters": true,
+    "timeline": true,
+    "labelVisibilityToggle": true,
+    "nodeLabelsVisibleByDefault": true,
+    "fitGraphToView": true
+  },
+  "timeline": {
+    "start": 1735689600000,
+    "end": 1767139200000,
+    "initialWindow": {
+      "start": 1735689600000,
+      "end": 1767139200000
+    },
+    "debounceMs": 150
+  },
+  "nodeTypes": {
+    "internet": {
+      "icon": "assets/EnterpriseNetwork/internet.png",
+      "color": "#0284c7"
+    },
+    "router": {
+      "icon": "assets/EnterpriseNetwork/router.png",
+      "color": "#4f46e5"
+    },
+    "firewall": {
+      "icon": "assets/EnterpriseNetwork/firewall.png",
+      "color": "#dc2626"
+    },
+    "switch": {
+      "icon": "assets/EnterpriseNetwork/switch.png",
+      "color": "#0d9488"
+    },
+    "server": {
+      "icon": "assets/EnterpriseNetwork/server.png",
+      "color": "#64748b"
+    },
+    "workstation": {
+      "icon": "assets/EnterpriseNetwork/workstation.png",
+      "color": "#7c3aed"
+    }
+  },
+  "colors": {
+    "edgeTypes": {
+      "wan": "#38bdf8",
+      "link": "#2dd4bf",
+      "access": "#a78bfa"
+    }
+  },
+  "forces": {
+    "charge": -90,
+    "linkDistance": 40,
+    "linkStrength": 0.7,
+    "nodeCollisionRadius": 12
+  },
+  "graphMapping": {
+    "node": {
+      "idField": "$.id",
+      "labelField": "$.label",
+      "typeField": "$.type",
+      "groupFields": [
+        "$.groups[*]"
+      ],
+      "removalCostField": "$.removalCost",
+      "attributes": {
+        "zone": "$.zone",
+        "layer": "$.layer",
+        "ipAddress": "$.ipAddress",
+        "criticality": "$.criticality",
+        "owner": "$.owner",
+        "managedBy": "$.managedBy",
+        "assetTag": "$.assetTag",
+        "provider": "$.provider"
+      }
+    },
+    "edge": {
+      "idField": "$.id",
+      "sourceField": "$.source",
+      "targetField": "$.target",
+      "typeField": "$.type",
+      "direction": "undirected",
+      "identity": "multigraph",
+      "validity": {
+        "fromField": "$.validFrom",
+        "toField": "$.validTo",
+        "numericUnit": "milliseconds"
+      },
+      "removalCostField": "$.cutCost",
+      "provenanceField": "$.sources",
+      "attributes": {
+        "speed": "$.speed"
+      }
+    }
+  },
+  "graphIntegrity": {
+    "requireNodeTypes": true,
+    "requireEdgeTypes": true,
+    "allowedNodeTypes": [
+      "internet",
+      "router",
+      "firewall",
+      "switch",
+      "server",
+      "workstation"
+    ],
+    "allowedEdgeTypes": [
+      "wan",
+      "link",
+      "access"
+    ],
+    "edgeTypeDomains": [
+      {
+        "edgeType": "wan",
+        "sourceNodeTypes": [
+          "internet"
+        ],
+        "targetNodeTypes": [
+          "router"
+        ]
+      },
+      {
+        "edgeType": "link",
+        "sourceNodeTypes": [
+          "router",
+          "firewall",
+          "switch"
+        ],
+        "targetNodeTypes": [
+          "router",
+          "firewall",
+          "switch"
+        ]
+      },
+      {
+        "edgeType": "access",
+        "sourceNodeTypes": [
+          "server",
+          "workstation"
+        ],
+        "targetNodeTypes": [
+          "switch"
+        ]
+      }
+    ],
+    "requiredNodeAttributes": [
+      {
+        "nodeType": "server",
+        "attributes": [
+          "ipAddress",
+          "criticality",
+          "owner"
+        ]
+      },
+      {
+        "nodeType": "workstation",
+        "attributes": [
+          "ipAddress",
+          "assetTag"
+        ]
+      },
+      {
+        "nodeType": "router",
+        "attributes": [
+          "ipAddress",
+          "managedBy"
+        ]
+      },
+      {
+        "nodeType": "firewall",
+        "attributes": [
+          "ipAddress",
+          "managedBy"
+        ]
+      },
+      {
+        "nodeType": "switch",
+        "attributes": [
+          "ipAddress",
+          "managedBy"
+        ]
+      }
+    ],
+    "nodeAttributeDomains": [
+      {
+        "nodeType": "server",
+        "attribute": "criticality",
+        "allowedValues": [
+          "low",
+          "medium",
+          "high"
+        ]
+      }
+    ],
+    "uniqueNodeAttributes": [
+      {
+        "nodeType": "server",
+        "attribute": "ipAddress"
+      },
+      {
+        "nodeType": "workstation",
+        "attribute": "ipAddress"
+      },
+      {
+        "nodeType": "workstation",
+        "attribute": "assetTag"
+      }
+    ],
+    "cardinalities": [
+      {
+        "nodeType": "workstation",
+        "edgeType": "access",
+        "incidence": "any",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "nodeType": "server",
+        "edgeType": "access",
+        "incidence": "any",
+        "min": 1,
+        "max": 2
+      }
+    ],
+    "repairSuggestions": {
+      "removableEdges": [
+        {
+          "edgeId": "rogue-access",
+          "cost": 1
+        },
+        {
+          "edgeId": "rogue-wan",
+          "cost": 1
+        }
+      ],
+      "nodeAttributeValues": [
+        {
+          "nodeId": "dev_test",
+          "attribute": "owner",
+          "value": "web-team",
+          "cost": 2
+        },
+        {
+          "nodeId": "rtr_4g",
+          "attribute": "managedBy",
+          "value": "netops",
+          "cost": 3
+        }
+      ],
+      "nodeAttributeReplacements": [
+        {
+          "nodeId": "ws_b03",
+          "attribute": "ipAddress",
+          "expectedValue": "10.0.10.105",
+          "value": "10.0.20.103",
+          "cost": 1
+        },
+        {
+          "nodeId": "ws_a05",
+          "attribute": "ipAddress",
+          "expectedValue": "10.0.10.105",
+          "value": "10.0.10.150",
+          "cost": 2
+        },
+        {
+          "nodeId": "legacy_ftp",
+          "attribute": "criticality",
+          "expectedValue": "unknown",
+          "value": "low",
+          "cost": 1
+        }
+      ]
+    }
+  },
+  "graphAnalysis": {
+    "provenanceScenarios": {
+      "scenarios": [
+        {
+          "id": "cmdb",
+          "label": "Documented (CMDB)",
+          "sources": [
+            "cmdb"
+          ]
+        },
+        {
+          "id": "scan",
+          "label": "Observed (network scan)",
+          "sources": [
+            "scan"
+          ]
+        },
+        {
+          "id": "both",
+          "label": "CMDB and scan",
+          "sources": [
+            "cmdb",
+            "scan"
+          ]
+        }
+      ],
+      "referenceMatching": "any",
+      "unattributedEdges": "exclude",
+      "worldAssumption": "finite-exhaustive-worlds"
+    },
+    "motifs": [
+      {
+        "id": "firewall-bypass",
+        "label": "Workstation reaching the Internet through its own router",
+        "roles": {
+          "host": {
+            "nodeTypes": [
+              "workstation"
+            ]
+          },
+          "gateway": {
+            "nodeTypes": [
+              "router"
+            ]
+          },
+          "internet": {
+            "nodeTypes": [
+              "internet"
+            ]
+          }
+        },
+        "edges": [
+          {
+            "sourceRole": "host",
+            "targetRole": "gateway",
+            "edgeType": "access"
+          },
+          {
+            "sourceRole": "internet",
+            "targetRole": "gateway",
+            "edgeType": "wan"
+          }
+        ]
+      },
+      {
+        "id": "dual-homed-access",
+        "label": "Access switch uplinked to both core switches",
+        "roles": {
+          "access": {
+            "nodeTypes": [
+              "switch"
+            ],
+            "attributes": {
+              "layer": "access"
+            }
+          },
+          "coreA": {
+            "nodeTypes": [
+              "switch"
+            ],
+            "attributes": {
+              "layer": "core"
+            }
+          },
+          "coreB": {
+            "nodeTypes": [
+              "switch"
+            ],
+            "attributes": {
+              "layer": "core"
+            }
+          }
+        },
+        "edges": [
+          {
+            "sourceRole": "coreA",
+            "targetRole": "access",
+            "edgeType": "link"
+          },
+          {
+            "sourceRole": "coreB",
+            "targetRole": "access",
+            "edgeType": "link"
+          },
+          {
+            "sourceRole": "coreA",
+            "targetRole": "coreB",
+            "edgeType": "link"
+          }
+        ]
+      }
+    ],
+    "counterfactuals": {
+      "edgeAdditions": [
+        {
+          "id": "restore-officeb-uplink",
+          "sourceNodeId": "core_2",
+          "targetNodeId": "sw_office_b",
+          "edgeType": "link",
+          "cost": 1,
+          "attributes": {
+            "speed": "10G"
+          }
+        },
+        {
+          "id": "dc1-second-uplink",
+          "sourceNodeId": "core_2",
+          "targetNodeId": "sw_dc_1",
+          "edgeType": "link",
+          "cost": 2,
+          "attributes": {
+            "speed": "40G"
+          }
+        },
+        {
+          "id": "mgmt-second-uplink",
+          "sourceNodeId": "core_1",
+          "targetNodeId": "sw_mgmt",
+          "edgeType": "link",
+          "cost": 1,
+          "attributes": {
+            "speed": "1G"
+          }
+        }
+      ]
+    }
+  }
+}

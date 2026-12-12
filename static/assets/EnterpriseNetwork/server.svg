@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Enterprise network: node type "server" (rack server on a slate badge) -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#475569"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="#cbd5e1" stroke-width="16"/>
+  <g fill="#ffffff">
+    <rect x="132" y="104" width="248" height="88" rx="16"/>
+    <rect x="132" y="212" width="248" height="88" rx="16"/>
+    <rect x="132" y="320" width="248" height="88" rx="16"/>
+  </g>
+  <g fill="#475569">
+    <rect x="164" y="138" width="110" height="20" rx="6"/><circle cx="330" cy="148" r="12"/>
+    <rect x="164" y="246" width="110" height="20" rx="6"/><circle cx="330" cy="256" r="12"/>
+    <rect x="164" y="354" width="110" height="20" rx="6"/><circle cx="330" cy="364" r="12"/>
+  </g>
+  <g fill="#22c55e"><circle cx="330" cy="148" r="7"/><circle cx="330" cy="256" r="7"/><circle cx="330" cy="364" r="7"/></g>
+</svg>

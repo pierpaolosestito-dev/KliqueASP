@@ -24,6 +24,7 @@ test("the shared catalogue lists every bundled dataset and the psychology case s
     "synthetic-graph",
     "synthetic-graph-directed",
     "asp-mini-synthetic",
+    "enterprise-network",
     "bitcoin-otc",
     "psychology-case-study"
   ]);

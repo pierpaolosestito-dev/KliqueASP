@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Enterprise network: node type "workstation" (desktop monitor on a violet badge) -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="#7c3aed"/>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="none" stroke="#ddd6fe" stroke-width="16"/>
+  <rect x="104" y="120" width="304" height="204" rx="20" fill="#ffffff"/>
+  <rect x="128" y="144" width="256" height="156" rx="8" fill="#7c3aed" opacity="0.28"/>
+  <path d="M226 324h60l14 48h-88z" fill="#ffffff"/>
+  <rect x="172" y="368" width="168" height="24" rx="12" fill="#ffffff"/>
+</svg>
