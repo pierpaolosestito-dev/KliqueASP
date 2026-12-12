@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Running example: node type "unit" (research institute on a green badge) -->
+  <circle cx="256" cy="256" r="232" fill="#059669"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#a7f3d0" stroke-width="16"/>
+  <path d="M256 104 392 178v22H120v-22z" fill="#ffffff"/>
+  <rect x="148" y="214" width="34" height="132" rx="6" fill="#ffffff"/>
+  <rect x="212" y="214" width="34" height="132" rx="6" fill="#ffffff"/>
+  <rect x="266" y="214" width="34" height="132" rx="6" fill="#ffffff"/>
+  <rect x="330" y="214" width="34" height="132" rx="6" fill="#ffffff"/>
+  <rect x="124" y="358" width="264" height="30" rx="6" fill="#ffffff"/>
+</svg>

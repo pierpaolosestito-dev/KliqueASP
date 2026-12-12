@@ -1,6 +1,15 @@
 {
   "schemaVersion": 2,
-  "nodeTypes": { "person": { "color": "#60a5fa" }, "unit": { "color": "#34d399" } },
+  "nodeTypes": {
+    "person": {
+      "color": "#60a5fa",
+      "icon": "assets/RunningExample/person.png"
+    },
+    "unit": {
+      "color": "#34d399",
+      "icon": "assets/RunningExample/unit.png"
+    }
+  },
   "colors": {
     "edgeTypes": { "social-tie": "#64748b", "collaboration": "#22c55e", "mentoring": "#f59e0b", "member-of": "#a78bfa" }
   },

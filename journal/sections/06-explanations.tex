@@ -25,16 +25,21 @@ Why-not & Why is $x$ not (in) a solution? & constrained re-optimization, lexicog
 
 Supports and certificates are derived by stratified rules over the solution and need no further search; for the tasks listed in Section~\ref{sec:architecture} they are checked again outside the solver before being shown. Figure~\ref{fig:witness} shows how they are presented: the solution is highlighted in the graph, and each witness atom is decoded into a row that names the nodes and records involved. Why-not questions need separate reasoning, and three mechanisms recur. The first adds the missing element as a constraint and compares the constrained optimum with the unconstrained one, as in the clique membership diagnosis of Section~\ref{sec:cohesive}. The second relaxes the query and minimises its defects lexicographically, as in the motif near matches of Section~\ref{sec:motifs}. The third, used for counterfactual why-not questions, rests on monotonicity.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\figplaceholder{4.5cm}{Two-panel screenshot of result panels on the running example. (a) The cohort $\{a,b,c,d\}$ checked as a $2$-plex: the witness table with the decoded \pred{missing_tie/2} rows $b$--$d$ and $c$--$d$, and the counterfactual proposal (add $x_1$, $b$--$d$, cost~1, optimum proven). (b) The $k$-core why-not explanation for $d$ and $k=2$: $d$ peeled in round~1, with \pred{peel_support/3} naming $a$ as its only neighbour.}\\[8pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/witness-kplex-completion.png}\\[-2pt]{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/witness-kcore-why-not.png}\\[-2pt]{\small (b)}
+\end{minipage}\\[8pt]
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/witness-missing-ties.pdf}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/witness-counterfactual.pdf}
 \end{minipage}
-\caption{Witnesses in the interface, on the running example. Top: (a) the missing ties of a cohort and its cheapest completion, (b) the peeling round that explains why a node is not in the $2$-core. Bottom: the Export 2D drawings in witness view, which keep only the nodes of the result. Left: the non-adjacent pairs of the cohort $\{a,b,c,d\}$, dotted red, certify that it is not a $2$-plex. Right: the completion of Example~\ref{ex:counterfactual}, with the proposed tie $b$--$d$ dashed violet. Record colours as in Figure~\ref{fig:running-system}.}
+\caption{Witnesses in the interface, on the running example. (a)~The cohort $\{a,b,c,d\}$ is a $3$-plex with missing ties $b$--$d$ and $c$--$d$; the counterfactual panel completes this fixed witness to a $2$-plex by adding $b$--$d$ at cost~1, with the optimum proven. (b)~The $k$-core why-not explanation for $d$ and $k=2$: $d$ is peeled in round~1, with its only active neighbour identified. Below, the Export 2D drawings in witness view keep only the result nodes: the missing pairs are dotted red, and the proposed tie is dashed violet. Record colours as in Figure~\ref{fig:running-system}.}
 \label{fig:witness}
 \end{figure}
 

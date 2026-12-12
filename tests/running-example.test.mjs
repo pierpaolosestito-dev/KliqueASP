@@ -37,6 +37,16 @@ test("the two declared worlds keep the records of their source", () => {
   assert.ok(pairs(world("registry")).includes("a–u") && pairs(world("registry")).includes("c–u"));
 });
 
+test("its node icons are its own, not the Psychology case study's", async () => {
+  const { existsSync } = await import("node:fs");
+  const icons = Object.values(config.nodeTypes).map((t) => t.icon);
+  assert.deepEqual(icons, ["assets/RunningExample/person.png", "assets/RunningExample/unit.png"]);
+  for (const icon of icons) {
+    assert.doesNotMatch(icon, /PsychologyHistoryGraph/);
+    assert.ok(existsSync(new URL(`../static/${icon}`, import.meta.url)), `${icon} is missing from static/`);
+  }
+});
+
 test("the counterfactual candidates are the two missing ties of the cohort", () => {
   assert.deepEqual(config.graphAnalysis.counterfactuals.edgeAdditions.map((e) => [e.sourceNodeId, e.targetNodeId, e.cost]),
     [["b", "d", 1], ["c", "d", 2]]);

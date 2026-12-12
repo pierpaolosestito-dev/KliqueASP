@@ -12,6 +12,8 @@
 \usepackage{xcolor}
 \usepackage{listings}
 \usepackage{graphicx}
+\usepackage{float}
+\usepackage[section]{placeins}
 \usepackage{tikz}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.17}
@@ -119,6 +121,9 @@ by Regione Calabria
 by the LAIA lab (part of the SILA labs).
 Mario Alviano is a member of Gruppo Nazionale Calcolo Scientifico-Istituto Nazionale di Alta Matematica (GNCS-INdAM).
 
+% Do not let any remaining figures or tables enter the bibliography pages.
+\FloatBarrier
+\clearpage
 \bibliographystyle{plain}
 \bibliography{sample-ceur,references}
 \end{document}

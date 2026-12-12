@@ -85,7 +85,7 @@ A single path does not say how robust the connection is. The minimum node separa
 \paragraph{Step 7: position in the whole network.}
 Steps 2 and 3 showed that De Sanctis is not in a dense \emph{group}. The $k$-core decomposition asks a different question: how deeply a person is embedded in the network. The innermost core of the whole \texttt{person} projection is the $4$-core, with 105 of the 275 persons; it contains De Sanctis, seven of the eight members of the two Gestalt schools, and 33 of the 88 persons of the Psychology area. De Sanctis is thus central by embedding, not by membership in a clique. The core numbers are computed by the application; the $4$-core itself is the optimum of the $k$-core encoding, and on request the staged peeling rounds of Section~\ref{sec:cohesive} certify it.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{minipage}[t]{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/psychology-cliques.pdf}\\[-2pt]{\small (a)}
@@ -131,7 +131,7 @@ Under strict \texttt{orderedByStart} (Section~\ref{sec:typed-paths}), the typed 
 \paragraph{Step 3: which missing contact would explain a transmission?}
 Sensors miss contacts, and the epidemiologist declares four hypotheses of unrecorded contacts, each with a cost that expresses its implausibility: $h_1$, 95--80 at 09:20 (cost 2); $h_2$, 15--118 at 09:19 (cost 1); $h_3$, 118--80 at 09:21 (cost 2); $h_4$, 15--80 at 09:30 (cost 4). The counterfactual of Section~\ref{sec:counterfactuals}, with the temporal path program included unchanged, asks for the cheapest set of hypotheses that creates a time-respecting two-step chain from 15 to 80. The unique optimum is $h_1$ alone, with cost 2. The cheapest hypothesis, $h_2$, is not selected: alone it reaches 118 but not 80, and together with $h_3$ it costs 3. The direct contact $h_4$ would create a path of length one, which is not the question asked. A second meeting of 95 with 80, after 95 met 15, is thus the most plausible explanation of a transmission.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/invs-timeline.pdf}
 \caption{Use case 2: the contacts among the participants involved, one row each; a vertical segment is a 20-second contact between two rows. Top: the whole window, one tick per record, with the two intervals shown below (different scales). Participant 15 reaches 80 in the aggregated graph, but the contact 80--95 precedes 15--95 by almost an hour, and the longest time-respecting walk from 15 never reaches 80. The dashed contact $h_1$ is the cheapest declared hypothesis that creates a time-respecting chain; $h_2$--$h_4$ (costs 1, 2, 4) are not selected.}
@@ -181,20 +181,38 @@ Instead of enumerating optima, the coordinator probes pairs with the three optim
 A unit policy requires persons 1 and 10 to work together. As a must-link constraint, it gives the optimal constrained partition $\{1,7,8,9,10\}\,|\,\{2,\dots,6\}$, and the drop of $\mathcal{Q}$ from 0.1866 to 0.1241 is the price of the policy.
 
 \paragraph{Step 6: incompatible requirements.}
-Further requirements arrive: persons 10 and 2 must also work together, persons 1 and 2 must not, and there must be exactly three teams. No partition satisfies them all, and the optimizer only reports unsatisfiability. The diagnosis program of Section~\ref{sec:explanations} assigns a relaxation cost to each requirement (2 for a must-link, 1 for a cannot-link, 3 for each bound on the number of teams) and returns the cheapest set of requirements to drop: the cannot-link between 1 and 2, with cost 1. The two must-links force 1 and 2 into the same team, which the cannot-link forbids; the explanation names the conflict, and the coordinator decides which requirement yields (Figure~\ref{fig:synthetic}).
+Further requirements arrive: persons 10 and 2 must also work together, persons 1 and 2 must not, and there must be exactly three teams. No partition satisfies them all, and the optimizer only reports unsatisfiability. The diagnosis program of Section~\ref{sec:explanations} assigns a relaxation cost to each requirement (2 for a must-link, 1 for a cannot-link, 3 for each bound on the number of teams) and returns the cheapest set of requirements to drop: the cannot-link between 1 and 2, with cost 1. The two must-links force 1 and 2 into the same team, which the cannot-link forbids; the explanation names the conflict, and the coordinator decides which requirement yields (Figures~\ref{fig:synthetic} and~\ref{fig:community-stability}).
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\figplaceholder{3.2cm}{(a) Screenshot of the integrity report: the two violations with their kind and subject, and the repair proposal (two actions, total cost 2).}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-integrity-summary.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-integrity-violations.png}
+\end{minipage}\\[-2pt]{\small (a)}\\[3pt]
+\includegraphics[width=\linewidth]{figures/ui/synthetic-integrity-repair.png}\\[6pt]
 \begin{minipage}[t]{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/synthetic-teams-1.pdf}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\linewidth}\centering
 \includegraphics[width=\linewidth]{figures/synthetic-teams-2.pdf}
 \end{minipage}\\[-2pt]{\small (b)}\\[6pt]
-\figplaceholder{3.2cm}{(c) Screenshot of the community panel: the pair-probe table (1--5: some optima; 1--10: never) and the constraint diagnosis listing the relaxed cannot-link.}
-\caption{Use case 3: (a)~diagnosis and minimum-cost repair of the data; (b)~the two optimal partitions of cohort-01 into teams, exported with the same layout: persons 5 and 6 change team, at no loss of modularity (dashed: social ties; solid: mentoring); (c)~pair stability across the optima, and the cheapest relaxation of incompatible requirements.}
+\caption{Use case 3: (a)~the integrity report, its two declared violations, and the minimum-cost repair proposal (two actions, total cost 2); (b)~the two optimal partitions of cohort-01 into teams, exported with the same layout: persons 5 and 6 change team, at no loss of modularity (dashed: social ties; solid: mentoring).}
 \label{fig:synthetic}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-pair-1-5.png}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-pair-1-10.png}
+\end{minipage}\\[-2pt]{\small (c)}\\[3pt]
+\includegraphics[width=\linewidth]{figures/ui/synthetic-constraint-diagnosis.png}
+\caption{Use case 3 (continued): (c)~pair stability across the two modularity optima (1--5: together in some and separate in others; 1--10: separate in every optimum), followed by the cheapest relaxation of the incompatible cannot-link requirement. The interface states are captured separately and arranged here as one figure.}
+\label{fig:community-stability}
 \end{figure}
 
 The same KG supports the remaining tasks that need costs or sources: counterfactual completions of $s$-plexes, $k$-cores, typed paths and motifs, and reasoning across the three provenance scenarios declared in its configuration (Section~\ref{sec:worlds}). They are evaluated in Section~\ref{sec:evaluation}. The generator of this KG, with the same schema, also produces the KGs of growing size used for scaling.

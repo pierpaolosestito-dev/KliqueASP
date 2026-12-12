@@ -424,7 +424,7 @@
         {/if}
         <button type="button" class="readiness-action" on:click={() => dispatch("openData")}>Review candidate edges</button>
       {:else}
-        <strong>{proposals.length}</strong> minimum-cost proposal{proposals.length === 1 ? "" : "s"} {#if timeMs !== undefined}<span>· {formatNumber(timeMs, 1)} ms</span>{/if}
+        <p class="proposal-count"><strong>{proposals.length}</strong> minimum-cost proposal{proposals.length === 1 ? "" : "s"}{#if timeMs !== undefined}<span> · {formatNumber(timeMs, 1)} ms</span>{/if}</p>
         {#each visibleProposals as proposal, proposalIndex}
           {@const visibleAddedEdges = proposal.addedEdges.slice(0, visibleProposalEdgeLimits[proposalIndex] ?? counterfactualPageSize)}
           <div class="counterfactual-proposal" class:selected={selectedProposalIndex === proposalIndex}>
@@ -538,6 +538,17 @@
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
+  }
+
+  .checkbox-label > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .checkbox-label input[type="checkbox"] {
+    width: auto;
+    margin: 0;
   }
 
   .counterfactual-content > button,

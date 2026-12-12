@@ -213,8 +213,14 @@
     const exampleId = readWorkspaceExampleId(window.location.search);
     if (startAction) {
       const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete("start");
-      if (startAction === "example") cleanUrl.searchParams.delete("example");
+      if (startAction === "example") {
+        // Keep the example in the address bar as a permalink (e.g. the paper's link to
+        // the running example): reloading or sharing it reopens the same example.
+        cleanUrl.searchParams.set("start", "example");
+        cleanUrl.searchParams.set("example", exampleId);
+      } else {
+        cleanUrl.searchParams.delete("start");
+      }
       window.history.replaceState(window.history.state, "", `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`);
     }
     const flushSessionBeforeLeaving = () => {

@@ -26,16 +26,16 @@ The reading of the aggregate depends on an assumption that the user must state. 
 
 Comparing worlds requires saying when two answers are the same. For maximum cliques, $s$-plexes, $k$-cores, components and minimum dominating sets the answer is a set of nodes, compared by identity of the nodes. For motifs, an occurrence is the assignment of nodes to roles; the records and the instants that support it are evidence, not part of its identity, so an occurrence supported by different records in two worlds is the same occurrence. For signed triads the identity is the node triple, and each triple receives one of five labels: stably balanced, stably unbalanced, balance varying, classification varying (the triple is a triad in some worlds only), or both varying; the balance in each world is recomputed from the parity of negative ties. A world in which a task is infeasible, for instance a target that no dominating set can cover, contributes its own verified why-not answer rather than an empty solution.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\figplaceholder{4.5cm}{Screenshot of the provenance-scenario panel on the running example (Example~\ref{ex:running-config}) after the maximum-clique comparison: the two scenarios with their trusted sources, the policy (any) and the world assumption (finite exhaustive worlds), the maximum clique of each world, and the aggregate status of every node.}\\[8pt]
+\includegraphics[width=\linewidth]{figures/ui/worlds-comparison.png}\\[-2pt]{\small (a)}\\[8pt]
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/worlds-survey.pdf}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/worlds-registry.pdf}
 \end{minipage}
-\caption{Reasoning across provenance worlds on the running example (Example~\ref{ex:worlds}). Top: the scenario panel. Bottom: the Export 2D drawings of the two worlds, each restricted to the records its source attests, with its maximum clique in orange and every node labelled with its status across the worlds. Record colours as in Figure~\ref{fig:running-system}.}
+\caption{Reasoning across provenance worlds on the running example (Example~\ref{ex:worlds}). (a)~The scenario comparison panel after the maximum-clique analysis. Below, the Export 2D drawings of the two worlds, each restricted to the records its source attests, with its maximum clique in orange and every node labelled with its status across the worlds. Record colours as in Figure~\ref{fig:running-system}.}
 \label{fig:worlds}
 \end{figure}
 

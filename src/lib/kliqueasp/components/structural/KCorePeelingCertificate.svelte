@@ -84,7 +84,7 @@
                 {@const neighborId = pair.sourceNodeId === step.nodeId ? pair.targetNodeId : pair.sourceNodeId}
                 {@const visibleKcoreRecords = visibleSupportRecords(pair)}
                 <div class="kcore-supporting-pair">
-                  <span>{resultNodeLabel(neighborId)}: </span>{#if pair.supportingRecords.length > 0}
+                  <span>Active neighbor {resultNodeLabel(neighborId)}{" · "}</span>{#if pair.supportingRecords.length > 0}
                     {#each visibleKcoreRecords as record, recordIndex}{recordIndex > 0 ? ", " : ""}{evidence.recordDescription(record)}{/each}
                     <ResultListPager
                       total={pair.supportingRecords.length}

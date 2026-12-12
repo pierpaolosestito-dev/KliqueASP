@@ -65,7 +65,7 @@ In the running example the mentoring template matches once ($a$ mentors $d$). Th
 \end{example}
 
 \paragraph{Windows and partitions.}
-A temporal template may bound the span between its first and last start time by $\Delta$ units, which gives the $\Delta$-temporal motifs of~\cite{ParanjapeBL17}. The compiler adds
+A temporal template may bound the span between its first and last start time by $\Delta$ units, unlike temporal-motif semantics that constrain waiting times between consecutive events~\cite{KovanenKKK11}; this gives the $\Delta$-temporal motifs of~\cite{ParanjapeBL17}. The compiler adds
 \begin{asp}
 edge_valid_from_metric(E,U,M) :- edge_valid_from(E,T), asp_time_metric(U,T,M).
 \end{asp}

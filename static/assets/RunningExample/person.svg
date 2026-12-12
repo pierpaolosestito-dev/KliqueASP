@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Running example: node type "person" (front-facing bust on a blue badge) -->
+  <circle cx="256" cy="256" r="232" fill="#2563eb"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#bfdbfe" stroke-width="16"/>
+  <circle cx="256" cy="196" r="76" fill="#ffffff"/>
+  <path d="M120 404c0-82 61-132 136-132s136 50 136 132c0 6-4 10-10 10H130c-6 0-10-4-10-10z" fill="#ffffff"/>
+</svg>

@@ -38,9 +38,8 @@ where
 
 Records, rather than pairs of nodes, are the unit of the model, so $\KG$ is a multigraph. A source dataset may instead declare that its relations have no identity of their own (\texttt{identity: simple}); the system then keeps one record per pair of endpoints (ordered or unordered, according to $\mathit{dir}$) and rejects the dataset if two records of the same pair disagree on any mapped component (type, attributes, interval, weight, cost, confidence or provenance). Every function except $\mathit{src}$, $\mathit{tgt}$ and $\mathit{grp}$ is partial, and an undefined value is \emph{absent}, not \emph{null}; Section~\ref{sec:facts} translates absence into the lack of a fact, which is what makes default negation meaningful on this data. The node interval $\iota_N$, the confidence $\kappa$ and the provenance $\pi$ are used only to select views (Section~\ref{sec:projections}); all the other components can be read by task programs.
 
-The structural tasks of~\cite{alviano2026declarative} operate on a simpler object. The \emph{simple projection} of $\KG$ is the graph $G(\KG)=(N,E)$ with $E=\{\{\mathit{src}(r),\mathit{tgt}(r)\} \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ if $\mathit{dir}=\mathit{undirected}$, and $E=\{(\mathit{src}(r),\mathit{tgt}(r)) \mid r\in R,\ \mathit{src}(r)\neq\mathit{tgt}(r)\}$ otherwise. Several records may map to the same adjacency, and self-loops are dropped. Given a set $D\subseteq N$ of candidates, $G[D]$ denotes the subgraph induced by $D$.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[
   person/.style={circle, draw, thick, fill=blue!12, minimum size=10mm, font=\small},
@@ -132,16 +131,16 @@ The configuration of the running example maps the fields of Example~\ref{ex:runn
 The other components of Definition~\ref{def:kg} are mapped in the same way, for instance \texttt{"weightField": "\$.weight"} or \texttt{"removalCostField": "\$.cutCost"} on records.
 \end{example}
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
-\figplaceholder{5.5cm}{Screenshot of the system with the running example loaded (example ``Running example'' of the Sandbox): the graph view with its legend, and the clique result panel after the maximum-clique run, with $\{a,b,c\}$ highlighted and the second optimum $\{a,c,u\}$ listed.}\\[8pt]
+\includegraphics[width=\linewidth]{figures/ui/running-system.png}\\[-2pt]{\small (a)}\\[6pt]
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/running-graph.pdf}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\linewidth}
 \includegraphics[width=\linewidth]{figures/running-max-clique.pdf}
-\end{minipage}
-\caption{The running example in the system. Top: the workspace with the result panel of the maximum-clique task. Bottom: the drawings produced by the Export 2D action of the result panel, for the whole graph (left) and for the first of the two maximum cliques of Example~\ref{ex:clique} (right). Record types are coloured grey (\textit{social-tie}), green (\textit{collaboration}), amber (\textit{mentoring}) and violet (\textit{member-of}); persons are blue, the unit is green, and the nodes of the result are orange, with the records among them drawn thicker.}
+\end{minipage}\\[-2pt]{\small (b)}
+\caption{The running example in the system. (a)~The workspace and result panel after the maximum-clique task. (b)~Drawings produced by the Export 2D action, for the whole graph (left) and the first of the two maximum cliques of Example~\ref{ex:clique} (right). Record types are coloured grey (\textit{social-tie}), green (\textit{collaboration}), amber (\textit{mentoring}) and violet (\textit{member-of}); persons are blue, the unit is green, and result nodes are orange, with their records drawn thicker.}
 \label{fig:running-system}
 \end{figure}
 

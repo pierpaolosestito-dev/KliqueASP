@@ -86,7 +86,9 @@ test("workspace startup actions restore regular work and isolate examples from t
   assert.match(sandboxPage, /async function loadWorkspaceExample\(exampleId: WorkspaceExampleId\)[\s\S]*?case "sociopatterns-invs-full":[\s\S]*?await loadFullInVSExample\(\)/);
   assert.match(sandboxPage, /restoreWorkbenchSession\(\)\.then\(\(\) => \{[\s\S]*?startAction === "data"/);
   assert.match(sandboxPage, /cleanUrl\.searchParams\.delete\("start"\)/);
-  assert.match(sandboxPage, /cleanUrl\.searchParams\.delete\("example"\)/);
+  // Example tabs keep a canonical permalink (?start=example&example=<id>) in the address bar.
+  assert.match(sandboxPage, /startAction === "example"\) \{\s*\/\/[\s\S]*?cleanUrl\.searchParams\.set\("start", "example"\);\s*cleanUrl\.searchParams\.set\("example", exampleId\)/);
+  assert.doesNotMatch(sandboxPage, /cleanUrl\.searchParams\.delete\("example"\)/);
 });
 
 test("the psychology case study remains reachable and returns to the workspace from its toolbar", () => {

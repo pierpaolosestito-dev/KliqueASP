@@ -4385,11 +4385,20 @@
     const ctx = canvas.getContext("2d")!;
     const L = GRAPH_CONFIG.node.label;
 
+    // Draw at a higher resolution than the configured font: the sprite's on-screen
+    // size comes from its scale, so extra texture pixels only make the label sharper
+    // (zoomed views, high-DPI screens, exported screenshots). The aspect ratio is kept.
+    const resolution = 4;
     ctx.font = L.font;
-    canvas.width = ctx.measureText(text).width + 20;
-    canvas.height = 36;
+    canvas.width = Math.ceil((ctx.measureText(text).width + 20) * resolution);
+    canvas.height = 36 * resolution;
 
+    ctx.scale(resolution, resolution);
     ctx.font = L.font;
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "rgba(2, 6, 23, 0.85)";
+    ctx.strokeText(text, 10, 26);
     ctx.fillStyle = "white";
     ctx.fillText(text, 10, 26);
 
@@ -4441,7 +4450,8 @@
         }
         const degree = neighborMap.get(nodeId)?.size ?? 0;
         const priority = (nodeId === selectedId ? 1_000_000 : 0) +
-          (nodeId === hoveredGraphNodeId ? 500_000 : 0) + degree;
+          (nodeId === hoveredGraphNodeId ? 500_000 : 0) +
+          (cliqueNodes.has(nodeId) ? 250_000 : 0) + degree;
 
         return {
           id: nodeId,

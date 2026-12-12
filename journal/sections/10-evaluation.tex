@@ -12,7 +12,7 @@ The evaluation addresses five research questions:
 
 \subsection{Protocol}
 
-Every task is run through the builders of the system, i.e.\ the same code that generates facts and programs in the browser, and solved with the clingo~5.8 WebAssembly build of the application, in a Node.js worker that can be terminated on timeout. For RQ5 the same programs are also solved with native clingo~5.8 (Section~\ref{sec:rq5}). Each answer is compared with an independent reference implemented outside the ASP stack: Bron--Kerbosch enumeration~\cite{BronK73}, peeling, Tarjan's algorithm, breadth-first path counting, Dinic's max-flow, branch and bound, a backtracking motif matcher, exhaustive subset search, and enumeration of all set partitions. A run \emph{agrees} if the answers coincide, including the number of distinct optima where the task enumerates them; it is \emph{undecided} if either side does not finish. Following the fail-closed policy of Section~\ref{sec:architecture}, an optimum counts only if clingo proves it and an enumeration only if it is complete. Timeouts are 120\,s per run unless stated otherwise. All runs use one thread on an Intel Core i7-11800H with 24\,GB of RAM, Node.js~22. Grounding sizes are the numbers of ground atoms reported by clingo; times are wall-clock times of the solver call. The harness, the references and all the CSV files are in the repository of the system.
+Every task is run through the builders of the system, i.e.\ the same code that generates facts and programs in the browser, and solved with the clingo~5.8 WebAssembly build of the application, in a Node.js worker that can be terminated on timeout. For RQ5 the same programs are also solved with native clingo~5.8 (Section~\ref{sec:rq5}). Each answer is compared with an independent reference implemented outside the ASP stack: Bron--Kerbosch enumeration~\cite{BronK73}, peeling, Tarjan's algorithm, breadth-first path counting, Dinic's max-flow, branch and bound, a backtracking motif matcher, exhaustive subset search, and enumeration of all set partitions. For maximum $s$-plexes, the reference is an independent branch-and-bound implementation; recent exact algorithms for the same problem include~\cite{GaoYLL24}. A run \emph{agrees} if the answers coincide, including the number of distinct optima where the task enumerates them; it is \emph{undecided} if either side does not finish. Following the fail-closed policy of Section~\ref{sec:architecture}, an optimum counts only if clingo proves it and an enumeration only if it is complete. Timeouts are 120\,s per run unless stated otherwise. All runs use one thread on an Intel Core i7-11800H with 24\,GB of RAM, Node.js~22. Grounding sizes are the numbers of ground atoms reported by clingo; times are wall-clock times of the solver call. The harness, the references and all the CSV files are in the repository of the system.
 
 \subsection{RQ1: Correctness}
 
@@ -178,7 +178,7 @@ Minimum dominating set & 96 & S & 96 & S & & \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{figures/rq5-input.pdf}
 \caption{RQ5: (a) size of the program of each task of Table~\ref{tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the WASM build refuses the program. (b) Outcome of each task per backend and size: native clingo removes the input limit and stops only the optimization tasks, at a timeout. Generated from \texttt{evaluator\_rq5/results/frontier\_matrix.csv}.}

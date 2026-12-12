@@ -44,3 +44,10 @@ test("UI result panels use localized display formatting while CSV precision stay
   const script = await readFile(new URL("../src/lib/kliqueasp/graph/structuralResultCsv.ts", import.meta.url), "utf8");
   assert.match(script, /modularity\?\.toFixed\(6\)/, "CSV precision should retain its machine-readable decimal point");
 });
+
+test("counts and costs are shown as integers unless a precision is requested", () => {
+  assert.equal(formatNumber(2), "2");
+  assert.equal(formatNumber(1365), "1,365");
+  assert.equal(formatNumber(2.25), "2.3");
+  assert.equal(formatNumber(2, 1), "2.0");
+});
