@@ -22,6 +22,13 @@
 \usepackage{url}
 \usepackage{hyperref}
 \sloppy
+% Let floats share pages with text instead of standing alone on half-empty float pages.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
 
 \theoremstyle{plain}
 \newtheorem{proposition}{Proposition}
@@ -34,7 +41,7 @@
 
 % JSON listings (as in the CILC paper)
 \lstdefinelanguage{json}{
-  basicstyle=\ttfamily\small,
+  basicstyle=\ttfamily\footnotesize,
   numbers=left, numberstyle=\tiny, stepnumber=1, numbersep=8pt,
   showstringspaces=false, breaklines=true, frame=none,
   aboveskip=6pt, belowskip=6pt
@@ -60,7 +67,7 @@
     aboveskip=5pt, belowskip=5pt, abovecaptionskip=10pt
 }
 \lstset{
-    columns=fullflexible, basicstyle=\ttfamily\small, breaklines=true,
+    columns=fullflexible, basicstyle=\ttfamily\footnotesize, breaklines=true,
     language=asp, upquote=true
 }
 \lstnewenvironment{asp}[1][]{
@@ -130,6 +137,11 @@ Mario Alviano is a member of Gruppo Nazionale Calcolo Scientifico-Istituto Nazio
 % Do not let any remaining figures or tables enter the bibliography pages.
 \FloatBarrier
 \clearpage
+% Compact bibliography: one size smaller, no extra space between entries.
+\makeatletter
+\let\kq@thebibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\kq@thebibliography{#1}\small\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}}
+\makeatother
 \bibliographystyle{plain}
 \bibliography{sample-ceur,references}
 \end{document}

@@ -1,8 +1,8 @@
 # Journal version (JLC submission draft), condensed revision
 
 `main.tex` builds the paper. Each section is in its own file under `sections/`.
-This folder is the condensed revision of `journal-4/` (42 pages instead of 47; the body ends
-on page 38 instead of 43). See "Changes from journal-4" at the end.
+This folder is the condensed revision of `journal-4/` (39 pages; `journal-4/`, rebuilt from
+scratch, is 45). The body ends on page 36 instead of 41. See "Changes from journal-4" at the end.
 
 ## Before compiling
 
@@ -17,6 +17,12 @@ on page 38 instead of 43). See "Changes from journal-4" at the end.
   out of the main text (Sections 5-9). It is not input by `main.tex` and can
   be compiled or uploaded as supplementary material separately.
 * Build: `pdflatex main`, `bibtex main`, `pdflatex main` twice.
+* Layout (no text change): listings and tables are set in `\footnotesize`, the bibliography in
+  `\small` with tight spacing, and the float fractions in `main.tex` let figures share pages with
+  text. Font size and margins are left to the journal template.
+* On this machine MiKTeX stops before writing the PDF when it has to make a new font size, because
+  the PATH holds `C:\Program Files\Google\Chrome\Application\chrome.exe` as a folder. Remove that
+  entry from PATH for the build.
 * The class is plain `article`. For submission, switch to the OUP template of the
   *Journal of Logic and Computation*. The theorem environments, `\pred`, `\facts`, `\AS`, `\KG`
   and `\figplaceholder` macros, and the `asp`/`json` listings are defined in the preamble

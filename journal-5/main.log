@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.10.14)  12 DEC 2026 09:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.10.14)  12 DEC 2026 09:59
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -857,24 +857,24 @@ File: l3backend-pdftex.def 2024-01-04 L3 backend support: PDF output (pdfTeX)
 ) (main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 101.
-LaTeX Font Info:    ... okay on input line 101.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 108.
+LaTeX Font Info:    ... okay on input line 108.
 
 *geometry* driver: auto-detecting
 *geometry* detected driver: pdftex
@@ -941,25 +941,25 @@ File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
 Package pgfplots notification 'compat/show suggested version=true': you might b
 enefit from \pgfplotsset{compat=1.18} (current compat level: 1.17).
 
-Package hyperref Info: Link coloring OFF on input line 101.
+Package hyperref Info: Link coloring OFF on input line 108.
 (main.out) (main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
 
-LaTeX Font Info:    Trying to load font information for U+msa on input line 103
+LaTeX Font Info:    Trying to load font information for U+msa on input line 110
 .
 
 (C:\Users\pierp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 103
+LaTeX Font Info:    Trying to load font information for U+msb on input line 110
 .
 
 (C:\Users\pierp\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 LaTeX Font Info:    Trying to load font information for T1+cmtt on input line 1
-03.
+10.
 
 (C:\Users\pierp\AppData\Local\Programs\MiKTeX\tex/latex/base\t1cmtt.fd
 File: t1cmtt.fd 2023/04/13 v2.5m Standard LaTeX font definitions
@@ -974,28 +974,28 @@ Underfull \hbox (badness 5847) in paragraph at lines 11--12
 ": "senior",
  []
 
-LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <10> not available
+LaTeX Font Info:    Font shape `T1/cmtt/bx/n' in size <9> not available
 (Font)              Font shape `T1/cmtt/m/n' tried instead on input line 15.
 [2]) (sections/03-model.tex [3] [4] [5]
-<figures/ui/running-system.png, id=307, 3191.925pt x 1806.75pt>
+<figures/ui/running-system.png, id=308, 3191.925pt x 1806.75pt>
 File: figures/ui/running-system.png Graphic file (type png)
 <use figures/ui/running-system.png>
 Package pdftex.def Info: figures/ui/running-system.png  used on input line 133.
 
 (pdftex.def)             Requested size: 449.55322pt x 254.45955pt.
-<figures/running-max-clique.pdf, id=308, 331.2375pt x 271.0125pt>
+<figures/running-max-clique.pdf, id=309, 331.2375pt x 271.0125pt>
 File: figures/running-max-clique.pdf Graphic file (type pdf)
 <use figures/running-max-clique.pdf>
 Package pdftex.def Info: figures/running-max-clique.pdf  used on input line 134
 .
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-) (sections/04-facts.tex [6] [7 <./figures/ui/running-system.png (PNG copy)> <.
-/figures/running-max-clique.pdf>]
-Overfull \hbox (119.91766pt too wide) in paragraph at lines 15--33
+ [6 <./figures/ui/running-system.png (PNG copy)> <./figures/running-max-clique.
+pdf>]) (sections/04-facts.tex
+Overfull \hbox (72.80229pt too wide) in paragraph at lines 15--33
  [][] 
  []
 
-[8]) (sections/05-encodings.tex [9] (sections/05a-cohesive.tex [10]
+[7] [8]) (sections/05-encodings.tex (sections/05a-cohesive.tex [9]
 Underfull \hbox (badness 1609) in paragraph at lines 51--52
 \T1/cmr/m/n/10.95 (A sym-met-ric rule han-dles records stored in the op-po-site
  di-rec-tion; \T1/cmtt/m/n/10.95 minimumSize \T1/cmr/m/n/10.95 is
@@ -1007,7 +1007,7 @@ Underfull \hbox (badness 1436) in paragraph at lines 51--52
 s sup-port-ing con-texts, trace-able through
  []
 
-[11] [12]) (sections/05b-reachability.tex
+[10] [11] [12]) (sections/05b-reachability.tex
 Underfull \hbox (badness 1248) in paragraph at lines 15--16
 []\T1/cmr/m/n/10.95 The strat-i-fied dis-tance layer com-putes BFS dis-tances t
 hrough $\OML/cmm/m/it/10.95 L$\T1/cmr/m/n/10.95 . Each
@@ -1026,10 +1026,10 @@ es reach-a-bil-ity through $\OML/cmm/m/it/10.95 ` \OMS/cmsy/m/n/10.95 ^^@ \OT1/
 cmr/m/n/10.95 1$ \T1/cmr/m/n/10.95 steps and
  []
 
-[13]) (sections/05c-paths.tex [14] [15]) (sections/05d-motifs.tex
+) (sections/05c-paths.tex [13] [14]) (sections/05d-motifs.tex
 Package hyperref Info: bookmark level for unknown lstlisting defaults to 0 on i
 nput line 6.
- [16])
+ [15] [16])
 (sections/05e-communities.tex [17] [18]) (sections/05f-integrity.tex
 Underfull \hbox (badness 4886) in paragraph at lines 4--6
 \T1/cmr/bx/n/10.95 Integrity con-straints. \T1/cmr/m/n/10.95 Con-fig-u-ra-tion'
@@ -1043,122 +1043,102 @@ Underfull \hbox (badness 10000) in paragraph at lines 4--6
 ei-fies vi-o-la-tions as
  []
 
-[19]
-Overfull \hbox (18.09142pt too wide) in paragraph at lines 20--34
- [][] 
- []
-
-) (sections/05g-summary.tex [20]
+[19]) (sections/05g-summary.tex
 Underfull \hbox (badness 10000) in paragraph at lines 15--15
-[]\T1/cmr/m/n/10 Components (con-nected,
+[]\T1/cmr/m/n/9 Components (con-nected,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 18--18
-[]\T1/cmr/m/n/10 polynomial (max-
- []
-
-
-Underfull \hbox (badness 1077) in paragraph at lines 19--19
-[]\T1/cmr/m/n/10 Integrity di-ag-no-sis, signed
+Underfull \hbox (badness 1067) in paragraph at lines 17--17
+[]\T1/cmr/m/n/9 Shortest path, bounded no-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 21--21
-[]\T1/cmr/m/n/10 G&C de-ci-
- []
-
-
-Underfull \hbox (badness 7064) in paragraph at lines 22--22
-[]\T1/cmr/m/n/10 Maximal cliques and $\OML/cmm/m/it/10 s$\T1/cmr/m/n/10 -
+[]\T1/cmr/m/n/9 G&C de-ci-
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 22--22
-[]\T1/cmr/m/n/10 G&C +
+[]\T1/cmr/m/n/9 G&C +
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 22--22
-\T1/cmr/m/n/10 ENUM; S
+\T1/cmr/m/n/9 ENUM; S
+ []
+
+
+Underfull \hbox (badness 3758) in paragraph at lines 26--26
+[]\T1/cmr/m/n/9 Maximum mod-u-lar-ity (con-
  []
 
 )) (sections/06-explanations.tex
 Underfull \hbox (badness 10000) in paragraph at lines 17--18
-[]\T1/cmtt/m/n/10 clique_edge_support/3\T1/cmr/m/n/10 ,
+[]\T1/cmtt/m/n/9 clique_edge_support/3\T1/cmr/m/n/9 ,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 17--18
-\T1/cmtt/m/n/10 path_edge_support/2\T1/cmr/m/n/10 ,
+\T1/cmtt/m/n/9 path_edge_support/2\T1/cmr/m/n/9 ,
  []
 
 
-Overfull \hbox (20.18404pt too wide) in paragraph at lines 17--18
-\T1/cmtt/m/n/10 contextual_pair_context/3\T1/cmr/m/n/10 ,
+Overfull \hbox (6.85396pt too wide) in paragraph at lines 17--18
+\T1/cmtt/m/n/9 contextual_pair_context/3\T1/cmr/m/n/9 ,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 17--18
-\T1/cmtt/m/n/10 motif_edge_witness/2\T1/cmr/m/n/10 ,
+\T1/cmtt/m/n/9 motif_edge_witness/2\T1/cmr/m/n/9 ,
  []
 
 
-Underfull \hbox (badness 1424) in paragraph at lines 18--18
-[]\T1/cmr/m/n/10 a strat-i-fied sub-program
+Underfull \hbox (badness 10000) in paragraph at lines 18--18
+[]\T1/cmr/m/n/9 a strat-i-fied sub-program
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 18--19
-[]\T1/cmr/m/n/10 peeling rounds, block-
+[]\T1/cmr/m/n/9 peeling rounds, block-
  []
 
 
-Overfull \hbox (12.15822pt too wide) in paragraph at lines 18--19
-\T1/cmtt/m/n/10 path_shorter_reachable/2| 
+Underfull \hbox (badness 4647) in paragraph at lines 18--19
+\T1/cmr/m/n/9 ers of max-i-mal $\OML/cmm/m/it/9 s$\T1/cmr/m/n/9 -plexes,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 19--19
-[]\T1/cmr/m/n/10 constrained re-
+Underfull \hbox (badness 10000) in paragraph at lines 19--20
+[]\T1/cmr/m/n/9 membership gaps, mo-tif
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 19--19
-\T1/cmr/m/n/10 optimization, lex-i-co-
+Underfull \hbox (badness 3323) in paragraph at lines 19--20
+\T1/cmr/m/n/9 near matches, typed no-
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 19--19
-\T1/cmr/m/n/10 graphic re-lax-ation, or
- []
-
-
-Underfull \hbox (badness 1371) in paragraph at lines 19--20
-[]\T1/cmr/m/n/10 membership gaps, mo-tif
- []
-
-<figures/ui/witness-kplex-completion.png, id=707, 1180.41pt x 1385.175pt>
+[20]
+<figures/ui/witness-kplex-completion.png, id=709, 1180.41pt x 1385.175pt>
 File: figures/ui/witness-kplex-completion.png Graphic file (type png)
 <use figures/ui/witness-kplex-completion.png>
 Package pdftex.def Info: figures/ui/witness-kplex-completion.png  used on input
  line 29.
 (pdftex.def)             Requested size: 220.28354pt x 258.49379pt.
-<figures/ui/witness-kcore-why-not.png, id=708, 1210.5225pt x 1276.77pt>
+<figures/ui/witness-kcore-why-not.png, id=710, 1210.5225pt x 1276.77pt>
 File: figures/ui/witness-kcore-why-not.png Graphic file (type png)
 <use figures/ui/witness-kcore-why-not.png>
 Package pdftex.def Info: figures/ui/witness-kcore-why-not.png  used on input li
 ne 32.
 (pdftex.def)             Requested size: 220.28354pt x 232.32185pt.
-<figures/witness-counterfactual.pdf, id=709, 331.2375pt x 271.0125pt>
+<figures/witness-counterfactual.pdf, id=711, 331.2375pt x 271.0125pt>
 File: figures/witness-counterfactual.pdf Graphic file (type pdf)
 <use figures/witness-counterfactual.pdf>
 Package pdftex.def Info: figures/witness-counterfactual.pdf  used on input line
  34.
 (pdftex.def)             Requested size: 179.81854pt x 147.122pt.
-[21] [22 <./figures/ui/witness-kplex-completion.png (PNG copy)> <./figures/ui/w
-itness-kcore-why-not.png (PNG copy)> <./figures/witness-counterfactual.pdf>]
-[23]
+ [21] [22 <./figures/ui/witness-kplex-completion.png (PNG copy)> <./figures/ui/
+witness-kcore-why-not.png (PNG copy)> <./figures/witness-counterfactual.pdf>]
 Underfull \hbox (badness 4279) in paragraph at lines 79--80
 \T1/cmr/m/n/10.95 Community con-straints (Sec-tion []5.5[]) may be jointly un-s
 at-is-fi-able. Each gets a
@@ -1169,61 +1149,56 @@ Overfull \hbox (5.22836pt too wide) in paragraph at lines 27--27
  []\T1/cmr/m/n/9 (WebAssembly) 
  []
 
-[24]
-Underfull \hbox (badness 1158) in paragraph at lines 67--67
-[]\T1/cmr/m/n/10 Optimum proven, com-plete enu-
+[23]
+Underfull \hbox (badness 1596) in paragraph at lines 74--74
+[]\T1/cmr/m/n/9 Shortest path proven, one wit-ness
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 68--68
-[]\T1/cmr/m/n/10 Optimum proven by de-ci-sion
- []
-
-) (sections/09-case-studies.tex [25]
-Underfull \hbox (badness 1163) in paragraph at lines 16--17
-[]\T1/cmr/m/n/10 cliques, $\OML/cmm/m/it/10 s$\T1/cmr/m/n/10 -plexes, con-tex-t
-ual
- []
-
-
+[24]) (sections/09-case-studies.tex
 Underfull \hbox (badness 10000) in paragraph at lines 16--17
-\T1/cmr/m/n/10 cliques, why-not, short-est
+[]\T1/cmr/m/n/9 cliques, $\OML/cmm/m/it/9 s$\T1/cmr/m/n/9 -plexes, con-tex-tual
+
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 17--18
-[]\T1/cmr/m/n/10 temporal paths, no-route,
+Underfull \hbox (badness 6428) in paragraph at lines 17--18
+\T1/cmr/m/n/9 ter-fac-tual con-tacts, tem-po-ral
  []
 
 
-Underfull \hbox (badness 1072) in paragraph at lines 21--22
-[]\T1/cmr/m/n/10 exact mod-u-lar-ity, struc-tural
+Underfull \hbox (badness 7379) in paragraph at lines 18--19
+[]\T1/cmr/m/n/9 integrity, re-pair, con-strained
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 22--23
-[]\T1/cmr/m/n/10 typed mo-tifs, con-tex-tual
+Underfull \hbox (badness 10000) in paragraph at lines 21--22
+[]\T1/cmr/m/n/9 exact mod-u-lar-ity, struc-tural
  []
 
-[26] [27]
-<figures/psychology-cliques.pdf, id=856, 331.2375pt x 271.0125pt>
+
+Underfull \hbox (badness 1552) in paragraph at lines 23--24
+[]\T1/cmr/m/n/9 signed tri-ads, lay-ered cliques,
+ []
+
+[25] [26]
+<figures/psychology-cliques.pdf, id=854, 331.2375pt x 271.0125pt>
 File: figures/psychology-cliques.pdf Graphic file (type pdf)
 <use figures/psychology-cliques.pdf>
 Package pdftex.def Info: figures/psychology-cliques.pdf  used on input line 67.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-splex.pdf, id=857, 331.2375pt x 271.0125pt>
+<figures/psychology-splex.pdf, id=855, 331.2375pt x 271.0125pt>
 File: figures/psychology-splex.pdf Graphic file (type pdf)
 <use figures/psychology-splex.pdf>
 Package pdftex.def Info: figures/psychology-splex.pdf  used on input line 70.
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-contextual.pdf, id=858, 331.2375pt x 271.0125pt>
+<figures/psychology-contextual.pdf, id=856, 331.2375pt x 271.0125pt>
 File: figures/psychology-contextual.pdf Graphic file (type pdf)
 <use figures/psychology-contextual.pdf>
 Package pdftex.def Info: figures/psychology-contextual.pdf  used on input line 
 73.
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-separator.pdf, id=859, 331.2375pt x 271.0125pt>
+<figures/psychology-separator.pdf, id=857, 331.2375pt x 271.0125pt>
 File: figures/psychology-separator.pdf Graphic file (type pdf)
 <use figures/psychology-separator.pdf>
 Package pdftex.def Info: figures/psychology-separator.pdf  used on input line 7
@@ -1253,165 +1228,139 @@ Underfull \hbox (badness 10000) in paragraph at lines 86--87
 ASP / Sandbox / ?start = example &
  []
 
-
+[27 <./figures/psychology-cliques.pdf> <./figures/psychology-splex.pdf> <./figu
+res/psychology-contextual.pdf> <./figures/psychology-separator.pdf>]
 Underfull \hbox (badness 3302) in paragraph at lines 99--101
 \T1/cmr/bx/n/10.95 Step 1: the static view. \T1/cmr/m/n/10.95 In the ag-gre-gat
 ed graph, 15 reaches 80 in two
  []
 
+<figures/invs-timeline.pdf, id=1085, 466.62328pt x 271.0125pt>
+File: figures/invs-timeline.pdf Graphic file (type pdf)
+<use figures/invs-timeline.pdf>
+Package pdftex.def Info: figures/invs-timeline.pdf  used on input line 110.
+(pdftex.def)             Requested size: 449.55322pt x 261.11188pt.
 [28
 pdfTeX warning (ext4): destination with the same identifier (name{lstnumber.3.2
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.107 
-      ] [29 <./figures/psychology-cliques.pdf> <./figures/psychology-splex.pdf>
- <./figures/psychology-contextual.pdf> <./figures/psychology-separator.pdf>]
-<figures/invs-timeline.pdf, id=1099, 466.62328pt x 271.0125pt>
-File: figures/invs-timeline.pdf Graphic file (type pdf)
-<use figures/invs-timeline.pdf>
-Package pdftex.def Info: figures/invs-timeline.pdf  used on input line 110.
-(pdftex.def)             Requested size: 449.55322pt x 261.11188pt.
+l.135         "e
+                xpectedType": "member-of", "newType": "participates-in", "co...
 
-[30
 pdfTeX warning (ext4): destination with the same identifier (name{lstnumber.4.3
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.133         "e
-                xpectedValue": "unverified", "value": "verified", "cost": 1 ...
- <./figures/invs-timeline.pdf>]
+l.135         "e
+                xpectedType": "member-of", "newType": "participates-in", "co...
+]
 Underfull \hbox (badness 2334) in paragraph at lines 140--142
 \T1/cmr/bx/n/10.95 Step 1: di-ag-no-sis. \T1/cmr/m/n/10.95 The in-tegrity pro-g
 ram re-turns ex-actly two vi-o-la-tions (Fig-
  []
 
-<figures/ui/synthetic-integrity-violations.png, id=1140, 1210.5225pt x 647.4187
+<figures/ui/synthetic-integrity-violations.png, id=1118, 1210.5225pt x 647.4187
 5pt>
 File: figures/ui/synthetic-integrity-violations.png Graphic file (type png)
 <use figures/ui/synthetic-integrity-violations.png>
 Package pdftex.def Info: figures/ui/synthetic-integrity-violations.png  used on
  input line 155.
 (pdftex.def)             Requested size: 220.28354pt x 117.8047pt.
-<figures/ui/synthetic-constraint-diagnosis.png, id=1141, 1451.4225pt x 716.6775
+<figures/ui/synthetic-constraint-diagnosis.png, id=1119, 1451.4225pt x 716.6775
 pt>
 File: figures/ui/synthetic-constraint-diagnosis.png Graphic file (type png)
 <use figures/ui/synthetic-constraint-diagnosis.png>
 Package pdftex.def Info: figures/ui/synthetic-constraint-diagnosis.png  used on
  input line 158.
 (pdftex.def)             Requested size: 220.28354pt x 108.76552pt.
-<figures/ui/synthetic-integrity-repair.png, id=1142, 2396.955pt x 409.53pt>
+<figures/ui/synthetic-integrity-repair.png, id=1120, 2396.955pt x 409.53pt>
 File: figures/ui/synthetic-integrity-repair.png Graphic file (type png)
 <use figures/ui/synthetic-integrity-repair.png>
 Package pdftex.def Info: figures/ui/synthetic-integrity-repair.png  used on inp
 ut line 160.
 (pdftex.def)             Requested size: 449.55322pt x 76.80542pt.
-<figures/synthetic-teams-1.pdf, id=1143, 331.2375pt x 271.0125pt>
+<figures/synthetic-teams-1.pdf, id=1121, 331.2375pt x 271.0125pt>
 File: figures/synthetic-teams-1.pdf Graphic file (type pdf)
 <use figures/synthetic-teams-1.pdf>
 Package pdftex.def Info: figures/synthetic-teams-1.pdf  used on input line 162.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/synthetic-teams-2.pdf, id=1144, 331.2375pt x 271.0125pt>
+<figures/synthetic-teams-2.pdf, id=1122, 331.2375pt x 271.0125pt>
 File: figures/synthetic-teams-2.pdf Graphic file (type pdf)
 <use figures/synthetic-teams-2.pdf>
 Package pdftex.def Info: figures/synthetic-teams-2.pdf  used on input line 165.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-) (sections/10-evaluation.tex [31] [32 <./figures/ui/synthetic-integrity-violat
-ions.png (PNG copy)> <./figures/ui/synthetic-constraint-diagnosis.png (PNG copy
-)> <./figures/ui/synthetic-integrity-repair.png (PNG copy)> <./figures/syntheti
-c-teams-1.pdf> <./figures/synthetic-teams-2.pdf>]
-Underfull \hbox (badness 1308) in paragraph at lines 53--53
-[]\T1/cmr/m/n/10 Psychology, 335
+) (sections/10-evaluation.tex [29 <./figures/invs-timeline.pdf>] [30 <./figures
+/ui/synthetic-integrity-violations.png (PNG copy)> <./figures/ui/synthetic-cons
+traint-diagnosis.png (PNG copy)> <./figures/ui/synthetic-integrity-repair.png (
+PNG copy)> <./figures/synthetic-teams-1.pdf> <./figures/synthetic-teams-2.pdf>]
+
+Underfull \hbox (badness 10000) in paragraph at lines 53--53
+[]\T1/cmr/m/n/9 Psychology, 335
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 63--63
-[]\T1/cmr/m/n/10 Psychology,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 65--65
-[]\T1/cmr/m/n/10 InVS, 3-chain,
- []
-
-
-Underfull \hbox (badness 10000) in paragraph at lines 67--67
-[]\T1/cmr/m/n/10 Southern
- []
-
-
-Underfull \hbox (badness 3302) in paragraph at lines 67--67
-\T1/cmr/m/n/10 Women, shared
+[]\T1/cmr/m/n/9 Psychology,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 70--70
-[]\T1/cmr/m/n/10 Gahuku--Gama,
+[]\T1/cmr/m/n/9 Gahuku--Gama,
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 72--72
-[]\T1/cmr/m/n/10 Synthetic, 12
- []
-
-
-Overfull \hbox (44.84108pt too wide) in paragraph at lines 49--78
+Overfull \hbox (37.57883pt too wide) in paragraph at lines 49--78
  [][] 
  []
 
-[33]
+[31] [32]
 Underfull \hbox (badness 10000) in paragraph at lines 133--133
-[]\T1/cmr/m/n/10 Clique mem-ber-ship
+[]\T1/cmr/m/n/9 Clique mem-ber-ship
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 134--134
-[]\T1/cmr/m/n/10 Maximal-$\OML/cmm/m/it/10 s$\T1/cmr/m/n/10 -plex
+Underfull \hbox (badness 4096) in paragraph at lines 133--134
+[]\T1/cmr/m/n/9 reference size of the largest
  []
 
 
-Underfull \hbox (badness 6592) in paragraph at lines 134--135
-[]\T1/cmr/m/n/10 a blocker for ev-ery non-
+Underfull \hbox (badness 4805) in paragraph at lines 133--134
+\T1/cmr/m/n/9 clique con-tain-ing each node;
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 138--138
-[]$\OML/cmm/m/it/10 s$\T1/cmr/m/n/10 -plex and $\OML/cmm/m/it/10 k$\T1/cmr/m/n/
-10 -core
+Underfull \hbox (badness 1478) in paragraph at lines 134--134
+[]\T1/cmr/m/n/9 Maximal-$\OML/cmm/m/it/9 s$\T1/cmr/m/n/9 -plex block-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 138--139
-[]\T1/cmr/m/n/10 costs equal to ex-haus-tive
+Underfull \hbox (badness 2689) in paragraph at lines 137--138
+[]\T1/cmr/m/n/9 cost con-firmed by ex-haus-tive
  []
 
 
-Underfull \hbox (badness 3219) in paragraph at lines 139--139
-[]\T1/cmr/m/n/10 Typed-path com-ple-
+Underfull \hbox (badness 3769) in paragraph at lines 141--141
+[]\T1/cmr/m/n/9 Constrained mod-u-lar-
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 139--139
-[]\T1/cmr/m/n/10 6 queries, word \T1/cmr/m/it/10 social-
+Underfull \hbox (badness 2042) in paragraph at lines 141--142
+[]\T1/cmr/m/n/9 equal to brute-force par-ti-tion
  []
 
-
-Underfull \hbox (badness 10000) in paragraph at lines 141--141
-[]\T1/cmr/m/n/10 Constrained mod-u-
- []
-
-[34] [35]
-<figures/rq5-input.pdf, id=1267, 204.765pt x 242.8272pt>
+[33]
+<figures/rq5-input.pdf, id=1259, 204.765pt x 242.8272pt>
 File: figures/rq5-input.pdf Graphic file (type pdf)
 <use figures/rq5-input.pdf>
 Package pdftex.def Info: figures/rq5-input.pdf  used on input line 186.
 (pdftex.def)             Requested size: 202.29758pt x 239.91798pt.
- [36]) (sections/11-related.tex [37 <./figures/rq5-input.pdf>])
-(sections/12-conclusions.tex) [38] [39] (main.bbl [40
+ [34]) (sections/11-related.tex [35 <./figures/rq5-input.pdf>])
+(sections/12-conclusions.tex [36]) [37] (main.bbl [38
 
-] [41]) [42] (main.aux)
+]) [39] (main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-04>
@@ -1420,62 +1369,62 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: F2D1F60281586232235915BBEE852EEC;6723.
  ) 
 Here is how much of TeX's memory you used:
- 35169 strings out of 474486
- 806018 string characters out of 5743754
- 2050542 words of memory out of 5000000
- 56423 multiletter control sequences out of 15000+600000
- 585457 words of font info for 108 fonts, out of 8000000 for 9000
+ 35171 strings out of 474486
+ 806056 string characters out of 5743754
+ 2021542 words of memory out of 5000000
+ 56426 multiletter control sequences out of 15000+600000
+ 586919 words of font info for 110 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  84i,12n,87p,1751b,2136s stack positions out of 10000i,1000n,20000p,200000b,200000s
- <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt
-0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
-0\ecti0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
-/dpi600\ecti1000.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
-pen/ec/dpi600\ecit1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour
-/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/
-ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fon
-ts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\pierp\AppData\Local\MiKT
-eX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\pierp\AppData\Loca
-l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\pierp\AppDat
-a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\Users\pierp\
-AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1095.pk> <C:\Users\
-pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0900.pk> <C:\
-Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0900.pk
-> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm0
-600.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600
-\ecbx1440.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
-dpi600\ecrm1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
-en/ec/dpi600\ecbx1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/
-jknappen/ec/dpi600\ecrm1000.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/l
-jfour/jknappen/ec/dpi600\ecbx1000.pk> <C:\Users\pierp\AppData\Local\MiKTeX\font
-s/pk/ljfour/jknappen/ec/dpi600\tcrm0800.pk> <C:\Users\pierp\AppData\Local\MiKTe
-X\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\pierp\AppData\Local
-\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/pierp/AppData/
-Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/pierp
-/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Us
-ers/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pf
-b><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
-cmmi7.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
-onts/cm/cmmi8.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/cm/cmmi9.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/t
-ype1/public/amsfonts/cm/cmr10.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/pierp/AppData/Local/Programs
-/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/pierp/AppData/Local/P
-rograms/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/pierp/AppData/
-Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/pierp/A
-ppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/User
-s/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb>
-<C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cm
-sy7.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfon
-ts/cm/cmsy8.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/publi
-c/amsfonts/cm/cmsy9.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/typ
-e1/public/amsfonts/cm/cmti10.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/
-fonts/type1/public/amsfonts/cm/cmti8.pfb><C:/Users/pierp/AppData/Local/Programs
-/MiKTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/pierp/AppData/
-Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (42 pages, 3007971 bytes).
+ <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti
+0900.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
+0\ectt0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
+/dpi600\ecti0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknap
+pen/ec/dpi600\ecti1000.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour
+/jknappen/ec/dpi600\ectt1000.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/
+ljfour/jknappen/ec/dpi600\ecit1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fon
+ts/pk/ljfour/jknappen/ec/dpi600\ecbx0900.pk> <C:\Users\pierp\AppData\Local\MiKT
+eX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0600.pk> <C:\Users\pierp\AppData\Loca
+l\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm0800.pk> <C:\Users\pierp\AppDat
+a\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1200.pk> <C:\Users\pierp\
+AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti1095.pk> <C:\Users\
+pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt1095.pk> <C:\
+Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm1095.pk
+> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ectt0
+900.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600
+\ecrm0900.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/
+dpi600\tcrm0600.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknapp
+en/ec/dpi600\ecbx1440.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/
+jknappen/ec/dpi600\ecrm1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/l
+jfour/jknappen/ec/dpi600\ecbx1095.pk> <C:\Users\pierp\AppData\Local\MiKTeX\font
+s/pk/ljfour/jknappen/ec/dpi600\ecrm1000.pk> <C:\Users\pierp\AppData\Local\MiKTe
+X\fonts/pk/ljfour/jknappen/ec/dpi600\ecbx1000.pk> <C:\Users\pierp\AppData\Local
+\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\tcrm0800.pk> <C:\Users\pierp\AppData
+\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1200.pk> <C:\Users\pierp\A
+ppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecrm1728.pk><C:/Users/pi
+erp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:
+/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi1
+0.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts
+/cm/cmmi6.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/
+amsfonts/cm/cmmi8.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmmi9.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/pierp/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/pierp/AppData/Local/Prog
+rams/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/pierp/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/pierp/AppD
+ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/p
+ierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:
+/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8
+.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/
+cm/cmsy9.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1/public/a
+msfonts/cm/cmti10.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1
+/public/amsfonts/cm/cmti8.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fon
+ts/type1/public/amsfonts/cm/cmti9.pfb><C:/Users/pierp/AppData/Local/Programs/Mi
+KTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/pierp/AppData/Loc
+al/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
+Output written on main.pdf (39 pages, 3021275 bytes).
 PDF statistics:
- 2470 PDF objects out of 2487 (max. 8388607)
- 420 named destinations out of 1000 (max. 500000)
+ 2526 PDF objects out of 2984 (max. 8388607)
+ 417 named destinations out of 1000 (max. 500000)
  405 words of extra memory for PDF output out of 10000 (max. 10000000)
 
