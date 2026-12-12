@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\newcommand{\pred}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\KG}{\mathcal{G}}
+
+\lstdefinelanguage{asp}{
+  morekeywords={not,count,sum,min,max,show,minimize,maximize,project},
+  breakatwhitespace=true, captionpos=b,
+  numbers=left, numbersep=5pt, numberblanklines=false,
+  commentstyle=\color{gray}, morecomment=[l]{\%},
+  frame=bt, framexbottommargin=5pt, framextopmargin=5pt,
+  aboveskip=4pt, belowskip=4pt
+}
+\lstnewenvironment{asp}{%
+  \lstset{language=asp, basicstyle=\ttfamily\small, columns=fullflexible,
+    showstringspaces=false, keepspaces=true, tabsize=4, numbers=none,
+    breaklines=true, upquote=true, frame=none}%
+}{}
+
+\title{Supplementary Material for\\Declarative, Explainable Analysis of Typed Temporal Knowledge Graphs with Answer Set Programming}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+Sections~1--4 give the complete listings that accompany Section~5.2 of the paper. Sections~5--9 give details summarised in the paper for brevity: normalisation and capabilities, the encoding of time, numbers and strings, browser reporting, the projections of the Psychology KG, and the native-clingo modularity runs.
+
+The complete listings of Sections~1--4 follow. They give the standard reachability, path, separator and domination programs whose semantics and guarantees are stated in the main text. Inputs such as \texttt{node/1}, \texttt{edge/2}, task terminals and candidate domains are supplied by the shared fact generator; task-specific output directives are omitted.
+
+\section*{1. Components}
+
+For strong components, the representative ranges only over nodes mutually reachable with $V$.
+\begin{asp}
+reach(V,V) :- node(V).
+reach(U,V) :- node(U), node(V), edge(U,V).
+reach(U,W) :- reach(U,V), edge(V,W), node(W).
+component(V,R) :- node(V), R = #min { U : reach(U,V) }.
+\end{asp}
+
+\section*{2. Shortest paths}
+
+The distance layer is stratified; the choice rule is generated once for each step $i=1,\dots,L$.
+\begin{asp}
+path_reachable(S,0) :- start_node(S).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(U,D), path_arc(U,V), node(V).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(V,D).
+path_shortest_distance(S,0) :- start_node(S).
+path_shortest_distance(V,D+1) :- path_depth(D), D < L,
+    path_reachable(V,D+1), not path_reachable(V,D).
+path_length(Len) :- goal_node(G), path_shortest_distance(G,Len).
+shortest_path_arc(U,V) :- path_shortest_distance(U,D),
+    path_shortest_distance(V,D+1), path_arc(U,V).
+at(0,S) :- start_node(S).
+1 { at(i,V) : shortest_path_arc(U,V), at(i-1,U) } 1 :- path_length(Len), Len >= i.
+:- goal_node(G), not path_shortest_distance(G,_).
+:- path_length(Len), goal_node(G), not at(Len,G).
+\end{asp}
+
+\section*{3. Node separators}
+
+\begin{asp}
+{ removed(V) : removable_node(V) }.
+:- removed(V), start_node(V).
+:- removed(V), goal_node(V).
+reachable(S) :- start_node(S).
+reachable(V) :- reachable(U), edge(U,V), not removed(V).
+:- goal_node(G), reachable(G).
+#minimize { 1,V : removed(V) }.
+\end{asp}
+
+\section*{4. Dominating sets}
+
+\begin{asp}
+{ in(V) : candidate_node(V) }.
+dominated_by(V,V) :- target_node(V), in(V).
+dominated_by(V,U) :- target_node(V), in(U), U != V, edge(U,V).
+dominated(V) :- dominated_by(V,_).
+:- target_node(V), not dominated(V).
+#minimize { 1,V : in(V) }.
+\end{asp}
+
+\section*{5. Normalisation and capabilities}
+
+This section completes the summary of Section~3 of the paper.
+
+\noindent\textbf{Normalisation.}
+Translation to $\KG$ is defined only if normalisation succeeds. Each identifier or endpoint JSONPath must yield exactly one scalar. Identifiers undergo Unicode decomposition, accent and case removal, and replacement of non-alphanumeric characters; duplicate canonical node IDs and unknown endpoints are errors. In a multigraph, repeated record IDs are merged only when endpoints and metadata match; generated IDs cannot collide with mapped IDs. The configuration must specify its schema version, and unknown properties are rejected. Missing or partial fields instead disable capabilities. Dense node and record numbering is bijective on canonical IDs, allowing each answer-set atom to decode to exactly one data element.
+
+\noindent\textbf{Capabilities.}
+Task availability depends on the data: temporal motifs require intervals on every record, weighted separators costs on every removable element, and strongly connected components directed records. Normalisation computes 16 Boolean \emph{capabilities} (e.g., \texttt{undirectedAdjacency}, \texttt{edgeTypes}, \texttt{edgeIntervals}, \texttt{edgeRemovalCosts}), distinguishing mapped from complete fields. Eight gate tasks; the rest are reported. For example, \texttt{edgeIntervals} requires parsable intervals for all records in one domain (integers or dates). Each task declares requirements, sometimes parameter-dependent (temporal semantics adds \texttt{edgeIntervals}; directed reading adds \texttt{directedEdges}); unmet requirements prevent program generation. Node removal costs are checked only on the query's removable domain.
+
+\noindent\textbf{Projections.}
+Provenance remains metadata and does not select projections here. Node activity and always-visible types are configured per node type in presentation settings, not graph mapping.
+
+\section*{6. Time, numbers and strings}
+
+This section completes Section~4.2 of the paper.
+
+\noindent\textbf{Temporal values.}
+A temporal value is an integer or a date. Dates are ISO calendar dates (UTC midnight) or ISO date-times with explicit offsets; locale-dependent strings and zone-free date-times are rejected so every value denotes one instant. Interval endpoints must parse in the same domain, and \texttt{edgeIntervals} requires one domain throughout the graph.
+
+\emph{Exact numbers.} A finite decimal is reduced to an irreducible fraction, emitted as an integer or \pred{decimal(N,D)}. Compound terms support equality, not numeric ordering, so attributes are compared only for equality; arithmetic values such as modularity weights are rescaled to integers before program generation. Clingo's 32-bit integers wrap silently on overflow. Guards bound weights, costs and modularity scores by JavaScript's safe-integer range; inputs whose encoded magnitudes or modularity products exceed $2^{31}-1$ fall outside the guarantees here. \emph{Strings.} Identifiers and types are reversibly escaped strings. Attribute values are typed: Booleans become \texttt{true}/\texttt{false}, numeric values (including numeric strings) become integers or \pred{decimal/2}, and others become escaped strings. This is injective on rationals, but not all JSON values: \texttt{"007"} and \texttt{"7"} both become $7$, intended for attribute equality but unsuitable for codes with leading zeros.
+
+\section*{7. Browser reporting and interface preconditions}
+
+\noindent\textbf{What the browser reports} (Sections~7 and~9.6 of the paper).
+The system reports the resources users encounter. Before dispatch, it measures the program's UTF-8 bytes (including non-ASCII identifiers) and refuses inputs over 1{,}000{,}000 bytes with a request to narrow the context. Peak WASM linear memory is observed by wrapping \texttt{memory.grow}; because memory never shrinks, this is the worker-lifetime peak, marked possibly incomplete where browsers prevent wrapping. Clingo's solving time is separated from parsing, grounding and setup (not a pure grounding measurement); both describe one solver call, even for multi-query tasks. A worker still initializing after 20\,s is reported failed and restarted on the next request.
+
+\noindent\textbf{Interface preconditions} (Section~9.7 of the paper).
+The evaluation suite exposed five interface preconditions, now documented and checked by its harness: all-clique enumeration includes the empty clique; \texttt{optN} repeats its first optimum, so distinct optima must be counted; builders without metric facts return zero for a span bound, which the interface refuses; counterfactual IDs must not collide with existing records; and uniqueness violations identify one node of a duplicate pair.
+
+\section*{8. Projections of the Psychology KG}
+
+This section completes the comparison with the earlier paper in Section~8.1.
+The earlier paper on the framework counted JSON edge records per projection. Parallel and reversed records collapse into one adjacency in the simple projection (Section~3 of the paper), so those counts overstate the structural-task input. Table~\ref{tab:projections} corrects them for all fourteen projections; node and component counts match the published values.
+
+\begin{table}[h]
+\centering
+\caption{Projections of the Psychology KG: JSON records (the ``edges'' of the earlier paper), distinct adjacencies of the simple projection, and connected components.}
+\label{tab:projections}
+\small
+\begin{tabular}{l rrrr rrrr}
+\toprule
+& \multicolumn{4}{c}{\texttt{person}} & \multicolumn{4}{c}{\texttt{person+place}} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+\textbf{Group} & \textbf{Nodes} & \textbf{Records} & \textbf{Adj.} & \textbf{Comp.} & \textbf{Nodes} & \textbf{Records} & \textbf{Adj.} & \textbf{Comp.} \\
+\midrule
+All & 275 & 1{,}047 & 671 & 6 & 335 & 1{,}365 & 989 & 1 \\
+Medicine & 131 & 357 & 235 & 12 & 182 & 530 & 408 & 16 \\
+Psychology & 88 & 172 & 104 & 25 & 95 & 191 & 123 & 25 \\
+Academia & 67 & 115 & 68 & 18 & 69 & 117 & 70 & 19 \\
+Philosophy & 29 & 57 & 31 & 5 & 29 & 57 & 31 & 5 \\
+Social Sciences & 33 & 29 & 18 & 17 & 33 & 29 & 18 & 17 \\
+Arts \& Culture & 34 & 27 & 17 & 20 & 34 & 27 & 17 & 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{9. Exact modularity with native clingo}
+
+Table~\ref{tab:rq5-mod} gives the native-clingo modularity runs summarised in Section~9.6 of the paper.
+\begin{table}[h]
+\centering
+\caption{RQ5: exact modularity with native clingo, 300\,s per run. A proved optimum is marked with $^*$ and its time in seconds; otherwise the value is the modularity of the incumbent. G: grounding not finished within 630\,s.}
+\label{tab:rq5-mod}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Instance} ($n$, $m$) & \textbf{Community} & \textbf{+ connectivity} & \textbf{Incremental} & \textbf{Equivalence} & \textbf{Louvain} \\
+\midrule
+Synthetic (12, 43) & $0.1003^*$ (81.7) & $0.1003^*$ (27.9) & $0.1003^*$ (9.8) & $0.1003^*$ (0.1) & 0.1003 \\
+Synthetic (24, 82) & G & G & G & $0.3578^*$ (286.3) & 0.3578 \\
+Synthetic (36, 137) & 0.2674 & 0.2674 & 0.0330 & G & 0.4274 \\
+Synthetic (48, 193) & 0.2512 & 0.2737 & 0.0303 & 0.2940 & 0.4485 \\
+Karate (34, 78) & 0.2633 & 0.3041 & G & G & 0.4198 \\
+Philosophy (26, 31) & 0.4422 & 0.5708 & 0.2560 & $0.5708^*$ (0.2) & 0.5635 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

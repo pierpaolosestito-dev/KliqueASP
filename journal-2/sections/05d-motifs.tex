@@ -1,0 +1,75 @@
+\subsection{Typed Motifs}
+\label{sec:motifs}
+
+Motifs are small patterns that characterise networks~\cite{MiloSIKCA02}. Users declare templates in configuration; a compiler checks them and generates ASP. Templates specify \emph{roles} with allowed node types and attributes, typed and attributed \emph{edges}, optional \emph{absent edges} and \emph{induced types} (closed-world restrictions, Section~\ref{sec:projections}), optional \emph{symmetric role groups}, and optional temporal semantics. Listing~\ref{lst:motif} is used on the synthetic graphs.
+
+\begin{lstlisting}[language=json, caption={A motif template: a senior person mentoring an early-career person.}, label={lst:motif}]
+{ "id": "mentoring-pair",
+  "roles": {
+    "mentor": { "nodeTypes": ["person"], "attributes": { "careerStage": "senior" } },
+    "mentee": { "nodeTypes": ["person"], "attributes": { "careerStage": "early" } } },
+  "edges": [ { "sourceRole": "mentor", "targetRole": "mentee",
+               "edgeType": "mentoring" } ] }
+\end{lstlisting}
+
+\paragraph{Matching.}
+The compiler emits facts describing the template and a fixed matching program. For Listing~\ref{lst:motif}:
+\begin{asp}
+motif_role(1). motif_role_type(1,"person"). motif_role(2). motif_role_type(2,"person").
+motif_edge(1,1,2,"mentoring").
+motif_candidate(1,N) :- motif_role_type(1,T), node_type(N,T), node(N),
+    node_attribute(N,"careerStage","senior").
+motif_candidate(2,N) :- motif_role_type(2,T), node_type(N,T), node(N),
+    node_attribute(N,"careerStage","early").
+1 { motif_match(R,N) : motif_candidate(R,N) } 1 :- motif_role(R).
+:- motif_match(R1,N), motif_match(R2,N), R1 < R2.
+motif_edge_witness(1,E) :- motif_edge(1,1,2,"mentoring"), motif_match(1,U),
+    motif_match(2,V), motif_edge_relation(E,U,V,"mentoring").
+motif_edge_satisfied(I) :- motif_edge_witness(I,_).
+:- motif_edge(I,_,_,_), not motif_edge_satisfied(I).
+\end{asp}
+Here \pred{motif_edge_relation/4} reads records in the declared direction. Answer sets are injective, type- and attribute-preserving role-to-node maps, with each template edge supported by a record: typed subgraph monomorphisms, NP-complete when the template is input. Absent-edge constraints fire when a forbidden typed record connects matched nodes. Thus templates express conjunctive queries with safe negation; induced types close a finite relation vocabulary. Absence conditions obey Section~\ref{sec:projections}'s closed-world rule.
+
+\paragraph{Verified symmetry breaking.}
+If roles $\rho_1,\dots,\rho_q$ are interchangeable, every occurrence is found $q!$ times. The template may declare them symmetric, and the compiler then adds, for consecutive roles $\rho_j,\rho_{j+1}$ of the group,
+\begin{asp}
+:- motif_match(j,N1), motif_match(j+1,N2), N1 > N2.
+\end{asp}
+The compiler first verifies that swapping $\rho_j$ and $\rho_{j+1}$ preserves the template: present/absent edge conditions, node types and attributes must match, as must the ordered edge-condition sequence for temporal templates. Invalid declarations are rejected.
+
+\begin{proposition}
+\label{prop:symmetry}
+If every adjacent transposition $(\rho_j\ \rho_{j+1})$ of a declared group is an automorphism of the template, then every permutation of the group is, and the ordering constraints select exactly one match in each orbit of matches under the group.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Adjacent transpositions generate the symmetric group, and automorphisms are closed under composition. A permutation of the roles in the group maps matches to matches; since matches are injective, the nodes assigned to the group are pairwise distinct, so exactly one permutation sorts them increasingly.
+\end{proof}
+Section~\ref{sec:evaluation} confirms that symmetry breaking reduces the count by exactly $q!$.
+
+\paragraph{Counting in the grounder.}
+Enumerating answer sets to count occurrences is expensive. Instead, the compiler places the full match condition in one aggregate. For a two-step \textit{social-tie} chain under strict \texttt{orderedByStart}:
+\begin{asp}
+motif_count(N) :- N = #count { N1,N2,N3,E1,T1,E2,T2 :
+    motif_candidate(1,N1), motif_candidate(2,N2), motif_candidate(3,N3),
+    N1 != N2, N1 != N3, N2 != N3,
+    motif_edge_relation(E1,N1,N2,"social-tie"), edge_valid_from(E1,T1),
+    edge_valid_to(E1,To1), T1 <= To1,
+    motif_edge_relation(E2,N2,N3,"social-tie"), edge_valid_from(E2,T2),
+    edge_valid_to(E2,To2), T2 <= To2, T1 < T2 }.
+\end{asp}
+Without choices, this stratified program lets the grounder evaluate the aggregate as a join. Aggregate elements specify what is counted: static templates count role assignments (node tuples); ordered temporal templates count \emph{temporal instances} (nodes, records and start times), following~\cite{ParanjapeBL17}. Thus two people linked by two contact records yield two instances. Under \texttt{coValid}, the common instant is chosen among start times of all graph records; the latest start suffices for closed intervals (Proposition~\ref{prop:helly}), but grounding then grows with the number of distinct start times, unlike the path encoding.
+
+\begin{example}
+\label{ex:motif}
+In the running example the mentoring template matches once ($a$ mentors $d$). The two-step \textit{social-tie} chain without temporal semantics has six matches, the paths of length two in the triangle $a,b,c$ read in both directions; declaring \textit{first} and \textit{last} symmetric leaves three. Under strict \texttt{orderedByStart} there are again three instances, $(a,b,c)$, $(b,a,c)$ and $(a,c,b)$, because each path of the triangle is time-respecting in exactly one direction. Under \texttt{coValid} all six remain, since every two records of the triangle overlap.
+\end{example}
+
+\paragraph{Windows and partitions.}
+A temporal template may bound the first-to-last start-time span by $\Delta$, yielding the $\Delta$-temporal motifs of~\cite{ParanjapeBL17}; this differs from semantics bounding waits between consecutive events~\cite{KovanenKKK11}. The compiler adds
+\begin{asp}
+edge_valid_from_metric(E,U,M) :- edge_valid_from(E,T), asp_time_metric(U,T,M).
+\end{asp}
+and requires exact metric facts (Section~\ref{sec:time}). If a large temporal graph's count exceeds browser memory, batches restrict the first edge to records or start times (ordered templates), or the first role to nodes. Every instance has one first record, start time and node; partitioning any of these values yields disjoint batches covering all instances, so partial counts sum exactly.
+
+\paragraph{Near matches.}
+If no occurrence exists, a relaxed program makes each role assignment optional, \pred{0 { motif_match(R,N) : ... } 1}, records unassigned roles, missing edges and violated absences, then minimises defects lexicographically: unassigned roles first, missing/violated edges next, and temporal order/window violations at another level. An optimum is a closest partial occurrence and its missing conditions, a why-not explanation~\cite{ChapmanJ09} discussed in Section~\ref{sec:explanations}.

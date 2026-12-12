@@ -1,0 +1,119 @@
+\subsection{Typed and Temporal Paths}
+\label{sec:typed-paths}
+
+For terminals $x,y$ and record-type word $\theta_1\cdots\theta_L$, a \emph{typed path} is a simple path $x=v_0,\dots,v_L=y$ whose step $i$ has a supporting record of type $\theta_i$. This is a single-word regular path query under simple-path semantics; it is NP-complete when $L$ is input, since it subsumes Hamiltonian path~\cite{MendelzonW95}. The encoding guesses a node per position and a supporting record per step:
+\begin{asp}
+1 { typed_path_node(P,V) : node(V) } 1 :- typed_path_position(P).
+:- typed_path_node(0,V), typed_path_start(S), V != S.
+:- typed_path_node(L,V), typed_path_goal(G), V != G.
+:- typed_path_node(P,V), typed_path_node(Q,V), P < Q.
+typed_path_edge(I,E) :- typed_path_transition(I,P,Q), typed_path_node(P,U),
+    typed_path_node(Q,V), edge_record(E), edge_type(E,T),
+    typed_path_required_type(I,T), edge_source(E,U), edge_target(E,V).
+:- typed_path_transition(I,_,_), not typed_path_edge(I,_).
+\end{asp}
+Two temporal semantics extend the static query.
+
+\noindent\textbf{Common validity.}
+Under \texttt{coValid}, the supporting records must share an instant. The encoding considers as candidate instants only the endpoints of the intervals of the supporting records, and selects the least common one:
+\begin{asp}
+typed_path_candidate_time(T) :- typed_path_edge(_,E), edge_valid_from(E,T).
+typed_path_candidate_time(T) :- typed_path_edge(_,E), edge_valid_to(E,T).
+typed_path_active(I,T) :- typed_path_edge(I,E), edge_valid_from(E,F),
+    edge_valid_to(E,To), typed_path_candidate_time(T), F <= T, T <= To.
+typed_path_missing_step(T) :- typed_path_transition(I,_,_),
+    typed_path_candidate_time(T), not typed_path_active(I,T).
+typed_path_common_time(T) :- typed_path_candidate_time(T), not typed_path_missing_step(T).
+1 { typed_path_time(T) : typed_path_common_time(T) } 1.
+:- typed_path_time(T), typed_path_common_time(S), S < T.
+\end{asp}
+
+\begin{proposition}
+\label{prop:helly}
+A finite family of closed intervals $[f_1,g_1],\dots,[f_L,g_L]$ of a total order has a common point iff $\max_i f_i \le \min_i g_i$, and then $\max_i f_i$ is its least common point. Hence restricting candidate instants to interval endpoints is complete, and the selected \pred{typed_path_time/1} is $\max_i f_i$.
+\end{proposition}
+\begin{proof}[Proof sketch]
+This is the one-dimensional Helly property. If $x$ is common, $f_i\le x\le g_j$ for all $i,j$. Conversely $\max_i f_i$ lies in every interval when $\max_i f_i\le\min_j g_j$, and no common point is smaller than $\max_i f_i$.
+\end{proof}
+This property makes grounding linear in the supporting records, without enumerating a time domain.
+
+\noindent\textbf{Time-respecting paths.}
+Under \texttt{orderedByStart}, one supporting record is chosen per step, and the start times must be non-decreasing (or increasing, in strict mode) along the path:
+\begin{asp}
+1 { typed_path_ordered_support(I,E,F) : typed_path_ordered_candidate(I,E,F) } 1
+    :- typed_path_transition(I,_,_).
+:- typed_path_ordered_support(I,_,T1), typed_path_ordered_support(I+1,_,T2), T1 >= T2.
+\end{asp}
+(Generate one constraint per consecutive step pair; non-strict mode uses \pred{T1 > T2}.) These are type-word-restricted time-respecting paths~\cite{KempeKK02}. Figure~\ref{fig:temporal} contrasts the semantics; motifs (Section~\ref{sec:motifs}) also support a total-span bound.
+
+\begin{figure}[H]
+\centering
+% x = year - 2015
+\begin{tikzpicture}[x=0.95cm, y=1cm, >=Stealth,
+  bar/.style={line width=5pt, draw=blue!35},
+  lab/.style={font=\footnotesize, anchor=east, inner sep=1pt},
+  head/.style={font=\small, anchor=west, fill=white, inner sep=1pt},
+  note/.style={font=\footnotesize, anchor=west, inner sep=1pt},
+  start/.style={circle, fill=black, inner sep=0pt, minimum size=4pt}]
+  \foreach \t in {0,...,10} \draw[black!12] (\t,0.2) -- (\t,-4.45);
+  % (a) coValid
+  \node[head] at (-3.6,0.35) {(a) \texttt{coValid}: path $d,a,b,c$, word \textit{mentoring}$\cdot$\textit{social-tie}$\cdot$\textit{social-tie}};
+  \node[lab] at (-0.15,-0.1) {$d{-}a$: $r_4$ [2021,2024]};
+  \node[lab] at (-0.15,-0.5) {$a{-}b$: $r_1$ [2018,2021]};
+  \node[lab] at (-0.15,-0.9) {$b{-}c$: $r_2$ [2020,2023]};
+  \draw[bar] (6,-0.1) -- (9,-0.1);
+  \draw[bar] (3,-0.5) -- (6,-0.5);
+  \draw[bar] (5,-0.9) -- (8,-0.9);
+  \draw[red!70!black, thick, dashed] (6,0.15) -- (6,-1.15);
+  \node[note, text=red!70!black] at (6.1,-1.3) {least common instant $2021=\max_i f_i$};
+  % (b) orderedByStart, accepted
+  \node[head] at (-3.6,-1.75) {(b) strict \texttt{orderedByStart}: path $c,a,b$, word \textit{social-tie}$\cdot$\textit{collaboration}};
+  \node[lab] at (-0.15,-2.05) {$c{-}a$: $r_3$ [2019,2020]};
+  \node[lab] at (-0.15,-2.45) {$a{-}b$: $r_7$ [2022,2022]};
+  \draw[bar] (4,-2.05) -- (5,-2.05);
+  \draw[bar] (6.93,-2.45) -- (7.07,-2.45);
+  \draw[->, thick, green!45!black] (4,-2.05) -- (6.9,-2.43);
+  \node[start] at (4,-2.05) {};
+  \node[start] at (7,-2.45) {};
+  \draw (4,-2.7) -- (4,-2.8) -- (7,-2.8) -- (7,-2.7);
+  \node[font=\footnotesize, below] at (5.5,-2.8) {span $2022-2019=3$};
+  \node[note] at (7.5,-2.05) {$2019<2022$: accepted};
+  \node[note] at (7.5,-2.45) {no common instant};
+  % (c) the same records in the opposite order
+  \node[head] at (-3.6,-3.4) {(c) strict \texttt{orderedByStart}: path $b,a,c$, word \textit{collaboration}$\cdot$\textit{social-tie}};
+  \node[lab] at (-0.15,-3.7) {$b{-}a$: $r_7$ [2022,2022]};
+  \node[lab] at (-0.15,-4.1) {$a{-}c$: $r_3$ [2019,2020]};
+  \draw[bar] (6.93,-3.7) -- (7.07,-3.7);
+  \draw[bar] (4,-4.1) -- (5,-4.1);
+  \draw[->, thick, red!70!black] (7,-3.7) -- (4.1,-4.08) node[midway, fill=white, inner sep=0pt, font=\small] {$\times$};
+  \node[start] at (7,-3.7) {};
+  \node[start] at (4,-4.1) {};
+  \node[note] at (7.5,-3.9) {$2022>2019$: rejected};
+  % time axis
+  \draw (0,-4.45) -- (10,-4.45);
+  \foreach \t in {0,...,10} {
+    \draw (\t,-4.45) -- (\t,-4.52);
+    \pgfmathtruncatemacro{\yr}{2015+\t}
+    \node[font=\scriptsize, below] at (\t,-4.5) {\yr};
+  }
+\end{tikzpicture}
+\caption{Temporal semantics of typed paths on the records of the running example (Figure~\ref{fig:running}). (a)~\texttt{coValid} requires one instant shared by all supporting records; by Proposition~\ref{prop:helly} the least one is the largest start, here also the end of $r_1$. (b)~\texttt{orderedByStart} requires non-decreasing (strictly increasing, in strict mode) start times along the path; the records need not overlap, and motifs may bound the span between the first and the last start. (c)~The same records traversed in the opposite order violate the ordering.}
+\label{fig:temporal}
+\end{figure}
+
+\begin{example}
+\label{ex:typed-path}
+For the word \textit{social-tie}$\cdot$\textit{social-tie} from $a$ to $c$, the only typed path is $a,b,c$, supported by $r_1=[2018,2021]$ and $r_2=[2020,2023]$. Under \texttt{coValid} the witness is \pred{typed_path_time(2020)}, the larger start. Under strict \texttt{orderedByStart} the path is accepted because $2018<2020$; the same query from $c$ to $a$ has no answer set, because the reversed path meets $r_2$ before $r_1$. Time-respecting reachability is not symmetric even on an undirected graph.
+\end{example}
+
+\noindent\textbf{No-route certificates.}
+When no typed path exists, a stratified program computes typed-\emph{walk} reachability prefix by prefix. Unreachability by walks certifies no simple path; if a walk reaches the goal, the failure is due to the simplicity requirement. Temporally, a lexicographic objective maximises reached depth, then goal reachability, then minimises common time, exposing the longest valid prefix and blocking step. The program chooses depth $D$, a walk of length $D$ and a record per step; under \texttt{coValid}, aggregates compute the prefix's common interval rather than guessing an instant (predicate names shortened):
+\begin{asp}
+common_start(T) :- depth(D), D > 0, T = #max { S : step(I,E), I <= D, edge_valid_from(E,S) }.
+common_end(T)   :- depth(D), D > 0, T = #min { F : step(I,E), I <= D, edge_valid_to(E,F) }.
+:- common_start(S), common_end(F), S > F.
+#maximize { D@3 : depth(D) }.
+#maximize { 1@2 : goal_reached }.
+#minimize { T@1,T : common_start(T) }.
+\end{asp}
+By Proposition~\ref{prop:helly}, the constraint holds exactly when the records of the prefix share an instant, namely the latest start. For \texttt{orderedByStart} the aggregates are replaced by one ordering constraint per pair of consecutive steps.

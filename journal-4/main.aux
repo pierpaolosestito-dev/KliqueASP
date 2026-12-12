@@ -1,0 +1,353 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{GelfondL88}
+\citation{chu2023supplier}
+\citation{DavisGG41}
+\citation{Read54}
+\citation{GenoisVFCSB15}
+\citation{alviano2026declarative}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduction}{{1}{1}{Introduction}{section.1}{}}
+\citation{alviano2026declarative}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Background}{2}{section.2}\protected@file@percent }
+\newlabel{sec:background}{{2}{2}{Background}{section.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{JSON and JSONPath.}{2}{section*.1}\protected@file@percent }
+\newlabel{ex:bg-jsonpath}{{1}{2}{JSONPath}{example.1}{}}
+\citation{GebserKKS19}
+\citation{DBLP:journals/tplp/CalimeriFGIKKLM20}
+\citation{GelfondL88}
+\citation{FaberPL11}
+\citation{GebserKKS12}
+\citation{GebserKS09}
+\@writefile{toc}{\contentsline {paragraph}{Answer Set Programming.}{3}{section*.2}\protected@file@percent }
+\newlabel{ex:bg-asp}{{2}{3}{Guess and check}{example.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Optimization and enumeration.}{3}{section*.3}\protected@file@percent }
+\newlabel{ex:bg-opt}{{3}{3}{Optimization and reasoning modes}{example.3}{}}
+\citation{alviano2026declarative}
+\citation{DavisGG41}
+\citation{Read54}
+\@writefile{toc}{\contentsline {section}{\numberline {3}Graph Model}{4}{section.3}\protected@file@percent }
+\newlabel{sec:model}{{3}{4}{Graph Model}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}What a Knowledge Graph Is in This Work}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Typed Temporal Knowledge Graphs}{4}{subsection.3.2}\protected@file@percent }
+\newlabel{def:kg}{{1}{4}{Typed temporal KG}{definition.1}{}}
+\citation{alviano2026declarative}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The running example: four persons ($a$ senior, $b$ mid-career, $c$ and $d$ early-career) and one research unit $u$. Records $r_1$ and $r_7$ connect the same pair. The intervals of $r_5$ and $r_6$ are $[2015,2024]$ and $[2019,2024]$.}}{5}{figure.1}\protected@file@percent }
+\newlabel{fig:running}{{1}{5}{The running example: four persons ($a$ senior, $b$ mid-career, $c$ and $d$ early-career) and one research unit $u$. Records $r_1$ and $r_7$ connect the same pair. The intervals of $r_5$ and $r_6$ are $[2015,2024]$ and $[2019,2024]$}{figure.1}{}}
+\newlabel{ex:running}{{4}{5}{Running example}{example.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Data and Configuration}{5}{subsection.3.3}\protected@file@percent }
+\newlabel{ex:running-data}{{5}{6}{Data document}{example.5}{}}
+\newlabel{ex:running-config}{{6}{6}{Configuration document}{example.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The running example in the system. (a)~The workspace and result panel after the maximum-clique task. (b)~Drawings produced by the Export 2D action, for the whole graph (left) and the first of the two maximum cliques of Example~\ref {ex:clique} (right). Record types are coloured grey (\textit  {social-tie}), green (\textit  {collaboration}), amber (\textit  {mentoring}) and violet (\textit  {member-of}); persons are blue, the unit is green, and result nodes are orange, with their records drawn thicker.}}{7}{figure.2}\protected@file@percent }
+\newlabel{fig:running-system}{{2}{7}{The running example in the system. (a)~The workspace and result panel after the maximum-clique task. (b)~Drawings produced by the Export 2D action, for the whole graph (left) and the first of the two maximum cliques of Example~\ref {ex:clique} (right). Record types are coloured grey (\textit {social-tie}), green (\textit {collaboration}), amber (\textit {mentoring}) and violet (\textit {member-of}); persons are blue, the unit is green, and result nodes are orange, with their records drawn thicker}{figure.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Normalisation.}{7}{section*.4}\protected@file@percent }
+\citation{alviano2026declarative}
+\citation{KnublauchK17}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Capabilities}{8}{subsection.3.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Projections and Completeness Assumptions}{8}{subsection.3.5}\protected@file@percent }
+\newlabel{sec:projections}{{3.5}{8}{Projections and Completeness Assumptions}{subsection.3.5}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}From Graphs to ASP Facts}{8}{section.4}\protected@file@percent }
+\newlabel{sec:facts}{{4}{8}{From Graphs to ASP Facts}{section.4}{}}
+\citation{alviano2026declarative}
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Extensional predicates produced by $\mathit  {facts}(\mathcal  {G})$. $I$ ranges over node indices, $E$ over record indices.}}{9}{table.1}\protected@file@percent }
+\newlabel{tab:edb}{{1}{9}{Extensional predicates produced by $\facts (\KG )$. $I$ ranges over node indices, $E$ over record indices}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Signature}{9}{subsection.4.1}\protected@file@percent }
+\newlabel{ex:facts}{{7}{9}{Facts of the running example}{example.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Time, Numbers and Strings}{9}{subsection.4.2}\protected@file@percent }
+\newlabel{sec:time}{{4.2}{9}{Time, Numbers and Strings}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Time as order.}{9}{section*.5}\protected@file@percent }
+\newlabel{prop:time-rank}{{1}{9}{}{proposition.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Compact Facts}{10}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Task Contracts}{10}{subsection.4.4}\protected@file@percent }
+\citation{GareyJ79}
+\citation{alviano2026declarative}
+\@writefile{toc}{\contentsline {section}{\numberline {5}ASP Encodings}{11}{section.5}\protected@file@percent }
+\newlabel{sec:encodings}{{5}{11}{ASP Encodings}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Cohesive Groups}{11}{subsection.5.1}\protected@file@percent }
+\newlabel{sec:cohesive}{{5.1}{11}{Cohesive Groups}{subsection.5.1}{}}
+\@writefile{toc}{\contentsline {paragraph}{Cliques.}{11}{section*.6}\protected@file@percent }
+\newlabel{prop:clique}{{2}{11}{}{proposition.2}{}}
+\newlabel{ex:clique}{{8}{11}{}{example.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Contextual cliques.}{11}{section*.7}\protected@file@percent }
+\citation{BalasundaramBH11}
+\@writefile{toc}{\contentsline {paragraph}{$s$-plexes.}{12}{section*.8}\protected@file@percent }
+\newlabel{prop:kplex-bound}{{3}{12}{}{proposition.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Maximal $s$-plexes.}{12}{section*.9}\protected@file@percent }
+\citation{BatageljZ03}
+\newlabel{prop:maximal-kplex}{{4}{13}{}{proposition.4}{}}
+\@writefile{toc}{\contentsline {paragraph}{$k$-cores.}{13}{section*.10}\protected@file@percent }
+\newlabel{prop:kcore}{{5}{13}{}{proposition.5}{}}
+\citation{FaberPL11}
+\newlabel{lem:staged-peeling}{{6}{14}{}{proposition.6}{}}
+\newlabel{ex:plex-core}{{9}{14}{}{example.9}{}}
+\newlabel{rem:kcore-positive}{{1}{14}{}{remark.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Reachability, Cuts and Coverage}{14}{subsection.5.2}\protected@file@percent }
+\newlabel{sec:reachability}{{5.2}{14}{Reachability, Cuts and Coverage}{subsection.5.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Components.}{14}{section*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Shortest paths.}{14}{section*.12}\protected@file@percent }
+\newlabel{prop:shortest}{{7}{15}{}{proposition.7}{}}
+\@writefile{toc}{\contentsline {paragraph}{Separators.}{15}{section*.13}\protected@file@percent }
+\newlabel{ex:separator}{{10}{15}{}{example.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Dominating sets.}{15}{section*.14}\protected@file@percent }
+\citation{GebserKKS12}
+\citation{MendelzonW95}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Typed and Temporal Paths}{16}{subsection.5.3}\protected@file@percent }
+\newlabel{sec:typed-paths}{{5.3}{16}{Typed and Temporal Paths}{subsection.5.3}{}}
+\@writefile{toc}{\contentsline {paragraph}{Common validity.}{16}{section*.15}\protected@file@percent }
+\newlabel{prop:helly}{{8}{16}{}{proposition.8}{}}
+\@writefile{toc}{\contentsline {paragraph}{Time-respecting paths.}{16}{section*.16}\protected@file@percent }
+\citation{KempeKK02}
+\citation{ParanjapeBL17}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Temporal semantics of typed paths on the records of the running example (Figure~\ref {fig:running}). (a)~\texttt  {coValid} requires one instant shared by all supporting records; by Proposition~\ref {prop:helly} the least one is the largest start, here also the end of $r_1$. (b)~\texttt  {orderedByStart} requires non-decreasing (strictly increasing, in strict mode) start times along the path; the records need not overlap, and motifs may bound the span between the first and the last start. (c)~The same records traversed in the opposite order violate the ordering.}}{17}{figure.3}\protected@file@percent }
+\newlabel{fig:temporal}{{3}{17}{Temporal semantics of typed paths on the records of the running example (Figure~\ref {fig:running}). (a)~\texttt {coValid} requires one instant shared by all supporting records; by Proposition~\ref {prop:helly} the least one is the largest start, here also the end of $r_1$. (b)~\texttt {orderedByStart} requires non-decreasing (strictly increasing, in strict mode) start times along the path; the records need not overlap, and motifs may bound the span between the first and the last start. (c)~The same records traversed in the opposite order violate the ordering}{figure.3}{}}
+\newlabel{ex:typed-path}{{11}{17}{}{example.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{No-route certificates.}{17}{section*.17}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Typed Motifs}{18}{subsection.5.4}\protected@file@percent }
+\newlabel{sec:motifs}{{5.4}{18}{Typed Motifs}{subsection.5.4}{}}
+\newlabel{lst:motif}{{1}{18}{A motif template: a senior person mentoring an early-career person}{lstlisting.1}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {1}A motif template: a senior person mentoring an early-career person.}{18}{lstlisting.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Matching.}{18}{section*.18}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Verified symmetry breaking.}{18}{section*.19}\protected@file@percent }
+\newlabel{prop:symmetry}{{9}{18}{}{proposition.9}{}}
+\citation{ParanjapeBL17}
+\citation{ParanjapeBL17}
+\citation{LiuGS23}
+\citation{ChapmanJ09}
+\citation{NewmanG04}
+\citation{AloiseCCPHP10}
+\@writefile{toc}{\contentsline {paragraph}{Counting in the grounder.}{19}{section*.20}\protected@file@percent }
+\newlabel{ex:motif}{{12}{19}{}{example.12}{}}
+\@writefile{toc}{\contentsline {paragraph}{Windows and partitions.}{19}{section*.21}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Near matches.}{19}{section*.22}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Communities}{19}{subsection.5.5}\protected@file@percent }
+\newlabel{sec:communities}{{5.5}{19}{Communities}{subsection.5.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Exact integer objective.}{20}{section*.23}\protected@file@percent }
+\newlabel{prop:modularity-integer}{{10}{20}{}{proposition.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Canonical partitions.}{20}{section*.24}\protected@file@percent }
+\newlabel{lem:canonical}{{11}{20}{}{proposition.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Pairwise objective.}{20}{section*.25}\protected@file@percent }
+\citation{KnublauchK17}
+\@writefile{toc}{\contentsline {paragraph}{Exact pruning.}{21}{section*.26}\protected@file@percent }
+\newlabel{prop:modularity-connected}{{12}{21}{}{proposition.12}{}}
+\@writefile{toc}{\contentsline {paragraph}{Constraints.}{21}{section*.27}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Alternative formulations.}{21}{section*.28}\protected@file@percent }
+\newlabel{ex:modularity}{{13}{21}{}{example.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}Integrity and Repair}{21}{subsection.5.6}\protected@file@percent }
+\newlabel{sec:integrity}{{5.6}{21}{Integrity and Repair}{subsection.5.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Integrity constraints.}{21}{section*.29}\protected@file@percent }
+\citation{Bertossi11}
+\citation{CartwrightH56}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Integrity constraints, their closest SHACL/OWL counterpart and the condition that produces a violation.}}{22}{table.2}\protected@file@percent }
+\newlabel{tab:integrity}{{2}{22}{Integrity constraints, their closest SHACL/OWL counterpart and the condition that produces a violation}{table.2}{}}
+\newlabel{ex:integrity}{{14}{22}{}{example.14}{}}
+\@writefile{toc}{\contentsline {paragraph}{Minimum-cost repair.}{22}{section*.30}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Complexity of the implemented problems and the shape of their encodings. S: stratified (solved by the grounder); G\&C: guess and check; OPT: optimization; ENUM: enumeration of answer sets.}}{23}{table.3}\protected@file@percent }
+\newlabel{tab:complexity}{{3}{23}{Complexity of the implemented problems and the shape of their encodings. S: stratified (solved by the grounder); G\&C: guess and check; OPT: optimization; ENUM: enumeration of answer sets}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.7}Signed Triads}{23}{subsection.5.7}\protected@file@percent }
+\newlabel{sec:signed}{{5.7}{23}{Signed Triads}{subsection.5.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.8}Summary}{23}{subsection.5.8}\protected@file@percent }
+\newlabel{sec:encodings-summary}{{5.8}{23}{Summary}{subsection.5.8}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Explanations and Counterfactuals}{23}{section.6}\protected@file@percent }
+\newlabel{sec:explanations}{{6}{23}{Explanations and Counterfactuals}{section.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Kinds of explanation and how they are obtained.}}{24}{table.4}\protected@file@percent }
+\newlabel{tab:explanations}{{4}{24}{Kinds of explanation and how they are obtained}{table.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Three Kinds of Explanation}{24}{subsection.6.1}\protected@file@percent }
+\citation{EiterGL97}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Witnesses in the interface, on the running example. (a)~The cohort $\{a,b,c,d\}$ is a $3$-plex with missing ties $b$--$d$ and $c$--$d$; the counterfactual panel completes this fixed witness to a $2$-plex by adding $b$--$d$ at cost~1, with the optimum proven. (b)~The $k$-core why-not explanation for $d$ and $k=2$: $d$ is peeled in round~1, with its only active neighbour identified. Below, the Export 2D drawings in witness view keep only the result nodes: the missing pairs are dotted red, and the proposed tie is dashed violet. Record colours as in Figure~\ref {fig:running-system}.}}{25}{figure.4}\protected@file@percent }
+\newlabel{fig:witness}{{4}{25}{Witnesses in the interface, on the running example. (a)~The cohort $\{a,b,c,d\}$ is a $3$-plex with missing ties $b$--$d$ and $c$--$d$; the counterfactual panel completes this fixed witness to a $2$-plex by adding $b$--$d$ at cost~1, with the optimum proven. (b)~The $k$-core why-not explanation for $d$ and $k=2$: $d$ is peeled in round~1, with its only active neighbour identified. Below, the Export 2D drawings in witness view keep only the result nodes: the missing pairs are dotted red, and the proposed tie is dashed violet. Record colours as in Figure~\ref {fig:running-system}}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Single-Shot Counterfactuals}{25}{subsection.6.2}\protected@file@percent }
+\newlabel{sec:counterfactuals}{{6.2}{25}{Single-Shot Counterfactuals}{subsection.6.2}{}}
+\citation{GebserKS09}
+\citation{Reiter87}
+\newlabel{prop:core-witness}{{13}{26}{}{proposition.13}{}}
+\newlabel{ex:counterfactual}{{15}{26}{}{example.15}{}}
+\newlabel{lem:monotone}{{14}{26}{}{proposition.14}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Diagnosing Infeasible Constraints}{26}{subsection.6.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}System Architecture}{27}{section.7}\protected@file@percent }
+\newlabel{sec:architecture}{{7}{27}{System Architecture}{section.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The user interface on the Psychology KG. (a)~The person projection of the Psicologia group (88 persons), with the four-person maximum-clique result highlighted. (b)~The task panel reports both optimal cliques of size~4. Both panels belong to the same analysis state.}}{27}{figure.5}\protected@file@percent }
+\newlabel{fig:ui}{{5}{27}{The user interface on the Psychology KG. (a)~The person projection of the Psicologia group (88 persons), with the four-person maximum-clique result highlighted. (b)~The task panel reports both optimal cliques of size~4. Both panels belong to the same analysis state}{figure.5}{}}
+\citation{McConnellMNS11}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces The solving pipeline shared by all tasks. Inputs outside the scope of an encoding are refused before solving; for the tasks with a checker, answer sets are re-checked against the facts before being shown.}}{28}{figure.6}\protected@file@percent }
+\newlabel{fig:pipeline}{{6}{28}{The solving pipeline shared by all tasks. Inputs outside the scope of an encoding are refused before solving; for the tasks with a checker, answer sets are re-checked against the facts before being shown}{figure.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{Deployment constraints.}{28}{section*.31}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Fail-closed reporting.}{28}{section*.32}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Independent verification.}{28}{section*.33}\protected@file@percent }
+\citation{alviano2026declarative}
+\citation{GenoisVFCSB15}
+\citation{Zachary77}
+\citation{DavisGG41}
+\citation{Read54}
+\citation{KumarSSF16}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Statements attached to results and the evidence each requires.}}{29}{table.5}\protected@file@percent }
+\newlabel{tab:status}{{5}{29}{Statements attached to results and the evidence each requires}{table.5}{}}
+\@writefile{toc}{\contentsline {paragraph}{Reproducibility and audit.}{29}{section*.34}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Hybrid components.}{29}{section*.35}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {8}Case Studies}{29}{section.8}\protected@file@percent }
+\newlabel{sec:case-studies}{{8}{29}{Case Studies}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Use Case 1: Cohesion in the History of Italian Psychology}{29}{subsection.8.1}\protected@file@percent }
+\newlabel{sec:uc-psychology}{{8.1}{29}{Use Case 1: Cohesion in the History of Italian Psychology}{subsection.8.1}{}}
+\citation{alviano2026declarative}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Case studies. Records are edge records of the multigraph; T: timed records; S: signed records; D: directed records; P: provenance and costs.}}{30}{table.6}\protected@file@percent }
+\newlabel{tab:datasets}{{6}{30}{Case studies. Records are edge records of the multigraph; T: timed records; S: signed records; D: directed records; P: provenance and costs}{table.6}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Projections of the Psychology KG: JSON records (the ``edges'' of the earlier paper), distinct adjacencies of the simple projection, and connected components.}}{30}{table.7}\protected@file@percent }
+\newlabel{tab:projections}{{7}{30}{Projections of the Psychology KG: JSON records (the ``edges'' of the earlier paper), distinct adjacencies of the simple projection, and connected components}{table.7}{}}
+\newlabel{lst:psy-context}{{2}{30}{Contextual clique declaration for the Psychology KG}{lstlisting.2}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {2}Contextual clique declaration for the Psychology KG.}{30}{lstlisting.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 1: maximum cliques, all of them.}{30}{section*.36}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2: why not Sante De Sanctis?}{31}{section*.37}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 3: relaxing cohesion.}{31}{section*.38}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 4: cohesion through institutions.}{31}{section*.39}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 5: bridges between the schools.}{31}{section*.40}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 6: who holds the connection?}{31}{section*.41}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 7: position in the whole network.}{31}{section*.42}\protected@file@percent }
+\citation{GenoisVFCSB15}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Use case 1, as exported by the system (witness views: the nodes of a result and the records among them). (a)~The two disjoint maximum cliques of the Psychology area, the Berlin school (blue) and the Trieste--Padua school (orange). (b)~Why De Sanctis (red) is not in them: a maximum $3$-plex that contains him, with its four missing ties dotted. (c)~The maximum contextual clique: ten persons whose 45 pairs all share the Societ\`a italiana di psicologia. (d)~Whole \texttt  {person} projection: the unique shortest path from Wertheimer to Kanizsa (blue edges), and the two minimum node separators between them; their union is shown in red.}}{32}{figure.7}\protected@file@percent }
+\newlabel{fig:psychology}{{7}{32}{Use case 1, as exported by the system (witness views: the nodes of a result and the records among them). (a)~The two disjoint maximum cliques of the Psychology area, the Berlin school (blue) and the Trieste--Padua school (orange). (b)~Why De Sanctis (red) is not in them: a maximum $3$-plex that contains him, with its four missing ties dotted. (c)~The maximum contextual clique: ten persons whose 45 pairs all share the Societ\`a italiana di psicologia. (d)~Whole \texttt {person} projection: the unique shortest path from Wertheimer to Kanizsa (blue edges), and the two minimum node separators between them; their union is shown in red}{figure.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Use Case 2: Contact Tracing in a Workplace}{32}{subsection.8.2}\protected@file@percent }
+\newlabel{sec:uc-invs}{{8.2}{32}{Use Case 2: Contact Tracing in a Workplace}{subsection.8.2}{}}
+\newlabel{lst:invs}{{3}{32}{A contact record of the InVS window and the mapping of its interval}{lstlisting.3}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {3}A contact record of the InVS window and the mapping of its interval.}{32}{lstlisting.3}\protected@file@percent }
+\citation{KempeKK02}
+\@writefile{toc}{\contentsline {paragraph}{Step 1: the static view.}{33}{section*.43}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2: the temporal view.}{33}{section*.44}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 3: which missing contact would explain a transmission?}{33}{section*.45}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Use case 2: the contacts among the participants involved, one row each; a vertical segment is a 20-second contact between two rows. Top: the whole window, one tick per record, with the two intervals shown below (different scales). Participant 15 reaches 80 in the aggregated graph, but the contact 80--95 precedes 15--95 by almost an hour, and the longest time-respecting walk from 15 never reaches 80. The dashed contact $h_1$ is the cheapest declared hypothesis that creates a time-respecting chain; $h_2$--$h_4$ (costs 1, 2, 4) are not selected.}}{33}{figure.8}\protected@file@percent }
+\newlabel{fig:invs}{{8}{33}{Use case 2: the contacts among the participants involved, one row each; a vertical segment is a 20-second contact between two rows. Top: the whole window, one tick per record, with the two intervals shown below (different scales). Participant 15 reaches 80 in the aggregated graph, but the contact 80--95 precedes 15--95 by almost an hour, and the longest time-respecting walk from 15 never reaches 80. The dashed contact $h_1$ is the cheapest declared hypothesis that creates a time-respecting chain; $h_2$--$h_4$ (costs 1, 2, 4) are not selected}{figure.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Use Case 3: Validating Data and Forming Teams}{34}{subsection.8.3}\protected@file@percent }
+\newlabel{sec:uc-synthetic}{{8.3}{34}{Use Case 3: Validating Data and Forming Teams}{subsection.8.3}{}}
+\newlabel{lst:synthetic}{{4}{34}{A record of the synthetic KG and part of its integrity configuration}{lstlisting.4}{}}
+\@writefile{lol}{\contentsline {lstlisting}{\numberline {4}A record of the synthetic KG and part of its integrity configuration.}{34}{lstlisting.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 1: diagnosis.}{34}{section*.46}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 2: repair.}{34}{section*.47}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 3: optimal teams.}{34}{section*.48}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Step 4: incompatible requirements.}{34}{section*.49}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Use case 3: (a)~the integrity report, its two declared violations, and the minimum-cost repair proposal (two actions, total cost 2); (b)~the two optimal partitions of cohort-01 into teams, exported with the same layout (dashed: social ties; solid: mentoring).}}{35}{figure.9}\protected@file@percent }
+\newlabel{fig:synthetic}{{9}{35}{Use case 3: (a)~the integrity report, its two declared violations, and the minimum-cost repair proposal (two actions, total cost 2); (b)~the two optimal partitions of cohort-01 into teams, exported with the same layout (dashed: social ties; solid: mentoring)}{figure.9}{}}
+\citation{Zachary77}
+\citation{AloiseCCPHP10}
+\citation{DavisGG41}
+\citation{Read54}
+\citation{CartwrightH56}
+\citation{KumarSSF16}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Use case 3 (continued): the least-cost relaxation of the incompatible cannot-link requirement.}}{36}{figure.10}\protected@file@percent }
+\newlabel{fig:constraint-diagnosis}{{10}{36}{Use case 3 (continued): the least-cost relaxation of the incompatible cannot-link requirement}{figure.10}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.4}Benchmark Datasets}{36}{subsection.8.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {9}Evaluation}{36}{section.9}\protected@file@percent }
+\newlabel{sec:evaluation}{{9}{36}{Evaluation}{section.9}{}}
+\citation{BronK73}
+\citation{ChangXS22}
+\citation{alviano2026declarative}
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces RQ1: agreement with independent references (WASM solver). Tasks: distinct task families; Undecided: the solver or the reference did not finish.}}{37}{table.8}\protected@file@percent }
+\newlabel{tab:rq1}{{8}{37}{RQ1: agreement with independent references (WASM solver). Tasks: distinct task families; Undecided: the solver or the reference did not finish}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Protocol}{37}{subsection.9.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}RQ1: Correctness}{37}{subsection.9.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Reproduction of earlier results.}{37}{section*.50}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces RQ2: alternative encodings of the same problem (WASM solver). Atoms: ground atoms; time in seconds; TO: timeout.}}{38}{table.9}\protected@file@percent }
+\newlabel{tab:rq2}{{9}{38}{RQ2: alternative encodings of the same problem (WASM solver). Atoms: ground atoms; time in seconds; TO: timeout}{table.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}RQ2: Alternative Encodings}{38}{subsection.9.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Optimization versus decision.}{38}{section*.51}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Certificates have a grounding cost.}{38}{section*.52}\protected@file@percent }
+\citation{AloiseCCPHP10}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces RQ3: one motif, a chain of four persons linked by three contacts, under different temporal semantics (SocioPatterns InVS, 100-minute window).}}{39}{table.10}\protected@file@percent }
+\newlabel{tab:rq3}{{10}{39}{RQ3: one motif, a chain of four persons linked by three contacts, under different temporal semantics (SocioPatterns InVS, 100-minute window)}{table.10}{}}
+\@writefile{toc}{\contentsline {paragraph}{Counting in the grounder.}{39}{section*.53}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Exact modularity.}{39}{section*.54}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.4}RQ3: Temporal Semantics}{39}{subsection.9.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.5}RQ4: Explanations and Counterfactuals}{39}{subsection.9.5}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces RQ5: the largest synthetic KG (persons) on which each task is decided, and the bound met at the next size. Native time and atoms: median over the queries of the task at 3{,}072 persons. I: input limit (1\,MB); S: search (timeout).}}{40}{table.11}\protected@file@percent }
+\newlabel{tab:rq5}{{11}{40}{RQ5: the largest synthetic KG (persons) on which each task is decided, and the bound met at the next size. Native time and atoms: median over the queries of the task at 3{,}072 persons. I: input limit (1\,MB); S: search (timeout)}{table.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.6}RQ5: Limits in the Browser and Native Baseline}{40}{subsection.9.6}\protected@file@percent }
+\newlabel{sec:rq5}{{9.6}{40}{RQ5: Limits in the Browser and Native Baseline}{subsection.9.6}{}}
+\@writefile{toc}{\contentsline {paragraph}{The answers do not depend on the backend.}{40}{section*.55}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces RQ5: exact modularity with native clingo, 300\,s per run. A proved optimum is marked with $^*$ and its time in seconds; otherwise the value is the modularity of the incumbent. G: grounding not finished within 630\,s.}}{41}{table.12}\protected@file@percent }
+\newlabel{tab:rq5-mod}{{12}{41}{RQ5: exact modularity with native clingo, 300\,s per run. A proved optimum is marked with $^*$ and its time in seconds; otherwise the value is the modularity of the incumbent. G: grounding not finished within 630\,s}{table.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces RQ5: (a) size of the program of each task of Table~\ref {tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the WASM build refuses the program. (b) Outcome of each task per backend and size: native clingo removes the input limit and stops only the optimization tasks, at a timeout. Generated from \texttt  {evaluator\_rq5/results/frontier\_matrix.csv}.}}{41}{figure.11}\protected@file@percent }
+\newlabel{fig:rq5-input}{{11}{41}{RQ5: (a) size of the program of each task of Table~\ref {tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the WASM build refuses the program. (b) Outcome of each task per backend and size: native clingo removes the input limit and stops only the optimization tasks, at a timeout. Generated from \texttt {evaluator\_rq5/results/frontier\_matrix.csv}}{figure.11}{}}
+\@writefile{toc}{\contentsline {paragraph}{Input, then search.}{41}{section*.56}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Exact modularity: the encoding, not the backend.}{41}{section*.57}\protected@file@percent }
+\citation{BellomariniBGM23}
+\citation{chu2023supplier}
+\@writefile{toc}{\contentsline {paragraph}{What the browser reports.}{42}{section*.58}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.7}Threats to Validity}{42}{subsection.9.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Internal validity.}{42}{section*.59}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{External validity.}{42}{section*.60}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {10}Related Work}{42}{section.10}\protected@file@percent }
+\newlabel{sec:related}{{10}{42}{Related Work}{section.10}{}}
+\citation{MendelzonW95}
+\citation{DebrouvierPPS21}
+\citation{KnublauchK17}
+\citation{AhmetajDPS22}
+\citation{SpinrathBE26}
+\citation{BronK73}
+\citation{BatageljZ03}
+\citation{BalasundaramBH11}
+\citation{BronK73}
+\citation{ChangXS22}
+\citation{NewmanG04}
+\citation{AloiseCCPHP10}
+\citation{GanjiBS17}
+\citation{KempeKK02}
+\citation{ParanjapeBL17}
+\citation{CasteigtsHMZ21}
+\citation{ParanjapeBL17}
+\citation{LiuGS23}
+\citation{CartwrightH56}
+\citation{Davis67}
+\citation{DBLP:journals/tplp/CalimeriFGIKKLM20}
+\citation{GebserKKS19}
+\citation{GebserKKS12}
+\citation{FaberPL11}
+\citation{GebserKS09}
+\citation{EiterGO23}
+\citation{ChapmanJ09}
+\citation{DBLP:journals/tplp/AlvianoRF25}
+\@writefile{toc}{\contentsline {section}{\numberline {11}Conclusions and Future Work}{43}{section.11}\protected@file@percent }
+\newlabel{sec:conclusions}{{11}{43}{Conclusions and Future Work}{section.11}{}}
+\citation{alviano2026declarative}
+\citation{DBLP:journals/tplp/AlvianoRF25}
+\bibstyle{plain}
+\bibdata{sample-ceur,references}
+\bibcite{AhmetajDPS22}{1}
+\bibcite{AloiseCCPHP10}{2}
+\bibcite{alviano2026declarative}{3}
+\bibcite{DBLP:journals/tplp/AlvianoRF25}{4}
+\bibcite{BalasundaramBH11}{5}
+\bibcite{BatageljZ03}{6}
+\bibcite{BellomariniBGM23}{7}
+\bibcite{Bertossi11}{8}
+\bibcite{BronK73}{9}
+\bibcite{DBLP:journals/tplp/CalimeriFGIKKLM20}{10}
+\bibcite{CartwrightH56}{11}
+\bibcite{CasteigtsHMZ21}{12}
+\bibcite{ChangXS22}{13}
+\bibcite{ChapmanJ09}{14}
+\bibcite{chu2023supplier}{15}
+\bibcite{DavisGG41}{16}
+\bibcite{Davis67}{17}
+\bibcite{DebrouvierPPS21}{18}
+\bibcite{EiterGO23}{19}
+\bibcite{EiterGL97}{20}
+\bibcite{FaberPL11}{21}
+\bibcite{GanjiBS17}{22}
+\bibcite{GareyJ79}{23}
+\bibcite{GebserKKS12}{24}
+\bibcite{GebserKKS19}{25}
+\bibcite{GebserKS09}{26}
+\bibcite{GelfondL88}{27}
+\bibcite{GenoisVFCSB15}{28}
+\bibcite{KempeKK02}{29}
+\bibcite{KnublauchK17}{30}
+\bibcite{KumarSSF16}{31}
+\bibcite{LiuGS23}{32}
+\bibcite{McConnellMNS11}{33}
+\bibcite{MendelzonW95}{34}
+\bibcite{NewmanG04}{35}
+\bibcite{ParanjapeBL17}{36}
+\bibcite{Read54}{37}
+\bibcite{Reiter87}{38}
+\bibcite{SpinrathBE26}{39}
+\bibcite{Zachary77}{40}
+\gdef \@abspage@last{47}

@@ -53,6 +53,7 @@
   import { getGraphLinkOpacity } from "./graph/graphLinkOpacity.ts";
   import { getGraphFitZoomFactor, getGraphMotionSettings, getGraphTransitionDuration, getInitialGraphCameraDistance } from "./graph/graphMotion.ts";
   import { getNonOverlappingGraphNodeLabelIds, getReadableGraphNodeLabelSize } from "./graph/nodeLabelLayout.ts";
+  import { explainGraphDiagnostic } from "./graph/graphDiagnosticExplanation.ts";
   import { getGraphNodeHighlightScaleFactor, getGraphNodeHighlightState } from "./graph/nodeHighlightState.ts";
   import {
     getGraphNodeSearchMatchScore,
@@ -958,6 +959,29 @@
   let lastIncrementalDatasetComplete = datasetIsComplete;
   let incrementalGraphDatasetInitialized = false;
   let graphDiagnostics: GraphDiagnostic[] = [];
+  // The graph-check panel is shown again whenever a new graph produces new diagnostics.
+  let graphDiagnosticsDismissed = false;
+  let dismissedGraphDiagnostics: GraphDiagnostic[] | null = null;
+  $: if (graphDiagnostics !== dismissedGraphDiagnostics) graphDiagnosticsDismissed = false;
+  $: explainedGraphDiagnostics = graphDiagnostics.map(explainGraphDiagnostic);
+  $: graphDiagnosticsHaveError = graphDiagnostics.some((diagnostic) => diagnostic.severity === "error");
+
+  function dismissGraphDiagnostics() {
+    dismissedGraphDiagnostics = graphDiagnostics;
+    graphDiagnosticsDismissed = true;
+  }
+
+  function openDataPanelFromGraphCheck() {
+    dismissGraphDiagnostics();
+    openDataPanel();
+  }
+
+  function handleGraphCheckKeydown(event: KeyboardEvent) {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    event.stopPropagation();
+    dismissGraphDiagnostics();
+  }
   let graphDirection: "undirected" | "directed" = "undirected";
   let graphSchemaVersion = 1;
   let graphCapabilities: GraphCapabilities = {};
@@ -1379,8 +1403,8 @@
   let analysisPanelFocusReturnTarget: HTMLElement | null = null;
   let suppressAnalysisPanelFocusRestore = false;
   $: activeProjectionLabels = [
-    ...(selectedTypes.size ? [`${selectedTypes.size} types`] : []),
-    ...(selectedGroupsFilter.size ? [`${selectedGroupsFilter.size} groups`] : []),
+    ...(selectedTypes.size ? [`${selectedTypes.size} ${selectedTypes.size === 1 ? "type" : "types"}`] : []),
+    ...(selectedGroupsFilter.size ? [`${selectedGroupsFilter.size} ${selectedGroupsFilter.size === 1 ? "group" : "groups"}`] : []),
     ...(Object.values(nodeDegreeFilters).some(Boolean)
       ? [`degree (${Object.values(nodeDegreeFilters).filter(Boolean).length})`]
       : []),
@@ -4457,7 +4481,9 @@
           id: nodeId,
           x: screen.x,
           y: screen.y,
-          width: labelSize.width * pixelsPerWorldUnit * 1.15,
+          // The texture already pads the text by 10px on each side, so the box needs no
+          // extra horizontal inflation (it would hide labels that do not actually touch).
+          width: labelSize.width * pixelsPerWorldUnit,
           height: labelSize.height * pixelsPerWorldUnit * 1.2,
           priority
         };
@@ -4473,7 +4499,9 @@
     if (previousIds && previousIds.size === visibleIds.size && [...previousIds].every((id) => visibleIds.has(id))) return;
 
     nodeLabelLayoutVisibleIds = visibleIds;
-    for (const node of data.nodes) {
+    // Apply the layout to the rendered node objects (the same ones the candidates came
+    // from): after a projection the rendered nodes are not the objects in data.nodes.
+    for (const node of graph3D.graphData()?.nodes ?? data.nodes) {
       const label = node.__threeObj?.userData?.kq?.label;
       if (label) label.visible = nodeLabelsVisible && visibleIds.has(String(node.id));
     }
@@ -4535,10 +4563,14 @@
       new THREE.SpriteMaterial({
         map: texture,
         transparent: true,
-        depthWrite: false
+        depthWrite: false,
+        // Labels chosen by the anti-overlap layout are drawn over the scene: rings and
+        // edges in front of a node must not hide its name.
+        depthTest: false
       })
     );
 
+    sprite.renderOrder = 10;
     sprite.scale.set(labelSize.width, labelSize.height, 1);
     return sprite;
   }
@@ -11229,22 +11261,46 @@
     --autocomplete-font-size: {UI.autocomplete.fontSize}px;
   "
 >
-  {#if graphDiagnostics.length > 0}
-    <div
-      class="graph-data-diagnostics"
-      class:error={graphDiagnostics.some((diagnostic) => diagnostic.severity === "error")}
-      role="alert"
-      aria-live="polite"
-    >
-      <strong>Graph check</strong>
-      <ul>
-        {#each graphDiagnostics as diagnostic}
-          <li>{diagnostic.message}</li>
-        {/each}
-      </ul>
-      {#if JsonEditor}
-        <button class="diagnostics-action" type="button" on:click={openDataPanel}>Open Data and configuration</button>
-      {/if}
+  {#if graphDiagnostics.length > 0 && !graphDiagnosticsDismissed}
+    <!-- Centred above the toolbar, so that it is never hidden behind it; Escape or Dismiss closes it. -->
+    <div class="graph-check-backdrop" role="presentation" on:click|self={dismissGraphDiagnostics}>
+      <div
+        class="graph-data-diagnostics"
+        class:error={graphDiagnosticsHaveError}
+        role="alertdialog"
+        aria-modal="false"
+        aria-labelledby="graph-check-title"
+        aria-describedby="graph-check-intro"
+        tabindex="-1"
+        on:keydown={handleGraphCheckKeydown}
+      >
+        <header class="graph-check-header">
+          <strong id="graph-check-title">Graph check</strong>
+          <span class="graph-check-count">
+            {graphDiagnostics.length} {graphDiagnosticsHaveError ? (graphDiagnostics.length === 1 ? "issue" : "issues") : (graphDiagnostics.length === 1 ? "warning" : "warnings")}
+          </span>
+        </header>
+        <p id="graph-check-intro" class="graph-check-intro">
+          {graphDiagnosticsHaveError
+            ? "The data could not be translated into ASP facts as they are."
+            : "The graph was loaded and translated into ASP facts; the check found the following."}
+        </p>
+        <ul class="graph-check-list">
+          {#each explainedGraphDiagnostics as diagnostic}
+            <li class:error={diagnostic.severity === "error"}>
+              <p class="graph-check-summary">{diagnostic.summary}</p>
+              <p class="graph-check-explanation"><span>Why:</span> {diagnostic.explanation}</p>
+              {#if diagnostic.action}<p class="graph-check-explanation"><span>What to do:</span> {diagnostic.action}</p>{/if}
+            </li>
+          {/each}
+        </ul>
+        <div class="graph-check-actions">
+          {#if JsonEditor}
+            <button class="diagnostics-action" type="button" on:click={openDataPanelFromGraphCheck}>Open Data and configuration</button>
+          {/if}
+          <button class="diagnostics-action diagnostics-dismiss" type="button" on:click={dismissGraphDiagnostics}>Dismiss</button>
+        </div>
+      </div>
     </div>
   {/if}
 
@@ -12952,39 +13008,108 @@
     }
   }
 
-  .graph-data-diagnostics {
+  /* The graph check is centred in the viewport and drawn above the toolbar, the legend and the
+     other floating panels (z-index up to 80), but below modal dialogs (--modal-z), so that it is
+     never covered; the backdrop only dims the scene. */
+  .graph-check-backdrop {
     position: fixed;
-    top: 12px;
-    left: 50%;
-    transform: translateX(-50%);
-    /* Le diagnosi sono informative: devono restare visibili senza bloccare toolbar e pannelli. */
-    z-index: 5;
-    width: min(760px, calc(100vw - 32px));
-    max-height: 30vh;
+    inset: 0;
+    z-index: calc(var(--modal-z, 999) - 99);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    padding: 24px 16px;
+    background: rgba(2, 6, 23, 0.45);
+  }
+
+  .graph-data-diagnostics {
+    width: min(640px, 100%);
+    max-height: min(78vh, 680px);
     overflow: auto;
     box-sizing: border-box;
-    padding: 12px 16px;
+    padding: 16px 18px 14px;
     border: 1px solid #f59e0b;
-    border-radius: 8px;
-    background: rgba(255, 251, 235, 0.97);
+    border-radius: 10px;
+    background: #fffbeb;
     color: #78350f;
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.24);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.38);
     font: 13px/1.45 Arial, Helvetica, sans-serif;
+  }
+
+  .graph-data-diagnostics:focus {
+    outline: none;
   }
 
   .graph-data-diagnostics.error {
     border-color: #f87171;
-    background: rgba(254, 242, 242, 0.98);
+    background: #fef2f2;
     color: #7f1d1d;
   }
 
-  .graph-data-diagnostics ul {
-    margin: 6px 0 0;
-    padding-left: 20px;
+  .graph-check-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .graph-check-header strong {
+    font-size: 15px;
+  }
+
+  .graph-check-count {
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  .graph-check-intro {
+    margin: 4px 0 0;
+  }
+
+  .graph-check-list {
+    display: grid;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .graph-check-list li {
+    padding: 9px 11px;
+    border: 1px solid rgba(217, 119, 6, 0.35);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  .graph-check-list li.error {
+    border-color: rgba(220, 38, 38, 0.35);
+  }
+
+  .graph-check-summary {
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .graph-check-explanation {
+    margin: 5px 0 0;
+    color: #44403c;
+    font-size: 12.5px;
+  }
+
+  .graph-check-explanation span {
+    font-weight: 700;
+  }
+
+  .graph-check-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
   }
 
   .diagnostics-action {
-    margin-top: 9px;
+    margin-top: 12px;
     min-height: 32px;
     padding: 6px 10px;
     border: 1px solid currentColor;

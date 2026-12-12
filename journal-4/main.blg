@@ -1,0 +1,50 @@
+This is BibTeX, Version 0.99d
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: main.aux
+Reallocating 'name_of_file' (item size: 1) to 6 items.
+The style file: plain.bst
+Reallocating 'name_of_file' (item size: 1) to 12 items.
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Database file #1: sample-ceur.bib
+Database file #2: references.bib
+You've used 40 entries,
+            2118 wiz_defined-function locations,
+            1044 strings with 16780 characters,
+and the built_in function-call counts, 15493 in all, are:
+= -- 1544
+> -- 767
+< -- 14
++ -- 306
+- -- 259
+* -- 1182
+:= -- 2510
+add.period$ -- 129
+call.type$ -- 40
+change.case$ -- 243
+chr.to.int$ -- 0
+cite$ -- 40
+duplicate$ -- 550
+empty$ -- 1178
+format.name$ -- 259
+if$ -- 3242
+int.to.chr$ -- 0
+int.to.str$ -- 40
+missing$ -- 42
+newline$ -- 203
+num.names$ -- 82
+pop$ -- 239
+preamble$ -- 1
+purify$ -- 207
+quote$ -- 0
+skip$ -- 390
+stack$ -- 0
+substring$ -- 1076
+swap$ -- 139
+text.length$ -- 14
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 152
+warning$ -- 0
+while$ -- 154
+width$ -- 42
+write$ -- 449

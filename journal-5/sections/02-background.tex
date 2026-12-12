@@ -1,0 +1,44 @@
+\section{Background}
+\label{sec:background}
+
+Examples use the running graph of Section~\ref{sec:model} (Figure~\ref{fig:running}): persons $a,b,c,d$ and research unit $u$.
+
+\noindent\textbf{JSON and JSONPath.}
+Graphs are supplied as JavaScript Object Notation (JSON): objects contain key--value pairs, arrays are ordered lists, and values may be strings, numbers, Booleans, arrays or objects. JSONPath selects document values by member names (\texttt{\$.validFrom}) and array wildcards (\texttt{[*]}), starting at the evaluated object's root \texttt{\$}. The system uses this fragment to reach any scalar in a nested record.
+
+\begin{example}[JSONPath]
+\label{ex:bg-jsonpath}
+On the node \texttt{\{"id": "a", "careerStage": "senior", "groups": ["lab"]\}} of the running example (Example~\ref{ex:running-data}), \texttt{\$.groups[*]} returns \texttt{lab} and \texttt{\$.careerStage} returns \texttt{senior}; on record $r_1$, \texttt{\$.validFrom} and \texttt{\$.validTo} return 2018 and 2021. A node without a \texttt{groups} field yields no value, not an error.
+\end{example}
+
+\noindent\textbf{Answer Set Programming.}
+We use \textit{clingo}~\cite{GebserKKS19}, standardised by ASP-Core-2~\cite{DBLP:journals/tplp/CalimeriFGIKKLM20}, and recall only constructs used below. A \emph{rule} $h\leftarrow b_1,\dots,b_n$ (\lstinline|h :- b1, ..., bn.|) has an atom as head, or an empty head for a \emph{constraint}; body literals are atoms, default-negated atoms (\lstinline|not a|), comparisons or aggregates. A \emph{fact} has an empty body. A \emph{choice rule} \lstinline|L { a(X) : c(X) } U :- body.| selects any subset of eligible \lstinline|a(X)| instances with cardinality between $L$ and $U$. \emph{Aggregates}, e.g.\ \lstinline|#count{ X : p(X) } < k| and \lstinline|S = #sum{ W,X : p(X,W) }|, compare a function over tuples with a bound. Programs are grounded (variables replaced by an equivalent variable-free program) before solving. Their semantics is given by stable-model \emph{answer sets}~\cite{GelfondL88}, extended to aggregates by~\cite{FaberPL11}; $\AS(\Pi)$ denotes the answer sets of $\Pi$. A program without choice rules, disjunction or recursion through default negation is \emph{stratified}: it has at most one answer set, computed by the grounder without search. Constraints only remove answer sets, so adding one soundly imposes a property on the solutions.
+
+\begin{example}[Guess and check]
+\label{ex:bg-asp}
+The six adjacencies of the running example are facts, made symmetric by a stratified rule:
+\begin{asp}
+node(a). node(b). node(c). node(d). node(u).
+edge(a,b). edge(b,c). edge(a,c). edge(a,d). edge(a,u). edge(c,u).
+edge(V,U) :- edge(U,V).
+\end{asp}
+The clique encoding (Section~\ref{sec:cohesive}) guesses a subset of the nodes and rejects it if it contains a non-adjacent pair. Its 14 answer sets represent the empty set, five singletons, six adjacent pairs and the triangles $\{a,b,c\}$ and $\{a,c,u\}$.
+\end{example}
+
+\noindent\textbf{Optimization and enumeration.}
+Weak constraints and \lstinline|#minimize{ w@l,t : body }| or \lstinline|#maximize{...}| assign each answer set a cost vector, compared lexicographically by priority $l$; an answer set is \emph{optimal} if none has lower cost. The encodings rely on these \textit{clingo} behaviours~\cite{GebserKKS12}: \texttt{--opt-mode=opt} returns one optimum and reports \texttt{OPTIMUM FOUND} only after proof; \texttt{--opt-mode=optN} enumerates all optima; \texttt{--opt-mode=enum} ignores the objective; \texttt{--opt-strategy=usc} selects core-guided optimisation; and \lstinline|#project| enumerates distinct projections on listed predicates~\cite{GebserKS09}. Enumeration is \emph{complete} when no further model exists.
+
+\begin{example}[Optimization and reasoning modes]
+\label{ex:bg-opt}
+Adding \lstinline|#maximize { 1,V : in(V) }.| to the clique program yields maximum clique. Clingo reports maximisation as minimisation of negated cost and, with \texttt{--opt-mode=opt}, prints improving answer sets until proving none is better:
+\begin{lstlisting}
+Answer: 3
+in(a) in(c)
+Optimization: -2
+Answer: 4
+in(a) in(c) in(u)
+Optimization: -3
+OPTIMUM FOUND
+\end{lstlisting}
+Earlier models are not solutions; only \texttt{OPTIMUM FOUND} proves the last optimal, whereas interruption leaves an unproved incumbent. With \texttt{--opt-mode=optN}, clingo enumerates both optima, $\{a,b,c\}$ and $\{a,c,u\}$, and its JSON summary reports \texttt{"Optimal": 2} with \texttt{"More": "no"}, which certifies complete enumeration. Section~\ref{sec:architecture} maps these fields to the result statements shown to users (Table~\ref{tab:status}).
+\end{example}

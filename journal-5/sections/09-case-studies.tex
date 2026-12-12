@@ -1,0 +1,171 @@
+\section{Case Studies}
+\label{sec:case-studies}
+
+Seven KGs cover the model dimensions of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Three support end-to-end workflows: Psychology (cohesion and explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts), and the shipped synthetic KG (validation, repair and constrained teams). Four further networks provide published benchmark answers: Zachary's Karate club with its four-community modularity optimum $\mathcal{Q}^*=0.4198$~\cite{Zachary77,AloiseCCPHP10}; Southern Women~\cite{DavisGG41}, where 18 women attend 14 events, a single \texttt{attended} record type links two node types, and woman--woman ties are induced by shared events, testing motifs with and without symmetry breaking, contextual cliques and typed paths alternating node types; Gahuku--Gama~\cite{Read54}, whose alliance (\emph{rova}) and enmity (\emph{hina}) relations among sub-tribes are mapped to polarities $+1$ and $-1$ for signed triads~\cite{CartwrightH56}, each layer also analysed separately; and the first month of Bitcoin OTC~\cite{KumarSSF16}, 823 of 5{,}881 users with signed, timestamped ratings, the only directed case (strong and weak components, directional signed motifs, reciprocal ratings of opposite signs), where integrity diagnosis is evaluated after injecting faults because the source data are clean. Each use case below gives the link that opens its KG in the deployed system; the benchmark networks open at \exampleurlpattern{} with \texttt{<id>} one of \texttt{karate-club}, \texttt{davis-southern-women}, \texttt{gahuku-gama-signed} and \texttt{bitcoin-otc}. Every use-case step is checked against an independent reference (Table~\ref{tab:rq1}).
+
+\begin{table}[t]
+\centering
+\caption{Case studies. Records are edge records of the multigraph; T: timed records; S: signed records; D: directed records; P: provenance and costs.}
+\label{tab:datasets}
+\small
+\begin{tabular}{lrrcccc p{4.6cm}}
+\toprule
+\textbf{Dataset} & \textbf{Nodes} & \textbf{Records} & \textbf{T} & \textbf{S} & \textbf{D} & \textbf{P} & \textbf{Main tasks} \\
+\midrule
+\multicolumn{8}{l}{\textit{Use cases}} \\
+Psychology KG~\cite{alviano2026declarative} & 335 & 1{,}365 & \checkmark & & & & cliques, $s$-plexes, contextual cliques, why-not, shortest paths, separators, $k$-cores \\
+SocioPatterns InVS~\cite{GenoisVFCSB15} & 45 & 134 & \checkmark & & & & temporal paths, no-route, counterfactual contacts, temporal motifs \\
+Synthetic showcase & 162 & 745 & \checkmark & \checkmark & & \checkmark & integrity, repair, constrained communities, counterfactuals \\
+\midrule
+\multicolumn{8}{l}{\textit{Benchmark datasets}} \\
+Karate club~\cite{Zachary77} & 34 & 78 & & & & & exact modularity, structural tasks \\
+Southern Women~\cite{DavisGG41} & 32 & 89 & & & & & typed motifs, contextual cliques, typed paths \\
+Gahuku--Gama~\cite{Read54} & 16 & 58 & & \checkmark & & & signed triads, layered cliques, modularity \\
+Bitcoin OTC~\cite{KumarSSF16} & 823 & 2{,}698 & \checkmark & \checkmark & \checkmark & & directed components, signed motifs, integrity \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%-------------------------------------------------------------------------------------------
+\subsection{Use Case 1: Cohesion in the History of Italian Psychology}
+\label{sec:uc-psychology}
+
+\emph{Data and configuration.} The Psychology KG has 275 persons with birth and death years and roles assigned to six macro-areas (Medicine, Psychology, Academia, Philosophy, Social Sciences, Arts \& Culture), plus 60 places (cities, universities, hospitals, institutes and societies); it opens at \psychologyurl. Its 1{,}365 records are \texttt{person-person} or \texttt{person-place}; many relations occur in both directions. JSONPath extracts the macro-area groups (Section~\ref{sec:model}); the only analysis-specific configuration is the contextual relation used in the last step:
+\begin{lstlisting}[language=json, caption={Contextual clique declaration for the Psychology KG.}, label={lst:psy-context}]
+"contextualClique": { "focusNodeTypes": ["person"], "contextNodeTypes": ["place"],
+                      "edgeTypes": ["person-place"], "minimumSize": 3 }
+\end{lstlisting}
+
+\emph{Relation to the earlier paper.} The earlier paper~\cite{alviano2026declarative} counted JSON edge records per projection; parallel and reversed records collapse into one adjacency in the simple projection (Section~\ref{sec:model}), so those counts overstate the structural-task input (e.g., 671 adjacencies instead of 1{,}047 records in the full \texttt{person} projection; the corrected counts for all fourteen projections are in Supplementary Material, Section~8, while node and component counts match the published values). Its clique sets for the fourteen projections (two projections and seven groups) are all reproduced exactly by mode~(i) of Proposition~\ref{prop:clique}, enumerating cliques of size at least three. Maximal-clique sets differ in eight projections: the full \texttt{person} projection has 192 cliques of size at least three but 157 maximal ones, and \texttt{person+place} 505 versus 308, so the earlier tables included cliques contained in larger ones. Maximum cliques have size~4 with nine optima on \texttt{person}, and size~5 with one optimum on \texttt{person+place}.
+
+\emph{Question.} A historian asks which scholars formed Italian psychology's cohesive core and why its highest-degree figure is absent. The context is the Psychology group in the \texttt{person} projection: 88 persons and 104 adjacencies.
+
+\noindent\textbf{Step 1: maximum cliques, all of them.}
+The maximum clique has size four, with two \texttt{optN} optima: Carl Stumpf, Kurt Koffka, Wolfgang K\"ohler and Max Wertheimer (the Berlin Gestalt school), and Gaetano Kanizsa, Fabio Metelli, Paolo Bozzi and Alberto Argenton (the Trieste--Padua tradition). Reporting both prevents search order from presenting one equally cohesive school as the area's sole core (Figure~\ref{fig:psychology}a).
+
+\noindent\textbf{Step 2: why not Sante De Sanctis?}
+Sante De Sanctis, holder of one of Italy's first experimental-psychology chairs, has the area's highest degree (nine). Constraining the clique to contain him gives a maximum of three, with Edoardo Weiss and Ferruccio Banissoni, one below the global maximum: only 4 of his 36 neighbour pairs are tied, so he is the centre of a star rather than a dense group.
+
+\noindent\textbf{Step 3: relaxing cohesion.}
+Relaxing cohesion to $s$-plexes, the maximum $2$-plex still has four members but 35 optima. One is $\{$De Sanctis, Weiss, Banissoni, Vittorio Benussi$\}$, with only Banissoni--Benussi missing (\pred{missing_tie}). The maximum $3$-plex has five members and 53 optima; one includes De Sanctis and Banissoni with Kanizsa, Metelli and Angelo Majorana, at the cost of four missing ties between the Roman and Gestalt members (Figure~\ref{fig:psychology}b).
+
+\noindent\textbf{Step 4: cohesion through institutions.}
+Most KG relations connect people to places rather than directly to one another. The contextual clique of Listing~\ref{lst:psy-context} links people who share a place. Its unique maximum in Psychology has ten members, including De Sanctis; \pred{contextual_pair_context/3} identifies a shared place for all 45 pairs. The Societ\`a italiana di psicologia supports every pair, and the CNR Institute of Psychology supports three, revealing the national-society group hidden by direct ties (Figure~\ref{fig:psychology}c).
+
+\noindent\textbf{Step 5: bridges between the schools.}
+The two Gestalt schools lie in the same component of the full \texttt{person} projection (269 of 275 persons). The shortest-path program enumerates every shortest path with a minimality certificate: Wertheimer and Kanizsa are two steps apart, uniquely via Paolo Bozzi; K\"ohler and Metelli are two steps apart via Bozzi or Ernesto Valentini. Bozzi is the data's point of contact between the Berlin school and its Italian continuation.
+
+\noindent\textbf{Step 6: who holds the connection?}
+The minimum node separator between Wertheimer and Kanizsa has size five and two \texttt{optN} optima: $\{$Stumpf, Christian von Ehrenfels, Oswald K\"ulpe, Bozzi, K\"ohler$\}$, or the same set with Valentini replacing K\"ohler. Removing either set disconnects the schools (Figure~\ref{fig:psychology}d).
+
+\noindent\textbf{Step 7: position in the whole network.}
+The $k$-core asks how deeply people are embedded. The innermost core is the $4$-core, with 105 of 275 persons; it contains De Sanctis, seven of the eight Gestalt clique members and 33 of the 88 Psychology members. Thus De Sanctis is central by embedding, though not by clique membership. The application computes core numbers; the $4$-core is the encoding's optimum, certified on request by the staged peeling rounds of Section~\ref{sec:cohesive}.
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-cliques.pdf}\\[-2pt]{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-splex.pdf}\\[-2pt]{\small (b)}
+\end{minipage}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-contextual.pdf}\\[-2pt]{\small (c)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/psychology-separator.pdf}\\[-2pt]{\small (d)}
+\end{minipage}
+\caption{Use case 1, as exported by the system (witness views: the nodes of a result and the records among them). (a)~The two disjoint maximum cliques of the Psychology area, the Berlin school (blue) and the Trieste--Padua school (orange). (b)~Why De Sanctis (red) is not in them: a maximum $3$-plex that contains him, with its four missing ties dotted. (c)~The maximum contextual clique: ten persons whose 45 pairs all share the Societ\`a italiana di psicologia. (d)~Whole \texttt{person} projection: the unique shortest path from Wertheimer to Kanizsa (blue edges), and the two minimum node separators between them; their union is shown in red.}
+\label{fig:psychology}
+\end{figure}
+
+%-------------------------------------------------------------------------------------------
+\subsection{Use Case 2: Contact Tracing in a Workplace}
+\label{sec:uc-invs}
+
+\emph{Data and configuration.} SocioPatterns InVS records face-to-face contacts among employees of a French public-health institute, measured by wearable sensors in 20-second slots~\cite{GenoisVFCSB15}. The shipped 100-minute window (08:00--09:40), available at \invsurl, has 45 participants and 134 interval records in seconds; prolonged contact yields one record per slot:
+\begin{lstlisting}[language=json, caption={A contact record of the InVS window and the mapping of its interval.}, label={lst:invs}]
+{ "id": "invs13-row-16", "source": "80", "target": "95",
+  "type": "face-to-face-contact", "validFrom": 30360, "validTo": 30380 }
+
+"edge": { ..., "direction": "undirected", "identity": "multigraph",
+          "validity": { "fromField": "$.validFrom", "toField": "$.validTo",
+                        "numericUnit": "seconds" } }
+\end{lstlisting}
+Integer timestamps use identity encoding (Section~\ref{sec:time}), allowing the final counterfactual step to add contacts at times absent from the data.
+
+\emph{Question.} Assuming participant 15 was infectious, an epidemiologist asks whether transmission could reach participant 80 within the window and, if not, which missing contact would enable it. A time-respecting chain requires each contact to start after the previous one~\cite{KempeKK02}.
+
+\noindent\textbf{Step 1: the static view.}
+In the aggregated graph, 15 reaches 80 in two \texttt{face-to-face-contact} steps via 95, so the static query says transmission is possible.
+
+\noindent\textbf{Step 2: the temporal view.}
+Under strict \texttt{orderedByStart} (Section~\ref{sec:typed-paths}), no typed path exists at lengths two through five. The no-route program returns the longest time-respecting walk, $15 \to 95$ (09:19) $\to 205$ (09:26) $\to 311$ (09:27) $\to 95$ (09:27) $\to 123$ (09:29). Participant 15 has only the 09:19 contact with 95; all contacts of 80 end by 08:27, and the 80--95 contact behind the static path precedes 15--95 by almost an hour (Figure~\ref{fig:invs}).
+
+\noindent\textbf{Step 3: which missing contact would explain a transmission?}
+The epidemiologist declares four missing-contact hypotheses, with costs expressing implausibility: $h_1$: 95--80 at 09:20 (2); $h_2$: 15--118 at 09:19 (1); $h_3$: 118--80 at 09:21 (2); $h_4$: 15--80 at 09:30 (4). Reusing the temporal path program unchanged, the counterfactual task finds the cheapest set enabling a time-respecting two-step chain. Its unique optimum is $h_1$ alone (cost 2): $h_2$ alone does not reach 80, $h_2+h_3$ costs 3, and $h_4$ creates a one-step path outside the question. The most plausible explanation is therefore a second 95--80 contact after 95 met 15.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/invs-timeline.pdf}
+\caption{Use case 2: the contacts among the participants involved, one row each; a vertical segment is a 20-second contact between two rows. Top: the whole window, one tick per record, with the two intervals shown below (different scales). Participant 15 reaches 80 in the aggregated graph, but the contact 80--95 precedes 15--95 by almost an hour, and the longest time-respecting walk from 15 never reaches 80. The dashed contact $h_1$ is the cheapest declared hypothesis that creates a time-respecting chain; $h_2$--$h_4$ (costs 1, 2, 4) are not selected.}
+\label{fig:invs}
+\end{figure}
+
+%-------------------------------------------------------------------------------------------
+\subsection{Use Case 3: Validating Data and Forming Teams}
+\label{sec:uc-synthetic}
+
+\emph{Data and configuration.} No public KG combines provenance and removal costs with declared integrity constraints and edit spaces, so these tasks use a seeded synthetic research network shipped with the system (\syntheticurl). It has 162 nodes (144 persons in twelve cohorts, 12 units and 6 projects) and 745 records in five types; all records are timed, weighted, costed and source-annotated, with signed social ties and parallel records. Two anomalies are planted:
+\begin{lstlisting}[language=json, caption={A record of the synthetic KG and part of its integrity configuration.}, label={lst:synthetic}]
+{ "id": "synthetic-membership-mismatch", "source": "person-001",
+  "target": "project-01", "type": "member-of", "validFrom": 2025, "validTo": 2026,
+  "cutCost": 2, "provenance": ["synthetic-project-log-2025"] }
+
+"graphIntegrity": {
+  "edgeTypeDomains": [
+    { "edgeType": "member-of", "sourceNodeTypes": ["person"], "targetNodeTypes": ["unit"] },
+    { "edgeType": "participates-in", "sourceNodeTypes": ["person"], "targetNodeTypes": ["project"] } ],
+  "allowedNodeAttributeValues": [
+    { "nodeType": "person", "attribute": "qualityStatus", "allowedValues": ["verified", "reviewed"] } ],
+  "repairSuggestions": {
+    "nodeAttributeReplacements": [ { "nodeId": "person-001", "attribute": "qualityStatus",
+        "expectedValue": "unverified", "value": "verified", "cost": 1 } ],
+    "edgeTypeReplacements": [ { "edgeId": "synthetic-membership-mismatch",
+        "expectedType": "member-of", "newType": "participates-in", "cost": 1 } ] } }
+\end{lstlisting}
+
+\emph{Question.} The coordinator wants teams for the first cohort that reflect how members work together, satisfy organisational constraints, and start from data that meet the unit's rules.
+
+\noindent\textbf{Step 1: diagnosis.}
+The integrity program returns exactly two violations (Figure~\ref{fig:synthetic}a): \pred{node_attribute_out_of_domain} for person-001's \texttt{unverified} \texttt{qualityStatus}, and \pred{edge_endpoint_type} for \texttt{synthetic-membership-mismatch}, a \texttt{member-of} record targeting a project rather than a unit.
+
+\noindent\textbf{Step 2: repair.}
+The repair program selects the two declared suggestions in Listing~\ref{lst:synthetic}, each costing 1; no record is declared removable. The optimal cost is 2: mark person-001 verified and retype the record as \texttt{participates-in} (Figure~\ref{fig:synthetic}c). Each violated subject needs an action, giving the same lower bound; rerunning diagnosis finds no violations.
+
+\noindent\textbf{Step 3: optimal teams.}
+For the cohort's ten active persons, exact modularity finds two equally optimal partitions with $\mathcal{Q}=0.1866$: $\{1,\dots,6\}\,|\,\{7,\dots,10\}$ and $\{1,\dots,4\}\,|\,\{5,\dots,10\}$ (numbers are local to the cohort; Figure~\ref{fig:synthetic}d).
+
+\noindent\textbf{Step 4: incompatible requirements.}
+Additional requirements make 10 and 2 work together, forbid 1 and 2 from working together, and require exactly three teams. They are infeasible. Assigning relaxation costs of 2 to each must-link, 1 to each cannot-link and 3 to each team-count bound, diagnosis drops the cannot-link between 1 and 2 at cost 1. The two must-links force 1 and 2 into the same team, contrary to that cannot-link; the explanation names the conflict, leaving the coordinator to decide which requirement yields (Figure~\ref{fig:synthetic}b).
+
+\begin{figure}[tbp]
+\centering
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-integrity-violations.png}\\[-2pt]{\small (a)}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/ui/synthetic-constraint-diagnosis.png}\\[-2pt]{\small (b)}
+\end{minipage}\\[6pt]
+\includegraphics[width=\linewidth]{figures/ui/synthetic-integrity-repair.png}\\[-2pt]{\small (c)}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/synthetic-teams-1.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/synthetic-teams-2.pdf}
+\end{minipage}\\[-2pt]{\small (d)}
+\caption{Use case 3. (a)~The two declared violations found by the integrity check. (b)~The least-cost relaxation of the incompatible team requirements: suspending the cannot-link between persons 1 and 2, at cost~1. (c)~The minimum-cost repair proposal: two actions, total cost~2, not applied to the data. (d)~The two optimal partitions of cohort-01 into teams, exported with the same layout (dashed: social ties; solid: mentoring).}
+\label{fig:synthetic}
+\end{figure}
+
+The same KG supports the other counterfactual tasks—completing $s$-plexes, $k$-cores, typed paths and motifs—evaluated in Section~\ref{sec:evaluation}. Its schema and generator also produce the scaling KGs.

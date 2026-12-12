@@ -1,0 +1,81 @@
+\section{From Graphs to ASP Facts}
+\label{sec:facts}
+
+Each task solves $\Pi_\mathit{task}\cup\facts(\KG')$, where $\KG'$ is the selected projection, $\facts(\cdot)$ is fixed, and $\Pi_\mathit{task}$ depends only on task parameters. Thus datasets satisfying a task's capability contract reuse the same program. This section defines the translation and its representation choices.
+
+\subsection{Signature}
+
+Nodes and records receive dense indices from $1$ in normalised-graph order; an external inverse map decodes answer sets. Table~\ref{tab:edb} lists the extensional predicates.
+
+\begin{table}[t]
+\centering
+\caption{Extensional predicates produced by $\facts(\KG)$. $I$ ranges over node indices, $E$ over record indices.}
+\label{tab:edb}
+\small
+\begin{tabular}{ll}
+\toprule
+\textbf{Predicate} & \textbf{Meaning} \\
+\midrule
+\texttt{node(I)}, \texttt{node\_type(I,T)} & node and its type $\tau_N$ \\
+\texttt{node\_attribute(I,A,V)} & mapped attribute $\alpha_N(I,A)=V$ \\
+\texttt{group(I,G)}, \texttt{node\_group(I,G)} & groups $\mathit{grp}$, used as candidate domains \\
+\texttt{node\_removal\_cost(I,C)} & removal cost $c_N$ \\
+\texttt{edge(U,V)} & adjacency of the simple projection $G(\KG)$ (see below for self-loops) \\
+\texttt{edge\_record(E)}, \texttt{edge\_source(E,U)}, \texttt{edge\_target(E,V)} & reified record and its endpoints \\
+\texttt{edge\_type(E,T)}, \texttt{edge\_attribute(E,A,V)}, \texttt{edge\_id(E,S)} & type $\tau_R$, attributes $\alpha_R$, original identifier \\
+\texttt{edge\_direction(E,D)} & \texttt{directed} or \texttt{undirected}, from $\mathit{dir}$ \\
+\texttt{edge\_valid\_from(E,T)}, \texttt{edge\_valid\_to(E,T)} & interval $\iota(E)$, encoded as in Section~\ref{sec:time} \\
+\texttt{edge\_weight(E,W)}, \texttt{edge\_removal\_cost(E,C)} & weight $w$ and removal cost $c_R$ \\
+\texttt{edge\_confidence(E,K)} & confidence $\kappa$ (emitted, read by no task) \\
+\texttt{asp\_time\_metric(U,T,M)} & metric value $M$ of encoded time $T$ in unit $U$ (on request) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The signature separates two levels. Structural tasks from~\cite{alviano2026declarative} read \pred{edge/2}, the simple projection; \pred{edge_record/1}, \pred{edge_source/2} and \pred{edge_target/2} reify records, preserving parallel records with different types, intervals or costs. Type-, time- and cost-sensitive tasks use records; purely structural tasks use adjacency. Self-loops remain in \pred{edge/2}, but have no effect because adjacency encodings compare distinct nodes. Provenance remains metadata without a program predicate. Record reification also lets explanations identify adjacency witnesses, as needed for the InVS window's 134 contact records over 45 participants (Section~\ref{sec:uc-invs}).
+
+\begin{example}[Facts of the running example]
+\label{ex:facts}
+With $a,\dots,u$ indexed $1,\dots,5$ and $r_1,\dots,r_7$ indexed $1,\dots,7$, record $r_1$ yields
+\begin{asp}
+edge(1,2). edge(2,1). edge_record(1). edge_source(1,1). edge_target(1,2).
+edge_type(1,"social-tie"). edge_valid_from(1,2018). edge_valid_to(1,2021).
+\end{asp}
+while $r_7$ yields \pred{edge_record(7)} with the same endpoints and type \pred{"collaboration"}. Both produce \pred{edge(1,2)} and \pred{edge(2,1)}, but remain distinct as records. Node $a$ yields \pred{node(1)}, \pred{node_type(1,"person")} and its \pred{node_attribute/3} fact.
+\end{example}
+
+\subsection{Time, Numbers and Strings}
+\label{sec:time}
+
+\paragraph{Time as order.}
+A temporal value is an integer or a date. Dates are ISO calendar dates (UTC midnight) or ISO date-times with explicit offsets; locale-dependent strings and zone-free date-times are rejected so every value denotes one instant. Interval endpoints must parse in the same domain, and \texttt{edgeIntervals} requires one domain throughout the graph. To support values beyond the solver's integer range, the translation ranks the instants in the projection together with those in the declared counterfactual hypothesis space (Section~\ref{sec:counterfactuals}); it uses identity for 32-bit integers, as in Example~\ref{ex:facts}.
+
+\begin{proposition}
+\label{prop:time-rank}
+The rank map $\rho:\mathbb{T}_\Pi\to\{1,\dots,|\mathbb{T}_\Pi|\}$ is an order isomorphism. Hence, for every program whose rules compare instants only with $<$, $\le$ and $=$, and for every hypothetical change drawn from the declared space, the answer sets on the encoded facts are the images under $\rho$ of the answer sets on the original values.
+\end{proposition}
+\begin{proof}[Proof sketch]
+$\rho$ is strictly monotone and bijective on $\mathbb{T}_\Pi$, so every comparison between two instants of $\mathbb{T}_\Pi$ has the same truth value before and after encoding, and the ground programs are isomorphic. Including the hypothesis space in $\mathbb{T}_\Pi$ is necessary: a candidate instant ranked separately could compare differently with the observed ones.
+\end{proof}
+Common validity and start-order semantics (Section~\ref{sec:encodings}) compare only instants; the no-route objective (Section~\ref{sec:typed-paths}) minimises one instant. Both preserve optimal answer sets under any strictly monotone map.
+Distance-based windows need metric values, not ranks. For a motif constrained to $\Delta$ minutes, \pred{asp_time_metric(U,T,M)} maps each encoded instant $T$ to $M=(t-t_0)/u$, its distance from earliest instant $t_0$ in unit $u$. The task is refused unless every quotient is an integer at most $2^{31}-1$. Dates supply their unit; integer times need one declared in the mapping. Thus second-resolution data accepts second windows and rejects minute windows instead of rounding.
+
+\emph{Exact numbers.} A finite decimal is reduced to an irreducible fraction, emitted as an integer or \pred{decimal(N,D)}. Compound terms support equality, not numeric ordering, so attributes are compared only for equality; arithmetic values such as modularity weights are rescaled to integers before program generation. Clingo's 32-bit integers wrap silently on overflow. Guards bound weights, costs and modularity scores by JavaScript's safe-integer range; inputs whose encoded magnitudes or modularity products exceed $2^{31}-1$ fall outside the guarantees here. \emph{Strings.} Identifiers and types are reversibly escaped strings. Attribute values are typed: Booleans become \texttt{true}/\texttt{false}, numeric values (including numeric strings) become integers or \pred{decimal/2}, and others become escaped strings. This is injective on rationals, but not all JSON values: \texttt{"007"} and \texttt{"7"} both become $7$, intended for attribute equality but unsuitable for codes with leading zeros.
+
+\subsection{Compact Facts}
+
+To meet the browser solver's program-size limit (Section~\ref{sec:architecture}), compact translation groups same-predicate facts into pools, \pred{p(t1;...;tn)}, and derives five record predicates from one ternary relation:
+\begin{asp}
+klique_edge_endpoints(1,1,2; 2,2,3; 3,1,3; 4,1,4; 5,1,5; 6,3,5; 7,1,2).
+edge_record(E)   :- klique_edge_endpoints(E,_,_).
+edge_source(E,U) :- klique_edge_endpoints(E,U,_).
+edge_target(E,V) :- klique_edge_endpoints(E,_,V).
+edge(U,V) :- klique_edge_endpoints(_,U,V).
+edge(V,U) :- klique_edge_endpoints(_,U,V).
+edge_direction(E,undirected) :- edge_record(E).
+\end{asp}
+For directed graphs, omit the reverse-edge rule. If all records share type $T$, replace \pred{edge_type/2} facts with \pred{edge_type(E,T) :- edge_record(E).} The stratified derived program has the same extensional answer set as the plain translation, trading input bytes for grounding work; the running example shrinks from 1{,}767 to 903 bytes.
+
+\subsection{Task Contracts}
+
+Each task has a \emph{contract} specifying its prose semantics, parameters, input and witness predicates, supported enumeration modes, required capabilities and encoding version (bumped whenever answer-set meaning changes). The registry has 26 tasks and 16 supporting queries for diagnoses, counterfactuals and why-not certificates. Generated-program checks verify that declared inputs are read and witnesses shown at the declared arity, keeping documentation aligned with encodings. Contracts also identify outputs computed outside ASP from decoded answer sets: core numbers, factorised-partition part counts, and totals of minimum costs and attribute counts.

@@ -1,0 +1,85 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\lstdefinelanguage{asp}{
+  morekeywords={not,count,sum,min,max,show,minimize,maximize,project},
+  breakatwhitespace=true, captionpos=b,
+  numbers=left, numbersep=5pt, numberblanklines=false,
+  commentstyle=\color{gray}, morecomment=[l]{\%},
+  frame=bt, framexbottommargin=5pt, framextopmargin=5pt,
+  aboveskip=4pt, belowskip=4pt
+}
+\lstnewenvironment{asp}{%
+  \lstset{language=asp, basicstyle=\ttfamily\small, columns=fullflexible,
+    showstringspaces=false, keepspaces=true, tabsize=4, numbers=none,
+    breaklines=true, upquote=true, frame=none}%
+}{}
+
+\title{Supplementary Material for\\Declarative, Explainable Analysis of Typed Temporal Knowledge Graphs with Answer Set Programming}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+The following complete listings accompany Section~5.2 of the paper. They give the standard reachability, path, separator and domination programs whose semantics and guarantees are stated in the main text. Inputs such as \texttt{node/1}, \texttt{edge/2}, task terminals and candidate domains are supplied by the shared fact generator; task-specific output directives are omitted.
+
+\section*{1. Components}
+
+For strong components, the representative ranges only over nodes mutually reachable with $V$.
+\begin{asp}
+reach(V,V) :- node(V).
+reach(U,V) :- node(U), node(V), edge(U,V).
+reach(U,W) :- reach(U,V), edge(V,W), node(W).
+component(V,R) :- node(V), R = #min { U : reach(U,V) }.
+\end{asp}
+
+\section*{2. Shortest paths}
+
+The distance layer is stratified; the choice rule is generated once for each step $i=1,\dots,L$.
+\begin{asp}
+path_reachable(S,0) :- start_node(S).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(U,D), path_arc(U,V), node(V).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(V,D).
+path_shortest_distance(S,0) :- start_node(S).
+path_shortest_distance(V,D+1) :- path_depth(D), D < L,
+    path_reachable(V,D+1), not path_reachable(V,D).
+path_length(Len) :- goal_node(G), path_shortest_distance(G,Len).
+shortest_path_arc(U,V) :- path_shortest_distance(U,D),
+    path_shortest_distance(V,D+1), path_arc(U,V).
+at(0,S) :- start_node(S).
+1 { at(i,V) : shortest_path_arc(U,V), at(i-1,U) } 1 :- path_length(Len), Len >= i.
+:- goal_node(G), not path_shortest_distance(G,_).
+:- path_length(Len), goal_node(G), not at(Len,G).
+\end{asp}
+
+\section*{3. Node separators}
+
+\begin{asp}
+{ removed(V) : removable_node(V) }.
+:- removed(V), start_node(V).
+:- removed(V), goal_node(V).
+reachable(S) :- start_node(S).
+reachable(V) :- reachable(U), edge(U,V), not removed(V).
+:- goal_node(G), reachable(G).
+#minimize { 1,V : removed(V) }.
+\end{asp}
+
+\section*{4. Dominating sets}
+
+\begin{asp}
+{ in(V) : candidate_node(V) }.
+dominated_by(V,V) :- target_node(V), in(V).
+dominated_by(V,U) :- target_node(V), in(U), U != V, edge(U,V).
+dominated(V) :- dominated_by(V,_).
+:- target_node(V), not dominated(V).
+#minimize { 1,V : in(V) }.
+\end{asp}
+
+\end{document}

@@ -99,6 +99,6 @@ test("mantiene leggibili le etichette e usa un ingombro prudente per evitare con
   assert.match(graphApp, /font: "bold 22px Arial, Helvetica, sans-serif"/);
   assert.match(graphApp, /scale: \[14, 6\]/);
   assert.match(graphApp, /getReadableGraphNodeLabelSize\(/);
-  assert.match(graphApp, /width: labelSize\.width \* pixelsPerWorldUnit \* 1\.15/);
+  assert.match(graphApp, /width: labelSize\.width \* pixelsPerWorldUnit,/);
   assert.match(graphApp, /height: labelSize\.height \* pixelsPerWorldUnit \* 1\.2/);
 });

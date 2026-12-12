@@ -1,0 +1,88 @@
+\section{System Architecture}
+\label{sec:architecture}
+
+The client-side application (Figure~\ref{fig:running-system}) loads JSON data and configuration; visual, temporal and semantic filters define the analytical context and projection, shown in 3D or 2D. Every task follows Figure~\ref{fig:pipeline}: context and parameters generate $\facts$ and a task program, clingo solves it, and decoded answer sets are checked independently for selected tasks before results appear in the view, tables and CSV exports.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[>=Stealth, font=\footnotesize,
+  box/.style={rectangle, rounded corners=2pt, draw, thick, fill=white, text width=2.05cm, align=center, minimum height=10mm, inner sep=2pt},
+  check/.style={diamond, aspect=1.9, draw=red!70!black, thick, fill=red!4, align=center, inner sep=1pt},
+  refuse/.style={text=red!70!black, align=center, font=\scriptsize},
+  flow/.style={->, thick}]
+  % lanes
+  \fill[black!3] (-0.6,1.4) rectangle (13.75,-3.1);
+  \fill[blue!5] (-0.6,-3.1) rectangle (13.75,-4.5);
+  \draw[black!25] (-0.6,1.4) rectangle (13.75,-4.5);
+  \draw[black!25] (-0.6,-3.1) -- (13.75,-3.1);
+  \node[rotate=90, font=\scriptsize\itshape, text=black!60] at (-0.35,-0.85) {main thread};
+  \node[rotate=90, font=\scriptsize\itshape, text=black!60] at (-0.35,-3.8) {Web Worker};
+  % preparation
+  \node[box] (data) at (1.1,0) {JSON data\\+ configuration};
+  \node[box] (ctx)  at (3.85,0) {analytical context\\{\scriptsize filters, time window, groups}};
+  \node[box] (proj) at (6.6,0) {projection};
+  \node[box] (fact) at (9.35,0) {facts {\scriptsize(plain/compact)}\\+ task program};
+  \node[check] (scope) at (12.4,0) {in scope,\\$\le$1\,MB?};
+  % solving
+  \node[box, fill=blue!8] (clingo) at (12.4,-3.8) {clingo 5.8\\(WebAssembly)};
+  \node[box, fill=blue!8] (json)   at (9.35,-3.8) {JSON output\\{\scriptsize status, models, costs, \texttt{More}}};
+  % results
+  \node[box] (parse)  at (9.35,-1.55) {parser\\{\scriptsize status $\to$ statement}};
+  \node[check] (verify) at (6.6,-1.55) {checker\\agrees?};
+  \node[box, text width=3.0cm] (view) at (2.45,-1.55) {3D/2D view, witness tables, CSV export};
+  % flow
+  \draw[flow] (data) -- (ctx);
+  \draw[flow] (ctx) -- (proj);
+  \draw[flow] (proj) -- (fact);
+  \draw[flow] (fact) -- (scope);
+  \draw[flow] (scope) -- node[left, font=\scriptsize, align=right] {program text\\+ options} (clingo);
+  \draw[flow] (clingo) -- (json);
+  \draw[flow] (json) -- (parse);
+  \draw[flow] (parse) -- (verify);
+  \draw[flow] (verify) -- node[above, font=\scriptsize] {yes} (view);
+  % refusal points
+  \draw[->, thick, red!70!black] (scope.north) -- ++(0,0.3) node[refuse, above, inner sep=1pt] {refused before solving};
+  \draw[->, thick, red!70!black] (verify.south) -- ++(0,-0.45) node[refuse, below, inner sep=1pt] {mismatch: refused after solving};
+\end{tikzpicture}
+\caption{The solving pipeline shared by all tasks. Inputs outside the scope of an encoding are refused before solving; for the tasks with a checker, answer sets are re-checked against the facts before being shown.}
+\label{fig:pipeline}
+\end{figure}
+Clingo~5.8 runs as WebAssembly in a Web Worker: it receives program text and task options (reasoning mode, model count, projection) and returns JSON and statistics, keeping the interface responsive without sending data to a server.
+
+\noindent\textbf{Deployment constraints.}
+Browser execution imposes three limits. WASM accepts program strings up to 1\,MB, motivating compact facts (Section~\ref{sec:facts}) and exact motif-count batching (Section~\ref{sec:motifs}); the system measures each program's UTF-8 bytes before dispatch and asks to narrow the context above the limit. WASM ignores clingo's time limit, so interruption terminates and restarts the worker, discarding the incumbent; a task has one budget (20\,s by default, at most 300\,s) shared across all its calls, including $s$-plex binary search. Temporal values are 32-bit integers (Section~\ref{sec:time}). Section~\ref{sec:rq5} compares WASM and native clingo on identical programs.
+
+\noindent\textbf{Fail-closed reporting.}
+Table~\ref{tab:status} governs every result claim in the system and in this paper: without the listed evidence, an incumbent is not reported as an answer and completeness-dependent claims are withheld. Unsupported inputs are refused before solving, including span constraints without exact metric facts (Section~\ref{sec:time}), non-automorphic symmetry declarations and signed triads with conflicting polarities.
+
+\begin{table}[t]
+\centering
+\caption{Statements attached to results and the evidence each requires.}
+\label{tab:status}
+\small
+\begin{tabular}{p{5.4cm}p{7.2cm}}
+\toprule
+\textbf{Statement} & \textbf{Evidence} \\
+\midrule
+Optimum proven, complete enumeration of the optima & \texttt{OPTIMUM FOUND} and \texttt{More = no} under \texttt{optN}; canonical encoding \\
+Optimum proven by decision queries, optima enumerated & maximum $s$-plex: satisfiable at $h^*$, unsatisfiable at $h^*+1$; enumeration at size $h^*$ with \texttt{More = no} \\
+Optimum proven, one optimal solution shown & \texttt{OPTIMUM FOUND}; further optima not enumerated \\
+Best score proven, ties not all enumerated & optimal value proven, enumeration of the optima incomplete \\
+Lexicographic optimum proven & \texttt{OPTIMUM FOUND} on a multi-level objective (near matches, no-route) \\
+Cost optimum proven, proposal not applied & \texttt{OPTIMUM FOUND} for repair or constraint diagnosis; data unchanged \\
+Maximal $s$-plex certified & greedy construction accepted by the stratified verifier \\
+Shortest path proven, one witness shown & model containing the minimality certificate \\
+Infeasibility proven & \texttt{UNSATISFIABLE} on the complete program \\
+Complete count & model of a stratified counting program, or of all disjoint batches \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\noindent\textbf{Independent verification.}
+Following certifying-algorithm practice~\cite{McConnellMNS11}, a TypeScript checker recomputes selected claims from facts and decoded solutions without using the encoding, reducing trust in the encoding, grounder and solver; mismatches are errors. It checks clique witnesses against source records and constrained against global optima; $k$-core rounds, supports and size; $s$-plex size against the proved maximum; typed and temporal paths with their records; why-not certificates and counterfactual costs; diagnosis costs and active constraints; uncoverable dominating-set targets; and signed-triad parity. Other primary answers (cliques, $s$-plex witnesses, separators, dominating sets, modularity partitions) are validated offline against independent algorithms (Section~\ref{sec:evaluation}).
+
+\noindent\textbf{Reproducibility and audit.}
+Generation is deterministic from data, configuration, analytical context and task parameters, and the same builders produce native-clingo programs. Project files bundle data and configuration; analyses restore only for the same document pair, identified by a hash of both texts. CSV exports record the context (group, time window, filters, confidence threshold) and each element's supporting record IDs, provenance and witness atoms; captions state the claim of Table~\ref{tab:status} and distinguish hypothetical from observed records. The interface also reports the resources users meet, such as program size, peak WASM memory and solving time (Supplementary Material, Section~7).
+
+\noindent\textbf{Hybrid components.}
+The procedural steps of Section~\ref{sec:encodings} (the $s$-plex bound and binary search, the greedy maximal $s$-plex checked by the verifier of Proposition~\ref{prop:maximal-kplex}, and modularity factorisation by components) compute proven bounds or partitions, or propose candidates that ASP verifies; answer-set semantics remain defined by the encodings.

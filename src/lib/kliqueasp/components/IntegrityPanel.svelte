@@ -553,7 +553,7 @@
               >
                 <span class="title">{index + 1}. {getIntegrityViolationLabel(violation.kind)}</span>
                 {#if violation.subjectId}<span>ID: {violation.subjectId}</span>{/if}
-                <span>{violation.nodeIds.length} nodes · {violationEdgeIds(violation).length} edges involved</span>
+                <span>{violation.nodeIds.length} {violation.nodeIds.length === 1 ? "node" : "nodes"} · {violationEdgeIds(violation).length} {violationEdgeIds(violation).length === 1 ? "edge" : "edges"} involved</span>
               </button>
               {#if expandedViolationIndex === index}
                 <div class="violation-evidence-content">

@@ -1,0 +1,80 @@
+
+## clique maximal (all nodes)  [SATISFIABLE, 3 answer set(s)]
+  in(a) in(b) in(c)
+  in(a) in(c) in(u)
+  in(a) in(d)
+
+## clique maximum (all nodes)  [OPTIMUM FOUND, cost [-3], 2 answer set(s)]
+  in(a) in(c) in(u)
+  in(a) in(b) in(c)
+
+## clique maximal, domain group=lab  [SATISFIABLE, 1 answer set(s)]
+  in(a) in(c)
+
+## clique maximal, person projection  [SATISFIABLE, 2 answer set(s)]
+  in(a) in(b) in(c)
+  in(a) in(d)
+
+## contextual clique person/unit/member-of, min 2  [OPTIMUM FOUND, cost [-2], 1 answer set(s)]
+  contextual_pair_context(1,3,5) in(a) in(c)
+
+## maximum 2-plex  [OPTIMUM FOUND, cost [-4], 1 answer set(s)]
+  in(a) in(b) in(c) in(u) missing_tie(2,5)
+
+## maximal 2-plexes  [SATISFIABLE, 4 answer set(s)]
+  in(a) in(b) in(c) in(u) maximal_blocked_by_degree(4,3) maximal_candidate(4) missing_tie(2,5)
+  in(a) in(d) in(u) maximal_blocked_by_degree(2,2) maximal_blocked_by_member(3,4,1) maximal_candidate(2) maximal_candidate(3) missing_tie(4,5)
+  in(a) in(b) in(d) maximal_blocked_by_degree(5,2) maximal_blocked_by_member(3,4,1) maximal_candidate(3) maximal_candidate(5) missing_tie(2,4)
+  in(a) in(c) in(d) maximal_blocked_by_member(2,4,1) maximal_blocked_by_member(5,4,1) maximal_candidate(2) maximal_candidate(5) missing_tie(3,4)
+
+## 2-core with peeling certificate  [OPTIMUM FOUND, cost [-4], 1 answer set(s)]
+  core_support(1,2) core_support(1,3) core_support(1,5) core_support(2,3) core_support(3,5) in(a) in(b) in(c) in(u) peel_support(4,1,1) peeled_at(d,1)
+
+## all shortest paths b -> u  [SATISFIABLE, 2 answer set(s)]
+  at(undefined,2) at(a,3) at(b,5) path_edge_support(0,2) path_edge_support(1,6) path_length(2) path_minimality_certificate(2) path_shorter_reachable(1,1) path_shorter_reachable(2,0) path_shorter_reachable(2,1) path_shorter_reachable(3,1)
+  at(undefined,2) at(a,1) at(b,5) path_edge_support(0,1) path_edge_support(0,7) path_edge_support(1,5) path_length(2) path_minimality_certificate(2) path_shorter_reachable(1,1) path_shorter_reachable(2,0) path_shorter_reachable(2,1) path_shorter_reachable(3,1)
+
+## node separator b | u  [OPTIMUM FOUND, cost [2], 1 answer set(s)]
+  reachable(2) removed(a) removed(c)
+
+## edge-record separator a | b  [OPTIMUM FOUND, cost [3], 1 answer set(s)]
+  reachable(1) reachable(3) reachable(4) reachable(5) removed_edge(1) removed_edge(2) removed_edge(7)
+
+## dominating set  [OPTIMUM FOUND, cost [1], 1 answer set(s)]
+  dominated_by(1,1) dominated_by(2,1) dominated_by(3,1) dominated_by(4,1) dominated_by(5,1) in(a)
+
+## typed path a -> c static  [SATISFIABLE, 1 answer set(s)]
+  typed_path_edge(1,1) typed_path_edge(2,2) typed_path_node(0,1) typed_path_node(1,2) typed_path_node(2,3)
+
+## typed path a -> c coValid  [SATISFIABLE, 1 answer set(s)]
+  typed_path_edge(1,1) typed_path_edge(2,2) typed_path_edge_support(1,1) typed_path_edge_support(2,2) typed_path_node(0,1) typed_path_node(1,2) typed_path_node(2,3) typed_path_time(2020)
+
+## typed path a -> c orderedByStart strict  [SATISFIABLE, 1 answer set(s)]
+  typed_path_edge(1,1) typed_path_edge(2,2) typed_path_edge_support(1,1) typed_path_edge_support(2,2) typed_path_node(0,1) typed_path_node(1,2) typed_path_node(2,3) typed_path_ordered_support(1,1,2018) typed_path_ordered_support(2,2,2020)
+
+## typed path c -> a orderedByStart strict  [UNSATISFIABLE, 0 answer set(s)]
+
+## motif count mentoring-pair  [SATISFIABLE, 1 answer set(s)]
+  motif_count(1)
+
+## motif count chain static  [SATISFIABLE, 1 answer set(s)]
+  motif_count(6)
+
+## motif count chain static, symmetric first/last  [SATISFIABLE, 1 answer set(s)]
+  motif_count(3)
+
+## motif count chain orderedByStart strict  [SATISFIABLE, 1 answer set(s)]
+  motif_count(3)
+
+## motif count chain coValid  [SATISFIABLE, 1 answer set(s)]
+  motif_count(6)
+
+## exact modularity  [OPTIMUM FOUND, cost [-6], 1 answer set(s)]
+  community(a,1) community(b,1) community(c,3) community(d,1) community(u,3)
+  m=7; Q* = 0.030612244897959183
+
+## 2-plex completion of {a,b,c,d}  [OPTIMUM FOUND, cost [1], 1 answer set(s)]
+  cf_add_edge(100)
+
+## integrity: every person member of 1..2 units  [SATISFIABLE, 1 answer set(s)]
+  violation(cardinality_min,2,1,0,"member-of") violation(cardinality_min,4,1,0,"member-of")

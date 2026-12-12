@@ -1,0 +1,128 @@
+%% Journal of Logic and Computation -- extended version of the CILC 2026 paper.
+%% The body uses only standard packages; to switch to the OUP class, replace the
+%% \documentclass line and the title block (\title, \author, \address, abstract, keywords).
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[a4paper,margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{arrows.meta,positioning,fit,shapes.geometric}
+\usepackage{url}
+\usepackage{hyperref}
+\sloppy
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% JSON listings (as in the CILC paper)
+\lstdefinelanguage{json}{
+  basicstyle=\ttfamily\small,
+  numbers=left, numberstyle=\tiny, stepnumber=1, numbersep=8pt,
+  showstringspaces=false, breaklines=true, frame=none,
+  aboveskip=6pt, belowskip=6pt
+}
+
+% ASP listings (as in the CILC paper)
+\makeatletter
+\lst@Key{countblanklines}{true}[t]{\lstKV@SetIf{#1}\lst@ifcountblanklines}
+\lst@AddToHook{OnEmptyLine}{%
+    \vspace{-0.7\baselineskip}%
+    \lst@ifnumberblanklines\else%
+    \lst@ifcountblanklines\else%
+    \advance\c@lstnumber-\@ne\relax%
+    \fi%
+    \fi}
+\makeatother
+\lstdefinelanguage{asp}{
+    morekeywords={not, count, sum, min, max, show, minimize, maximize, project},
+    breakatwhitespace=true, captionpos=b,
+    numbers=left, numbersep=5pt, numberblanklines=false, countblanklines=false,
+    commentstyle=\color{gray}, morecomment=[l]{\%},
+    frame=bt, framexbottommargin=5pt, framextopmargin=5pt,
+    aboveskip=5pt, belowskip=5pt, abovecaptionskip=10pt
+}
+\lstset{
+    columns=fullflexible, basicstyle=\ttfamily\small, breaklines=true,
+    language=asp, upquote=true
+}
+\lstnewenvironment{asp}[1][]{
+    \lstset{language=asp, showstringspaces=false, keepspaces=true,
+        tabsize=4, numbers=none, breaklines=true,
+        literate={~}{$\sim$}{1}, frame=none, #1}
+}{}
+
+% inline ASP: \detokenize keeps underscores and braces literal (do not use '#' or '%' inside)
+\newcommand{\pred}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\facts}{\mathit{facts}}
+\newcommand{\AS}{\mathit{AS}}
+\newcommand{\KG}{\mathcal{G}}
+% figure placeholder: \figplaceholder{height}{what the final figure must show}
+% replace with \includegraphics once the figure exists
+\newcommand{\figplaceholder}[2]{%
+  \fbox{\parbox[c][#1][c]{0.94\linewidth}{\centering\small\textsf{FIGURE PLACEHOLDER}\\[4pt]
+  \parbox{0.85\linewidth}{\footnotesize #2}}}}
+
+% link to the running example in the deployed system (Sandbox, example "Running example");
+% replace with \url{<deployment>/Sandbox/?start=example&example=running-example}
+\newcommand{\runningexampleurl}{\textcolor{red}{[LINK TO THE RUNNING EXAMPLE]}}
+
+\title{Declarative, Explainable Analysis of Typed Temporal Knowledge Graphs\\ with Answer Set Programming}
+
+\author{Mario Alviano\thanks{University of Calabria, Department of Mathematics and Computer Science. \texttt{mario.alviano@unical.it}}
+\and Eleonora Bilotta\thanks{University of Calabria, Department of Physics. \texttt{eleonora.bilotta@unical.it}}
+\and Pierpaolo Sestito\thanks{University of Calabria, Department of Mathematics and Computer Science. \texttt{pierpaolo.sestito@unical.it} (corresponding author)}}
+
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{sections/00-abstract}
+\input{sections/01-introduction}
+\input{sections/02-background}
+\input{sections/03-model}
+\input{sections/04-facts}
+\input{sections/05-encodings}
+\input{sections/06-explanations}
+\input{sections/08-architecture}
+\input{sections/09-case-studies}
+\input{sections/10-evaluation}
+\input{sections/11-related}
+\input{sections/12-conclusions}
+
+\section*{Acknowledgments}
+This work was supported
+by the Italian Ministry of Health (MSAL)
+    under POS projects CAL.HUB.RIA (CUP H53C22000800006) and RADIOAMICA (CUP H53C22000650006);
+by the Italian Ministry of Enterprises and Made in Italy
+    under project STROKE 5.0 (CUP B29J23000430005);
+    under PN RIC project ASVIN ``Assistente Virtuale Intelligente di Negozio'' (CUP B29J24000200005);
+by Regione Calabria
+    under project NextGenGuides ``Innovazione Tecnologica per le Guide Turistiche del Futuro tramite l'ausilio di tecnologie innovative AI e sistemi di geolocalizzazione avanzata'' (CUP J39I24002040005);
+    under project MOZART ``Modelli e tecniche di mOdernizzazione di applicaZioni e data silos a supporto di clienti esterni, field force e impiegati di backoffice basati su AI GeneRativa e apprendimento auTomatico'' (CUP J49I24001740005);
+by the LAIA lab (part of the SILA labs).
+Mario Alviano is a member of Gruppo Nazionale Calcolo Scientifico-Istituto Nazionale di Alta Matematica (GNCS-INdAM).
+
+% Do not let any remaining figures or tables enter the bibliography pages.
+\FloatBarrier
+\clearpage
+\bibliographystyle{plain}
+\bibliography{sample-ceur,references}
+\end{document}

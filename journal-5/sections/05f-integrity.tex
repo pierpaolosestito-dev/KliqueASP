@@ -1,0 +1,59 @@
+\subsection{Integrity and Repair}
+\label{sec:integrity}
+
+\noindent\textbf{Integrity constraints.}
+Configuration's \texttt{graphIntegrity} declares KG constraints, compiled into facts and a fixed stratified program that reifies violations as \pred{violation(Kind,Subject,A,B,C)}. Table~\ref{tab:integrity} pairs constraint kinds with their closest SHACL constructs~\cite{KnublauchK17}; data are read as complete (Section~\ref{sec:projections}). For example:
+\begin{asp}
+violation(missing_node_attribute,N,0,A,0) :- required_node_attribute(T,A),
+    analysis_node_type(N,T), not node_attribute(N,A,_).
+violation(cardinality_min,N,Min,Count,R) :- min_cardinality(T,R,Mode,Min),
+    analysis_node_type(N,T), Count = #count { E : cardinality_edge(N,E,R,Mode) },
+    Count < Min.
+\end{asp}
+In plain validation, \pred{analysis_node_type/2}, \pred{analysis_edge_type/2} and \pred{active_edge/1} copy extensional predicates; repair uses them for the effective state. Unparsable times remain as \pred{edge_valid_from_invalid/1} and \pred{edge_valid_from_raw/2} facts, allowing violations to be reported.
+
+\begin{table}[t]
+\centering
+\caption{Integrity constraints, their closest SHACL/OWL counterpart and the condition that produces a violation.}
+\label{tab:integrity}
+\small
+\begin{tabular}{lll}
+\toprule
+\textbf{Constraint} & \textbf{Counterpart} & \textbf{Violation condition} \\
+\midrule
+allowed node/edge types & closed vocabulary & type not in the allowed set \\
+required node/edge types & \texttt{sh:minCount} on type & element without type \\
+edge-type domains & \texttt{rdfs:domain}/\texttt{range} as constraints & endpoint types not allowed \\
+required attributes & \texttt{sh:minCount 1} & attribute absent \\
+attribute domains & \texttt{sh:in} & value not in the allowed set \\
+unique attributes & \texttt{owl:hasKey} & two elements share the value \\
+cardinalities & qualified \texttt{sh:min/maxCount} & incident records out of bounds \\
+required intervals & -- & interval absent, unparsable or inverted \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{example}
+\label{ex:integrity}
+Requiring every person to be a member of one or two units yields, on the running example, exactly \pred{violation(cardinality_min,b,1,0,"member-of")} and the analogous atom for $d$ (with indices decoded to names).
+\end{example}
+
+\noindent\textbf{Minimum-cost repair.}
+A repair selects configuration-declared actions that eliminate all violations: remove a record, fill a missing attribute, or replace an attribute value, type or interval. Each action has a cost; each replacement also specifies its expected old value, so it applies only to matching data. The repair program reuses integrity rules unchanged and defines the effective state by inertia:
+\begin{asp}
+active_edge(E) :- edge_record(E), not remove_edge(E).
+analysis_node_type(N,T) :- node_type(N,T), not replaced_node_type(N).
+analysis_node_type(N,T) :- replace_node_type(C), repair_node_type_replacement(C,N,_,T,_).
+{ remove_edge(E) } :- repair_candidate(E,_).
+{ replace_node_type(C) } :- repair_node_type_replacement(C,N,Old,_,_), node_type(N,Old).
+:- replace_node_type(C1), replace_node_type(C2),
+   repair_node_type_replacement(C1,N,_,_,_), repair_node_type_replacement(C2,N,_,_,_), C1 < C2.
+:- violation(_,_,_,_,_).
+#minimize { Cost,edge,E : remove_edge(E), repair_candidate(E,Cost); ... }.
+\end{asp}
+Observed values persist unless overridden, at most one action targets a slot, and costs sum over selected actions. Each answer set is a violation-free repaired KG; an optimum is a minimum-cost repair within the declared space. This is cost-based database repair and an NP-hard problem~\cite{Bertossi11}. Records cannot be inserted, so a minimum-cardinality violation is repairable only by changing types.
+
+\subsection{Signed Triads}
+\label{sec:signed}
+
+In a signed network, a triangle is balanced if it contains an even number of negative ties~\cite{CartwrightH56}. The system derives one dyad per unordered pair from records of the declared types and refuses the task, rather than resolving it silently, if parallel records of a pair carry conflicting polarities or a polarity is not recognised. The dyads become \pred{signed_pair(P,U,V,Sign)} facts, and eight stratified rules, one per sign pattern, classify each triangle $U<V<W$ by the parity of its negative dyads, naming the three supporting dyads in \pred{signed_triad/7}. The analysis is local; the global frustration index is discussed in Section~\ref{sec:conclusions}.

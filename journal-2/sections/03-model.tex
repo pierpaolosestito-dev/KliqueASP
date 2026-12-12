@@ -1,0 +1,161 @@
+\section{Graph Model}
+\label{sec:model}
+
+The previous framework~\cite{alviano2026declarative} modelled a KG as a JSON-labelled graph $(G,\lambda)$ with information-free edges. Analysis of heterogeneous data also needs relation type, validity, source and removal cost. This section makes these dimensions explicit, separates the model from its JSON serialisation and states how absent information is interpreted.
+
+\subsection{What a Knowledge Graph Is in This Work}
+
+Knowledge Graph denotes several models~\cite{hogan2021knowledge}: edge-labelled graphs such as RDF, possibly with an inference-enabling ontology; property graphs with key--value attributes; and JSON or tabular graphs used in applications. Here it means a property-graph-style \emph{data graph} with three commitments.
+\begin{itemize}
+  \item \emph{Entities and relation records.} Nodes are typed entities with attributes. Every relation instance is a \emph{record} with its own identity, endpoints, type and attributes. A record is therefore a reified statement: the same pair of entities can be related by several records that differ in type, time, weight or source, and a record can be named, removed or repaired individually.
+  \item \emph{Time and provenance on records.} A record may hold during a closed interval and may be attested by a set of sources. Entities may have an activity interval (for persons, their lifespan).
+  \item \emph{No ontology and no inference in the data.} Types are labels from finite vocabularies; there are no class hierarchies, no domain or range axioms that derive facts, and no rules in the data. Everything a task derives is derived by its ASP program. Constraints on types and attributes exist, but as integrity constraints that are checked, not as axioms that entail (Section~\ref{sec:integrity}).
+\end{itemize}
+This model captures historical and social-network KGs as curated entities and attested relations~\cite{DavisGG41,Read54}; schema-level RDF reasoning via description logics, SHACL or OWL is outside its scope.
+
+\subsection{Typed Temporal Knowledge Graphs}
+
+Let $\mathbb{V}$ be a set of scalar values (integers, finite decimals, Booleans and strings), $(\mathbb{T},\leq)$ a totally ordered time domain (integers or calendar dates), $\mathbb{S}$ a set of source identifiers, and $\Gamma$ a set of group labels. Let $\mathcal{T}_N$ and $\mathcal{T}_R$ be finite sets of node and record types, and $A_N$ and $A_R$ finite sets of node and record attribute names.
+
+\begin{definition}[Typed temporal KG]
+\label{def:kg}
+A \emph{typed temporal Knowledge Graph} is a tuple
+\[
+\KG=(N,R,\mathit{src},\mathit{tgt},\mathit{dir},\tau_N,\tau_R,\mathit{grp},\alpha_N,\alpha_R,\iota_N,\iota,w,\kappa,c_N,c_R,\pi)
+\]
+where
+\begin{itemize}
+  \item $N$ is a finite set of \emph{nodes} and $R$ a finite set of \emph{records}, disjoint from $N$;
+  \item $\mathit{src},\mathit{tgt}: R\to N$ give the endpoints of each record, and $\mathit{dir}\in\{\mathit{directed},\mathit{undirected}\}$ states whether records are read from $\mathit{src}$ to $\mathit{tgt}$ or as unordered pairs;
+  \item $\tau_N: N \rightharpoonup \mathcal{T}_N$ and $\tau_R: R \rightharpoonup \mathcal{T}_R$ are partial \emph{typing} functions, and $\mathit{grp}: N\to 2^{\Gamma}$ assigns to each node a possibly empty set of \emph{groups} (macro-areas, cohorts, roles);
+  \item $\alpha_N: N\times A_N \rightharpoonup \mathbb{V}$ and $\alpha_R: R\times A_R \rightharpoonup \mathbb{V}$ are partial \emph{attribute} functions;
+  \item $\iota_N: N \rightharpoonup \mathbb{T}\times\mathbb{T}$ and $\iota: R \rightharpoonup \mathbb{T}\times\mathbb{T}$ assign closed \emph{intervals} $[\mathit{from},\mathit{to}]$ with $\mathit{from}\le\mathit{to}$: the activity of a node and the validity of a record;
+  \item $w: R\rightharpoonup\mathbb{Q}$ is a \emph{weight} (non-negative where a task requires it, as for modularity) and $\kappa: R\rightharpoonup[\kappa_{\min},\kappa_{\max}]$ a \emph{confidence} in a declared range;
+  \item $c_N: N\rightharpoonup \mathbb{N}_{>0}$ and $c_R: R\rightharpoonup\mathbb{N}_{>0}$ are \emph{removal costs};
+  \item $\pi: R \rightharpoonup 2^{\mathbb{S}}\setminus\{\emptyset\}$ is the \emph{provenance} of a record.
+\end{itemize}
+\end{definition}
+
+Records, not node pairs, are the model's units, so $\KG$ is a multigraph. With \texttt{identity: simple}, the system keeps one record per ordered or unordered endpoint pair (as set by $\mathit{dir}$), rejecting pairs whose records disagree on mapped type, attributes, interval, weight, cost, confidence or provenance. All functions except $\mathit{src}$, $\mathit{tgt}$ and $\mathit{grp}$ are partial: undefined means \emph{absent}, not \emph{null}. Absence becomes a missing fact (Section~\ref{sec:facts}), grounding the use of default negation. The node interval $\iota_N$, confidence $\kappa$ and provenance $\pi$ are used only to select views (Section~\ref{sec:projections}); task programs can read the remaining components.
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  person/.style={circle, draw, thick, fill=blue!12, minimum size=10mm, font=\small},
+  unit/.style={rectangle, rounded corners=2pt, draw, thick, fill=green!12, minimum width=12mm, minimum height=7mm, font=\small},
+  lab/.style={font=\scriptsize, fill=white, inner sep=1pt},
+  >=Stealth]
+  \node[person] (a) at (0,0) {$a$};
+  \node[person] (b) at (3.2,0) {$b$};
+  \node[person] (c) at (1.6,-2.3) {$c$};
+  \node[person] (d) at (-2.6,0.2) {$d$};
+  \node[unit]   (u) at (-1.2,-2.6) {$u$};
+  \draw[thick] (a) to[bend left=14] node[lab,above] {$r_1$: tie [2018,2021]} (b);
+  \draw[thick, dashed] (a) to[bend right=14] node[lab,below] {$r_7$: collab.\ [2022,2022]} (b);
+  \draw[thick] (b) -- node[lab,right] {$r_2$: tie [2020,2023]} (c);
+  \draw[thick] (a) -- node[lab,left=2pt] {$r_3$: tie [2019,2020]} (c);
+  \draw[thick,->] (a) -- node[lab,above] {$r_4$: mentoring [2021,2024]} (d);
+  \draw[thick,->] (a) -- node[lab,left] {$r_5$: member-of} (u);
+  \draw[thick,->] (c) -- node[lab,below] {$r_6$: member-of} (u);
+\end{tikzpicture}
+\caption{The running example: four persons ($a$ senior, $b$ mid-career, $c$ and $d$ early-career) and one research unit $u$. Records $r_1$ and $r_7$ connect the same pair. The intervals of $r_5$ and $r_6$ are $[2015,2024]$ and $[2019,2024]$.}
+\label{fig:running}
+\end{figure}
+
+\begin{example}[Running example]
+\label{ex:running}
+Figure~\ref{fig:running} shows the KG used in the rest of the paper. Records have their own identity and are undirected ($\mathit{dir}=\mathit{undirected}$); the arrows of $r_4$, $r_5$ and $r_6$ only show how these relations are read. $N=\{a,b,c,d,u\}$ with $\tau_N(u)=\mathit{unit}$ and $\tau_N(x)=\mathit{person}$ otherwise; $\alpha_N(a,\mathit{careerStage})=\mathit{senior}$, $\alpha_N(b,\mathit{careerStage})=\mathit{mid}$, and $\alpha_N(c,\mathit{careerStage})=\alpha_N(d,\mathit{careerStage})=\mathit{early}$. The persons $a$ and $c$ form the group \textit{lab}: $\mathit{grp}(a)=\mathit{grp}(c)=\{\mathit{lab}\}$, and $\mathit{grp}(x)=\emptyset$ otherwise. The seven records have the types and intervals shown in the figure. The simple projection has the six edges $\{a,b\},\{b,c\},\{a,c\},\{a,d\},\{a,u\},\{c,u\}$: records $r_1$ and $r_7$ collapse into one adjacency, which is why statistics computed on records and on adjacencies differ.
+\end{example}
+
+\subsection{Data and Configuration}
+
+As in~\cite{alviano2026declarative}, a KG has two JSON resources: a domain-specific data document with \texttt{nodes} and \texttt{edges}, and a configuration mapping JSONPath expressions (Example~\ref{ex:bg-jsonpath}) to components of Definition~\ref{def:kg}. Undeclared fields never reach the reasoner. Examples~\ref{ex:running-data}--\ref{ex:running-config} show the distributed running example (\runningexampleurl), also pictured in Figure~\ref{fig:running-system}.
+
+\begin{example}[Data document]
+\label{ex:running-data}
+The data document of the running example lists the nodes and records of Figure~\ref{fig:running}. Field names are chosen by the data owner; the optional \texttt{sources} field records the sources that attest a relation.
+\begin{lstlisting}[language=json]
+{ "nodes": [
+    { "id": "a", "type": "person", "careerStage": "senior", "groups": ["lab"] },
+    { "id": "b", "type": "person", "careerStage": "mid" },
+    { "id": "c", "type": "person", "careerStage": "early", "groups": ["lab"] },
+    { "id": "d", "type": "person", "careerStage": "early" },
+    { "id": "u", "type": "unit" } ],
+  "edges": [
+    { "id": "r1", "source": "a", "target": "b", "type": "social-tie",
+      "validFrom": 2018, "validTo": 2021, "sources": ["survey"] },
+    { "id": "r2", "source": "b", "target": "c", "type": "social-tie",
+      "validFrom": 2020, "validTo": 2023, "sources": ["survey"] },
+    { "id": "r3", "source": "a", "target": "c", "type": "social-tie",
+      "validFrom": 2019, "validTo": 2020, "sources": ["survey", "registry"] },
+    { "id": "r4", "source": "a", "target": "d", "type": "mentoring",
+      "validFrom": 2021, "validTo": 2024, "sources": ["survey"] },
+    { "id": "r5", "source": "a", "target": "u", "type": "member-of",
+      "validFrom": 2015, "validTo": 2024, "sources": ["registry"] },
+    { "id": "r6", "source": "c", "target": "u", "type": "member-of",
+      "validFrom": 2019, "validTo": 2024, "sources": ["registry"] },
+    { "id": "r7", "source": "a", "target": "b", "type": "collaboration",
+      "validFrom": 2022, "validTo": 2022, "sources": ["registry"] } ] }
+\end{lstlisting}
+\end{example}
+
+\begin{example}[Configuration document]
+\label{ex:running-config}
+The configuration of the running example maps the fields of Example~\ref{ex:running-data} to Definition~\ref{def:kg} and declares two candidate ties for the counterfactual completions of Section~\ref{sec:counterfactuals}. Presentation entries (colours of node and record types) are omitted.
+\begin{lstlisting}[language=json]
+{ "schemaVersion": 2,
+  "graphMapping": {
+    "node": { "idField": "$.id", "labelField": "$.id", "typeField": "$.type",
+              "groupFields": ["$.groups[*]"],
+              "attributes": { "careerStage": "$.careerStage" } },
+    "edge": { "idField": "$.id", "sourceField": "$.source",
+              "targetField": "$.target", "typeField": "$.type",
+              "direction": "undirected", "identity": "multigraph",
+              "validity": { "fromField": "$.validFrom", "toField": "$.validTo" },
+              "provenanceField": "$.sources" } },
+  "graphAnalysis": {
+    "counterfactuals": {
+      "edgeAdditions": [
+        { "id": "x1", "sourceNodeId": "b", "targetNodeId": "d",
+          "edgeType": "social-tie", "cost": 1 },
+        { "id": "x2", "sourceNodeId": "c", "targetNodeId": "d",
+          "edgeType": "social-tie", "cost": 2 } ] } } }
+\end{lstlisting}
+The other components of Definition~\ref{def:kg} are mapped in the same way, for instance \texttt{"weightField": "\$.weight"} or \texttt{"removalCostField": "\$.cutCost"} on records.
+\end{example}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/ui/running-system.png}\\[-2pt]{\small (a)}\\[6pt]
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/running-graph.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\linewidth}
+\includegraphics[width=\linewidth]{figures/running-max-clique.pdf}
+\end{minipage}\\[-2pt]{\small (b)}
+\caption{The running example in the system. (a)~The workspace and result panel after the maximum-clique task. (b)~Drawings produced by the Export 2D action, for the whole graph (left) and the first of the two maximum cliques of Example~\ref{ex:clique} (right). Record types are coloured grey (\textit{social-tie}), green (\textit{collaboration}), amber (\textit{mentoring}) and violet (\textit{member-of}); persons are blue, the unit is green, and result nodes are orange, with their records drawn thicker.}
+\label{fig:running-system}
+\end{figure}
+
+Besides \texttt{graphMapping}, the configuration compiles \texttt{graphAnalysis} (motif templates, community constraints and counterfactual edit spaces) and \texttt{graphIntegrity} (integrity constraints and repairs) into ASP; Sections~\ref{sec:encodings} and~\ref{sec:explanations} describe them with their encodings.
+
+\paragraph{Normalisation.}
+Translation to $\KG$ is defined only if normalisation succeeds. Each identifier or endpoint JSONPath must yield exactly one scalar. Identifiers undergo Unicode decomposition, accent and case removal, and replacement of non-alphanumeric characters; duplicate canonical node IDs and unknown endpoints are errors. In a multigraph, repeated record IDs are merged only when endpoints and metadata match; generated IDs cannot collide with mapped IDs. The configuration must specify its schema version, and unknown properties are rejected. Missing or partial fields instead disable capabilities. Dense node and record numbering is bijective on canonical IDs, allowing each answer-set atom to decode to exactly one data element.
+
+\subsection{Capabilities}
+
+Task availability depends on the data: temporal motifs require intervals on every record, weighted separators costs on every removable element, and strongly connected components directed records. Normalisation computes 16 Boolean \emph{capabilities} (e.g., \texttt{undirectedAdjacency}, \texttt{edgeTypes}, \texttt{edgeIntervals}, \texttt{edgeRemovalCosts}), distinguishing mapped from complete fields. Eight gate tasks; the rest are reported. For example, \texttt{edgeIntervals} requires parsable intervals for all records in one domain (integers or dates). Each task declares requirements, sometimes parameter-dependent (temporal semantics adds \texttt{edgeIntervals}; directed reading adds \texttt{directedEdges}); unmet requirements prevent program generation. Node removal costs are checked only on the query's removable domain.
+
+\subsection{Projections and Completeness Assumptions}
+\label{sec:projections}
+
+A \emph{projection} restricts $\KG$ before reasoning by applying, in order: (1) a temporal window $[t_1,t_2]$ to records whose validity interval $\iota$ intersects it, only when all records have intervals; (2) a confidence threshold on $\kappa$; (3) node type/group filters and, when a window is set, node activity intervals $\iota_N$ (nodes without one remain); (4) an optional single-pass degree filter removing nodes left without incident records; and (5) removal of records whose endpoints were removed. The result is a typed temporal KG. Provenance remains metadata and does not select projections here. Node activity and always-visible types are configured per node type in presentation settings, not graph mapping. Projections are \emph{extensional}: fact generation follows selection, so tasks see only the selected view. Integrity checking (Section~\ref{sec:integrity}) validates source data, not projections. A task may further define a \emph{candidate domain} $D$: solutions draw nodes only from $D$, while the rest of the graph remains visible; the group filter of~\cite{alviano2026declarative} is one example.
+
+Because $\KG$ is partial, every use of default negation must specify how absence is read. The compilers of Section~\ref{sec:encodings} enforce these rules:
+\begin{enumerate}
+  \item \emph{Patterns use the open-world assumption}: motifs and paths require records to be present; absence is never inferred unless declared.
+  \item \emph{Closed-world reading is local and explicit}: a motif can require a relation's absence only with \texttt{closedWorld: true}, and only for listed types, following local closed-world reasoning~\cite{EtzioniGW97}. Temporal templates reject absence conditions, whose meaning would require an unstated persistence assumption.
+  \item \emph{Integrity constraints treat data as complete}: a missing attribute violates the constraint, as in SHACL validation~\cite{KnublauchK17}.
+\end{enumerate}
+Thus each default negation over extensional predicates is justified by one of these assumptions.

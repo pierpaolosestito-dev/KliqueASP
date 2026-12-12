@@ -1,0 +1,16 @@
+\section{ASP Encodings}
+\label{sec:encodings}
+
+For each task family we state the problem, show the generated encoding (listings omit \texttt{\#show} directives), and characterise its answer sets with a proof sketch. We use standard properties of choice rules, constraints and stratified definitions (Section~\ref{sec:background}). Let $D$ be the task's candidate domain: \pred{node/1}, or, for selected group $g$,
+\begin{asp}
+valid(V) :- node(V), group(V,g).
+\end{asp}
+and $\mathit{in}(A)=\{v \mid \texttt{in}(v)\in A\}$ denotes the set selected by an answer set $A$.
+
+\input{sections/05a-cohesive}
+\input{sections/05b-reachability}
+\input{sections/05c-paths}
+\input{sections/05d-motifs}
+\input{sections/05e-communities}
+\input{sections/05f-integrity}
+\input{sections/05g-summary}

@@ -1915,6 +1915,14 @@
     margin: 0;
   }
 
+  /* Each suspended rule is a bordered button: a bullet beside the card only adds noise. */
+  .structural-panel :global(.community-constraint-diagnosis-item > ul) {
+    display: grid;
+    gap: 6px;
+    padding-left: 0;
+    list-style: none;
+  }
+
   .structural-panel :global(.community-constraint-diagnosis-item) {
     padding: var(--kq-space-2);
     border-radius: var(--kq-radius-sm);

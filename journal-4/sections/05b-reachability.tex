@@ -1,0 +1,30 @@
+\subsection{Reachability, Cuts and Coverage}
+\label{sec:reachability}
+
+\noindent\textbf{Components.}
+Connected, weakly connected and strongly connected components use transitive closure and a canonical representative: each node is assigned the least node reachable from it, restricting the representative to mutually reachable nodes for strong components. The complete rules are in Supplementary Material, Section~1. This stratified closure is evaluated by the grounder; materialising \pred{reach/2} for every pair gives quadratic ground size in each component (Section~\ref{sec:evaluation}).
+
+\noindent\textbf{Shortest paths.}
+A shortest $x$--$y$ path of at most $L$ edges is computed in two layers: stratified breadth-first search finds distances, then a choice traverses only arcs that increase distance by one. The complete rules are in Supplementary Material, Section~2. One choice rule is generated per step $i=1,\dots,L$; for undirected graphs, \pred{path_arc/2} reads records in both directions.
+
+\begin{proposition}
+\label{prop:shortest}
+If the distance from $x$ to $y$ is $\ell\le L$, the answer sets are in bijection with the shortest $x$--$y$ paths. If $y$ is not reachable within $L$ edges, the program has no answer set.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The stratified distance layer computes BFS distances through $L$. Each \pred{shortest_path_arc/2} increases distance by one; thus length-$\ell$ sequences ending at $y$ are exactly shortest paths. Strictly increasing distances also make them simple.
+\end{proof}
+Enumeration returns all shortest paths. Optional certificates include \pred{path_shorter_reachable/2}, which recomputes reachability through $\ell-1$ steps and rules out $y$, and, when none is found, the reachable layers through $L$. \pred{path_edge_support/2} names every record supporting each step. In the example, paths $b,a,u$ and $b,c,u$ are shortest; both $r_1$ and $r_7$ support the first step of $b,a,u$.
+
+\noindent\textbf{Separators.}
+A minimum node separator for non-adjacent terminals $x,y$ is a smallest removable-node set disconnecting them. The encoding chooses removable nodes, excludes the terminals, propagates reachability through retained nodes, requires the goal to be unreachable, and minimises the cut size; its complete rules are in Supplementary Material, Section~3.
+The removable domain may be group-restricted. A cost variant minimises \pred{node_removal_cost/2} and requires costs for every removable node (Section~\ref{sec:model}). The edge variant chooses \pred{removed_edge(E)} over \emph{records}, propagating reachability through retained records. Both problems admit maximum-flow algorithms by Menger's theorem; \texttt{optN} enumerates all minimum separators.
+
+\begin{example}
+\label{ex:separator}
+In the running example, the minimum node separator between $b$ and $u$ is $\{a,c\}$. The minimum edge separator between $a$ and $b$ has three records, $\{r_1,r_7,r_2\}$, although the simple projection needs only two adjacencies, $\{a,b\}$ and $\{b,c\}$: the parallel records $r_1$ and $r_7$ must both be removed. A cut computed on \pred{edge/2} would be cheaper than any feasible intervention on the data.
+\end{example}
+
+\noindent\textbf{Dominating sets.}
+A dominating set selects candidates so every target is selected or adjacent to one. The encoding records which selected node covers each target, requires all targets to be covered, and minimises the set size; its complete rules are in Supplementary Material, Section~4.
+Candidate and target domains may differ, answering e.g.\ which members of group $g$ reach every member of group $h$. Directed domination follows arc direction. The unit-weight objective uses clingo's core-guided optimisation option~\cite{GebserKKS12}. If infeasible, a stratified program lists every target no candidate can cover, certifying infeasibility.

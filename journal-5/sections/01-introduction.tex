@@ -1,0 +1,17 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Answer Set Programming (ASP) is a declarative paradigm based on nonmonotonic logic and stable model semantics~\cite{GelfondL88}. It supports combinatorial search, complex constraints and reasoning over heterogeneous relational data, including knowledge-graph optimisation~\cite{chu2023supplier}.
+
+Knowledge Graphs (KGs) represent heterogeneous data as entities connected by typed relations; historical and social-science applications use them for people, institutions, places and events~\cite{DavisGG41,Read54,GenoisVFCSB15}. Analysts ask for dense groups within a period and relation type, why an actor is excluded, what would make them eligible, and which equally good answers exist. Graph algorithms address the structural core efficiently, but each added condition requires procedural changes, while explanations and counterfactuals must be implemented separately.
+
+Our previous paper~\cite{alviano2026declarative} coupled interactive 3D KG exploration with ASP for one task on an untyped graph: the selected context fixes a graph projection, translated into facts for a maximum-clique encoding solved client-side by clingo/WebAssembly, and answer sets return to the visualization. Here we extend the framework to typed temporal KGs and make ASP the layer defining every analysis, explanation and guarantee. The contributions are:
+\begin{itemize}
+  \item a typed temporal KG model whose edge records carry types, attributes, validity intervals, weights, confidence, removal costs and provenance, with explicit assumptions about missing information (Section~\ref{sec:model});
+  \item a uniform ASP representation with a two-level signature, exact encodings of time, decimals and strings, compact facts and task contracts (Section~\ref{sec:facts});
+  \item encodings for cohesive groups (cliques, contextual cliques, $s$-plexes, $k$-cores), reachability, separators, domination, typed and temporal paths, typed motifs, exact constrained modularity, integrity checking with minimum-cost repair and signed triads, with answer-set properties and proof sketches for canonical enumeration, verified symmetry breaking, grounder-side counting, the exact integer modularity objective and certificate programs (Section~\ref{sec:encodings});
+  \item supports, certificates, why-not answers and minimum-cost counterfactual edits within a declared hypothesis space, obtained from the same programs by changing only extensional facts or adding constraints (Section~\ref{sec:explanations});
+  \item a fail-closed certifying architecture that checks certificates and counterfactuals outside the solver and claims optimality or completeness only when proved (Section~\ref{sec:architecture});
+  \item three end-to-end use cases, on Italian psychology history, workplace contact tracing, and data validation with team formation (Section~\ref{sec:case-studies}), and an evaluation on seven KGs and growing synthetic graphs that checks correctness, compares encodings and temporal semantics, validates explanations exhaustively, and separates browser from encoding limits (Section~\ref{sec:evaluation}).
+\end{itemize}
+Relative to~\cite{alviano2026declarative}, everything except the maximum-clique encoding is new; we also reproduce that paper's tables exactly and correct their interpretation (Section~\ref{sec:uc-psychology}).

@@ -1,0 +1,90 @@
+\subsection{Communities}
+\label{sec:communities}
+
+Modularity~\cite{NewmanG04} scores a partition $\mathcal{P}$ of a graph with $m$ edges (or total edge weight $m$) as
+\[
+\mathcal{Q}_\gamma(\mathcal{P})=\sum_{C\in\mathcal{P}}\left[\frac{L_C}{m}-\gamma\left(\frac{D_C}{2m}\right)^{2}\right],
+\]
+where $L_C$ is the number (or weight) of internal edges, $D_C$ the sum of member degrees, and $\gamma$ a resolution parameter. Maximising modularity is NP-hard and exact methods handle only small graphs~\cite{AloiseCCPHP10}, while scalable heuristics such as Louvain do not guarantee optima. On small projections, the exact solver proves optima, handles constraints beyond those heuristics, and enumerates all optimal partitions.
+
+\paragraph{Exact integer objective.}
+Inputs are \pred{modularity_candidate/1}, \pred{modularity_edge(E,U,V)}, \pred{modularity_degree(V,D)}, \pred{modularity_m(M)} and \pred{modularity_resolution(P,R)} encoding $\gamma=P/R$. Weights are first rescaled to integers (Section~\ref{sec:time}).
+
+\begin{proposition}
+\label{prop:modularity-integer}
+For every partition $\mathcal{P}$, $\;4m^2R\cdot\mathcal{Q}_{P/R}(\mathcal{P})=\sum_{C\in\mathcal{P}}\left(4mR\,L_C-P\,D_C^2\right)$.
+\end{proposition}
+The integer right-hand side lets the program maximise $4m^2R$ times modularity exactly, without rounding:
+\begin{asp}
+1 { community(V,C) : modularity_candidate(C), C <= V } 1 :- modularity_candidate(V).
+community_used(C) :- community(_,C).
+:- community_used(C), not community(C,C).
+internal_edge(C,E) :- community(U,C), community(V,C), modularity_edge(E,U,V).
+community_edge_count(C,L) :- community_used(C), L = #count { E : internal_edge(C,E) }.
+community_volume(C,D) :- community_used(C),
+    D = #sum { Deg,V : community(V,C), modularity_degree(V,Deg) }.
+community_score(C,S) :- community_used(C), community_edge_count(C,L),
+    community_volume(C,D), modularity_m(M), modularity_resolution(P,R),
+    S = 4*M*R*L - P*D*D.
+#maximize { S@1,C : community_score(C,S) }.
+\end{asp}
+Section~\ref{sec:time}'s 32-bit caveat applies.
+
+\paragraph{Canonical partitions.}
+Each community is labelled by its smallest member: a node joins only a label no larger than itself, and every used label belongs to its community.
+
+\begin{lemma}
+\label{lem:canonical}
+The answer sets of the first three rules, projected on \pred{community/2}, are in bijection with the partitions of the candidate set.
+\end{lemma}
+\begin{proof}[Proof sketch]
+Given a partition, labelling each block by its minimum yields an answer set; it is the only one for that partition, since the label of a block must be a member of the block that is not larger than any member, i.e.\ its minimum.
+\end{proof}
+This canonical form makes \texttt{optN} enumerate each optimal \emph{partition} once, instead of every relabelling.
+
+\paragraph{Pairwise objective.}
+Using $D_C^2=\sum_{v\in C}d_v^2+2\sum_{u<v,\ u,v\in C}d_ud_v$, Proposition~\ref{prop:modularity-integer}'s objective becomes
+\[
+\sum_{v}\left(4mR\,\ell_v-P\,d_v^2\right)\;+\sum_{C\in\mathcal{P}}\ \sum_{u<v,\ u,v\in C}\left(4mR\,a_{uv}-2P\,d_ud_v\right),
+\]
+where $a_{uv}$ is the number (or weight) of records between $u,v$ and $\ell_v$ the loop count (or weight) at $v$. The first sum is partition-independent. For at most 18 candidates, the system emits \pred{modularity_pair_score(U,V,S)} per non-zero pair coefficient, plus the constant offset, and uses
+\begin{asp}
+#maximize { S@1,U,V : community(U,C), community(V,C), U < V,
+    modularity_pair_score(U,V,S) }.
+\end{asp}
+This removes community aggregates without changing the exact objective or its optima. Its quadratic number of coefficients limits it to small sets; larger sets use the community-level objective.
+
+\paragraph{Exact pruning.}
+Two optional constraints prune only non-optimal partitions: one prevents a community from mixing positive-degree nodes from different components; the other (available in builders, not the interface) requires connectivity among positive-degree members, checked from the smallest such member.
+
+\begin{proposition}
+\label{prop:modularity-connected}
+In every partition of maximum modularity of the unconstrained problem, every community is connected once zero-degree members are ignored. Hence neither constraint changes the set of optimal partitions with positive-degree members.
+\end{proposition}
+\begin{proof}[Proof sketch]
+Let a community $C$ be the union of two non-empty parts $A$ and $B$ with no edge between them and $D_A,D_B>0$. Splitting $C$ into $A$ and $B$ preserves every internal edge and changes the score by $\gamma\,(D_C^2-D_A^2-D_B^2)/4m^2 = 2\gamma D_AD_B/4m^2>0$. So no optimal partition contains such a community.
+\end{proof}
+The same argument exactly factorises the unconstrained problem across positive-weight components, each solved with global $m$ and $\gamma$. Optima add, and global optimal partitions are products of component optima; the system caps this product at $10{,}000$.
+
+\paragraph{Constraints.}
+Because the objective sums community scores, plain ASP constraints express must/cannot-link pairs, bounds on the number of communities, and attribute-conditioned community-size bounds, e.g.:
+\begin{asp}
+:- must_link(A,B), community(A,C), not community(B,C).
+:- community_used(C), community_attribute_max(B,Max),
+   #count { V : community(V,C), community_attribute_member(B,V) } > Max.
+\end{asp}
+The constrained optimum is the best feasible partition for semi-supervised analysis. If constraints conflict, Section~\ref{sec:explanations} finds a cheapest relaxation set.
+
+\paragraph{Alternative formulations.}
+The builders also contain three exact formulations, not exposed in the interface, for studying grounding and search:
+\begin{itemize}
+  \item an \emph{incremental} objective, which assigns to each node, in index order, the exact discrete increment of its community's score, using $(D+d)^2-D^2=2Dd+d^2$ for the volume term;
+  \item an \emph{equivalence} formulation without labels, which guesses a symmetric, transitive \pred{same_community/2} relation, derives the canonical labels, and maximises the pairwise objective above; it is restricted to at most 18 candidates;
+  \item a \emph{threshold} formulation, a decision program asking whether some canonical partition reaches a given scaled score, intended for external search on the objective.
+\end{itemize}
+Section~\ref{sec:evaluation} compares these to the community-level objective: proven optima agree, and threshold queries confirm the optimal value.
+
+\begin{example}
+\label{ex:modularity}
+On the running example, with $m=7$ because $r_1$ and $r_7$ are both counted, the unique optimal partition is $\{\{a,b,d\},\{c,u\}\}$ with scaled score $6$, i.e.\ $\mathcal{Q}=6/196\approx 0.031$.
+\end{example}

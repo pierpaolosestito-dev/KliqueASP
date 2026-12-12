@@ -1,0 +1,236 @@
+\begin{thebibliography}{10}
+
+\bibitem{AhmetajDPS22}
+Shqiponja Ahmetaj, Robert David, Axel Polleres, and Mantas Simkus.
+\newblock Repairing {SHACL} constraint violations using answer set programming.
+\newblock In {\em The Semantic Web -- {ISWC} 2022}, volume 13489 of {\em
+  Lecture Notes in Computer Science}, pages 375--391. Springer, 2022.
+
+\bibitem{AloiseCCPHP10}
+Daniel Aloise, Sonia Cafieri, Gilles Caporossi, Pierre Hansen, Sylvain Perron,
+  and Leo Liberti.
+\newblock Column generation algorithms for exact modularity maximization in
+  networks.
+\newblock {\em Physical Review E}, 82:046112, 2010.
+
+\bibitem{alviano2026declarative}
+Mario Alviano, Eleonora Bilotta, and Pierpaolo Sestito.
+\newblock A declarative framework for constrained clique detection in
+  heterogeneous knowledge graphs via {ASP}.
+\newblock In Damiano Azzolini, Alessandro Bertagnon, Marco Gavanelli, Fabrizio
+  Riguzzi, and Michela Vespa, editors, {\em Proceedings of the 41st Italian
+  Conference on Computational Logic ({CILC} 2026), Ferrara, Italy, June 23--25,
+  2026}, volume 4244 of {\em {CEUR} Workshop Proceedings}. CEUR-WS.org, 2026.
+
+\bibitem{DBLP:journals/tplp/AlvianoRF25}
+Mario Alviano, Luis Angel~Rodriguez Reiners, and Wolfgang Faber.
+\newblock {ASP} chef grows mustache to look better.
+\newblock {\em Theory Pract. Log. Program.}, 25(4):417--436, 2025.
+
+\bibitem{BalasundaramBH11}
+Balabhaskar Balasundaram, Sergiy Butenko, and Illya~V. Hicks.
+\newblock Clique relaxations in social network analysis: The maximum k-plex
+  problem.
+\newblock {\em Operations Research}, 59(1):133--142, 2011.
+
+\bibitem{BatageljZ03}
+Vladimir Batagelj and Matja{\v{z}} Zaver{\v{s}}nik.
+\newblock An {O(m)} algorithm for cores decomposition of networks.
+\newblock arXiv:cs/0310049, 2003.
+
+\bibitem{BellomariniBGM23}
+Luigi Bellomarini, Marco Benedetti, Andrea Gentili, Davide Magnanimi, and
+  Emanuel Sallinger.
+\newblock {KG-Roar}: Interactive {D}atalog-based reasoning on virtual knowledge
+  graphs.
+\newblock {\em Proceedings of the {VLDB} Endowment}, 16(12):4014--4017, 2023.
+
+\bibitem{Bertossi11}
+Leopoldo~E. Bertossi.
+\newblock {\em Database Repairing and Consistent Query Answering}.
+\newblock Synthesis Lectures on Data Management. Morgan {\&} Claypool
+  Publishers, 2011.
+
+\bibitem{BronK73}
+Coen Bron and Joep Kerbosch.
+\newblock Algorithm 457: Finding all cliques of an undirected graph.
+\newblock {\em Communications of the {ACM}}, 16(9):575--577, 1973.
+
+\bibitem{DBLP:journals/tplp/CalimeriFGIKKLM20}
+Francesco Calimeri, Wolfgang Faber, Martin Gebser, Giovambattista Ianni, Roland
+  Kaminski, Thomas Krennwallner, Nicola Leone, Marco Maratea, Francesco Ricca,
+  and Torsten Schaub.
+\newblock {ASP}-{Core}-2 input language format.
+\newblock {\em Theory Pract. Log. Program.}, 20(2):294--309, 2020.
+
+\bibitem{CartwrightH56}
+Dorwin Cartwright and Frank Harary.
+\newblock Structural balance: a generalization of {H}eider's theory.
+\newblock {\em Psychological Review}, 63(5):277--293, 1956.
+
+\bibitem{CasteigtsHMZ21}
+Arnaud Casteigts, Anne-Sophie Himmel, Hendrik Molter, and Philipp Zschoche.
+\newblock Finding temporal paths under waiting time constraints.
+\newblock {\em Algorithmica}, 83(9):2754--2802, 2021.
+
+\bibitem{ChangXS22}
+Lijun Chang, Mouyi Xu, and Darren Strash.
+\newblock Efficient maximum $k$-plex computation over large sparse graphs.
+\newblock {\em Proceedings of the {VLDB} Endowment}, 16(2):127--139, 2022.
+
+\bibitem{ChapmanJ09}
+Adriane Chapman and H.~V. Jagadish.
+\newblock Why not?
+\newblock In {\em Proceedings of the {ACM} {SIGMOD} International Conference on
+  Management of Data}, pages 523--534, 2009.
+
+\bibitem{chu2023supplier}
+Cuong~Xuan Chu, Mohamed~H Gad-Elrab, Trung-Kien Tran, Marvin Schiller, Evgeny
+  Kharlamov, and Daria Stepanova.
+\newblock Supplier optimization at bosch with knowledge graphs and answer set
+  programming.
+\newblock In {\em European Semantic Web Conference}, pages 200--204. Springer,
+  2023.
+
+\bibitem{DavisGG41}
+Allison Davis, Burleigh~B. Gardner, and Mary~R. Gardner.
+\newblock {\em Deep South: A Social Anthropological Study of Caste and Class}.
+\newblock University of Chicago Press, 1941.
+
+\bibitem{Davis67}
+James~A. Davis.
+\newblock Clustering and structural balance in graphs.
+\newblock {\em Human Relations}, 20(2):181--187, 1967.
+
+\bibitem{DebrouvierPPS21}
+Ariel Debrouvier, Eliseo Parodi, Mat{\'i}as Perazzo, Valeria Soliani, and
+  Alejandro Vaisman.
+\newblock A model and query language for temporal graph databases.
+\newblock {\em The {VLDB} Journal}, 30(5):825--858, 2021.
+
+\bibitem{EiterGO23}
+Thomas Eiter, Tobias Geibinger, and Johannes Oetsch.
+\newblock Contrastive explanations for answer-set programs.
+\newblock In {\em Logics in Artificial Intelligence ({JELIA} 2023)}, volume
+  14281 of {\em Lecture Notes in Computer Science}, pages 73--89. Springer,
+  2023.
+
+\bibitem{EiterGL97}
+Thomas Eiter, Georg Gottlob, and Nicola Leone.
+\newblock Abduction from logic programs: Semantics and complexity.
+\newblock {\em Theoretical Computer Science}, 189(1-2):129--177, 1997.
+
+\bibitem{FaberPL11}
+Wolfgang Faber, Gerald Pfeifer, and Nicola Leone.
+\newblock Semantics and complexity of recursive aggregates in answer set
+  programming.
+\newblock {\em Artificial Intelligence}, 175(1):278--298, 2011.
+
+\bibitem{GanjiBS17}
+Mohadeseh Ganji, James Bailey, and Peter~J. Stuckey.
+\newblock A declarative approach to constrained community detection.
+\newblock In {\em Principles and Practice of Constraint Programming -- {CP}
+  2017}, volume 10416 of {\em Lecture Notes in Computer Science}, pages
+  477--494. Springer, 2017.
+
+\bibitem{GareyJ79}
+Michael~R. Garey and David~S. Johnson.
+\newblock {\em Computers and Intractability: A Guide to the Theory of
+  {NP}-Completeness}.
+\newblock W. H. Freeman, 1979.
+
+\bibitem{GebserKKS12}
+Martin Gebser, Roland Kaminski, Benjamin Kaufmann, and Torsten Schaub.
+\newblock {\em Answer Set Solving in Practice}.
+\newblock Synthesis Lectures on Artificial Intelligence and Machine Learning.
+  Morgan {\&} Claypool Publishers, 2012.
+
+\bibitem{GebserKKS19}
+Martin Gebser, Roland Kaminski, Benjamin Kaufmann, and Torsten Schaub.
+\newblock Multi-shot {ASP} solving with clingo.
+\newblock {\em Theory and Practice of Logic Programming}, 19(1):27--82, 2019.
+
+\bibitem{GebserKS09}
+Martin Gebser, Benjamin Kaufmann, and Torsten Schaub.
+\newblock Solution enumeration for projected {B}oolean search problems.
+\newblock In {\em Integration of {AI} and {OR} Techniques in Constraint
+  Programming for Combinatorial Optimization Problems ({CPAIOR})}, volume 5547
+  of {\em Lecture Notes in Computer Science}, pages 71--86. Springer, 2009.
+
+\bibitem{GelfondL88}
+Michael Gelfond and Vladimir Lifschitz.
+\newblock The stable model semantics for logic programming.
+\newblock In {\em Logic Programming, Proceedings of the Fifth International
+  Conference and Symposium}, pages 1070--1080. {MIT} Press, 1988.
+
+\bibitem{GenoisVFCSB15}
+Mathieu G{\'{e}}nois, Christian~L. Vestergaard, Julie Fournet, Andr{\'{e}}
+  Panisson, Isabelle Bonmarin, and Alain Barrat.
+\newblock Data on face-to-face contacts in an office building suggest a
+  low-cost vaccination strategy based on community linkers.
+\newblock {\em Network Science}, 3(3):326--347, 2015.
+
+\bibitem{KempeKK02}
+David Kempe, Jon~M. Kleinberg, and Amit Kumar.
+\newblock Connectivity and inference problems for temporal networks.
+\newblock {\em Journal of Computer and System Sciences}, 64(4):820--842, 2002.
+
+\bibitem{KnublauchK17}
+Holger Knublauch and Dimitris Kontokostas.
+\newblock Shapes constraint language ({SHACL}).
+\newblock W3C Recommendation, 2017.
+
+\bibitem{KumarSSF16}
+Srijan Kumar, Francesca Spezzano, V.~S. Subrahmanian, and Christos Faloutsos.
+\newblock Edge weight prediction in weighted signed networks.
+\newblock In {\em {IEEE} 16th International Conference on Data Mining
+  ({ICDM})}, pages 221--230, 2016.
+
+\bibitem{LiuGS23}
+Penghang Liu, Valerio Guarrasi, and Ahmet~Erdem Sar{\i}y{\"u}ce.
+\newblock Temporal network motifs: Models, limitations, evaluation.
+\newblock {\em IEEE Transactions on Knowledge and Data Engineering},
+  35(1):945--957, 2023.
+
+\bibitem{McConnellMNS11}
+Ross~M. McConnell, Kurt Mehlhorn, Stefan N{\"{a}}her, and Pascal Schweitzer.
+\newblock Certifying algorithms.
+\newblock {\em Computer Science Review}, 5(2):119--161, 2011.
+
+\bibitem{MendelzonW95}
+Alberto~O. Mendelzon and Peter~T. Wood.
+\newblock Finding regular simple paths in graph databases.
+\newblock {\em {SIAM} Journal on Computing}, 24(6):1235--1258, 1995.
+
+\bibitem{NewmanG04}
+Mark E.~J. Newman and Michelle Girvan.
+\newblock Finding and evaluating community structure in networks.
+\newblock {\em Physical Review E}, 69:026113, 2004.
+
+\bibitem{ParanjapeBL17}
+Ashwin Paranjape, Austin~R. Benson, and Jure Leskovec.
+\newblock Motifs in temporal networks.
+\newblock In {\em Proceedings of the Tenth {ACM} International Conference on
+  Web Search and Data Mining ({WSDM})}, pages 601--610, 2017.
+
+\bibitem{Read54}
+Kenneth~E. Read.
+\newblock Cultures of the central highlands, {N}ew {G}uinea.
+\newblock {\em Southwestern Journal of Anthropology}, 10(1):1--43, 1954.
+
+\bibitem{Reiter87}
+Raymond Reiter.
+\newblock A theory of diagnosis from first principles.
+\newblock {\em Artificial Intelligence}, 32(1):57--95, 1987.
+
+\bibitem{SpinrathBE26}
+Christopher Spinrath, Angela Bonifati, and Rachid Echahed.
+\newblock Repairing property graphs under {PG}-constraints.
+\newblock {\em Proceedings of the VLDB Endowment}, 19(6):1212--1225, 2026.
+
+\bibitem{Zachary77}
+Wayne~W. Zachary.
+\newblock An information flow model for conflict and fission in small groups.
+\newblock {\em Journal of Anthropological Research}, 33(4):452--473, 1977.
+
+\end{thebibliography}

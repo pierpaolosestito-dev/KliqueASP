@@ -7,7 +7,7 @@ const panel = await readFile(new URL("../src/lib/kliqueasp/components/IntegrityP
 test("integrity results keep highlighting concise and expose complete evidence on demand", () => {
   assert.match(panel, /aria-pressed=\{selectedViolationKey === integrityViolationKey\(violation\)\}/);
   assert.match(panel, /on:click=\{\(\) => highlightViolation\(violation, index\)\}/);
-  assert.match(panel, /\{violation\.nodeIds\.length\} nodes · \{violationEdgeIds\(violation\)\.length\} edges involved/);
+  assert.match(panel, /\{violation\.nodeIds\.length\} \{violation\.nodeIds\.length === 1 \? "node" : "nodes"\} · \{violationEdgeIds\(violation\)\.length\} \{violationEdgeIds\(violation\)\.length === 1 \? "edge" : "edges"\} involved/);
   assert.match(panel, /aria-expanded=\{expandedViolationIndex === index\}/);
   assert.match(panel, /\{#if expandedViolationIndex === index\}[\s\S]*?items=\{violation\.nodeIds\}[\s\S]*?<ResultActions\s+resultName=\{`violation \$\{index \+ 1\}`\}\s+show2D=\{highlightOwner === "violation"\}/);
   assert.match(panel, /items=\{violationEdgeIds\(violation\)\} resetKey=\{violation\} label="violation edges"/);

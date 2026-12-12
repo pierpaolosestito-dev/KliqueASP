@@ -1,0 +1,70 @@
+\subsection{Reachability, Cuts and Coverage}
+\label{sec:reachability}
+
+\paragraph{Components.}
+Connected, weakly connected and strongly connected components use transitive closure and a canonical representative:
+\begin{asp}
+reach(V,V) :- node(V).
+reach(U,V) :- node(U), node(V), edge(U,V).
+reach(U,W) :- reach(U,V), edge(V,W), node(W).
+component(V,R) :- node(V), R = #min { U : reach(U,V) }.
+\end{asp}
+For strong components the minimum ranges over $U$ mutually reachable with $V$. The stratified program is evaluated by the grounder; materialising \pred{reach/2} for every pair gives quadratic ground size in each component (Section~\ref{sec:evaluation}).
+
+\paragraph{Shortest paths.}
+A shortest $x$--$y$ path of at most $L$ edges is computed in two layers: stratified breadth-first search finds distances, then a choice traverses shortest-path arcs:
+\begin{asp}
+path_reachable(S,0) :- start_node(S).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(U,D), path_arc(U,V), node(V).
+path_reachable(V,D+1) :- path_depth(D), D < L, path_reachable(V,D).
+path_shortest_distance(S,0) :- start_node(S).
+path_shortest_distance(V,D+1) :- path_depth(D), D < L,
+    path_reachable(V,D+1), not path_reachable(V,D).
+path_length(Len) :- goal_node(G), path_shortest_distance(G,Len).
+shortest_path_arc(U,V) :- path_shortest_distance(U,D),
+    path_shortest_distance(V,D+1), path_arc(U,V).
+at(0,S) :- start_node(S).
+1 { at(i,V) : shortest_path_arc(U,V), at(i-1,U) } 1 :- path_length(Len), Len >= i.
+:- goal_node(G), not path_shortest_distance(G,_).
+:- path_length(Len), goal_node(G), not at(Len,G).
+\end{asp}
+One choice rule is generated per step $i=1,\dots,L$; for undirected graphs, \pred{path_arc/2} reads records in both directions.
+
+\begin{proposition}
+\label{prop:shortest}
+If the distance from $x$ to $y$ is $\ell\le L$, the answer sets are in bijection with the shortest $x$--$y$ paths. If $y$ is not reachable within $L$ edges, the program has no answer set.
+\end{proposition}
+\begin{proof}[Proof sketch]
+The stratified distance layer computes BFS distances through $L$. Each \pred{shortest_path_arc/2} increases distance by one; thus length-$\ell$ sequences ending at $y$ are exactly shortest paths. Strictly increasing distances also make them simple.
+\end{proof}
+Enumeration returns all shortest paths. Optional certificates include \pred{path_shorter_reachable/2}, which recomputes reachability through $\ell-1$ steps and rules out $y$, and, when none is found, the reachable layers through $L$. \pred{path_edge_support/2} names every record supporting each step. In the example, paths $b,a,u$ and $b,c,u$ are shortest; both $r_1$ and $r_7$ support the first step of $b,a,u$.
+
+\paragraph{Separators.}
+A minimum node separator for non-adjacent terminals $x,y$ is a smallest removable-node set disconnecting them:
+\begin{asp}
+{ removed(V) : removable_node(V) }.
+:- removed(V), start_node(V).
+:- removed(V), goal_node(V).
+reachable(S) :- start_node(S).
+reachable(V) :- reachable(U), edge(U,V), not removed(V).
+:- goal_node(G), reachable(G).
+#minimize { 1,V : removed(V) }.
+\end{asp}
+The removable domain may be group-restricted. A cost variant minimises \pred{node_removal_cost/2} and requires costs for every removable node (Section~\ref{sec:model}). The edge variant chooses \pred{removed_edge(E)} over \emph{records}, propagating reachability through retained records. Both problems admit maximum-flow algorithms by Menger's theorem; \texttt{optN} enumerates all minimum separators.
+
+\begin{example}
+\label{ex:separator}
+In the running example, the minimum node separator between $b$ and $u$ is $\{a,c\}$. The minimum edge separator between $a$ and $b$ has three records, $\{r_1,r_7,r_2\}$, although the simple projection needs only two adjacencies, $\{a,b\}$ and $\{b,c\}$: the parallel records $r_1$ and $r_7$ must both be removed. A cut computed on \pred{edge/2} would be cheaper than any feasible intervention on the data.
+\end{example}
+
+\paragraph{Dominating sets.}
+A dominating set selects candidates so every target is selected or adjacent to one:
+\begin{asp}
+{ in(V) : candidate_node(V) }.
+dominated_by(V,V) :- target_node(V), in(V).
+dominated_by(V,U) :- target_node(V), in(U), U != V, edge(U,V).
+dominated(V) :- dominated_by(V,_).
+:- target_node(V), not dominated(V).
+#minimize { 1,V : in(V) }.
+\end{asp}
+Candidate and target domains may differ, answering e.g.\ which members of group $g$ reach every member of group $h$. Directed domination follows arc direction. The unit-weight objective uses core-guided optimisation~\cite{AndresKMS12}. If infeasible, a stratified program lists every target no candidate can cover, certifying infeasibility.

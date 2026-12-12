@@ -46,6 +46,13 @@ export interface GraphDiagnostic {
   severity: "error" | "warning";
   message: string;
   recordIndex?: number;
+  /** For incomplete capabilities: the capability that is mapped but not complete. */
+  capability?: string;
+  /** For incomplete capabilities: the nodes or edges that lack a valid value (at most 50). */
+  incompleteElements?: string[];
+  /** For incomplete capabilities: how many nodes or edges lack a valid value, and out of how many. */
+  incompleteCount?: number;
+  elementCount?: number;
 }
 
 export interface CapabilityStatus {
@@ -581,6 +588,52 @@ export function checkNodeRemovalCostCapabilityForCandidates(
     configured: true,
     ...(reasons.length > 0 ? { reason: reasons.join("; ") } : {})
   };
+}
+
+/**
+ * Lists the nodes or edges that lack a valid value for a mapped capability, so that the
+ * warning can name them. Returns null for capabilities that are not checked element by element.
+ */
+function findIncompleteCapabilityElements(
+  capability: string,
+  nodes: NormalizedGraphNode[],
+  rawEdges: unknown[],
+  edgeMapping: GraphFieldMapping
+): { ids: string[]; total: number } | null {
+  const nodeName = (node: NormalizedGraphNode) => String(node.label ?? node.id);
+  const nodeCheck: Record<string, (node: NormalizedGraphNode) => boolean> = {
+    nodeTypes: (node) => Boolean(node.analysis?.type),
+    nodeRoles: (node) => Array.isArray(node.analysis?.roles) && (node.analysis?.roles as unknown[]).length > 0,
+    nodeGroups: (node) => Array.isArray(node.analysis?.groups) && (node.analysis?.groups as unknown[]).length > 0,
+    nodeRemovalCosts: (node) => positiveSafeInteger(node.analysis?.removalCost) !== null
+  };
+  if (nodeCheck[capability]) {
+    return { ids: nodes.filter((node) => !nodeCheck[capability](node)).map(nodeName), total: nodes.length };
+  }
+  const edgeName = (edge: unknown, index: number) => {
+    const values = edgeMapping.idField ? graphPathValues(edge, edgeMapping.idField) : [];
+    return values.length === 1 && isGraphIdentifierScalar(values[0]) ? String(values[0]) : `edge ${index + 1}`;
+  };
+  const fromField = edgeMapping.validity?.fromField;
+  const toField = edgeMapping.validity?.toField;
+  const edgeCheck: Record<string, (edge: unknown) => boolean> = {
+    edgeTypes: (edge) => String(firstMappedValue(edge, edgeMapping.typeField, undefined) ?? "").trim() !== "",
+    edgeIntervals: (edge) => {
+      const from = parseGraphTemporalValue(firstMappedValue(edge, fromField, undefined));
+      const to = parseGraphTemporalValue(firstMappedValue(edge, toField, undefined));
+      return from !== null && to !== null && from.domain === to.domain && from.value <= to.value;
+    },
+    edgeWeights: (edge) => aspNumericTerm(firstMappedValue(edge, edgeMapping.weightField, undefined)) !== null,
+    edgeProvenance: (edge) =>
+      (normalizeProvenanceReferences(graphPathValues(edge, edgeMapping.provenanceField ?? ""))?.length ?? 0) > 0
+  };
+  if (edgeCheck[capability]) {
+    return {
+      ids: rawEdges.flatMap((edge, index) => edgeCheck[capability](edge) ? [] : [edgeName(edge, index)]),
+      total: rawEdges.length
+    };
+  }
+  return null;
 }
 
 function makeCapabilities(
@@ -2850,10 +2903,19 @@ export function normalizeGraphData(
 
   for (const [name, status] of Object.entries(capabilities)) {
     if (!status.configured || status.available || !status.reason) continue;
+    const incomplete = findIncompleteCapabilityElements(name, nodes, rawEdges, edgeMapping);
     diagnostics.push({
       code: `incomplete-capability-${name}`,
       severity: "warning",
-      message: status.reason
+      message: status.reason,
+      capability: name,
+      ...(incomplete
+        ? {
+          incompleteElements: incomplete.ids.slice(0, 50),
+          incompleteCount: incomplete.ids.length,
+          elementCount: incomplete.total
+        }
+        : {})
     });
   }
 

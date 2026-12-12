@@ -1,0 +1,31 @@
+\subsection{Summary}
+\label{sec:encodings-summary}
+
+Table~\ref{tab:complexity} summarises the encodings. For polynomial tasks, ASP supplies uniform inputs and witnesses, all-optima enumeration, candidate domains and costs, and integration with explanations and counterfactuals, even when search is unnecessary. NP-hard tasks require guess-and-check.
+
+\begin{table}[t]
+\centering
+\caption{Complexity of the implemented problems and the shape of their encodings. S: stratified (solved by the grounder); G\&C: guess and check; OPT: optimization; ENUM: enumeration of answer sets.}
+\label{tab:complexity}
+\small
+\begin{tabular}{p{4.3cm}p{3.4cm}p{2.1cm}p{4.2cm}}
+\toprule
+\textbf{Problem} & \textbf{Complexity} & \textbf{Encoding} & \textbf{Witness or certificate} \\
+\midrule
+Components (connected, weak, strong) & linear & S & canonical root \\
+$k$-core & linear & OPT / S & peeling rounds (Lemma~\ref{lem:staged-peeling}) \\
+Shortest path, bounded no-route & linear & S + choice & all shortest paths, minimality \\
+Node and edge separators & polynomial (max-flow) & G\&C + OPT & reachable side; all optima \\
+Integrity diagnosis, signed triads & polynomial & S & reified violations, dyads \\
+Maximum clique & NP-hard & G\&C + OPT & edge supports \\
+Maximum $s$-plex & NP-hard & G\&C decision + binary search & missing ties \\
+Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM; S verifier & \pred{out/1}; blockers (Prop.~\ref{prop:maximal-kplex}) \\
+Minimum dominating set & NP-hard & G\&C + OPT & domination support \\
+Typed simple path ($L$ in input) & NP-complete & G\&C & supporting records, instant \\
+Typed motif (template in input) & NP-complete & G\&C / S for counts & edge supports \\
+Maximum modularity (constrained) & NP-hard & G\&C + OPT & community scores \\
+Minimum-cost integrity repair & NP-hard & G\&C + OPT & chosen actions \\
+Membership in some optimum & two optimization calls & OPT & optimum gap \\
+\bottomrule
+\end{tabular}
+\end{table}
