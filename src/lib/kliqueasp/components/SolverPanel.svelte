@@ -1297,6 +1297,7 @@
     border-radius: var(--solver-badge-radius);
     margin-left: 6px;
     flex: 0 0 auto;
+    align-self: flex-start;
     font-weight: 650;
   }
 
