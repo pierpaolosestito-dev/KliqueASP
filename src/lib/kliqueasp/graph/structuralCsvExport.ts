@@ -457,7 +457,7 @@ export interface KPlexWitnessCsvOptions {
   maximality?: MaximalKPlexWitnessExplanation;
 }
 
-/** Preserves the legacy row layout for maximum-cardinality k-plexes and keeps maximality evidence compact. */
+/** Preserves the legacy row layout for maximum-cardinality s-plexes and keeps maximality evidence compact. */
 export function buildKPlexWitnessCsv({
   semantics,
   explanation,
@@ -467,7 +467,7 @@ export function buildKPlexWitnessCsv({
   const sourceNodeIds = explanation.nodeIds.map((nodeId) => sourceIdByNodeId[nodeId] ?? nodeId);
 
   if (semantics === "inclusion_maximal") {
-    if (!maximality) throw new Error("The maximal k-plex CSV requires the ASP maximality certificate.");
+    if (!maximality) throw new Error("The maximal s-plex CSV requires the ASP maximality certificate.");
     const missingTiePairs = maximality.missingTiePairs.map(([first, second]) => [
       sourceIdByNodeId[first] ?? first,
       sourceIdByNodeId[second] ?? second
@@ -530,7 +530,7 @@ export function buildKPlexWitnessCsv({
   return serializeCsv(rows);
 }
 
-/** Exports the fixed-cohort k-plex infeasibility witness with its candidate and projection scope. */
+/** Exports the fixed-cohort s-plex infeasibility witness with its candidate and projection scope. */
 export function buildKPlexCompletionWhyNotCsv(
   certificate: KPlexCompletionWhyNot,
   sourceIdByNodeId: Record<string, string>

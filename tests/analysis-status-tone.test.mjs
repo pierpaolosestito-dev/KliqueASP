@@ -31,7 +31,7 @@ test("distinguishes verified success, incomplete outcomes, and execution errors"
   assert.equal(getAnalysisStatusTone("Cost optimum proven · proposal not applied"), "success");
   assert.equal(getAnalysisStatusTone("Complete count"), "success");
   assert.equal(getAnalysisStatusTone("Complete partition · all components"), "success");
-  assert.equal(getAnalysisStatusTone("Maximal k-plex certified · one result shown"), "success");
+  assert.equal(getAnalysisStatusTone("Maximal s-plex certified · one result shown"), "success");
   assert.equal(getAnalysisStatusTone("Complete comparison · 2 scenarios"), "success");
   assert.equal(getAnalysisStatusTone("Relationship already satisfied · no change needed"), "success");
   assert.equal(getAnalysisStatusTone("Minimum cost proven · one proposal among any ties"), "success");

@@ -14,9 +14,9 @@ export function getStructuralTaskQuestion(context: StructuralTaskQuestionContext
   const { task, parameter, directedGraph, kCoreMode } = context;
   switch (task) {
     case "kPlex":
-      return `What is the largest k-plex at threshold s=${parameter}?`;
+      return `What is the largest s-plex at threshold s=${parameter}?`;
     case "maximalKPlex":
-      return `Which k-plexes at threshold s=${parameter} cannot be extended by adding other nodes?`;
+      return `Which s-plexes at threshold s=${parameter} cannot be extended by adding other nodes?`;
     case "kCore": {
       const directedDegree = kCoreMode === "in"
         ? " counting predecessors"

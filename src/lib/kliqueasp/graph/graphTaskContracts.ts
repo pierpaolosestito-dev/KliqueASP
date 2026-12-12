@@ -389,7 +389,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["in/1", "missing_tie/2"],
       resultFields: ["targetNodeId", "s", "globalMaximumSize", "maximumContainingSize", "sizeGap", "outcome", "witnessNodeIds", "missingPairs"],
       supportedEnumeration: ["one-maximum"],
-      visualization: "Highlights the maximum-size k-plex that contains the node, including the allowed missing pairs.",
+      visualization: "Highlights the maximum-size s-plex that contains the node, including the allowed missing pairs.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kPlexMaximumMembershipCounterfactual",
@@ -403,7 +403,7 @@ export const GRAPH_TASK_CONTRACTS: Readonly<GraphTaskContractRegistry> = Object.
       witnessPredicates: ["cf_kpmc_add_edge/1", "in/1", "missing_tie/2"],
       resultFields: ["targetNodeId", "s", "globalMaximumSize", "maximumContainingSize", "sizeGap", "outcome", "witnessNodeIds", "missingPairs", "selectedEdges", "candidateCount", "totalCost", "testedCandidateSets"],
       supportedEnumeration: ["one-proven-minimum-cost-proposal"],
-      visualization: "Shows the maximum k-plex with the target on the hypothetical graph and only the selected candidate additions; observed data and unselected edges remain unchanged.",
+      visualization: "Shows the maximum s-plex with the target on the hypothetical graph and only the selected candidate additions; observed data and unselected edges remain unchanged.",
       requiredCapabilities: ["undirectedAdjacency"]
     }, {
       id: "kPlexCompletionCounterfactual",
@@ -1128,8 +1128,8 @@ export function getTaskEnumerationDescription(
   const descriptions: Readonly<Record<Exclude<GraphTaskEnumerationId, GraphCliqueMode>, string>> = {
     "one-maximum": "a single optimum",
     "all-maximum": "enumeration of all optima",
-    "certified-one-maximal": "a certified maximal k-plex",
-    "all-maximal": "enumeration of all maximal k-plexes",
+    "certified-one-maximal": "a certified maximal s-plex",
+    "all-maximal": "enumeration of all maximal s-plexes",
     "unique-core": "unique k-core at the chosen threshold",
     "complete-deterministic-partition": "complete deterministic partition",
     "one-shortest-path": "a simple path of minimum length within the configured limit",

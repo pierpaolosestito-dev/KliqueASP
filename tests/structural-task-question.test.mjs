@@ -14,7 +14,7 @@ const base = {
 
 test("structural task questions cover every primary task with its selected parameter", () => {
   const cases = [
-    ["kPlex", "largest k-plex", "s=2"],
+    ["kPlex", "largest s-plex", "s=2"],
     ["maximalKPlex", "cannot be extended", "s=2"],
     ["kCore", "k-core", "k=2"],
     ["components", "maximal connected components", "undirected"],

@@ -65,7 +65,7 @@ test("il preset temporale configura colori distinti per i tipi d'arco presenti",
   assert.equal(getGraphDisplayEdgeTypeColor(normalized.links[0], graphConfig.colors.edgeTypes), "#38bdf8");
 });
 
-test("la timeline schema v2 proietta gli stessi archi nei fatti ASP e conserva i massimi k-plex", async () => {
+test("la timeline schema v2 proietta gli stessi archi nei fatti ASP e conserva i massimi s-plex", async () => {
   const normalized = normalizeGraphData(dataset, graphConfig);
   assert.equal(normalized.valid, true, JSON.stringify(normalized.diagnostics));
   assert.equal(normalized.capabilities.edgeIntervals.available, true);
@@ -112,7 +112,7 @@ test("la timeline schema v2 proietta gli stessi archi nei fatti ASP e conserva i
     assert.deepEqual(
       aspMaximumSets.sort((left, right) => left.join("\u0000").localeCompare(right.join("\u0000"))),
       expectedMaximumSets.sort((left, right) => left.join("\u0000").localeCompare(right.join("\u0000"))),
-      `k-plex ASP e riferimento esaustivo devono coincidere in ${start}–${end}`
+      `s-plex ASP e riferimento esaustivo devono coincidere in ${start}–${end}`
     );
   }
 });

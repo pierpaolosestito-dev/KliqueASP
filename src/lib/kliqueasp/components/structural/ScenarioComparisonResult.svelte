@@ -314,7 +314,7 @@
       {pendingScenarioComparison === "kCore" ? "Comparison in progress…" : "Compare the k-core across all scenarios"}
     </button>
   {:else if task === "kPlex"}
-    <p>Compares the maximum-cardinality k-plexes in each scenario, with the same parameters.</p>
+    <p>Compares the maximum-cardinality s-plexes in each scenario, with the same parameters.</p>
     {#if !enumerateAllOptima}
       <small id="kplex-scenario-optima-readiness" class="field-note scenario-readiness-note">Turn on “All optima” to enable the comparison.</small>
     {/if}
@@ -326,7 +326,7 @@
       aria-describedby={descriptionIds}
       disabled={running || !taskRequirementsAvailable || invalidParameter || !enumerateAllOptima}
     >
-      {pendingScenarioComparison === "kPlex" ? "Comparison in progress…" : "Compare the maximum k-plexes across all scenarios"}
+      {pendingScenarioComparison === "kPlex" ? "Comparison in progress…" : "Compare the maximum s-plexes across all scenarios"}
     </button>
   {:else if componentTask}
     <p>Recomputes the components on every scenario and follows the component of a reference node.</p>
@@ -464,30 +464,30 @@
     {/if}
   {:else if task === "kPlex"}
     {#if provenanceKPlexComparisonRunning}
-      <div class="scenario-status" role="status">{provenanceKPlexComparisonProgress || "Computing the maximum k-plexes across the declared scenarios…"}</div>
+      <div class="scenario-status" role="status">{provenanceKPlexComparisonProgress || "Computing the maximum s-plexes across the declared scenarios…"}</div>
     {/if}
     {#if provenanceKPlexComparisonError}
       <AnalysisErrorMessage message={provenanceKPlexComparisonError} />
     {/if}
     {#if provenanceKPlexComparison}
       {@const exhaustive = provenanceKPlexComparison.worldAssumption === "finite-exhaustive-worlds"}
-      <section class="scenario-comparison" aria-label="Stability of the maximum k-plexes across provenance scenarios">
+      <section class="scenario-comparison" aria-label="Stability of the maximum s-plexes across provenance scenarios">
         <StatTiles
-          ariaLabel="Maximum k-plex stability across scenarios"
+          ariaLabel="Maximum s-plex stability across scenarios"
           items={exhaustive
             ? [
-              { label: "Present in all maximum k-plexes", value: count(provenanceKPlexComparison.stableNodeIds.length), emphasis: true },
+              { label: "Present in all maximum s-plexes", value: count(provenanceKPlexComparison.stableNodeIds.length), emphasis: true },
               { label: "Present in some", value: count(provenanceKPlexBraveOnlyCount) },
               { label: "Candidates never selected", value: count(provenanceKPlexNotBraveCount) }
             ]
             : [
-              { label: "Present in all maximum k-plexes", value: count(provenanceKPlexComparison.stableNodeIds.length), emphasis: true },
+              { label: "Present in all maximum s-plexes", value: count(provenanceKPlexComparison.stableNodeIds.length), emphasis: true },
               { label: "Not present in all", value: count(provenanceKPlexComparison.nonUniversalNodeIds.length) }
             ]}
         />
         <div class="scenario-summary" role="status">
           {provenanceKPlexComparison.scenarioCount} scenarios · s={provenanceKPlexComparison.s} ·
-          {provenanceKPlexComparison.totalOptimalAnswerSetCount} maximum k-plexes computed
+          {provenanceKPlexComparison.totalOptimalAnswerSetCount} maximum s-plexes computed
         </div>
         <div class="scenario-list">
           {#each visibleProvenanceKPlexScenarios as scenario (scenario.scenarioId)}
@@ -502,7 +502,7 @@
           total={provenanceKPlexComparison.scenarios.length}
           visible={visibleProvenanceKPlexScenarios.length}
           pageSize={scenarioSummaryPageSize}
-          label="k-plex scenarios"
+          label="s-plex scenarios"
           showMore={() => visibleKPlexScenarioLimit += scenarioSummaryPageSize}
         />
         <small class="scenario-semantics">
@@ -511,8 +511,8 @@
         </small>
         <GraphFilterSummary types={provenanceKPlexViewFilters.types} groups={provenanceKPlexViewFilters.groups} degreeFilters={provenanceKPlexViewFilters.degreeFilters} />
         <div class="scenario-membership-heading">
-          <strong>Nodes in maximum k-plexes</strong>
-          <button type="button" class="csv-button" aria-label="Download the k-plex scenario comparison as CSV" on:click={exportScenarioKPlexComparison}>CSV</button>
+          <strong>Nodes in maximum s-plexes</strong>
+          <button type="button" class="csv-button" aria-label="Download the s-plex scenario comparison as CSV" on:click={exportScenarioKPlexComparison}>CSV</button>
         </div>
         {#if provenanceKPlexComparison.memberships.length === 0}
           <p class="empty">No candidate node in the compared scenarios.</p>
@@ -528,16 +528,16 @@
                 >
                   <span>{resultNodeLabel(membership.nodeId)}</span>
                   <small>ID: {membership.nodeId}</small>
-                  <span>Candidate in {membership.candidateScenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} scenarios · present in {membership.scenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} · in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} maximum k-plexes computed</span>
+                  <span>Candidate in {membership.candidateScenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} scenarios · present in {membership.scenarioSupportCount}/{provenanceKPlexComparison.scenarioCount} · in {membership.optimalAnswerSetCount}/{membership.totalOptimalAnswerSetCount} maximum s-plexes computed</span>
                   <strong>{exhaustive
                     ? membership.stableAcrossEveryOptimalAnswerSet
-                      ? "Present in all maximum k-plexes of every scenario"
+                      ? "Present in all maximum s-plexes of every scenario"
                       : membership.optimalAnswerSetCount === 0
-                        ? "Never present in a maximum k-plex"
-                        : "Present in at least one maximum k-plex, but not in all"
+                        ? "Never present in a maximum s-plex"
+                        : "Present in at least one maximum s-plex, but not in all"
                     : membership.stableAcrossEveryOptimalAnswerSet
-                      ? "Present in all maximum k-plexes"
-                      : membership.optimalAnswerSetCount === 0 ? "Never selected in a maximum k-plex" : "Not present in all maximum k-plexes"}</strong>
+                      ? "Present in all maximum s-plexes"
+                      : membership.optimalAnswerSetCount === 0 ? "Never selected in a maximum s-plex" : "Not present in all maximum s-plexes"}</strong>
                 </button>
               </li>
             {/each}

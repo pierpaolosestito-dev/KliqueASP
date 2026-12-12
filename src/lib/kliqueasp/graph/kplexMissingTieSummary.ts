@@ -1,7 +1,7 @@
 /** Describes the per-node non-adjacency bound for an s-plex in user-facing Italian. */
 export function describeKPlexMissingTieAllowance(s: number): string {
   if (!Number.isSafeInteger(s) || s < 1) {
-    throw new RangeError("The k-plex parameter s must be a positive integer.");
+    throw new RangeError("The s-plex parameter s must be a positive integer.");
   }
 
   const missingTieLimit = s - 1;

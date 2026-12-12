@@ -34,7 +34,7 @@ export interface ResultSetsCsvOptions {
   evidence: StructuralEdgeEvidence;
 }
 
-/** One row per result set (k-plexes, k-core, components, shortest path, dominating sets, separators). */
+/** One row per result set (s-plexes, k-core, components, shortest path, dominating sets, separators). */
 export function buildStructuralResultSetsCsv(options: ResultSetsCsvOptions): StructuralCsvFile | null {
   const { task, parameter, resultSets, selectedGroup, selectedTargetGroup, directedGraph, kCoreMode } = options;
   if (!resultSets.length) return null;

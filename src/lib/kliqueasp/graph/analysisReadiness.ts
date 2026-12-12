@@ -84,13 +84,13 @@ export function describeStructuralParameterBlocker(options: {
   return "";
 }
 
-/** Explains the selected node or maximum-result prerequisite for k-plex membership actions. */
+/** Explains the selected node or maximum-result prerequisite for s-plex membership actions. */
 export function describeKPlexMembershipBlocker(options: {
   maximumAvailable: boolean;
   targetNodeId: string;
 }): string {
   if (!options.maximumAvailable) {
-    return "First compute a maximum k-plex with the current projection and parameters.";
+    return "First compute a maximum s-plex with the current projection and parameters.";
   }
   return options.targetNodeId.trim() ? "" : "Select a node to explain.";
 }

@@ -65,7 +65,7 @@ function readableTaskName(id: string): string {
   return id
     .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
     .replace(/\bk Core\b/i, "k-core")
-    .replace(/\bk Plex\b/i, "k-plex")
+    .replace(/\bk Plex\b/i, "s-plex")
     .toLowerCase();
 }
 

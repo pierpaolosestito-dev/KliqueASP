@@ -905,7 +905,7 @@ function computeReachableByDepth(nodeIds, undirectedPairs, start, maximumDepth) 
   }));
 }
 
-test("k-plex massimo ASP coincide con il riferimento esaustivo su una fixture non-clique", async () => {
+test("s-plex massimo ASP coincide con il riferimento esaustivo su una fixture non-clique", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const pairs = [["a", "b"], ["a", "c"], ["b", "c"], ["b", "d"], ["c", "d"]];
   const graph = normalizeGraphData({
@@ -935,7 +935,7 @@ test("k-plex massimo ASP coincide con il riferimento esaustivo su una fixture no
   }
 });
 
-test("ricerca ASP del massimo k-plex coincide con il riferimento su tutti i grafi semplici a quattro nodi", async () => {
+test("ricerca ASP del massimo s-plex coincide con il riferimento su tutti i grafi semplici a quattro nodi", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const possiblePairs = nodeIds.flatMap((source, index) => nodeIds.slice(index + 1).map((target) => [source, target]));
   const runner = await getRunner();
@@ -965,7 +965,7 @@ test("ricerca ASP del massimo k-plex coincide con il riferimento su tutti i graf
   }
 });
 
-test("k-plex massimali ASP coincide con l'enumerazione indipendente su tutti i grafi semplici a quattro nodi", async () => {
+test("s-plex massimali ASP coincide con l'enumerazione indipendente su tutti i grafi semplici a quattro nodi", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const possiblePairs = nodeIds.flatMap((source, index) => nodeIds.slice(index + 1).map((target) => [source, target]));
   const runner = await getRunner();
@@ -1014,7 +1014,7 @@ test("k-plex massimali ASP coincide con l'enumerazione indipendente su tutti i g
   }
 });
 
-test("la costruzione greedy di un k-plex massimale e il certificato ASP coincidono col riferimento esaustivo su tutte le topologie a quattro nodi", async () => {
+test("la costruzione greedy di un s-plex massimale e il certificato ASP coincidono col riferimento esaustivo su tutte le topologie a quattro nodi", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const possiblePairs = nodeIds.flatMap((source, index) => nodeIds.slice(index + 1).map((target) => [source, target]));
   const runner = await getRunner();
@@ -1046,7 +1046,7 @@ test("la costruzione greedy di un k-plex massimale e il certificato ASP coincido
   }
 });
 
-test("la costruzione greedy del k-plex rispetta il dominio candidato di un gruppo", async () => {
+test("la costruzione greedy del s-plex rispetta il dominio candidato di un gruppo", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const pairs = [["a", "b"], ["a", "c"], ["b", "c"], ["c", "d"]];
   const graph = normalizeGraphData({
@@ -1091,7 +1091,7 @@ test("il testimone massimale s=2 sul grafo psicologico è costruito fuori solver
   assertMaximalKPlexCertificate(explanations, nodeIds, graph.links.map((link) => [link.source, link.target]), 2);
 });
 
-test("i nodi fuori gruppo non possono estendere un k-plex massimale e il task non usa opzioni di ottimizzazione", async () => {
+test("i nodi fuori gruppo non possono estendere un s-plex massimale e il task non usa opzioni di ottimizzazione", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const pairs = [["a", "b"], ["a", "c"], ["b", "c"], ["c", "d"]];
   const graph = normalizeGraphData({
@@ -1119,7 +1119,7 @@ test("i nodi fuori gruppo non possono estendere un k-plex massimale e il task no
   assert.throws(() => buildMaximalKPlexProgram(1.5), RangeError);
 });
 
-test("il massimo k-plex psicologico s=3 coincide con ASP e riferimento branch-and-bound indipendente", async () => {
+test("il massimo s-plex psicologico s=3 coincide con ASP e riferimento branch-and-bound indipendente", async () => {
   const graph = normalizeGraphData(dataset);
   const { facts, reverseIndex } = buildAspFactsFromGraph(graph);
   const nodeIds = graph.nodes.map((node) => node.id);
@@ -1182,7 +1182,7 @@ test("il massimo k-plex psicologico s=3 coincide con ASP e riferimento branch-an
   assert.ok([...missingByNode.values()].every((count) => count <= 2));
 });
 
-test("i massimi k-plex psicologici s=4\u201312 coincidono col riferimento branch-and-bound indipendente", async () => {
+test("i massimi s-plex psicologici s=4\u201312 coincidono col riferimento branch-and-bound indipendente", async () => {
   const graph = normalizeGraphData(dataset);
   const { facts, reverseIndex } = buildAspFactsFromGraph(graph);
   const nodeIds = graph.nodes.map((node) => node.id);
@@ -1230,7 +1230,7 @@ test("i massimi k-plex psicologici s=4\u201312 coincidono col riferimento branch
   }
 });
 
-test("il limite di grado interno del k-plex ignora cappi e archi paralleli", async () => {
+test("il limite di grado interno del s-plex ignora cappi e archi paralleli", async () => {
   const nodeIds = ["a", "b", "c", "isolated"];
   const graph = normalizeGraphData({
     nodes: nodeIds.map((id) => ({ id })),
@@ -1253,7 +1253,7 @@ test("il limite di grado interno del k-plex ignora cappi e archi paralleli", asy
   assert.deepEqual([...witness.nodeIds].sort(), ["a", "b", "c"]);
 });
 
-test("enumerazione k-plex ASP restituisce tutti e soli gli ottimi alla cardinalità provata", async () => {
+test("enumerazione s-plex ASP restituisce tutti e soli gli ottimi alla cardinalità provata", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const pairs = [["a", "b"], ["b", "c"], ["c", "d"]];
   const graph = normalizeGraphData({
@@ -1277,7 +1277,7 @@ test("enumerazione k-plex ASP restituisce tutti e soli gli ottimi alla cardinali
   }
 });
 
-test("la ricerca k-plex non dichiara completa un'enumerazione degli ottimi interrotta o senza conferma", async () => {
+test("la ricerca s-plex non dichiara completa un'enumerazione degli ottimi interrotta o senza conferma", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   for (const enumerationResult of [
     { Result: "SATISFIABLE", Models: { More: "yes" } },
@@ -1298,7 +1298,7 @@ test("la ricerca k-plex non dichiara completa un'enumerazione degli ottimi inter
   }
 });
 
-test("ricerca k-plex interrotta non restituisce il miglior testimone come se fosse ottimo", async () => {
+test("ricerca s-plex interrotta non restituisce il miglior testimone come se fosse ottimo", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const edges = nodeIds.flatMap((source, index) => nodeIds.slice(index + 1).map((target) => ({ source, target })));
   let queryCount = 0;
@@ -1314,7 +1314,7 @@ test("ricerca k-plex interrotta non restituisce il miglior testimone come se fos
   assert.equal(search.result, undefined);
 });
 
-test("la ricerca k-plex non dichiara l'ottimo se ASP non trova neppure un singoletto valido", async () => {
+test("la ricerca s-plex non dichiara l'ottimo se ASP non trova neppure un singoletto valido", async () => {
   const nodeIds = ["a", "b"];
   const search = await searchMaximumKPlexWithAsp(2, nodeIds, [], "", false, async () => ({ Result: "UNSATISFIABLE" }));
 
@@ -1324,7 +1324,7 @@ test("la ricerca k-plex non dichiara l'ottimo se ASP non trova neppure un singol
   assert.equal(search.result, undefined);
 });
 
-test("la ricerca k-plex rispetta il gruppo selezionato anche se i nodi esterni aumentano i gradi", async () => {
+test("la ricerca s-plex rispetta il gruppo selezionato anche se i nodi esterni aumentano i gradi", async () => {
   const nodeIds = ["a", "b", "c", "external"];
   const pairs = [["a", "b"], ["a", "external"], ["b", "external"], ["c", "external"]];
   const graph = normalizeGraphData({
@@ -5754,7 +5754,7 @@ test("il why-not del cammino tipizzato rispetta gruppo e direzione in ogni prefi
   ], "un grafo diretto non deve rendere raggiungibile l'arco inverso");
 });
 
-test("k-plex e k-core ASP sono corretti su tutti i grafi semplici non orientati con 4 nodi", async () => {
+test("s-plex e k-core ASP sono corretti su tutti i grafi semplici non orientati con 4 nodi", async () => {
   const nodeIds = ["0", "1", "2", "3"];
   const possiblePairs = [];
   for (let source = 0; source < nodeIds.length; source += 1) {
@@ -5929,7 +5929,7 @@ test("i parametri strutturali rifiutano valori non interi o fuori dominio", () =
   assert.throws(() => buildMinimumHopPathProgram(1, 2, 101), RangeError);
 });
 
-test("il timeout delle query di fattibilità k-plex ha stato TIMEOUT senza mascherare altri errori", () => {
+test("il timeout delle query di fattibilità s-plex ha stato TIMEOUT senza mascherare altri errori", () => {
   assert.deepEqual(
     normalizeKPlexTimeoutResult({ Result: "ERROR", Error: "Time limit exceeded (1000 ms)" }),
     { Result: "TIMEOUT", Error: "Time limit exceeded (1000 ms)" }

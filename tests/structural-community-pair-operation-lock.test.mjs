@@ -38,7 +38,7 @@ test("community pair inputs and both action buttons lock during either calculati
   assert.match(topologySection, /disabled=\{running \|\| communityPairAnalysisRunning \|\| !communityTopologyCounterfactualEnabled/);
 });
 
-test("k-plex membership keeps its selected node stable during diagnosis and counterfactual search", () => {
+test("s-plex membership keeps its selected node stable during diagnosis and counterfactual search", () => {
   assert.match(panel, /\$: kPlexMembershipAnalysisRunning = kPlexMembershipDiagnosisRunning \|\| kPlexMembershipCounterfactualRunning;/);
   assert.match(panel, /id="kplex-membership-node"[\s\S]*?disabled=\{running \|\| kPlexMembershipAnalysisRunning\}/);
   assert.match(panel, /on:click=\{\(\) => dispatch\("diagnoseKPlexMaximumMembership", kPlexMembershipTargetNodeId\)\}[\s\S]*?disabled=\{running \|\| kPlexMembershipAnalysisRunning \|\| resultSets\.length === 0/);

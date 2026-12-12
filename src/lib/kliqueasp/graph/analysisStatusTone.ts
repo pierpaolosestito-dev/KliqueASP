@@ -13,7 +13,7 @@ export function getAnalysisStatusTone(label: string): AnalysisStatusTone {
     return "caution";
   }
 
-  if (/optimum proven|cost optimum proven|lexicographic optimum proven|complete enumeration|complete count|complete partition|shortest path proven|typed constraints satisfied|k-core computed|complete comparison|minimum cost proven|minimum cost verified|relation already verified|maximal k-plex certified|no change needed/.test(text)) {
+  if (/optimum proven|cost optimum proven|lexicographic optimum proven|complete enumeration|complete count|complete partition|shortest path proven|typed constraints satisfied|k-core computed|complete comparison|minimum cost proven|minimum cost verified|relation already verified|maximal s-plex certified|no change needed/.test(text)) {
     return "success";
   }
 

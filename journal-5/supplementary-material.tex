@@ -92,20 +92,20 @@ dominated(V) :- dominated_by(V,_).
 This section completes the summary of Section~3 of the paper.
 
 \noindent\textbf{Normalisation.}
-Translation to $\KG$ is defined only if normalisation succeeds. Each identifier or endpoint JSONPath must yield exactly one scalar. Identifiers undergo Unicode decomposition, accent and case removal, and replacement of non-alphanumeric characters; duplicate canonical node IDs and unknown endpoints are errors. In a multigraph, repeated record IDs are merged only when endpoints and metadata match; generated IDs cannot collide with mapped IDs. The configuration must specify its schema version, and unknown properties are rejected. Missing or partial fields instead disable capabilities. Dense node and record numbering is bijective on canonical IDs, allowing each answer-set atom to decode to exactly one data element.
+Translation to $\KG$ is defined only if normalisation succeeds. Each identifier or endpoint JSONPath must yield exactly one scalar. Node identifiers and endpoints undergo Unicode decomposition, accent and case removal, and replacement of non-alphanumeric characters; record identifiers are compared after trimming; duplicate canonical node IDs and unknown endpoints are errors. In a multigraph, repeated record IDs are merged only when endpoints and metadata match; generated IDs cannot collide with mapped IDs. A configuration with a graph mapping must declare schema version 2 (otherwise version 1 is assumed), and unknown properties of the mapping, analysis and integrity sections are rejected. Missing or partial fields instead disable capabilities. Dense node and record numbering is bijective on canonical IDs, allowing each answer-set atom to decode to exactly one data element.
 
 \noindent\textbf{Capabilities.}
 Task availability depends on the data: temporal motifs require intervals on every record, weighted separators costs on every removable element, and strongly connected components directed records. Normalisation computes 16 Boolean \emph{capabilities} (e.g., \texttt{undirectedAdjacency}, \texttt{edgeTypes}, \texttt{edgeIntervals}, \texttt{edgeRemovalCosts}), distinguishing mapped from complete fields. Eight gate tasks; the rest are reported. For example, \texttt{edgeIntervals} requires parsable intervals for all records in one domain (integers or dates). Each task declares requirements, sometimes parameter-dependent (temporal semantics adds \texttt{edgeIntervals}; directed reading adds \texttt{directedEdges}); unmet requirements prevent program generation. Node removal costs are checked only on the query's removable domain.
 
 \noindent\textbf{Projections.}
-Provenance remains metadata and does not select projections here. Node activity and always-visible types are configured per node type in presentation settings, not graph mapping.
+An optional provenance scenario keeps only the records attributed to selected sources; integrity checking applies it but no other projection step. Node activity and always-visible types are configured per node type in presentation settings, not graph mapping.
 
 \section*{6. Time, numbers and strings}
 
 This section completes Section~4.2 of the paper.
 
 \noindent\textbf{Temporal values.}
-A temporal value is an integer or a date. Dates are ISO calendar dates (UTC midnight) or ISO date-times with explicit offsets; locale-dependent strings and zone-free date-times are rejected so every value denotes one instant. Interval endpoints must parse in the same domain, and \texttt{edgeIntervals} requires one domain throughout the graph.
+A temporal value is an integer (possibly given as a numeric string) or a date. Dates are ISO calendar dates (UTC midnight) or ISO date-times with explicit offsets; locale-dependent strings and zone-free date-times are rejected so every value denotes one instant. Interval endpoints must parse in the same domain, and \texttt{edgeIntervals} requires one domain throughout the graph.
 
 \emph{Exact numbers.} A finite decimal is reduced to an irreducible fraction, emitted as an integer or \pred{decimal(N,D)}. Compound terms support equality, not numeric ordering, so attributes are compared only for equality; arithmetic values such as modularity weights are rescaled to integers before program generation. Clingo's 32-bit integers wrap silently on overflow. Guards bound weights, costs and modularity scores by JavaScript's safe-integer range; inputs whose encoded magnitudes or modularity products exceed $2^{31}-1$ fall outside the guarantees here. \emph{Strings.} Identifiers and types are reversibly escaped strings. Attribute values are typed: Booleans become \texttt{true}/\texttt{false}, numeric values (including numeric strings) become integers or \pred{decimal/2}, and others become escaped strings. This is injective on rationals, but not all JSON values: \texttt{"007"} and \texttt{"7"} both become $7$, intended for attribute equality but unsuitable for codes with leading zeros.
 
@@ -149,7 +149,7 @@ Arts \& Culture & 34 & 27 & 17 & 20 & 34 & 27 & 17 & 20 \\
 Table~\ref{tab:rq5-mod} gives the native-clingo modularity runs summarised in Section~9.6 of the paper.
 \begin{table}[h]
 \centering
-\caption{RQ5: exact modularity with native clingo, 300\,s per run. A proved optimum is marked with $^*$ and its time in seconds; otherwise the value is the modularity of the incumbent. G: grounding not finished within 630\,s.}
+\caption{RQ5: exact modularity with native clingo, 300\,s per run. Philosophy: the 26 non-isolated persons of that group of the Psychology KG (Table~8 also counts three isolated ones). A proved optimum is marked with $^*$ and its time in seconds; otherwise the value is the modularity of the incumbent. G: grounding not finished within 630\,s.}
 \label{tab:rq5-mod}
 \small
 \begin{tabular}{lrrrrr}

@@ -18,7 +18,7 @@ import {
 } from "../src/lib/kliqueasp/graph/structuralTasks.ts";
 import { createClingoWasmRunner } from "./helpers/clingoWasm.mjs";
 
-test("il completamento k-plex esporta tutto il gruppo fissato, gli archi osservati e le aggiunte", async () => {
+test("il completamento s-plex esporta tutto il gruppo fissato, gli archi osservati e le aggiunte", async () => {
   const config = {
     schemaVersion: 2,
     graphMapping: {
@@ -95,7 +95,7 @@ test("il completamento k-plex esporta tutto il gruppo fissato, gli archi osserva
   const svg = buildGraph2DSvg(scene, {
     showLegend: true,
     showAnnotations: true,
-    resultLabel: `Completamento k-plex · costo minimo ${proposal.totalCost}`,
+    resultLabel: `Completamento s-plex · costo minimo ${proposal.totalCost}`,
     completionLabel: "Costo minimo provato · una proposta tra eventuali pari merito"
   });
 

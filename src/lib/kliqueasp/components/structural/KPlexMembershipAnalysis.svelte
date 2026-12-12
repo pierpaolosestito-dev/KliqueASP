@@ -84,7 +84,7 @@
       } catch (error) {
         kPlexMembershipAcrossOptimaError = error instanceof Error
           ? error.message
-          : "The enumeration of maximum k-plexes cannot be verified.";
+          : "The enumeration of maximum s-plexes cannot be verified.";
       }
     }
     kPlexMembershipEnumerationConflict = Boolean(
@@ -131,7 +131,7 @@
     dispatch("highlightCounterfactual", {
       proposal: { totalCost: counterfactual.totalCost, addedEdges: counterfactual.selectedEdges },
       nodeIds,
-      title: "k-plex membership: hypothetical additions"
+      title: "s-plex membership: hypothetical additions"
     });
     highlightedCounterfactual = counterfactual;
   }
@@ -161,8 +161,8 @@
 </script>
 
 <section class="go-further-item kplex-membership-diagnosis" aria-labelledby="kplex-membership-diagnosis-title">
-  <h5 id="kplex-membership-diagnosis-title">Why is a node in or out of the maximum k-plexes?</h5>
-  <p>Compares the best k-plex containing the node with the maximum in the network. A difference of 0 means the node is in at least one maximum k-plex.</p>
+  <h5 id="kplex-membership-diagnosis-title">Why is a node in or out of the maximum s-plexes?</h5>
+  <p>Compares the best s-plex containing the node with the maximum in the network. A difference of 0 means the node is in at least one maximum s-plex.</p>
   {#if kPlexMembershipDiagnosisRunning}
     <small id="kplex-membership-diagnosis-in-progress" class="scenario-status" role="status" aria-live="polite">Checking membership; wait before changing the node or starting another search.</small>
   {/if}
@@ -196,7 +196,7 @@
       {kPlexMembershipDiagnosisRunning ? "Verification in progress…" : "Explain membership"}
     </button>
   {:else}
-    <small class="empty-next-step" role="status">No node belongs to the candidate domain of the current group. If you expected nodes, review the group and the filters, then recompute the maximum k-plex.</small>
+    <small class="empty-next-step" role="status">No node belongs to the candidate domain of the current group. If you expected nodes, review the group and the filters, then recompute the maximum s-plex.</small>
   {/if}
   {#if kPlexMembershipDiagnosisError}
     <AnalysisErrorMessage message={"Diagnosis unavailable: " + kPlexMembershipDiagnosisError} />
@@ -210,27 +210,27 @@
       {:else}
         <strong>{#if enumerateAllOptima && kPlexMembershipAcrossOptima}
           {#if kPlexMembershipAcrossOptima.status === "all"}
-            The node appears in all maximum k-plexes.
+            The node appears in all maximum s-plexes.
           {:else if kPlexMembershipAcrossOptima.status === "some"}
-            The node appears in only some of the maximum k-plexes.
+            The node appears in only some of the maximum s-plexes.
           {:else}
-            The node does not appear in any maximum k-plex.
+            The node does not appear in any maximum s-plex.
           {/if}
         {:else if kPlexMembershipDiagnosis.outcome === "included-in-maximum"}
-          The node appears in at least one maximum-cardinality k-plex.
+          The node appears in at least one maximum-cardinality s-plex.
         {:else}
-          The node does not appear in any maximum-cardinality k-plex.
+          The node does not appear in any maximum-cardinality s-plex.
         {/if}</strong>
         <StatTiles items={diagnosisTiles} ariaLabel="Membership diagnosis" />
         {#if enumerateAllOptima && kPlexMembershipAcrossOptima}
-          <span>Presence in maximum k-plexes: {kPlexMembershipAcrossOptima.targetOptimalKplexes}/{kPlexMembershipAcrossOptima.totalOptimalKplexes}</span>
+          <span>Presence in maximum s-plexes: {kPlexMembershipAcrossOptima.targetOptimalKplexes}/{kPlexMembershipAcrossOptima.totalOptimalKplexes}</span>
         {/if}
         <button type="button" on:click={() => dispatch("highlight", kPlexMembershipDiagnosis?.witnessNodeIds ?? [])}>
           Highlight the result · {kPlexMembershipDiagnosis.witnessNodeIds.length} nodes
         </button>
         <details class="membership-witness">
           <summary>List of result nodes</summary>
-          <ProgressiveList items={kPlexMembershipDiagnosis.witnessNodeIds} resetKey={kPlexMembershipDiagnosis} label="k-plex result nodes" let:item>
+          <ProgressiveList items={kPlexMembershipDiagnosis.witnessNodeIds} resetKey={kPlexMembershipDiagnosis} label="s-plex result nodes" let:item>
             <span>{resultNodeLabel(item)}</span>
           </ProgressiveList>
         </details>
@@ -258,8 +258,8 @@
 </section>
 
 <section class="go-further-item kplex-membership-counterfactual" aria-labelledby="kplex-membership-counterfactual-title">
-  <h5 id="kplex-membership-counterfactual-title">Which additions would make the node part of a maximum k-plex?</h5>
-  <p>The search considers the candidate edges and their costs. A proposal is sufficient if, after the hypothetical additions, the node enters a k-plex of the same maximum cardinality as the overall result. The changes are not applied to the data.</p>
+  <h5 id="kplex-membership-counterfactual-title">Which additions would make the node part of a maximum s-plex?</h5>
+  <p>The search considers the candidate edges and their costs. A proposal is sufficient if, after the hypothetical additions, the node enters an s-plex of the same maximum cardinality as the overall result. The changes are not applied to the data.</p>
   {#if kPlexMembershipCounterfactualEnabled}
     <small>{kPlexMembershipCounterfactualConfiguredCount} declared edges; at most {MAX_KPLEX_MEMBERSHIP_COUNTERFACTUAL_CANDIDATES} eligible candidates per search, after filters and group.</small>
     {#if kPlexMembershipCounterfactualTimeMs !== undefined}
@@ -287,9 +287,9 @@
     {@const counterfactual = kPlexMembershipCounterfactual.result}
     <div class="membership-diagnosis-result" role="status" aria-live="polite">
       {#if counterfactual.selectedEdges.length === 0}
-        <strong>No addition is needed: the node already belongs to a maximum k-plex.</strong>
+        <strong>No addition is needed: the node already belongs to a maximum s-plex.</strong>
       {:else}
-        <strong>The minimum cost found is {counterfactual.totalCost}; the node enters a maximum k-plex of {counterfactual.globalMaximumSize} nodes.</strong>
+        <strong>The minimum cost found is {counterfactual.totalCost}; the node enters a maximum s-plex of {counterfactual.globalMaximumSize} nodes.</strong>
       {/if}
       <span>Global optimum and maximum including the node: {counterfactual.globalMaximumSize} and {counterfactual.maximumContainingSize}. Candidate subsets evaluated: {counterfactual.testedCandidateSets}/{counterfactual.candidateCount === 0 ? 1 : 2 ** counterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
       {#if counterfactual.selectedEdges.length > 0}
@@ -304,16 +304,16 @@
         Highlight changes
       </button>
       {#if highlightedCounterfactual === counterfactual}
-        <ResultActions resultName="k-plex membership additions" on:export2D>
-          <button type="button" aria-label="Download the k-plex membership additions as CSV" on:click={exportKPlexMaximumMembershipCounterfactual}>CSV</button>
+        <ResultActions resultName="s-plex membership additions" on:export2D>
+          <button type="button" aria-label="Download the s-plex membership additions as CSV" on:click={exportKPlexMaximumMembershipCounterfactual}>CSV</button>
         </ResultActions>
       {:else}
-        <button type="button" class="csv-button" aria-label="Download the k-plex membership additions as CSV" on:click={exportKPlexMaximumMembershipCounterfactual}>CSV</button>
+        <button type="button" class="csv-button" aria-label="Download the s-plex membership additions as CSV" on:click={exportKPlexMaximumMembershipCounterfactual}>CSV</button>
       {/if}
     </div>
   {:else if kPlexMembershipCounterfactual?.status === "not-found"}
     <div class="membership-diagnosis-result" role="status" aria-live="polite">
-      <strong>No set among the declared candidates makes the node part of a maximum k-plex.</strong>
+      <strong>No set among the declared candidates makes the node part of a maximum s-plex.</strong>
       <span>Combinations tried: {kPlexMembershipCounterfactual.testedCandidateSets}; eligible edges: {kPlexMembershipCounterfactual.candidateCount}{#if kPlexMembershipCounterfactualTimeMs !== undefined} · {formatNumber(kPlexMembershipCounterfactualTimeMs, 1)} ms{/if}</span>
       <small>The result holds for the configured candidate edges and costs. Add or review them in Data, then repeat the search.</small>
       <button type="button" on:click={() => dispatch("openData")}>Review candidate edges in Data</button>

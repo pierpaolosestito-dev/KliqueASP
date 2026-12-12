@@ -236,16 +236,16 @@ test("scenario witness inspection is disabled while another analysis is running"
 
 test("structural and toolbar copy explains comparisons without solver terminology", () => {
   assert.match(structuralPanel, /present in all k-cores/i);
-  assert.match(structuralPanel, /Nodes in maximum k-plexes/);
+  assert.match(structuralPanel, /Nodes in maximum s-plexes/);
   assert.match(structuralPanel, /Same component in at least one scenario/);
   assert.match(structuralPanel, /Check the pair's relationship/);
   assert.doesNotMatch(structuralPanel, /cautious: presente in ogni mondo|membership cautious:|answer set:|Verifica ASP della membership|Clingo confronta gli ottimi/);
-  assert.match(structuralPanel, /All maximal k-plexes \(may take a long time\)/);
-  assert.match(structuralPanel, /Presence in maximum k-plexes:/);
+  assert.match(structuralPanel, /All maximal s-plexes \(may take a long time\)/);
+  assert.match(structuralPanel, /Presence in maximum s-plexes:/);
   assert.doesNotMatch(structuralPanel, /Tutti i modelli massimali|Membership:|Sono enumerate tutte|Sono enumerati tutti|ottimi enumerati/);
-  assert.match(structuralPanel, /Each k-plex satisfies the constraint/);
+  assert.match(structuralPanel, /Each s-plex satisfies the constraint/);
   assert.match(structuralPanel, /Computing…/);
-  assert.doesNotMatch(structuralPanel, /Enumeration<\/span>|Solver running|Each model satisfies the k-plex/);
+  assert.doesNotMatch(structuralPanel, /Enumeration<\/span>|Solver running|Each model satisfies the s-plex/);
   assert.match(structuralGraphApp, /Analyses and exports use the entire filtered projection/);
   assert.match(structuralGraphApp, /Compares the maximum-cardinality cliques of each scenario; shows only complete comparisons\./);
   assert.match(structuralGraphApp, /<details class="clique-comparison-details">\s*<summary>Comparison details<\/summary>/);
@@ -289,7 +289,7 @@ test("community pair scoring keeps exact solver values optional and in English",
   assert.doesNotMatch(structuralCompletionPanel, /Turno \{step\.round\}|turni del peeling| al turno /);
 });
 
-test("clique, k-plex, k-core, and typed-path explanations use English graph terms", () => {
+test("clique, s-plex, k-core, and typed-path explanations use English graph terms", () => {
   assert.match(structuralPanel, /Configured pair constraints \(together or separate\)/);
   assert.match(structuralPanel, /Highlight the result · \{kPlexMembershipDiagnosis\.witnessNodeIds\.length\} nodes/);
   assert.match(structuralPanel, /In each simultaneous round/);
@@ -322,7 +322,7 @@ test("typed-path counterfactual explains repeated-node routes without English wa
   assert.match(structuralPanel, /maximumPrefixLength\} \{typedPathNoRouteCertificate\.maximumPrefixLength === 1 \? "step" : "steps"\}/);
 });
 
-test("k-plex summaries describe missing ties with correct singular and plural forms", () => {
+test("s-plex summaries describe missing ties with correct singular and plural forms", () => {
   assert.match(structuralPanel, /safeMissingTieAllowance\(Number\(parameter\)\)/);
   assert.match(structuralPanel, /return describeKPlexMissingTieAllowance\(s\);/);
   assert.match(structuralPanel, /describeNonAdjacencyScope\(\)/);
@@ -388,12 +388,12 @@ test("integrity repair configuration paths stay optional and the primary guidanc
 });
 
 test("counterfactual results explain their status without solver jargon", () => {
-  assert.match(structuralCompletionPanel, /why a k-plex of value \{whyNot\.targetS\} cannot be obtained/);
+  assert.match(structuralCompletionPanel, /why an s-plex of value \{whyNot\.targetS\} cannot be obtained/);
   assert.match(structuralCompletionPanel, /why a k-core with threshold \{kCoreWhyNot\.targetK\} cannot be obtained/);
   assert.match(structuralPanel, /Target nodes not covered in the scenario/);
   assert.match(structuralPanel, /Coverage of the selected target/);
   assert.match(structuralPanel, /targetLabel="Threshold k"/);
-  assert.match(structuralPanel, /targetLabel="Required value t"/);
+  assert.match(structuralPanel, /targetLabel="Required value s"/);
   assert.doesNotMatch(structuralPanel, /Questi target|gruppo target|Copertura del target selezionato/);
   assert.doesNotMatch(structuralCompletionPanel, /certificato ASP/i);
   assert.match(typedPathCounterfactualPanel, /Computation time:/);

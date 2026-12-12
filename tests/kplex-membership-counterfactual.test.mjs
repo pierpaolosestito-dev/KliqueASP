@@ -306,5 +306,5 @@ test("the counterfactual returns zero-edit membership and rejects unsupported or
       candidateNodeIds,
       edgeRecords: []
     })
-  }), /did not prove the k-plex optimum/);
+  }), /did not prove the s-plex optimum/);
 });

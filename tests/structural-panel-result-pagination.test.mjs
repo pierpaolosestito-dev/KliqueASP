@@ -74,8 +74,8 @@ test("per-node scenario evidence is disclosed and paged instead of concatenated"
   assert.doesNotMatch(panel, /membership\.(?:separateComponentScenarioIds|optimalScenarioIds)\.join\("/);
 });
 
-test("community repair and k-plex diagnosis expose full witness membership on demand", () => {
+test("community repair and s-plex diagnosis expose full witness membership on demand", () => {
   assert.match(panel, /items=\{community\} resetKey=\{diagnosis\} label="nodes of the proposed partition"/);
-  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="k-plex result nodes"/);
+  assert.match(panel, /items=\{kPlexMembershipDiagnosis\.witnessNodeIds\} resetKey=\{kPlexMembershipDiagnosis\} label="s-plex result nodes"/);
   assert.doesNotMatch(panel, /witnessNodeIds\.slice\(0, 20\)/);
 });

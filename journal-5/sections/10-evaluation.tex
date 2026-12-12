@@ -9,7 +9,7 @@ Every task uses the system builders that generate browser facts and programs, so
 
 \subsection{RQ1: Correctness}
 
-Table~\ref{tab:rq1} covers 595 runs across seven case studies, the end-to-end workflows and scaling. None disagrees with its reference; 529 agree and 52 are undecided. These are timeouts for exact modularity on Karate and Philosophy, maximum-$s$-plex optimization on Psychology for $s\ge2$, and dominating sets on larger synthetic graphs, or programs above the WASM input limit (RQ5). For the synthetic showcase's minimum dominating set, the reference exhausted its budget while clingo proved the optimum. Fourteen binary-search decision runs are not individually checked; their final $s$-plex answer is checked.
+Table~\ref{tab:rq1} covers 595 runs across seven case studies, the end-to-end workflows and scaling. None disagrees with its reference; 529 agree and 52 are undecided. These are timeouts (exact modularity on Karate, two synthetic slices and the Psychology KG's Philosophy group; $\#\mathit{maximize}$ $s$-plexes on Psychology for $s\ge2$ and two scaling KGs; dominating sets on larger synthetic graphs), three WASM errors, programs above the WASM input limit (RQ5), and capped references. For the synthetic showcase's minimum dominating set, the reference exhausted its budget while clingo proved the optimum. Fourteen binary-search decision runs are not individually checked; their final $s$-plex answer is checked.
 
 \begin{table}[t]
 \centering
@@ -46,16 +46,16 @@ Several tasks have more than one encoding in the system. Table~\ref{tab:rq2} com
 \caption{RQ2: alternative encodings of the same problem (WASM solver). Atoms: ground atoms; time in seconds; TO: timeout.}
 \label{tab:rq2}
 \footnotesize
-\begin{tabular}{p{3.0cm}p{2.6cm}p{3.6cm}rrp{2.2cm}}
+\begin{tabular}{p{2.9cm}p{2.5cm}p{3.4cm}rrp{2.0cm}}
 \toprule
 \textbf{Problem} & \textbf{Instance} & \textbf{Encoding} & \textbf{Atoms} & \textbf{Time} & \textbf{Result} \\
 \midrule
-Max.\ $s$-plex, $s=2$ & Psychology, 335 nodes & $\#\mathit{maximize}$ & 58{,}426 & TO (180) & -- \\
+Max.\ $s$-plex, $s=2$ & Psychology, 335 nodes & $\#\mathit{maximize}$ & 58{,}426$^\ast$ & TO (180) & -- \\
 & & bound + binary search & 89{,}638$^\dagger$ & 0.77$^\dagger$ & 6 (proved) \\
-Max.\ $s$-plex, $s=4$ & Psychology & $\#\mathit{maximize}$ & 58{,}426 & TO (180) & -- \\
+Max.\ $s$-plex, $s=4$ & Psychology & $\#\mathit{maximize}$ & 58{,}426$^\ast$ & TO (180) & -- \\
 & & bound + binary search & 132{,}796$^\dagger$ & 1.05$^\dagger$ & 8 (proved) \\
 \midrule
-$k$-core, $k=5$ & Psychology & $\#\mathit{maximize}$ & 6{,}604 & 0.15 & 104 nodes \\
+$k$-core, $k=5$ & Psychology, person+place & $\#\mathit{maximize}$ & 6{,}604 & 0.15 & 104 nodes \\
 & & peeling certificate & 948{,}572 & 9.05 & 10 rounds \\
 & Karate, $k=4$ & positive aggregate$^\ddagger$ & 828 & -- & 10 nodes \\
 & & peeling certificate & 9{,}031 & 0.04 & 3 rounds \\
@@ -73,7 +73,7 @@ Max.\ modularity & Gahuku--Gama, rova & component separation & 9{,}989 & 29.6 & 
 & & + connectivity & 13{,}129 & 30.6 & $\mathcal{Q}=0.1003$ \\
 & Karate & all four, threshold & & TO (300/900) & -- \\
 \bottomrule
-\multicolumn{6}{l}{\footnotesize $^\dagger$ Sum over the three or four decision queries of the binary search. $^\ddagger$ Grounded with native clingo (Section~\ref{sec:rq5}).}
+\multicolumn{6}{p{0.95\linewidth}}{\footnotesize $^\dagger$ Sum over the three or four decision queries of the binary search. $^\ddagger$ Grounded with native clingo (Section~\ref{sec:rq5}). $^\ast$ Measured at $s=1$; not recorded for timed-out runs.}
 \end{tabular}
 \end{table}
 
@@ -115,7 +115,7 @@ static & 526 & node tuples \\
 
 The semantics are alternatives, not successive refinements. A common instant retains 7\% of static occurrences because three contacts rarely overlap. Ordered semantics count record-level temporal instances, so repeated contacts can produce more instances than static node tuples. Strict ordering removes 28\% of these, when two contacts start in the same 20-second slot. A quarter of strict chains span at most 30 minutes; 490 of those 519 fit within ten minutes, and 174 within two.
 
-Temporal semantics also change explanations. For the absent chain 80--95--118--15, both near-match programs identify 118--15 as missing; the static query has one closest match, while the temporal query has five optima differing in the supporting records. On 40 typed-path queries (20 pairs joined by a temporal walk and 20 random pairs), the encoding matches depth-first search over simple paths with increasing record start times: 21 satisfiable, 19 unsatisfiable.
+Temporal semantics also change explanations. For the absent chain 80--95--118--15, both near-match programs identify 118--15 as missing; the static query has one closest match, while the temporal query has five optima differing in the supporting records. On 40 typed-path queries (20 pairs joined by a temporal walk and 10 random pairs, each at lengths 2 and 3), the encoding matches depth-first search over simple paths with increasing record start times: 21 satisfiable, 19 unsatisfiable.
 
 \subsection{RQ4: Explanations and Counterfactuals}
 
@@ -133,7 +133,7 @@ Table~\ref{tab:rq4} checks the explanation and counterfactual tasks of Section~\
 Clique membership (why-not) & 20 Psychology nodes outside every maximum clique (\texttt{person+place}) & reference size of the largest clique containing each node; gaps 1--3 \\
 Maximal-$s$-plex blockers & all maximal $2$-plexes of two macro-areas (378 and 2{,}287 results) & a blocker for every non-member \\
 Peeling certificates & $k$-core queries of RQ1 & reference rounds reproduced \\
-Integrity diagnosis & synthetic showcase: 2 planted anomalies and 8 injected faults; Bitcoin OTC: 16 injected faults & all found (precision and recall 1); no violation in clean data \\
+Integrity diagnosis & synthetic showcase: 2 planted anomalies and 8 injected faults; Bitcoin OTC: 6 injected faults affecting 16 subjects & all found (precision and recall 1); no violation in clean data \\
 Minimum repair & synthetic showcase (Section~\ref{sec:uc-synthetic}) & cost confirmed by exhaustive search over the declared actions \\
 $s$-plex and $k$-core completion & seven-person synthetic cohorts, 13 candidate ties; 12 $2$-/$3$-plex and 12 $2$-/$3$-core queries & costs equal to exhaustive search over all $2^{13}$ subsets \\
 Typed-path completion & 6 queries, word \textit{social-tie}$\cdot$\textit{mentoring}$\cdot$\textit{social-tie}, 8 candidates & optimal changes selected \\
@@ -147,14 +147,14 @@ Weighted separators & 10 node and 10 edge separators & equal to Dinic's algorith
 \subsection{RQ5: Limits in the Browser and Native Baseline}
 \label{sec:rq5}
 
-Three deployment constraints are tested separately from the encodings: WASM's input limit, its lack of an internal time limit, and its available memory (Section~\ref{sec:architecture}). RQ1--RQ2 programs are rerun with native clingo~5.8, one thread, on the same machine using the same builders, facts, seeds and references. Native clingo accepts any input size and honours \texttt{--time-limit}; an interrupted optimization retains its best model, reported as an \emph{incumbent} whose value is recomputed outside the solver, never as an optimum. The comparison covers 146 scaling queries (48--3{,}072 persons, 120\,s each) and 25 exact-modularity runs (300\,s each).
+Three deployment constraints are tested separately from the encodings: WASM's input limit, its lack of an internal time limit, and its available memory (Section~\ref{sec:architecture}). RQ1--RQ2 programs are rerun with native clingo~5.8, one thread, on the same machine using the same builders, facts, seeds and references. Native clingo accepts any input size and honours \texttt{--time-limit}; an interrupted optimization retains its best model, reported as an \emph{incumbent} whose value is recomputed outside the solver, never as an optimum. The comparison covers 146 scaling queries (48--3{,}072 persons, 120\,s each) and 24 exact-modularity runs (300\,s each).
 
 \noindent\textbf{The answers do not depend on the backend.}
 For the 92 pairs solved by both backends, ground atom and rule counts match, and native clingo agrees with the reference in every decided run. Process startup makes native calls about 0.1\,s slower on small programs; when WASM takes over one second, native clingo is 1.3--5 times faster. Both decide the same queries up to the WASM input limit.
 
 \begin{table}[t]
 \centering
-\caption{RQ5: the largest synthetic KG (persons) on which each task is decided, and the bound met at the next size. Native time and atoms: median over the queries of the task at 3{,}072 persons. I: input limit (1\,MB); S: search (timeout).}
+\caption{RQ5: the largest synthetic KG (persons) on which each task is decided, and the bound met at the next size. Native time and atoms: median over the queries of the task at 3{,}072 persons. I: the system's input limit (1\,MB); S: search (timeout).}
 \label{tab:rq5}
 \footnotesize
 \begin{tabular}{lrcrcrr}
@@ -167,7 +167,7 @@ Maximum clique (\texttt{optN}) & 768 & I & 3{,}072 & -- & 252{,}702 & 14.3 \\
 Maximal cliques, certificate & 768 & I & 3{,}072 & -- & 255{,}774 & 33.0 \\
 $k$-core ($\#\mathit{maximize}$) & 768 & I & 3{,}072 & -- & 290{,}655 & 2.4 \\
 Components & 768 & I & 3{,}072 & -- & 9{,}692{,}958 & 46.1 \\
-All shortest paths + certificate & 768 & I & 3{,}072 & -- & 373{,}045 & 8.4 \\
+All shortest paths + certificate & 384 & I & 3{,}072 & -- & 373{,}045 & 8.4 \\
 Contextual clique & 384 & I & 3{,}072 & -- & 431{,}397 & 10.2 \\
 Typed motif count, static & 384 & I & 3{,}072 & -- & 395{,}773 & 1.2 \\
 Typed motif count, ordered & 384 & I & 3{,}072 & -- & 402{,}944 & 1.3 \\
@@ -184,22 +184,22 @@ Minimum dominating set & 96 & S & 96 & S & & \\
 \begin{figure}[tbp]
 \centering
 \includegraphics[width=0.45\linewidth]{figures/rq5-input.pdf}
-\caption{RQ5: size of the program of each task of Table~\ref{tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the WASM build refuses the program; Table~\ref{tab:rq5} gives the outcome per backend. Generated from \texttt{evaluator\_rq5/results/frontier\_matrix.csv}.}
+\caption{RQ5: size of the program of each task of Table~\ref{tab:rq5} against the size of the synthetic KG (log--log); lines of tasks on the same kind of facts overlap. Above the dashed line the system refuses the program; Table~\ref{tab:rq5} gives the outcome per backend. Generated from \texttt{evaluator\_rq5/results/frontier\_matrix.csv}.}
 \label{fig:rq5-input}
 \end{figure}
 
 \noindent\textbf{Input, then search.}
-Table~\ref{tab:rq5} and Figure~\ref{fig:rq5-input} locate each frontier. WASM hits its input limit first for 12 of 14 tasks: at 768 persons for the six whose facts reify records, and at 1{,}536 for the others. At 768, native clingo solves those six in under 2\,s each. It decides ten tasks at 3{,}072 persons with inputs up to 5.0\,MB. Connected components has the largest grounding (9.7 million atoms), reflecting quadratic materialisation of \pred{reach/2}; every other task stays below 0.7 million. The other four tasks stop at the search frontier on both backends: maximum 2-plex with $\#\mathit{maximize}$ and minimum dominating set time out at the same size, while separators time out natively at 3{,}072. Native incumbents expose the unproved answers: 2-plex sizes 6, 6, 5, 5 versus reference sizes 6, 7, 7, at least 7; separator incumbents of 13 and 388 nodes and 17 and 76 records versus minima of 8 or 9. Incumbents cannot replace the proof required by fail-closed reporting, and WASM does not retain them.
+Table~\ref{tab:rq5} and Figure~\ref{fig:rq5-input} locate each frontier. WASM hits the input limit first for 12 of 14 tasks: at 768 persons for the six whose facts reify records and for shortest paths (1.04\,MB, still solved by the raw WASM build), at 1{,}536 for the others. At 768, native clingo solves those seven in under 2\,s each. It decides ten tasks at 3{,}072 persons with inputs up to 5.0\,MB. Connected components has the largest grounding (9.7 million atoms), reflecting quadratic materialisation of \pred{reach/2}; every other decided task stays below 0.7 million. The other four tasks stop at the search frontier on both backends: maximum 2-plex with $\#\mathit{maximize}$ and minimum dominating set time out at the same size, while separators time out natively at 3{,}072. Native incumbents expose the unproved answers: 2-plex sizes 6, 6, 5, 5 versus reference sizes 6, 7, 7, at least 7; separator incumbents of 13 and 388 nodes and 17 and 76 records versus minima of 8 or 9. Incumbents cannot replace the proof required by fail-closed reporting, and WASM does not retain them.
 
 \noindent\textbf{Exact modularity: the encoding, not the backend.}
-Native clingo repeats the modularity runs with 300\,s each (full results in Supplementary Material, Section~9). The roughly twenty-node limit remains for the community-level objective, with or without connectivity, and the incremental formulation: beyond 12 persons none proves an optimum, and on Karate and the 36- and 48-person slices their incumbents are 0.03--0.30, below Louvain. The equivalence formulation grounds an order of magnitude fewer atoms on the 12-person slice (1{,}445 vs 12{,}839), is the only formulation to prove the 24-person optimum, and proves the Philosophy optimum ($\mathcal{Q}^*=0.570760$, five communities) in 0.2\,s, above Louvain's 0.563476; connectivity reaches the same value without proving it. Equivalence grounding finishes on 48 persons but not Karate or 36, showing dependence on instance structure as well as order. WASM shows the same pattern: equivalence proves the 24-person slice in 144\,s and Philosophy in 0.1\,s; incremental times out on both. Three WASM community-objective runs on the 36- and 48-person slices error without an answer after 99--200\,s, though native clingo grounds them into 0.34--0.83 million atoms. The harness does not record WASM-instance memory, so the cause is undetermined.
+Native clingo repeats the modularity runs with 300\,s each (full results in Supplementary Material, Section~9). The roughly twenty-node limit remains for the community-level objective, with or without connectivity, and the incremental formulation: beyond 12 persons none proves an optimum, and on Karate and the 36- and 48-person slices their incumbents are 0.03--0.30, below Louvain. The equivalence formulation grounds an order of magnitude fewer atoms on the 12-person slice (1{,}445 vs 12{,}839), is the only formulation to prove the 24-person optimum, and proves the optimum of the Philosophy group ($\mathcal{Q}^*=0.570760$, five communities) in 0.2\,s, above Louvain's 0.563476; connectivity reaches the same value without proving it. Equivalence grounding finishes on 48 persons but not Karate or 36, showing dependence on instance structure as well as order. WASM shows the same pattern: equivalence proves the 24-person slice in 144\,s and Philosophy in 0.1\,s; incremental times out on both. Three WASM community-objective runs on the 36- and 48-person slices error without an answer after 99--200\,s, though native clingo grounds them into 0.34--0.83 million atoms. The harness does not record WASM-instance memory, so the cause is undetermined.
 
 Within the browser, reach is bounded first by program size and then, for optimization tasks, by search. Native clingo extends polynomial tasks to KGs four to eight times larger with the same answers, but moves none of the search frontiers.
 
 \subsection{Threats to Validity}
 
 \noindent\textbf{Internal validity.}
-The references are independent of the encodings but share their authors. Different algorithms (including max-flow for separators and Bell-number enumeration for modularity) and published answers (Karate, Southern Women, Gahuku--Gama) reduce shared-error risk. The evaluation exposed five interface preconditions, now documented and checked by the harness (e.g., \texttt{optN} repeats its first optimum, so distinct optima must be counted; the full list is in Supplementary Material, Section~7). The system also has 1{,}233 tests in 219 files, 63 of which solve WASM programs; they check contracts against generated programs (Section~\ref{sec:facts}), answer-set invariance under statistics, and that an unsatisfiable integrity program is not reported as a complete diagnosis without violations.
+The references are independent of the encodings but share their authors. Different algorithms (including max-flow for separators and Bell-number enumeration for modularity) and published answers (Karate, Southern Women, Gahuku--Gama) reduce shared-error risk. The evaluation exposed five interface preconditions, now documented and checked by the harness (e.g., \texttt{optN} repeats its first optimum, so distinct optima must be counted; the full list is in Supplementary Material, Section~7). The system also has 1{,}300 tests in 228 files, 50 of which solve WASM programs; they check contracts against generated programs (Section~\ref{sec:facts}), answer-set invariance under statistics, and that an unsatisfiable integrity program is not reported as a complete diagnosis without violations.
 
 \noindent\textbf{External validity.}
 The real datasets are small, as are many qualitative social-network datasets targeted by the system. Scaling uses one synthetic generator, whose graph degeneracy remains between five and six. Repair and constrained communities are tested only on synthetic data; counterfactuals are also tested on InVS (Section~\ref{sec:case-studies}). Timings use one machine and Node.js rather than a browser; the WASM build is the same, but browsers may impose lower memory limits.

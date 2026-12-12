@@ -117,7 +117,7 @@ function referenceCompletionExists(s, edgeMask, candidateMask) {
   return false;
 }
 
-test("il certificato why-not del k-plex coincide con la definizione su tutti i grafi e domini candidati a quattro nodi", () => {
+test("il certificato why-not del s-plex coincide con la definizione su tutti i grafi e domini candidati a quattro nodi", () => {
   for (let edgeMask = 0; edgeMask < 1 << pairs.length; edgeMask += 1) {
     for (let candidateMask = 0; candidateMask < 1 << pairs.length; candidateMask += 1) {
       for (let s = 1; s <= 3; s += 1) {
@@ -815,7 +815,7 @@ test("il why-not k-core per round mantiene basso il grounding sul grafo psicolog
     "il certificato per round deve restare sotto il budget WASM osservato per il worker clingo");
 });
 
-test("il completamento ASP del k-plex minimizza archi candidati su tutte le topologie a quattro nodi", async () => {
+test("il completamento ASP del s-plex minimizza archi candidati su tutte le topologie a quattro nodi", async () => {
   const runner = await createClingoWasmRunner();
   for (let edgeMask = 0; edgeMask < 1 << pairs.length; edgeMask += 1) {
     for (let s = 1; s <= 3; s += 1) {

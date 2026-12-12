@@ -127,8 +127,8 @@ test("directed k-core requires a visible degree semantic choice", () => {
   assert.equal(describeDirectedKCoreModeBlocker({ directed: false, mode: "" }), "");
 });
 
-test("k-plex membership actions distinguish a missing maximum result from a missing target node", () => {
-  assert.match(describeKPlexMembershipBlocker({ maximumAvailable: false, targetNodeId: "" }), /First compute a maximum k-plex/);
+test("s-plex membership actions distinguish a missing maximum result from a missing target node", () => {
+  assert.match(describeKPlexMembershipBlocker({ maximumAvailable: false, targetNodeId: "" }), /First compute a maximum s-plex/);
   assert.equal(describeKPlexMembershipBlocker({ maximumAvailable: true, targetNodeId: "" }), "Select a node to explain.");
   assert.equal(describeKPlexMembershipBlocker({ maximumAvailable: true, targetNodeId: "target" }), "");
 });
@@ -197,7 +197,7 @@ test("structural path and separator actions explain missing or equal terminal se
 
 test("all-blocked groups keep every task and its concrete reasons", () => {
   const tasks = [
-    { label: "k-plex", available: false, reasons: ["Direzione non mappata."] },
+    { label: "s-plex", available: false, reasons: ["Direzione non mappata."] },
     { label: "k-core", available: false, reasons: ["Nodi mancanti.", "Grafo vuoto."] }
   ];
   const result = summarizeAnalysisReadiness(tasks);

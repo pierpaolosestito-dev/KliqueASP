@@ -97,6 +97,13 @@ async function openExample(page, exampleId, title) {
   await page.locator(".toolbar").waitFor({ state: "visible" });
   await page.waitForFunction((name) => document.body.innerText.includes(name), title, { timeout: 60_000 });
   await page.evaluate(() => document.fonts.ready);
+  // The graph check opens as a modal when an example has data warnings (the running example
+  // maps groups only for a and c); the figures show the workspace, so close it first.
+  const graphCheck = page.locator(".graph-check-backdrop");
+  if (await graphCheck.isVisible()) {
+    await graphCheck.locator("button", { hasText: "Dismiss" }).click();
+    await graphCheck.waitFor({ state: "hidden" });
+  }
   await page.addStyleTag({ content: BASE_CSS });
   await page.waitForTimeout(800);
 }
@@ -224,7 +231,7 @@ async function captureRunningSystem() {
 }
 
 // ---------------------------------------------------------------------------------------
-// Section 6, fig:witness: k-plex witness and completion, k-core why-not
+// Section 6, fig:witness: s-plex witness and completion, k-core why-not
 // ---------------------------------------------------------------------------------------
 
 async function captureKplexCompletion() {
@@ -237,7 +244,7 @@ async function captureKplexCompletion() {
   await panel.getByLabel("s", { exact: true }).fill("3");
   await panel.locator("details.optional-task-options summary").click();
   await panel.getByRole("checkbox", { name: "All optima (may take a long time)" }).check();
-  await panel.getByRole("button", { name: "Run maximum-cardinality k-plex", exact: true }).click();
+  await panel.getByRole("button", { name: "Run maximum-cardinality s-plex", exact: true }).click();
   const witness = panel.getByRole("button", { name: /a, b, c, d/ });
   await witness.waitFor({ state: "visible", timeout: 60_000 });
   await witness.click();
@@ -248,8 +255,8 @@ async function captureKplexCompletion() {
   await completion.locator('input[type="number"]').fill("2");
   await completion.getByRole("button", { name: "Compute minimum completion", exact: true }).click();
   await completion.getByText("ID x1", { exact: false }).waitFor({ state: "visible", timeout: 60_000 });
-  await expectText(completion, /total cost 1/, "k-plex completion cost");
-  await expectText(completion, /Optimum proven/, "k-plex completion status");
+  await expectText(completion, /total cost 1/, "s-plex completion cost");
+  await expectText(completion, /Optimum proven/, "s-plex completion status");
   await layoutForCrop(page, ".structural-panel", WIDTH.half);
   // The figure shows the witness, the question and the proven answer: the input hints, the
   // already-set option and the highlight button repeat what the caption states.

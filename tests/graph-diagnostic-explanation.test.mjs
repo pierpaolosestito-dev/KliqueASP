@@ -69,5 +69,6 @@ test("the graph check panel is centred above the toolbar and can be dismissed", 
   assert.match(app, /\.graph-check-backdrop \{[\s\S]*?position: fixed;[\s\S]*?inset: 0;[\s\S]*?z-index: calc\(var\(--modal-z, 999\) - 99\);[\s\S]*?place-items: center;/);
   assert.match(app, /\{#each explainedGraphDiagnostics as diagnostic\}[\s\S]*?\{diagnostic\.explanation\}/);
   assert.match(app, /on:click=\{dismissGraphDiagnostics\}>Dismiss<\/button>/);
+  assert.match(app, /This check is not an ASP program: the loader validates the JSON data/);
   assert.match(app, /if \(event\.key !== "Escape"\) return;[\s\S]*?dismissGraphDiagnostics\(\);/);
 });

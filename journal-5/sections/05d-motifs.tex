@@ -1,7 +1,7 @@
 \subsection{Typed Motifs}
 \label{sec:motifs}
 
-Motifs are small patterns that characterise networks~\cite{ParanjapeBL17}. Users declare templates in configuration; a compiler checks them and generates ASP. Templates specify \emph{roles} with allowed node types and attributes, typed and attributed \emph{edges}, optional \emph{absent edges} and \emph{induced types} (closed-world restrictions, Section~\ref{sec:projections}), optional \emph{symmetric role groups}, and optional temporal semantics. Listing~\ref{lst:motif} is used on the synthetic graphs.
+Motifs are small patterns that characterise networks~\cite{ParanjapeBL17}. Users declare templates in configuration; a compiler checks them and generates ASP. Templates specify \emph{roles} with allowed node types and attributes, typed and attributed \emph{edges}, optional \emph{absent edges} and \emph{induced types} (closed-world restrictions requiring \texttt{closedWorld: true}, not available in temporal templates; Section~\ref{sec:projections}), optional \emph{symmetric role groups}, and optional temporal semantics. Listing~\ref{lst:motif} is used on the synthetic graphs.
 
 \begin{lstlisting}[language=json, caption={A motif template: a senior person mentoring an early-career person.}, label={lst:motif}]
 { "id": "mentoring-pair",
@@ -28,7 +28,7 @@ motif_edge_witness(1,E) :- motif_edge(1,1,2,"mentoring"), motif_match(1,U),
 motif_edge_satisfied(I) :- motif_edge_witness(I,_).
 :- motif_edge(I,_,_,_), not motif_edge_satisfied(I).
 \end{asp}
-Here \pred{motif_edge_relation/4} reads records in the declared direction. Answer sets are injective, type- and attribute-preserving role-to-node maps, with each template edge supported by a record: typed subgraph monomorphisms, NP-complete when the template is input. Absent-edge constraints fire when a forbidden typed record connects matched nodes. Thus templates express conjunctive queries with safe negation; induced types close a finite relation vocabulary. Absence conditions obey Section~\ref{sec:projections}'s closed-world rule.
+Here \pred{motif_edge_relation/4} reads records in their declared direction on directed graphs and in both directions otherwise. Answer sets are injective, type- and attribute-preserving role-to-node maps, with each template edge supported by a record: typed subgraph monomorphisms, NP-complete when the template is input. Absent-edge constraints fire when a forbidden typed record connects matched nodes. Thus templates express conjunctive queries with safe negation; induced types close a finite relation vocabulary. Absence conditions obey Section~\ref{sec:projections}'s closed-world rule.
 
 \noindent\textbf{Verified symmetry breaking.}
 If roles $\rho_1,\dots,\rho_q$ are interchangeable, every occurrence is found $q!$ times. The template may declare them symmetric, and the compiler then adds, for consecutive roles $\rho_j,\rho_{j+1}$ of the group, the rule \lstinline|:- motif_match(j,N1), motif_match(j+1,N2), N1 > N2.| The compiler first verifies that swapping the roles preserves the template: present/absent edge conditions, node types and attributes must match, as must the ordered edge-condition sequence for temporal templates. Invalid declarations are rejected.

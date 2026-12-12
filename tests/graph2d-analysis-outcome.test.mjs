@@ -183,7 +183,7 @@ test("contextual optimization requires a proof before labeling infeasibility or 
     "Optimum proven · completeness of the enumeration not verified");
 });
 
-test("maximum k-plex is never labeled optimal unless the cardinality search is complete", () => {
+test("maximum s-plex is never labeled optimal unless the cardinality search is complete", () => {
   const options = {
     task: "kPlex",
     resultStatus: "OPTIMUM FOUND",
@@ -237,7 +237,7 @@ test("selected paths and temporal why-not walks keep their distinct 2D result la
   assert.match(structuralPanel, /completionLabel: summary\.completionLabel/);
 });
 
-test("maximal k-plex reports one certified set or the requested full enumeration", () => {
+test("maximal s-plex reports one certified set or the requested full enumeration", () => {
   for (const completeModelEnumeration of [false, true]) {
     assert.equal(buildGraph2DStructuralCompletionLabel({
       task: "maximalKPlex",
@@ -246,7 +246,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
       hasSolution: true,
       enumerateAllOptima: false,
       enumerateAllMaximalKPlex: false
-    }), "Maximal k-plex certified · one result shown");
+    }), "Maximal s-plex certified · one result shown");
   }
   assert.equal(buildGraph2DStructuralCompletionLabel({
     task: "maximalKPlex",
@@ -255,7 +255,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
     hasSolution: true,
     enumerateAllOptima: false,
     enumerateAllMaximalKPlex: true
-  }), "Complete enumeration · maximal k-plexes");
+  }), "Complete enumeration · maximal s-plexes");
   assert.equal(buildGraph2DStructuralCompletionLabel({
     task: "maximalKPlex",
     resultStatus: "SATISFIABLE",
@@ -263,7 +263,7 @@ test("maximal k-plex reports one certified set or the requested full enumeration
     hasSolution: true,
     enumerateAllOptima: false,
     enumerateAllMaximalKPlex: true
-  }), "Incomplete enumeration · maximal k-plexes");
+  }), "Incomplete enumeration · maximal s-plexes");
 });
 
 test("unique k-core and deterministic component partitions use task semantics", () => {
@@ -346,7 +346,7 @@ test("parsed empty answer sets keep valid task-specific outcomes", () => {
   }), "Complete partition · all components");
 });
 
-test("maximum k-plex completion follows the proven search and the all-optima setting", () => {
+test("maximum s-plex completion follows the proven search and the all-optima setting", () => {
   const start = graphApp.indexOf("structuralStats = {");
   const end = graphApp.indexOf("clearGraphNeighborhoodFocus();", start);
   assert.ok(start >= 0 && end > start, "riepilogo strutturale non trovato");
@@ -356,7 +356,7 @@ test("maximum k-plex completion follows the proven search and the all-optima set
   assert.match(summary, /enumerateAllMaximalKPlex:\s*request\.enumerateAllMaximalKPlex === true/);
 });
 
-test("restored k-plex results recompute completion from the saved all-optima setting", () => {
+test("restored s-plex results recompute completion from the saved all-optima setting", () => {
   const restoreStart = graphApp.indexOf("if (isRecord(state.structural)) {");
   const restoreEnd = graphApp.indexOf("structuralError =", restoreStart);
   assert.ok(restoreStart >= 0 && restoreEnd > restoreStart, "ripristino strutturale non trovato");
@@ -366,7 +366,7 @@ test("restored k-plex results recompute completion from the saved all-optima set
   assert.match(restore, /structuralStats = restoredStats as any/);
 });
 
-test("restored path and maximal k-plex results recompute task-scoped completion", () => {
+test("restored path and maximal s-plex results recompute task-scoped completion", () => {
   const restoreStart = graphApp.indexOf("if (isRecord(state.structural)) {");
   const restoreEnd = graphApp.indexOf("structuralError =", restoreStart);
   assert.ok(restoreStart >= 0 && restoreEnd > restoreStart, "ripristino strutturale non trovato");
@@ -409,8 +409,8 @@ test("a missing prerequisite is labeled as an analysis that did not run", () => 
 });
 
 test("the active panel reads only its own error", () => {
-  const errors = { structural: "errore precedente", provenanceKPlex: "timeout k-plex" };
-  assert.equal(getGraph2DActiveAnalysisError("structural", "provenanceKPlex", errors), "timeout k-plex");
+  const errors = { structural: "errore precedente", provenanceKPlex: "timeout s-plex" };
+  assert.equal(getGraph2DActiveAnalysisError("structural", "provenanceKPlex", errors), "timeout s-plex");
   assert.equal(getGraph2DActiveAnalysisError("structural", "structural", errors), "errore precedente");
   assert.equal(getGraph2DActiveAnalysisError("motif", "signedTriads", { signedTriads: "triade non completata" }), "triade non completata");
   assert.equal(getGraph2DActiveAnalysisError("clique", "provenanceKPlex", errors), "");

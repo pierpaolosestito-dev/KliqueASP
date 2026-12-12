@@ -50,14 +50,14 @@ The client-side application (Figure~\ref{fig:running-system}) loads JSON data an
 Clingo~5.8 runs as WebAssembly in a Web Worker: it receives program text and task options (reasoning mode, model count, projection) and returns JSON and statistics, keeping the interface responsive without sending data to a server.
 
 \noindent\textbf{Deployment constraints.}
-Browser execution imposes three limits. WASM accepts program strings up to 1\,MB, motivating compact facts (Section~\ref{sec:facts}) and exact motif-count batching (Section~\ref{sec:motifs}); the system measures each program's UTF-8 bytes before dispatch and asks to narrow the context above the limit. WASM ignores clingo's time limit, so interruption terminates and restarts the worker, discarding the incumbent; a task has one budget (20\,s by default, at most 300\,s) shared across all its calls, including $s$-plex binary search. Temporal values are 32-bit integers (Section~\ref{sec:time}). Section~\ref{sec:rq5} compares WASM and native clingo on identical programs.
+Browser execution imposes three limits. WASM accepts program strings up to 1\,MB, motivating compact facts (Section~\ref{sec:facts}) and exact motif-count batching (Section~\ref{sec:motifs}); the system measures each program's UTF-8 bytes before dispatch and asks to narrow the context above the limit. WASM ignores clingo's time limit, so interruption terminates and restarts the worker, discarding the incumbent; a task has one budget (20\,s by default, at most 300\,s) shared across all its calls, including $s$-plex binary search. Clingo's 32-bit integers, native included, bound encoded values (Section~\ref{sec:time}). Section~\ref{sec:rq5} compares WASM and native clingo on identical programs.
 
 \noindent\textbf{Fail-closed reporting.}
 Table~\ref{tab:status} governs every result claim in the system and in this paper: without the listed evidence, an incumbent is not reported as an answer and completeness-dependent claims are withheld. Unsupported inputs are refused before solving, including span constraints without exact metric facts (Section~\ref{sec:time}), non-automorphic symmetry declarations and signed triads with conflicting polarities.
 
 \begin{table}[t]
 \centering
-\caption{Statements attached to results and the evidence each requires.}
+\caption{Classes of statements attached to results (the interface phrases them per task) and the evidence each requires.}
 \label{tab:status}
 \footnotesize
 \begin{tabular}{p{5.4cm}p{7.2cm}}
@@ -71,7 +71,7 @@ Best score proven, ties not all enumerated & optimal value proven, enumeration o
 Lexicographic optimum proven & \texttt{OPTIMUM FOUND} on a multi-level objective (near matches, no-route) \\
 Cost optimum proven, proposal not applied & \texttt{OPTIMUM FOUND} for repair or constraint diagnosis; data unchanged \\
 Maximal $s$-plex certified & greedy construction accepted by the stratified verifier \\
-Shortest path proven, one witness shown & model containing the minimality certificate \\
+Shortest path proven, one witness shown & model of the stratified breadth-first encoding; minimality certificate on request \\
 Infeasibility proven & \texttt{UNSATISFIABLE} on the complete program \\
 Complete count & model of a stratified counting program, or of all disjoint batches \\
 \bottomrule

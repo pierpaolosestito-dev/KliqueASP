@@ -12,19 +12,19 @@ Nodes and records receive dense indices from $1$ in normalised-graph order; an e
 \caption{Extensional predicates produced by $\facts(\KG)$. $I$ ranges over node indices, $E$ over record indices.}
 \label{tab:edb}
 \footnotesize
-\begin{tabular}{ll}
+\begin{tabular}{@{}lp{7.0cm}@{}}
 \toprule
 \textbf{Predicate} & \textbf{Meaning} \\
 \midrule
-\texttt{node(I)}, \texttt{node\_type(I,T)} & node and its type $\tau_N$ \\
+\texttt{node(I)}, \texttt{node\_type(I,T)}, \texttt{node\_role(I,R)} & node, its type $\tau_N$ and mapped roles \\
 \texttt{node\_attribute(I,A,V)} & mapped attribute $\alpha_N(I,A)=V$ \\
-\texttt{group(I,G)}, \texttt{node\_group(I,G)} & groups $\mathit{grp}$, used as candidate domains \\
+\texttt{group(I,G)}, \texttt{node\_group(I,G)} & groups $\mathit{grp}$; \texttt{group} defines candidate domains \\
 \texttt{node\_removal\_cost(I,C)} & removal cost $c_N$ \\
 \texttt{edge(U,V)} & adjacency of the simple projection $G(\KG)$ (see below for self-loops) \\
 \texttt{edge\_record(E)}, \texttt{edge\_source(E,U)}, \texttt{edge\_target(E,V)} & reified record and its endpoints \\
 \texttt{edge\_type(E,T)}, \texttt{edge\_attribute(E,A,V)}, \texttt{edge\_id(E,S)} & type $\tau_R$, attributes $\alpha_R$, original identifier \\
 \texttt{edge\_direction(E,D)} & \texttt{directed} or \texttt{undirected}, from $\mathit{dir}$ \\
-\texttt{edge\_valid\_from(E,T)}, \texttt{edge\_valid\_to(E,T)} & interval $\iota(E)$, encoded as in Section~\ref{sec:time} \\
+\texttt{edge\_valid\_from(E,T)}, \texttt{edge\_valid\_to(E,T)} & interval $\iota(E)$ (Section~\ref{sec:time}); \texttt{\_invalid}/\texttt{\_raw} variants flag unparsable endpoints for integrity \\
 \texttt{edge\_weight(E,W)}, \texttt{edge\_removal\_cost(E,C)} & weight $w$ and removal cost $c_R$ \\
 \texttt{edge\_confidence(E,K)} & confidence $\kappa$ (emitted, read by no task) \\
 \texttt{asp\_time\_metric(U,T,M)} & metric value $M$ of encoded time $T$ in unit $U$ (on request) \\
@@ -36,7 +36,7 @@ The signature separates two levels. Purely structural tasks, including those of~
 
 \begin{example}[Facts of the running example]
 \label{ex:facts}
-With $a,\dots,u$ indexed $1,\dots,5$ and $r_1,\dots,r_7$ indexed $1,\dots,7$, record $r_1$ yields
+With $a,\dots,u$ indexed $1,\dots,5$ and $r_1,\dots,r_7$ indexed $1,\dots,7$, record $r_1$ yields, besides \pred{edge_direction/2} and \pred{edge_id/2},
 \begin{asp}
 edge(1,2). edge(2,1). edge_record(1). edge_source(1,1). edge_target(1,2).
 edge_type(1,"social-tie"). edge_valid_from(1,2018). edge_valid_to(1,2021).
@@ -48,7 +48,7 @@ while $r_7$ yields \pred{edge_record(7)} with the same endpoints and type \pred{
 \label{sec:time}
 
 \noindent\textbf{Time as order.}
-A temporal value is an integer or an ISO date or date-time with explicit offset, so every value denotes one instant; \texttt{edgeIntervals} requires one domain throughout the graph. To support values beyond the solver's integer range, the translation ranks the instants in the projection together with those in the declared counterfactual hypothesis space (Section~\ref{sec:counterfactuals}); it uses identity for 32-bit integers, as in Example~\ref{ex:facts}.
+A temporal value is an integer, an ISO calendar date or an ISO date-time with explicit offset, so every value denotes one instant; \texttt{edgeIntervals} requires one domain throughout the graph. To support values beyond the solver's integer range, the translation ranks the instants in the projection together with those in the declared counterfactual hypothesis space (Section~\ref{sec:counterfactuals}); it uses identity for 32-bit integers, as in Example~\ref{ex:facts}.
 
 \begin{proposition}
 \label{prop:time-rank}
@@ -77,4 +77,4 @@ Directed graphs omit the reverse-edge rule, and a single record type $T$ becomes
 
 \subsection{Task Contracts}
 
-Each of the 26 tasks and 16 supporting queries (diagnoses, counterfactuals, why-not certificates) has a \emph{contract} stating its semantics, parameters, input and witness predicates, enumeration modes, required capabilities and encoding version, bumped whenever answer-set meaning changes. Generated-program checks verify that declared inputs are read and witnesses shown at the declared arity. Contracts also identify the outputs computed outside ASP from decoded answer sets: core numbers, factorised-partition part counts, and totals of minimum costs and attribute counts.
+Each of the 26 tasks and 16 supporting queries (diagnoses, counterfactuals, why-not certificates) has a \emph{contract} stating its semantics, parameters, input and witness predicates, enumeration modes, required capabilities and encoding version, bumped whenever answer-set meaning changes. Generated-program checks verify that declared inputs are read and witnesses shown at the declared arity. Contracts also identify the outputs computed outside ASP from decoded answer sets: core numbers, the number of disjoint motif-count batches, and totals of minimum costs and attribute counts.

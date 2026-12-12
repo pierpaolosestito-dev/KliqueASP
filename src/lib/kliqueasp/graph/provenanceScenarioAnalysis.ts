@@ -418,7 +418,7 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
   for (const scenario of scenarioInputs) {
     const scenarioId = typeof scenario.scenarioId === "string" ? scenario.scenarioId.trim() : "";
     if (!Array.isArray(scenario.candidateNodeIds)) {
-      throw new TypeError(`Invalid k-plex candidate domain in scenario '${scenarioId || "?"}'`);
+      throw new TypeError(`Invalid s-plex candidate domain in scenario '${scenarioId || "?"}'`);
     }
     const candidateNodeIds = scenario.candidateNodeIds.filter((nodeId): nodeId is string =>
       typeof nodeId === "string" && nodeId.trim() !== ""
@@ -426,7 +426,7 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
     if (candidateNodeIds.length !== scenario.candidateNodeIds.length ||
       new Set(candidateNodeIds).size !== candidateNodeIds.length ||
       candidateNodeIds.length > scenario.nodesCount) {
-      throw new TypeError(`Invalid k-plex candidate domain in scenario '${scenarioId || "?"}'`);
+      throw new TypeError(`Invalid s-plex candidate domain in scenario '${scenarioId || "?"}'`);
     }
     candidatesByScenario.set(scenarioId, [...candidateNodeIds]);
   }
@@ -440,7 +440,7 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
       timeMs: scenario.timeMs,
       maximumCliques: scenario.maximumKPlexes
     })),
-    "k-plex"
+    "s-plex"
   );
   const maximumNodeIdsByScenario = new Map<string, Set<string>>();
   const candidateScenarioIdsByNode = new Map<string, string[]>();
@@ -454,10 +454,10 @@ export function summarizeProvenanceScenarioMaximumKPlexes(
       .map((nodeIds) => normalizeNodeSet(nodeIds))
       .filter((nodeIds): nodeIds is string[] => nodeIds !== null);
     if (maximumKPlexes.some((nodeIds) => nodeIds.some((nodeId) => !candidateSet.has(nodeId)))) {
-      throw new TypeError(`An optimal k-plex contains nodes outside the candidate domain of scenario '${scenarioId}'`);
+      throw new TypeError(`An optimal s-plex contains nodes outside the candidate domain of scenario '${scenarioId}'`);
     }
     const summary = maximumSetComparison.scenarios.find((item) => item.scenarioId === scenarioId);
-    if (!summary) throw new TypeError(`Invalid k-plex scenario '${scenarioId}'`);
+    if (!summary) throw new TypeError(`Invalid s-plex scenario '${scenarioId}'`);
     const maxSize = summary.maximumCliqueSize;
     const uniqueMaximumSets = new Map<string, string[]>();
     for (const nodeIds of maximumKPlexes) {

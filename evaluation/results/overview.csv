@@ -78,3 +78,22 @@ synthetic-showcase,signed-triads,3,3,0,0,0,0,3,0,15740,0,0
 synthetic-showcase,typed-motif,2,2,0,0,0,0,2,0,16999,0,0
 synthetic-showcase,weighted-edge-separator,10,10,0,0,0,10,10,0,12622,7397,1014
 synthetic-showcase,weighted-node-separator,10,10,0,0,0,10,10,0,10318,1143,115
+use-cases,A1 maximum clique (optN),1,1,0,0,0,1,1,0,2220,175,170
+use-cases,A2 clique membership why-not,1,1,0,0,0,1,1,0,2220,9,7
+use-cases,A3 maximum 2-plex (optN),1,1,0,0,0,1,1,0,6032,7532,7394
+use-cases,A3 maximum 3-plex (optN),1,1,0,0,0,1,1,0,6032,224177,220754
+use-cases,A5 contextual clique (optN),1,1,0,0,0,1,1,0,10745,159,135
+use-cases,A6 all shortest paths,3,3,0,0,0,0,3,0,8879,2,1
+use-cases,A7 minimum node separator,1,1,0,0,0,1,1,0,2865,993,194
+use-cases,A8 maximum k-core,1,1,0,0,0,1,1,0,4757,286,16
+use-cases,B1 static typed path,1,1,0,0,0,0,1,0,2358,0,0
+use-cases,B2 temporal no-route certificate,1,1,0,0,0,1,1,0,4468,379,20
+use-cases,B2 time-respecting typed path,4,4,0,0,0,0,4,0,6000,33,5
+use-cases,B3 counterfactual contact (min cost),1,1,0,0,0,1,1,0,3766,4,1
+use-cases,C1 integrity diagnosis,1,1,0,0,0,0,1,0,27846,0,0
+use-cases,C2 minimum-cost repair,1,1,0,0,0,1,1,0,30654,0,0
+use-cases,C3 exact modularity (optN),1,1,0,0,0,1,1,0,3756,34285,23686
+use-cases,C4 pair probe (separate),2,2,0,0,0,2,2,0,3757,16959,10910
+use-cases,C4 pair probe (together),2,2,0,0,0,2,2,0,3757,7654,4945
+use-cases,C5 must-link constraint,1,1,0,0,0,1,1,0,3757,7654,4945
+use-cases,C6 constraint relaxation diagnosis,1,1,0,0,0,1,1,0,770,974,1

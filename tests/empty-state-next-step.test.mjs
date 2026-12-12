@@ -94,7 +94,7 @@ test("an empty dominating-set target domain points to its group mapping and filt
     "the remedy must appear only in the empty dominating-set outcome, before the result list");
 });
 
-test("an empty k-plex domain explains how to change candidates and review group mapping", () => {
+test("an empty s-plex domain explains how to change candidates and review group mapping", () => {
   const emptyWitness = structuralPanel.indexOf("No node was returned in the result.");
   const domainNextStep = structuralPanel.indexOf("The candidate domain contains no nodes.", emptyWitness);
   const groupNextStep = structuralPanel.indexOf(
@@ -109,12 +109,12 @@ test("an empty k-plex domain explains how to change candidates and review group 
 
   assert.ok(emptyWitness >= 0 && domainNextStep > emptyWitness && groupNextStep > domainNextStep);
   assert.ok(openDataAction > groupNextStep && openDataAction < resultsBranch,
-    "the next step must belong only to the empty k-plex and maximal states");
+    "the next step must belong only to the empty s-plex and maximal states");
 });
 
-test("an empty k-plex membership domain explains how to restore eligible nodes", () => {
+test("an empty s-plex membership domain explains how to restore eligible nodes", () => {
   const membershipDomain = structuralPanel.indexOf("No node belongs to the candidate domain of the current group.");
-  const nextStep = structuralPanel.indexOf("If you expected nodes, review the group and the filters, then recompute the maximum k-plex.", membershipDomain);
+  const nextStep = structuralPanel.indexOf("If you expected nodes, review the group and the filters, then recompute the maximum s-plex.", membershipDomain);
   const membershipError = structuralPanel.indexOf("{#if kPlexMembershipDiagnosisError}", membershipDomain);
 
   assert.ok(membershipDomain >= 0 && nextStep > membershipDomain && membershipError > nextStep,
@@ -160,7 +160,7 @@ test("counterfactual results without a solution link directly to candidate confi
   assert.match(motifPanel, /counterfactualHasRun && counterfactuals\.length === 0[\s\S]*?dispatch\("openData"\)\}>Review candidates and motif constraints<\/button>/);
 });
 
-test("an unavailable k-plex membership counterfactual links to its candidate-edge configuration", () => {
+test("an unavailable s-plex membership counterfactual links to its candidate-edge configuration", () => {
   const notFoundStart = structuralPanel.indexOf('{:else if kPlexMembershipCounterfactual?.status === "not-found"}');
   const notFoundEnd = structuralPanel.indexOf("\n  {/if}", notFoundStart);
   const notFoundState = structuralPanel.slice(notFoundStart, notFoundEnd);

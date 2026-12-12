@@ -342,9 +342,9 @@
   $: taskEntry = getStructuralTaskEntry(task);
   $: taskFamily = getStructuralTaskFamily(task);
   $: taskLabel = task === "kPlex"
-    ? "maximum-cardinality k-plex"
+    ? "maximum-cardinality s-plex"
     : task === "maximalKPlex"
-      ? "inclusion-maximal k-plexes"
+      ? "inclusion-maximal s-plexes"
       : task === "kCore"
         ? "k-core"
         : task === "components"
@@ -650,8 +650,8 @@
           Analysis
           <select bind:value={task} aria-describedby={structuralTaskSelectionDescriptionIds}>
             <optgroup label="Dense groups">
-              <option value="kPlex">Maximum-cardinality k-plex</option>
-              <option value="maximalKPlex">Inclusion-maximal k-plexes</option>
+              <option value="kPlex">Maximum-cardinality s-plex</option>
+              <option value="maximalKPlex">Inclusion-maximal s-plexes</option>
               <option value="kCore">k-core</option>
             </optgroup>
             <optgroup label="Connectivity and paths">
@@ -871,7 +871,7 @@
             {#if task === "maximalKPlex"}
               <label class="checkbox-label">
                 <span>Results</span>
-                <span><input type="checkbox" bind:checked={enumerateAllMaximalKPlex} />All maximal k-plexes (may take a long time)</span>
+                <span><input type="checkbox" bind:checked={enumerateAllMaximalKPlex} />All maximal s-plexes (may take a long time)</span>
               </label>
             {/if}
             {#if task === "path"}
@@ -1350,9 +1350,9 @@
       {#if taskFamily === "kPlex"}
         <p>{kPlexMethodNote} Non-adjacencies hold for the current filtered graph. {describeNonAdjacencyScope()}</p>
         {#if task === "maximalKPlex"}
-          <p>Each k-plex satisfies the constraint and cannot be extended by adding another candidate node. Cardinality is not maximized.{#if !enumerateAllMaximalKPlex} Without “All maximal k-plexes”, the result comes from a deterministic greedy construction, then verified for validity and maximality; the order of the nodes may influence the choice.{/if}</p>
+          <p>Each s-plex satisfies the constraint and cannot be extended by adding another candidate node. Cardinality is not maximized.{#if !enumerateAllMaximalKPlex} Without “All maximal s-plexes”, the result comes from a deterministic greedy construction, then verified for validity and maximality; the order of the nodes may influence the choice.{/if}</p>
         {:else}
-          <p>The membership diagnosis compares the best k-plex containing a node with the maximum, with the same parameters, filters and group; with “All optima” membership is checked against the complete list. Membership additions hold only for the declared candidates, this filtered graph, s and group.</p>
+          <p>The membership diagnosis compares the best s-plex containing a node with the maximum, with the same parameters, filters and group; with “All optima” membership is checked against the complete list. Membership additions hold only for the declared candidates, this filtered graph, s and group.</p>
         {/if}
       {:else if taskFamily === "kCore"}
         <p>Each member has at least k internal {kCoreNeighborLabel}; the k-core is the maximal induced subgraph that satisfies the constraint. On directed graphs, in-degree counts predecessors, out-degree successors, and mutual counts a neighbor only if both edges exist. The core number of a node is the largest k whose k-core contains it, on the same filtered graph and group. The degree certificate checks one node; the removal rounds explain the excluded nodes. Completions add only configured candidate edges with both endpoints in the group, ignoring type and validity intervals.</p>
@@ -1391,8 +1391,8 @@
               : "The k-core is unique for each filtered graph. “Present in all” indicates the intersection of the k-cores of the configured scenarios; “never selected” identifies candidates absent from all cores. “In the domain” indicates that the node is a candidate; “present whenever eligible” indicates that it belongs to the core in all scenarios in which it can participate. This is a deterministic comparison, not a probability or an epistemic conclusion."}</p>
           {:else if task === "kPlex"}
             <p>{provenanceKPlexComparison?.worldAssumption === "finite-exhaustive-worlds"
-              ? "For each scenario, all maximum-cardinality k-plexes are compared, including tied ones. “Present in all” requires the node to appear in every maximum of every scenario; “never present” indicates candidates that appear in none. The result presupposes that the listed scenarios are exhaustive and assigns no probability or reliability to the sources. If the search is not complete, the comparison is not shown."
-              : "For each scenario, all maximum-cardinality k-plexes are compared. “Present in all” requires presence in every maximum; “never selected” indicates candidates absent from all. The number of maxima is not a probability. If the search does not finish or is not complete, the comparison shows no partial results."}</p>
+              ? "For each scenario, all maximum-cardinality s-plexes are compared, including tied ones. “Present in all” requires the node to appear in every maximum of every scenario; “never present” indicates candidates that appear in none. The result presupposes that the listed scenarios are exhaustive and assigns no probability or reliability to the sources. If the search is not complete, the comparison is not shown."
+              : "For each scenario, all maximum-cardinality s-plexes are compared. “Present in all” requires presence in every maximum; “never selected” indicates candidates absent from all. The number of maxima is not a probability. If the search does not finish or is not complete, the comparison shows no partial results."}</p>
           {:else if task === "dominatingSet"}
             <p>{provenanceDominatingSetComparison?.worldAssumption === "finite-exhaustive-worlds"
               ? "The comparison includes all minimum coverings of every scenario. “Selected in at least one” means the node appears in at least one solution; “in all” requires presence in every minimum covering of every scenario. Nodes outside the candidate domains are not part of the comparison. The outcome presupposes that the list is exhaustive and assigns no probability to the sources. If a feasible covering is missing or the search is incomplete, no result is shown."

@@ -94,7 +94,7 @@ test("structural secondary actions reference their task, option, and scenario bl
 });
 
 test("scenario comparison help keeps the action clear and the detailed scope optional", () => {
-  assert.match(structural, /Compares the maximum-cardinality k-plexes in each scenario, with the same parameters\./);
+  assert.match(structural, /Compares the maximum-cardinality s-plexes in each scenario, with the same parameters\./);
   assert.match(structural, /Compares the minimum dominating sets across all scenarios, with the same parameters\./);
   // The detailed comparison scope lives in the collapsed Method details block.
   const methodStart = structural.indexOf("<MethodDetails>");
@@ -141,7 +141,7 @@ test("disabled partition and empty-prefix actions explain their boundary state",
   assert.match(typedPathCounterfactual, /id=\{`typed-path-prefix-nodes-\$\{layer\.step\}`\}[\s\S]*?"No node reachable in this prefix\."/);
 });
 
-test("disabled mapping and k-plex export actions identify their missing prerequisites", () => {
+test("disabled mapping and s-plex export actions identify their missing prerequisites", () => {
   assert.match(jsonEditor, /aria-describedby=\{nodeAttributeAddBlocker \? "mapping-node-add-blocker" : undefined\}[^\n]*disabled=\{Boolean\(nodeAttributeAddBlocker\)\}/);
   assert.match(jsonEditor, /id="mapping-node-add-blocker" class="field-note" role="status" aria-live="polite">\{nodeAttributeAddBlocker\}/);
   assert.match(jsonEditor, /aria-describedby=\{edgeAttributeAddBlocker \? "mapping-edge-add-blocker" : undefined\}[^\n]*disabled=\{Boolean\(edgeAttributeAddBlocker\)\}/);

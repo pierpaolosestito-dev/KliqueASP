@@ -1209,8 +1209,8 @@
   $: analysisTaskRows = (() => {
     const rows: Array<{ label: string; available: boolean; reasons: string[] }> = [
       { label: activeCliqueTaskLabel, available: cliqueDataReadiness.available, reasons: cliqueDataReadiness.reasons },
-      { label: "Maximum-cardinality k-plex", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
-      { label: "Inclusion-maximal k-plexes", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
+      { label: "Maximum-cardinality s-plex", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
+      { label: "Inclusion-maximal s-plexes", available: kPlexDataReadiness.available, reasons: kPlexDataReadiness.reasons },
       { label: "k-core", available: kCoreDataReadiness.available, reasons: kCoreDataReadiness.reasons },
       { label: "Minimum dominating set", available: dominatingSetDataReadiness.available, reasons: dominatingSetDataReadiness.reasons },
       { label: "Minimum node separator", available: nodeSeparatorDataReadiness.available, reasons: nodeSeparatorDataReadiness.reasons },
@@ -1237,7 +1237,7 @@
     return rows;
   })();
   $: structuralMenuReadiness = summarizeAnalysisReadiness(analysisTaskRows.filter((row) => [
-    "Maximum-cardinality k-plex", "Inclusion-maximal k-plexes", "k-core", "Minimum dominating set",
+    "Maximum-cardinality s-plex", "Inclusion-maximal s-plexes", "k-core", "Minimum dominating set",
     "Minimum node separator", "Minimum-cost node separator", "Minimum edge cut",
     "Minimum-cost edge cut", "Communities by modularity", "Connected components",
     "Weakly connected components", "Strongly connected components"
@@ -1583,7 +1583,7 @@
     }
     if (showStructuralPanel && lastGraph2DAnalysisKind === "provenanceKPlex" && provenanceKPlexScenarioComparison) {
       return buildGraph2DAnalysisSummary({
-        analysisLabel: "Maximum k-plexes · scenarios",
+        analysisLabel: "Maximum s-plexes · scenarios",
         resultSummary: `${provenanceKPlexScenarioComparison.memberships.length} nodes compared`,
         completionLabel: `Complete enumeration · ${provenanceKPlexScenarioComparison.totalOptimalAnswerSetCount} optima in ${provenanceKPlexScenarioComparison.scenarioCount} scenarios`,
         kind: "aggregate"
@@ -3414,8 +3414,8 @@
     if (panel === "structural") {
       const task = state.structural?.task;
       const taskLabels: Record<string, string> = {
-        kPlex: "Maximum-cardinality k-plex",
-        maximalKPlex: "Inclusion-maximal k-plexes",
+        kPlex: "Maximum-cardinality s-plex",
+        maximalKPlex: "Inclusion-maximal s-plexes",
         kCore: "k-core",
         components: "Connected components",
         weakComponents: "Weakly connected components",
@@ -5540,7 +5540,7 @@
       return;
     }
     if (request.enumerateAllOptima !== true) {
-      provenanceKPlexScenarioComparisonError = "To compare node membership, enable the enumeration of all maximum-cardinality k-plexes.";
+      provenanceKPlexScenarioComparisonError = "To compare node membership, enable the enumeration of all maximum-cardinality s-plexes.";
       return;
     }
     if (provenanceScenarios.length < 2) {
@@ -5638,21 +5638,21 @@
         );
         const timeMs = performance.now() - startedAt;
         if (!search.complete || !search.result || search.maximumSize < 1) {
-          throw new Error(`clingo did not prove the maximum k-plex within the overall budget; status: ${search.solverStatus ?? "no witness"}`);
+          throw new Error(`clingo did not prove the maximum s-plex within the overall budget; status: ${search.solverStatus ?? "no witness"}`);
         }
         const result = search.result as {
           Models?: { More?: string };
           Call?: Array<{ Witnesses?: unknown }>;
         } | undefined;
         if (result?.Models?.More !== "no") {
-          throw new Error("clingo does not confirm that the enumeration of all optimal k-plexes is complete");
+          throw new Error("clingo does not confirm that the enumeration of all optimal s-plexes is complete");
         }
         const maximumKPlexes = selectMaximumNodeSets(
           parseWitnessKPlexExplanations(result.Call?.[0]?.Witnesses, reverseIndex)
             .map((witness) => witness.nodeIds)
         );
         if (maximumKPlexes.length === 0 || maximumKPlexes.some((nodeIds) => nodeIds.length !== search.maximumSize)) {
-          throw new Error("The ASP proof does not contain all k-plex witnesses at the expected maximum cardinality.");
+          throw new Error("The ASP proof does not contain all s-plex witnesses at the expected maximum cardinality.");
         }
 
         scenarioInputs.push({
@@ -6530,11 +6530,11 @@
     structuralKPlexMembershipDiagnosisTimeMs = undefined;
 
     if (graphDirection !== "undirected") {
-      structuralKPlexMembershipDiagnosisError = "The maximum k-plex diagnosis requires an undirected projection.";
+      structuralKPlexMembershipDiagnosisError = "The maximum s-plex diagnosis requires an undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(structuralParameter) || structuralParameter < 1) {
-      structuralKPlexMembershipDiagnosisError = "The k-plex parameter s is not valid.";
+      structuralKPlexMembershipDiagnosisError = "The s-plex parameter s is not valid.";
       return;
     }
 
@@ -6574,7 +6574,7 @@
     try {
       const result = await callClingo(program, ["--opt-mode=opt"], timeoutMs);
       if (result?.Result === "ERROR") {
-        throw new Error(result.Error || "clingo error during the k-plex membership diagnosis.");
+        throw new Error(result.Error || "clingo error during the s-plex membership diagnosis.");
       }
       structuralKPlexMembershipDiagnosis = parseKPlexMaximumMembershipDiagnosis(result, {
         reverseIndex: asp.reverseIndex,
@@ -6588,7 +6588,7 @@
     } catch (error) {
       structuralKPlexMembershipDiagnosisError = error instanceof Error
         ? error.message
-        : "The ASP k-plex membership diagnosis is not available.";
+        : "The ASP s-plex membership diagnosis is not available.";
     } finally {
       structuralKPlexMembershipDiagnosisRunning = false;
       solverRunning = false;
@@ -6613,7 +6613,7 @@
     }
     if (!Number.isSafeInteger(structuralParameter) || structuralParameter < 1 ||
       structuralStats.parameter !== structuralParameter) {
-      structuralKPlexMembershipCounterfactualError = "The k-plex parameter s does not match the current analysis.";
+      structuralKPlexMembershipCounterfactualError = "The s-plex parameter s does not match the current analysis.";
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions) || motifCounterfactualEdgeAdditions.length === 0) {
@@ -6719,7 +6719,7 @@
       structuralKPlexMembershipCounterfactualError = getUserFacingConfigurationError(
         error,
         "The candidate-edge configuration is not valid. In Data and configuration, check the ID, linked nodes, type and cost."
-      ) || "The k-plex membership search is not available.";
+      ) || "The s-plex membership search is not available.";
         structuralKPlexMembershipCounterfactualTimeMs = performance.now() - startedAt;
       }
     } finally {
@@ -7280,11 +7280,11 @@
     clearGraph2DOverlay();
     clearKPlexCounterfactual();
     if (graphDirection !== "undirected") {
-      structuralKPlexCounterfactualError = "The k-plex completion requires the undirected projection.";
+      structuralKPlexCounterfactualError = "The s-plex completion requires the undirected projection.";
       return;
     }
     if (!Number.isSafeInteger(request.targetS) || request.targetS < 1) {
-      structuralKPlexCounterfactualError = "The k-plex parameter s must be a positive integer.";
+      structuralKPlexCounterfactualError = "The s-plex parameter s must be a positive integer.";
       return;
     }
     if (!Array.isArray(motifCounterfactualEdgeAdditions)) {
@@ -7305,12 +7305,12 @@
       return;
     }
     if (!Array.isArray(request.cohortNodeIds)) {
-      structuralKPlexCounterfactualError = "The k-plex witness must be a list of nodes.";
+      structuralKPlexCounterfactualError = "The s-plex witness must be a list of nodes.";
       return;
     }
     const cohortNodeIds = [...new Set(request.cohortNodeIds.map(String))];
     if (cohortNodeIds.length === 0 || cohortNodeIds.length !== request.cohortNodeIds.length) {
-      structuralKPlexCounterfactualError = "Select a non-empty k-plex witness with no duplicate nodes.";
+      structuralKPlexCounterfactualError = "Select a non-empty s-plex witness with no duplicate nodes.";
       return;
     }
     const visibleNodeIds = new Set<string>((data.nodes as any[]).map((node) => String(node.id)));
@@ -7859,7 +7859,7 @@
     if (parameterizedTask &&
       (!Number.isInteger(request.parameter) || request.parameter < (kPlexTask ? 1 : 0))) {
       structuralError = kPlexTask
-        ? "The k-plex parameter s must be an integer greater than or equal to 1."
+        ? "The s-plex parameter s must be an integer greater than or equal to 1."
         : "The k-core parameter k must be an integer greater than or equal to 0.";
       return;
     }
@@ -8251,7 +8251,7 @@
           }
         );
         if (!search.complete || !search.result || search.maximumSize < 1) {
-          structuralError = `The solver did not prove the maximum k-plex cardinality within the overall limit (${taskTimeoutMs} ms); status: ${search.solverStatus ?? "no witness"}. A partial result is not shown as optimal.`;
+          structuralError = `The solver did not prove the maximum s-plex cardinality within the overall limit (${taskTimeoutMs} ms); status: ${search.solverStatus ?? "no witness"}. A partial result is not shown as optimal.`;
           return;
         }
         result = search.result;
@@ -8306,7 +8306,7 @@
       }
       if (request.task === "maximalKPlex" && request.enumerateAllMaximalKPlex === true &&
         (result?.Result !== "SATISFIABLE" || !hasCompleteModelEnumeration(result))) {
-        structuralError = `clingo does not confirm that all maximal k-plexes were enumerated (${result?.Result ?? "empty response"}); the partial list was discarded.`;
+        structuralError = `clingo does not confirm that all maximal s-plexes were enumerated (${result?.Result ?? "empty response"}); the partial list was discarded.`;
         return;
       }
       if (request.task === "kCore" && request.explainKCoreExclusions === true) {
@@ -8637,7 +8637,7 @@
       if (!componentTask && !shortestPathHasWitness && !typedPathHasWitness && !kPlexHasWitness && !maximalKPlexHasWitness && !String(result?.Result ?? "").includes("OPTIMUM") && !emptyEdgeCutIsTrivial) {
         structuralError = request.task === "maximalKPlex"
           ? request.enumerateAllMaximalKPlex === true
-            ? `The solver did not complete the enumeration of inclusion-maximal k-plexes: ${result?.Result ?? "empty response"}.`
+            ? `The solver did not complete the enumeration of inclusion-maximal s-plexes: ${result?.Result ?? "empty response"}.`
             : `The solver did not certify the maximal witness built by the greedy strategy: ${result?.Result ?? "empty response"}.`
           : `The solver did not prove an optimum: ${result?.Result ?? "empty response"}.`;
         return;
@@ -8821,7 +8821,7 @@
             .map((item) => item.nodeIds)
             .sort((left, right) => getNodeSetSignature(left).localeCompare(getNodeSetSignature(right)));
           if (structuralResults.length === 0 || structuralResults.some((nodeIds) => nodeIds.length === 0)) {
-            structuralError = "The solver returned no readable maximal k-plexes in the candidate domain.";
+            structuralError = "The solver returned no readable maximal s-plexes in the candidate domain.";
             return;
           }
         }
@@ -10636,10 +10636,10 @@
         .filter((id: unknown) => id !== undefined && id !== null)
     });
     cliqueNodes = nodeSet;
-    graph2DNodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, "k-plex member"]));
+    graph2DNodeAnnotations = Object.fromEntries(nodeIds.map((nodeId) => [nodeId, "s-plex member"]));
     graph2DOverlayResultLabel = witness.task === "maximalKPlex"
-      ? `Maximal k-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`
-      : `Maximum-cardinality k-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`;
+      ? `Maximal s-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`
+      : `Maximum-cardinality s-plex selected · s=${witness.parameter} · ${nodeIds.length} nodes`;
     graph2DOverlayCompletionLabel = structuralStats?.completionLabel ?? "";
     refreshLinkVisuals();
     selectWitnessRoot(nodeIds);
@@ -11284,6 +11284,7 @@
           {graphDiagnosticsHaveError
             ? "The data could not be translated into ASP facts as they are."
             : "The graph was loaded and translated into ASP facts; the check found the following."}
+          This check is not an ASP program: the loader validates the JSON data against the mapping while it builds the facts, before any analysis runs.
         </p>
         <ul class="graph-check-list">
           {#each explainedGraphDiagnostics as diagnostic}

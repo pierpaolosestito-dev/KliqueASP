@@ -329,7 +329,7 @@
       {#if proposals.length === 0}
         <strong>No completion possible</strong>
         {#if whyNot}
-          <p>The check shows why a k-plex of value {whyNot.targetS} cannot be obtained with the authorized candidates. Each node can have at most {Math.max(0, whyNot.targetS - 1)} missing pairs; the following nodes exceed this limit even after adding all available candidate edges:</p>
+          <p>The check shows why an s-plex of value {whyNot.targetS} cannot be obtained with the authorized candidates. Each node can have at most {Math.max(0, whyNot.targetS - 1)} missing pairs; the following nodes exceed this limit even after adding all available candidate edges:</p>
           <ul>
             {#each visibleWhyNotBlockers as blocker}
               <li>
@@ -355,7 +355,7 @@
           <small>Missing pairs that cannot be filled: {whyNot.unfillableMissingPairs.length}.</small>
           <div class="why-not-actions">
             <button type="button" on:click={highlightWhyNot}>Highlight blocking nodes and neighbors</button>
-            <button type="button" class="csv-button" aria-label="Download the k-plex completion diagnosis as CSV" on:click={exportWhyNot}>CSV</button>
+            <button type="button" class="csv-button" aria-label="Download the s-plex completion diagnosis as CSV" on:click={exportWhyNot}>CSV</button>
           </div>
         {:else if kCoreWhyNot}
           <p>The check shows why a k-core with threshold {kCoreWhyNot.targetK} cannot be obtained using the authorized candidates. For these nodes, even after adding all relevant candidates, the maximum internal degree stays below k:</p>

@@ -60,12 +60,12 @@ test("an ASP 2-plex witness exports observed edges and absent pairs as different
     graphDirection: "undirected",
     highlightedNodeIds: witness.nodeIds,
     highlightedEdgeIds: observedEdgeIds,
-    nodeAnnotations: Object.fromEntries(witness.nodeIds.map((id) => [id, "k-plex member"]))
+    nodeAnnotations: Object.fromEntries(witness.nodeIds.map((id) => [id, "s-plex member"]))
   });
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
     showLegend: true,
-    resultLabel: "Inclusion-maximal k-plex selected",
+    resultLabel: "Inclusion-maximal s-plex selected",
     completionLabel: "Inclusion-maximality verified"
   });
 
@@ -75,7 +75,7 @@ test("an ASP 2-plex witness exports observed edges and absent pairs as different
   assert.equal(scene.links.filter((link) => link.absence).length, 2);
   assert.ok(scene.links.every((link) => link.selected && !link.contextOnly));
   assert.equal(threeDHighlightedLinks.length, 4,
-    "l'highlight 3D deve includere le adiacenze osservate e ignorare i cappi esclusi dalla semantica k-plex");
+    "l'highlight 3D deve includere le adiacenze osservate e ignorare i cappi esclusi dalla semantica s-plex");
   assert.ok(threeDHighlightedLinks.every((link) => link.source !== link.target));
   assert.ok(scene.links.filter((link) => link.absence).every((link) => !link.hypothetical && !link.directed));
   assert.equal(estimateGraph2DSceneSize(graph.nodes, inputs, {
@@ -88,7 +88,7 @@ test("an ASP 2-plex witness exports observed edges and absent pairs as different
   assert.equal(formatGraph2DSceneCountSummary(4, 4, 0, 2),
     "4 nodes · 4 observed edges · 2 non-adjacent pairs");
   assert.match(svg, /4 observed edges · 2 non-adjacent pairs/);
-  assert.match(svg, /Inclusion-maximal k-plex selected/);
+  assert.match(svg, /Inclusion-maximal s-plex selected/);
   assert.match(svg, /Inclusion-maximality verified/);
   assert.doesNotMatch(svg, /cardinalit\u00e0 massima|Ottimo provato/);
   assert.match(svg, /Non-adjacent pairs/);
@@ -116,7 +116,7 @@ test("absence markers are canonicalized, deduplicated, and kept out of source id
   assert.ok(links.every((link) => link.absence === true && link.hypothetical !== true));
 });
 
-test("the selected k-plex missing-pair evidence reaches the 3D highlight and 2D export flows", async () => {
+test("the selected s-plex missing-pair evidence reaches the 3D highlight and 2D export flows", async () => {
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
   const structuralPanel = await readStructuralPanelSource();
   const exportPanel = await readFile(new URL("../src/lib/kliqueasp/components/Graph2DExportPanel.svelte", import.meta.url), "utf8");
@@ -139,7 +139,7 @@ test("the selected k-plex missing-pair evidence reaches the 3D highlight and 2D 
   assert.match(exportPanel, /formatGraph2DSceneCountSummary\(\s*nodes\.length,\s*inputObservedCount,\s*inputHypotheticalCount/);
 });
 
-test("l'export distingue un k-plex massimale più piccolo del k-plex massimo", async () => {
+test("l'export distingue un s-plex massimale più piccolo del s-plex massimo", async () => {
   const nodes = ["a", "b", "c", "d", "e", "f", "g"];
   const edges = [
     ["a", "b"], ["a", "c"], ["b", "c"],
@@ -174,7 +174,7 @@ test("l'export distingue un k-plex massimale più piccolo del k-plex massimo", a
   assert.deepEqual(smallerMaximal.missingTiePairs, []);
   assert.deepEqual(smallerMaximal.candidateNodeIds, ["d", "e", "f", "g"]);
 
-  const nodeAnnotations = Object.fromEntries(smallerMaximal.nodeIds.map((id) => [id, "k-plex member"]));
+  const nodeAnnotations = Object.fromEntries(smallerMaximal.nodeIds.map((id) => [id, "s-plex member"]));
   const scene = buildGraph2DScene(graph.nodes, graph.links, {
     mode: "witness",
     graphDirection: "undirected",
@@ -182,16 +182,16 @@ test("l'export distingue un k-plex massimale più piccolo del k-plex massimo", a
     nodeAnnotations
   });
   const graphApp = await readFile(new URL("../src/lib/kliqueasp/GraphApp.svelte", import.meta.url), "utf8");
-  assert.match(graphApp, /witness\.task === "maximalKPlex"[\s\S]*?Maximal k-plex selected[\s\S]*?:[\s\S]*?Maximum-cardinality k-plex selected/);
+  assert.match(graphApp, /witness\.task === "maximalKPlex"[\s\S]*?Maximal s-plex selected[\s\S]*?:[\s\S]*?Maximum-cardinality s-plex selected/);
   const svg = buildGraph2DSvg(scene, {
     showAnnotations: true,
-    resultLabel: "Maximal k-plex selected · s=1 · 3 nodes",
-    completionLabel: "Enumeration of maximal k-plexes complete"
+    resultLabel: "Maximal s-plex selected · s=1 · 3 nodes",
+    completionLabel: "Enumeration of maximal s-plexes complete"
   });
 
   assert.deepEqual(scene.nodes.map(({ id }) => id), ["a", "b", "c"]);
   assert.equal(scene.links.length, 3);
-  assert.match(svg, /Maximal k-plex selected/);
-  assert.match(svg, /Enumeration of maximal k-plexes complete/);
+  assert.match(svg, /Maximal s-plex selected/);
+  assert.match(svg, /Enumeration of maximal s-plexes complete/);
   assert.doesNotMatch(svg, /cardinalit\u00e0 massima|Ottimo provato/);
 });

@@ -637,7 +637,7 @@
                 type="button"
                 class="clique-threshold-next-step"
                 on:click={() => dispatch("openStructuralAnalysis")}
-              >Open k-plex and k-core</button>
+              >Open s-plex and k-core</button>
             {/if}
             {#if !groupSelectionChanged && hasCliqueSourceResults}
               <button type="button" class="empty-action" on:click={resetResultFilters}>Remove result filters</button>

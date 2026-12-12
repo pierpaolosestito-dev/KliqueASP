@@ -19,7 +19,8 @@ Node and edge separators & polynomial (max-flow) & G\&C + OPT & reachable side; 
 Integrity diagnosis, signed triads & polynomial & S & reified violations, dyads \\
 Maximum clique & NP-hard & G\&C + OPT & edge supports \\
 Maximum $s$-plex & NP-hard & G\&C decision + binary search & missing ties \\
-Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM; S verifier & \pred{out/1}; blockers (Prop.~\ref{prop:maximal-kplex}) \\
+Contextual clique & NP-hard & G\&C + OPT & \texttt{contextual\_pair\_context/3} \\
+Maximal cliques and $s$-plexes & enumeration & G\&C + ENUM; S verifier ($s$-plexes) & maximality; blockers (Prop.~\ref{prop:maximal-kplex}) \\
 Minimum dominating set & NP-hard & G\&C + OPT & domination support \\
 Typed simple path ($L$ in input) & NP-complete & G\&C & supporting records, instant \\
 Typed motif (template in input) & NP-complete & G\&C / S for counts & edge supports \\

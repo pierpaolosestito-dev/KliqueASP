@@ -14,14 +14,14 @@ Section~\ref{sec:encodings}'s answer sets expose witnesses that we organise into
 \toprule
 \textbf{Kind} & \textbf{Question} & \textbf{Mechanism} & \textbf{Examples} \\
 \midrule
-Support & Why is this a solution? & witness atoms naming the facts that satisfy each condition & \texttt{clique\_edge\_support/3}, \texttt{path\_edge\_support/2}, \texttt{contextual\_pair\_context/3}, \texttt{motif\_edge\_witness/2}, \texttt{dominated\_by/2} \\
-Certificate & Why can it not be better or larger? & a stratified sub-program whose model is part of the answer set & peeling rounds, blockers of maximal $s$-plexes, \texttt{path\_shorter\_reachable/2} \\
+Support & Why is this a solution? & witness atoms naming the facts that satisfy each condition & \texttt{clique\_edge\_support/3}, \texttt{path\_edge\_support/2}, \texttt{contextual\_pair\_context/3}, \texttt{motif\_edge\_support/2}, \texttt{dominated\_by/2} \\
+Certificate & Why can it not be better or larger? & a stratified sub-program whose model is part of the answer set, or a staged sequence of stratified calls & peeling rounds, blockers of maximal $s$-plexes, \texttt{path\_shorter\_reachable/2} \\
 Why-not & Why is $x$ not (in) a solution? & constrained re-optimization, lexicographic relaxation, or evaluation on a maximal hypothetical graph & membership gaps, motif near matches, typed no-route, uncoverable targets \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Stratified rules derive supports and certificates without further search, and an external checker validates them before display (Section~\ref{sec:architecture}). Figure~\ref{fig:witness} shows how the interface decodes witness atoms to nodes and records.
+Stratified rules derive supports and certificates without further search, and an external checker validates most of them before display (Section~\ref{sec:architecture}; maximal-$s$-plex blockers are decoded only). Figure~\ref{fig:witness} shows how the interface decodes witness atoms to nodes and records.
 
 \begin{figure}[tbp]
 \centering
@@ -32,7 +32,7 @@ Stratified rules derive supports and certificates without further search, and an
 \includegraphics[width=\linewidth]{figures/ui/witness-kcore-why-not.png}\\[-2pt]{\small (b)}
 \end{minipage}\\[6pt]
 \includegraphics[width=0.4\linewidth]{figures/witness-counterfactual.pdf}\\[-2pt]{\small (c)}
-\caption{Witnesses in the interface, on the running example. (a)~The cohort $\{a,b,c,d\}$ is a $3$-plex with missing ties $b$--$d$ and $c$--$d$; the counterfactual panel completes this fixed witness to a $2$-plex by adding $b$--$d$ at cost~1, with the optimum proven. (b)~The $k$-core why-not explanation for $d$ and $k=2$: $d$ is peeled in round~1, with its only active neighbour identified. (c)~The Export 2D drawing of (a) in witness view: the remaining missing pair is dotted red and the proposed tie dashed violet. Record colours as in Figure~\ref{fig:running-system}.}
+\caption{Witnesses in the interface, on the person projection of the running example. (a)~The cohort $\{a,b,c,d\}$ is a $3$-plex with missing ties $b$--$d$ and $c$--$d$; the counterfactual panel completes this fixed witness to a $2$-plex by adding $b$--$d$ at cost~1, with the optimum proven. (b)~The $k$-core why-not explanation for $d$ and $k=2$ (the 2-core is $\{a,b,c\}$ without $u$): $d$ is peeled in round~1, with its only active neighbour identified. (c)~The Export 2D drawing of (a) in witness view: the remaining missing pair is dotted red and the proposed tie dashed violet. Record colours as in Figure~\ref{fig:running-system}.}
 \label{fig:witness}
 \end{figure}
 
@@ -49,7 +49,7 @@ cf_plex_adjacent(V,U) :- cf_add_edge(E), cf_plex_candidate(E,U,V,_,_).
                                not cf_plex_adjacent(V,U) } >= s.
 #minimize { Cost,E : cf_add_edge(E), cf_plex_candidate(E,_,_,_,Cost) }.
 \end{asp}
-For typed paths and motifs, hypothetical full records extend every extensional predicate read by the \emph{unchanged} task program, e.g.\ via \pred{edge_record(E) :- cf_add_edge(E).} and \pred{edge_type(E,T) :- cf_add_edge(E), ...}. The same program evaluates observed, hypothetical or repaired data (using Section~\ref{sec:integrity}'s inertia rules); only the extensional layer changes. This is abduction over a declared hypothesis space~\cite{EiterGL97}. For $k$-core membership, an existential witness avoids choosing over peeling (Proposition~\ref{prop:core-witness}): guess $W\ni t$ and changes, allow candidate records only when both endpoints lie in $W$, and require every member of $W$ to have at least $k$ neighbours there.
+For typed paths and motifs, hypothetical full records extend every extensional predicate read by the \emph{unchanged} task program, e.g.\ for motifs via \pred{edge_record(E) :- cf_add_edge(E).} and \pred{edge_type(E,T) :- cf_add_edge(E), ...}. The same program evaluates observed, hypothetical or repaired data (using Section~\ref{sec:integrity}'s inertia rules); only the extensional layer changes. This is abduction over a declared hypothesis space~\cite{EiterGL97}. For $k$-core membership, an existential witness avoids choosing over peeling (Proposition~\ref{prop:core-witness}): guess $W\ni t$ and changes, allow candidate records only when both endpoints lie in $W$, and require every member of $W$ to have at least $k$ neighbours there.
 
 \begin{proposition}
 \label{prop:core-witness}

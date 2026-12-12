@@ -129,8 +129,8 @@ test("structural scenario memberships keep family-specific counts in the selecte
         totalOptimalAnswerSetCount: 7, stableAcrossEveryOptimalAnswerSet: false
       },
       comparison: { scenarioCount: 3, s: 2, totalOptimalAnswerSetCount: 7, stableNodeIds: [], nonUniversalNodeIds: [], scenarios: [], memberships: [] },
-      expectedAnnotation: "4/7 maximal k-plexes · present in 2/3 scenarios",
-      expectedLabel: "Node presence in maximal k-plexes s=2 across scenarios"
+      expectedAnnotation: "4/7 maximal s-plexes · present in 2/3 scenarios",
+      expectedLabel: "Node presence in maximal s-plexes s=2 across scenarios"
     },
     {
       kind: "component",

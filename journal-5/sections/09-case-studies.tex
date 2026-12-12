@@ -1,11 +1,11 @@
 \section{Case Studies}
 \label{sec:case-studies}
 
-Seven KGs cover the model dimensions of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Three support end-to-end workflows: Psychology (cohesion and explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts), and the shipped synthetic KG (validation, repair and constrained teams). Four further networks provide published benchmark answers: Zachary's Karate club with its four-community modularity optimum $\mathcal{Q}^*=0.4198$~\cite{Zachary77,AloiseCCPHP10}; Southern Women~\cite{DavisGG41}, where 18 women attend 14 events, a single \texttt{attended} record type links two node types, and woman--woman ties are induced by shared events, testing motifs with and without symmetry breaking, contextual cliques and typed paths alternating node types; Gahuku--Gama~\cite{Read54}, whose alliance (\emph{rova}) and enmity (\emph{hina}) relations among sub-tribes are mapped to polarities $+1$ and $-1$ for signed triads~\cite{CartwrightH56}, each layer also analysed separately; and the first month of Bitcoin OTC~\cite{KumarSSF16}, 823 of 5{,}881 users with signed, timestamped ratings, the only directed case (strong and weak components, directional signed motifs, reciprocal ratings of opposite signs), where integrity diagnosis is evaluated after injecting faults because the source data are clean. Each use case below gives the link that opens its KG in the deployed system; the benchmark networks open at \exampleurlpattern{} with \texttt{<id>} one of \texttt{karate-club}, \texttt{davis-southern-women}, \texttt{gahuku-gama-signed} and \texttt{bitcoin-otc}. Every use-case step is checked against an independent reference (Table~\ref{tab:rq1}).
+Seven KGs cover the model dimensions of Section~\ref{sec:model} (Table~\ref{tab:datasets}). Three support end-to-end workflows: Psychology (cohesion and explanation), SocioPatterns InVS (temporal reachability and counterfactual contacts), and the shipped synthetic KG (validation, repair and constrained teams). Four further networks provide published benchmark answers: Zachary's Karate club with its four-community modularity optimum $\mathcal{Q}^*=0.4198$~\cite{Zachary77,AloiseCCPHP10}; Southern Women~\cite{DavisGG41}, where 18 women attend 14 events, a single \texttt{attendance} record type links two node types, and woman--woman ties are induced by shared events, testing motifs with and without symmetry breaking, contextual cliques and typed paths alternating node types; Gahuku--Gama~\cite{Read54}, whose alliance (\emph{rova}) and enmity (\emph{hina}) relations among sub-tribes are mapped to polarities $+1$ and $-1$ for signed triads~\cite{CartwrightH56}, each layer also analysed separately; and the first month of Bitcoin OTC~\cite{KumarSSF16}, 823 of 5{,}881 users with signed, timestamped ratings, the only directed case (strong and weak components, directional signed motifs, reciprocal ratings of opposite signs), where integrity diagnosis is evaluated after injecting faults because the source data are clean. Each use case below gives the link that opens its KG in the deployed system; the benchmark networks open at \exampleurlpattern{} with \texttt{<id>} one of \texttt{karate-club}, \texttt{davis-southern-women}, \texttt{gahuku-gama-signed} and \texttt{bitcoin-otc} (which then loads the full archive). Every use-case step is checked against an independent reference (Table~\ref{tab:rq1}).
 
 \begin{table}[t]
 \centering
-\caption{Case studies. Records are edge records of the multigraph; T: timed records; S: signed records; D: directed records; P: provenance and costs.}
+\caption{Case studies. Records are edge records of the multigraph; T: timed records (Psychology dates persons, not records); S: signed records; D: directed records; P: provenance and costs.}
 \label{tab:datasets}
 \footnotesize
 \begin{tabular}{lrrcccc p{4.6cm}}
@@ -13,7 +13,7 @@ Seven KGs cover the model dimensions of Section~\ref{sec:model} (Table~\ref{tab:
 \textbf{Dataset} & \textbf{Nodes} & \textbf{Records} & \textbf{T} & \textbf{S} & \textbf{D} & \textbf{P} & \textbf{Main tasks} \\
 \midrule
 \multicolumn{8}{l}{\textit{Use cases}} \\
-Psychology KG~\cite{alviano2026declarative} & 335 & 1{,}365 & \checkmark & & & & cliques, $s$-plexes, contextual cliques, why-not, shortest paths, separators, $k$-cores \\
+Psychology KG~\cite{alviano2026declarative} & 335 & 1{,}365 & & & & & cliques, $s$-plexes, contextual cliques, why-not, shortest paths, separators, $k$-cores \\
 SocioPatterns InVS~\cite{GenoisVFCSB15} & 45 & 134 & \checkmark & & & & temporal paths, no-route, counterfactual contacts, temporal motifs \\
 Synthetic showcase & 162 & 745 & \checkmark & \checkmark & & \checkmark & integrity, repair, constrained communities, counterfactuals \\
 \midrule
@@ -30,13 +30,13 @@ Bitcoin OTC~\cite{KumarSSF16} & 823 & 2{,}698 & \checkmark & \checkmark & \check
 \subsection{Use Case 1: Cohesion in the History of Italian Psychology}
 \label{sec:uc-psychology}
 
-\emph{Data and configuration.} The Psychology KG has 275 persons with birth and death years and roles assigned to six macro-areas (Medicine, Psychology, Academia, Philosophy, Social Sciences, Arts \& Culture), plus 60 places (cities, universities, hospitals, institutes and societies); it opens at \psychologyurl. Its 1{,}365 records are \texttt{person-person} or \texttt{person-place}; many relations occur in both directions. JSONPath extracts the macro-area groups (Section~\ref{sec:model}); the only analysis-specific configuration is the contextual relation used in the last step:
+\emph{Data and configuration.} The Psychology KG has 275 persons with birth and death years and roles in ten macro-areas, six of which (Medicine, Psychology, Academia, Philosophy, Social Sciences, Arts \& Culture) are the groups of the earlier paper, plus 60 places (cities, universities, hospitals, institutes and societies); it opens at \psychologyurl. Its 1{,}365 records are \texttt{person-person} or \texttt{person-place}; many relations occur in both directions. JSONPath extracts the macro-area groups (Section~\ref{sec:model}); the only analysis-specific configuration is the contextual relation used in the last step:
 \begin{lstlisting}[language=json, caption={Contextual clique declaration for the Psychology KG.}, label={lst:psy-context}]
 "contextualClique": { "focusNodeTypes": ["person"], "contextNodeTypes": ["place"],
                       "edgeTypes": ["person-place"], "minimumSize": 3 }
 \end{lstlisting}
 
-\emph{Relation to the earlier paper.} The earlier paper~\cite{alviano2026declarative} counted JSON edge records per projection; parallel and reversed records collapse into one adjacency in the simple projection (Section~\ref{sec:model}), so those counts overstate the structural-task input (e.g., 671 adjacencies instead of 1{,}047 records in the full \texttt{person} projection; the corrected counts for all fourteen projections are in Supplementary Material, Section~8, while node and component counts match the published values). Its clique sets for the fourteen projections (two projections and seven groups) are all reproduced exactly by mode~(i) of Proposition~\ref{prop:clique}, enumerating cliques of size at least three. Maximal-clique sets differ in eight projections: the full \texttt{person} projection has 192 cliques of size at least three but 157 maximal ones, and \texttt{person+place} 505 versus 308, so the earlier tables included cliques contained in larger ones. Maximum cliques have size~4 with nine optima on \texttt{person}, and size~5 with one optimum on \texttt{person+place}.
+\emph{Relation to the earlier paper.} The earlier paper~\cite{alviano2026declarative} counted JSON edge records per projection; parallel and reversed records collapse into one adjacency in the simple projection (Section~\ref{sec:model}), so those counts overstate the structural-task input (e.g., 671 adjacencies instead of 1{,}047 records in the full \texttt{person} projection; the corrected counts for all fourteen projections are in Supplementary Material, Section~8, while node and component counts match the published values). Its clique sets for the fourteen projections (two projections and seven groups) are all reproduced exactly by mode~(i) of Proposition~\ref{prop:clique}, enumerating cliques of size at least three. Maximal-clique sets differ in seven projections: the full \texttt{person} projection has 192 cliques of size at least three but 157 maximal ones, and \texttt{person+place} 505 versus 308, so the earlier tables included cliques contained in larger ones. Maximum cliques have size~4 with nine optima on \texttt{person}, and size~5 with one optimum on \texttt{person+place}.
 
 \emph{Question.} A historian asks which scholars formed Italian psychology's cohesive core and why its highest-degree figure is absent. The context is the Psychology group in the \texttt{person} projection: 88 persons and 104 adjacencies.
 
@@ -126,7 +126,7 @@ The epidemiologist declares four missing-contact hypotheses, with costs expressi
   "edgeTypeDomains": [
     { "edgeType": "member-of", "sourceNodeTypes": ["person"], "targetNodeTypes": ["unit"] },
     { "edgeType": "participates-in", "sourceNodeTypes": ["person"], "targetNodeTypes": ["project"] } ],
-  "allowedNodeAttributeValues": [
+  "nodeAttributeDomains": [
     { "nodeType": "person", "attribute": "qualityStatus", "allowedValues": ["verified", "reviewed"] } ],
   "repairSuggestions": {
     "nodeAttributeReplacements": [ { "nodeId": "person-001", "attribute": "qualityStatus",
@@ -136,18 +136,6 @@ The epidemiologist declares four missing-contact hypotheses, with costs expressi
 \end{lstlisting}
 
 \emph{Question.} The coordinator wants teams for the first cohort that reflect how members work together, satisfy organisational constraints, and start from data that meet the unit's rules.
-
-\noindent\textbf{Step 1: diagnosis.}
-The integrity program returns exactly two violations (Figure~\ref{fig:synthetic}a): \pred{node_attribute_out_of_domain} for person-001's \texttt{unverified} \texttt{qualityStatus}, and \pred{edge_endpoint_type} for \texttt{synthetic-membership-mismatch}, a \texttt{member-of} record targeting a project rather than a unit.
-
-\noindent\textbf{Step 2: repair.}
-The repair program selects the two declared suggestions in Listing~\ref{lst:synthetic}, each costing 1; no record is declared removable. The optimal cost is 2: mark person-001 verified and retype the record as \texttt{participates-in} (Figure~\ref{fig:synthetic}c). Each violated subject needs an action, giving the same lower bound; rerunning diagnosis finds no violations.
-
-\noindent\textbf{Step 3: optimal teams.}
-For the cohort's ten active persons, exact modularity finds two equally optimal partitions with $\mathcal{Q}=0.1866$: $\{1,\dots,6\}\,|\,\{7,\dots,10\}$ and $\{1,\dots,4\}\,|\,\{5,\dots,10\}$ (numbers are local to the cohort; Figure~\ref{fig:synthetic}d).
-
-\noindent\textbf{Step 4: incompatible requirements.}
-Additional requirements make 10 and 2 work together, forbid 1 and 2 from working together, and require exactly three teams. They are infeasible. Assigning relaxation costs of 2 to each must-link, 1 to each cannot-link and 3 to each team-count bound, diagnosis drops the cannot-link between 1 and 2 at cost 1. The two must-links force 1 and 2 into the same team, contrary to that cannot-link; the explanation names the conflict, leaving the coordinator to decide which requirement yields (Figure~\ref{fig:synthetic}b).
 
 \begin{figure}[tbp]
 \centering
@@ -167,5 +155,18 @@ Additional requirements make 10 and 2 work together, forbid 1 and 2 from working
 \caption{Use case 3. (a)~The two declared violations found by the integrity check. (b)~The least-cost relaxation of the incompatible team requirements: suspending the cannot-link between persons 1 and 2, at cost~1. (c)~The minimum-cost repair proposal: two actions, total cost~2, not applied to the data. (d)~The two optimal partitions of cohort-01 into teams, exported with the same layout (dashed: social ties; solid: mentoring).}
 \label{fig:synthetic}
 \end{figure}
+
+\noindent\textbf{Step 1: diagnosis.}
+The integrity program returns exactly two violations (Figure~\ref{fig:synthetic}a): \pred{node_attribute_out_of_domain} for person-001's \texttt{unverified} \texttt{qualityStatus}, and \pred{edge_endpoint_type} for \texttt{synthetic-membership-mismatch}, a \texttt{member-of} record targeting a project rather than a unit.
+
+\noindent\textbf{Step 2: repair.}
+The repair program selects the two declared suggestions in Listing~\ref{lst:synthetic}, each costing 1; no record is declared removable. The optimal cost is 2: mark person-001 verified and retype the record as \texttt{participates-in} (Figure~\ref{fig:synthetic}c). Each violated subject needs an action, giving the same lower bound; rerunning diagnosis finds no violations.
+
+\noindent\textbf{Step 3: optimal teams.}
+For the cohort's ten active persons, exact modularity finds two equally optimal partitions with $\mathcal{Q}=0.1866$: $\{1,\dots,6\}\,|\,\{7,\dots,10\}$ and $\{1,\dots,4\}\,|\,\{5,\dots,10\}$ (numbers are local to the cohort; Figure~\ref{fig:synthetic}d).
+
+\noindent\textbf{Step 4: incompatible requirements.}
+Additional requirements make 1 and 10, and 10 and 2, work together, forbid 1 and 2 from working together, and require exactly three teams. They are infeasible. Assigning relaxation costs of 2 to each must-link, 1 to each cannot-link and 3 to each team-count bound, diagnosis drops the cannot-link between 1 and 2 at cost 1. The two must-links force 1 and 2 into the same team, contrary to that cannot-link; the explanation names the conflict, leaving the coordinator to decide which requirement yields (Figure~\ref{fig:synthetic}b).
+
 
 The same KG supports the other counterfactual tasks—completing $s$-plexes, $k$-cores, typed paths and motifs—evaluated in Section~\ref{sec:evaluation}. Its schema and generator also produce the scaling KGs.

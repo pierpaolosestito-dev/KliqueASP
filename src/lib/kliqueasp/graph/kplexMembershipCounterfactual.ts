@@ -56,20 +56,20 @@ function parseKplexOptimumWitnesses(
 ): { maximumSize: number; witness: ParsedKplexOptimum } {
   const result = asRecord(resultInput);
   if (result.Result !== "OPTIMUM FOUND") {
-    throw new Error("Clingo did not prove the k-plex optimum in the hypothetical graph.");
+    throw new Error("Clingo did not prove the s-plex optimum in the hypothetical graph.");
   }
   const calls = Array.isArray(result.Call) ? result.Call : [];
   const rawWitnesses = calls.flatMap((call) => {
     const value = asRecord(call).Witnesses;
     return Array.isArray(value) ? value : [];
   });
-  if (rawWitnesses.length === 0) throw new Error("Clingo did not return the optimal k-plex witness.");
+  if (rawWitnesses.length === 0) throw new Error("Clingo did not return the optimal s-plex witness.");
 
   const candidateNodeIds = new Set(candidateNodeIdsInput);
   if (candidateNodeIds.size !== candidateNodeIdsInput.length ||
     candidateNodeIdsInput.some((nodeId) => typeof nodeId !== "string" || nodeId === "") ||
     (expectedTargetNodeId !== undefined && !candidateNodeIds.has(expectedTargetNodeId))) {
-    throw new Error("The k-plex candidate domain or target node is not valid.");
+    throw new Error("The s-plex candidate domain or target node is not valid.");
   }
 
   const adjacentPairs = new Set(edgeRecords.flatMap(({ sourceNodeId, targetNodeId }) =>
@@ -77,7 +77,7 @@ function parseKplexOptimumWitnesses(
   const parsed = rawWitnesses.map((rawWitness) => {
     const value = asRecord(rawWitness).Value;
     if (!Array.isArray(value) || value.some((atom) => typeof atom !== "string")) {
-      throw new Error("The optimal k-plex witness has an invalid format.");
+      throw new Error("The optimal s-plex witness has an invalid format.");
     }
     const nodeIds: string[] = [];
     const reportedMissing = new Set<string>();
@@ -92,7 +92,7 @@ function parseKplexOptimumWitnesses(
         continue;
       }
       const missing = /^missing_tie\((\d+),(\d+)\)$/.exec(atom);
-      if (!missing) throw new Error(`Unexpected atom in the global k-plex witness: ${atom}.`);
+      if (!missing) throw new Error(`Unexpected atom in the global s-plex witness: ${atom}.`);
       const left = reverseIndex[Number(missing[1])];
       const right = reverseIndex[Number(missing[2])];
       if (!left || !right || left === right || !candidateNodeIds.has(left) || !candidateNodeIds.has(right)) {
@@ -103,7 +103,7 @@ function parseKplexOptimumWitnesses(
       reportedMissing.add(key);
     }
     if (expectedTargetNodeId !== undefined && !nodeIds.includes(expectedTargetNodeId)) {
-      throw new Error("The witness does not contain the expected k-plex members.");
+      throw new Error("The witness does not contain the expected s-plex members.");
     }
 
     const expectedMissing: Array<[string, string]> = [];
@@ -131,7 +131,7 @@ function parseKplexOptimumWitnesses(
   // OPTIMUM FOUND proves the last objective value; every reported model is
   // checked above, and the largest valid witness is the graph's optimum.
   const maximumSize = Math.max(...parsed.map(({ nodeIds }) => nodeIds.length));
-  if (maximumSize < 1) throw new Error("The global ASP optimum of the k-plex contains no nodes.");
+  if (maximumSize < 1) throw new Error("The global ASP optimum of the s-plex contains no nodes.");
   const witness = parsed.find(({ nodeIds }) => nodeIds.length === maximumSize)!;
   return { maximumSize, witness };
 }
@@ -182,7 +182,7 @@ export function parseMinimumCostKPlexMembershipSelection(
   const indexes: number[] = [];
   for (const atom of witness.Value as string[]) {
     const match = /^cf_kpmc_add_edge\((\d+)\)$/.exec(atom);
-    if (!match) throw new Error(`Unexpected atom in the k-plex selector witness: ${atom}.`);
+    if (!match) throw new Error(`Unexpected atom in the s-plex selector witness: ${atom}.`);
     const index = Number(match[1]) - 1;
     if (!Number.isSafeInteger(index) || index < 0 || index >= candidates.length || indexes.includes(index)) {
       throw new Error("The selector returned a duplicate or out-of-domain candidate index.");
@@ -309,7 +309,7 @@ export function buildKPlexMaximumMembershipCounterfactualCsv(options: {
     !Number.isSafeInteger(result.totalCost) || result.totalCost < 0 ||
     result.maximumContainingSize !== result.globalMaximumSize ||
     result.selectedEdges.reduce((sum, edge) => sum + edge.cost, 0) !== result.totalCost) {
-    throw new Error("The CSV requires a verified proposal of membership in a maximal k-plex.");
+    throw new Error("The CSV requires a verified proposal of membership in a maximal s-plex.");
   }
   const sourceId = (nodeId: string) => getOwnRecordValue(sourceIdByNodeId, nodeId) ?? nodeId;
   const witnessNodeIds = result.witnessNodeIds.map(sourceId);

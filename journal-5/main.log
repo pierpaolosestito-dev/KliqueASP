@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.10.14)  12 DEC 2026 09:59
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2025.10.14)  12 DEC 2026 10:33
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -990,12 +990,8 @@ Package pdftex.def Info: figures/running-max-clique.pdf  used on input line 134
 .
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
  [6 <./figures/ui/running-system.png (PNG copy)> <./figures/running-max-clique.
-pdf>]) (sections/04-facts.tex
-Overfull \hbox (72.80229pt too wide) in paragraph at lines 15--33
- [][] 
- []
-
-[7] [8]) (sections/05-encodings.tex (sections/05a-cohesive.tex [9]
+pdf>]) (sections/04-facts.tex [7]
+[8]) (sections/05-encodings.tex (sections/05a-cohesive.tex [9]
 Underfull \hbox (badness 1609) in paragraph at lines 51--52
 \T1/cmr/m/n/10.95 (A sym-met-ric rule han-dles records stored in the op-po-site
  di-rec-tion; \T1/cmtt/m/n/10.95 minimumSize \T1/cmr/m/n/10.95 is
@@ -1059,17 +1055,17 @@ Underfull \hbox (badness 10000) in paragraph at lines 21--21
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 22--22
+Underfull \hbox (badness 10000) in paragraph at lines 23--23
 []\T1/cmr/m/n/9 G&C +
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 22--22
-\T1/cmr/m/n/9 ENUM; S
+Underfull \hbox (badness 10000) in paragraph at lines 23--24
+[]\T1/cmr/m/n/9 maximality; block-ers
  []
 
 
-Underfull \hbox (badness 3758) in paragraph at lines 26--26
+Underfull \hbox (badness 3758) in paragraph at lines 27--27
 []\T1/cmr/m/n/9 Maximum mod-u-lar-ity (con-
  []
 
@@ -1090,12 +1086,17 @@ Overfull \hbox (6.85396pt too wide) in paragraph at lines 17--18
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 17--18
-\T1/cmtt/m/n/9 motif_edge_witness/2\T1/cmr/m/n/9 ,
+\T1/cmtt/m/n/9 motif_edge_support/2\T1/cmr/m/n/9 ,
  []
 
 
 Underfull \hbox (badness 10000) in paragraph at lines 18--18
 []\T1/cmr/m/n/9 a strat-i-fied sub-program
+ []
+
+
+Underfull \hbox (badness 3471) in paragraph at lines 18--18
+\T1/cmr/m/n/9 an-swer set, or a staged
  []
 
 
@@ -1118,27 +1119,27 @@ Underfull \hbox (badness 3323) in paragraph at lines 19--20
 \T1/cmr/m/n/9 near matches, typed no-
  []
 
-[20]
-<figures/ui/witness-kplex-completion.png, id=709, 1180.41pt x 1385.175pt>
+<figures/ui/witness-kplex-completion.png, id=692, 1180.41pt x 1385.175pt>
 File: figures/ui/witness-kplex-completion.png Graphic file (type png)
 <use figures/ui/witness-kplex-completion.png>
 Package pdftex.def Info: figures/ui/witness-kplex-completion.png  used on input
  line 29.
 (pdftex.def)             Requested size: 220.28354pt x 258.49379pt.
-<figures/ui/witness-kcore-why-not.png, id=710, 1210.5225pt x 1276.77pt>
+<figures/ui/witness-kcore-why-not.png, id=693, 1210.5225pt x 1276.77pt>
 File: figures/ui/witness-kcore-why-not.png Graphic file (type png)
 <use figures/ui/witness-kcore-why-not.png>
 Package pdftex.def Info: figures/ui/witness-kcore-why-not.png  used on input li
 ne 32.
 (pdftex.def)             Requested size: 220.28354pt x 232.32185pt.
-<figures/witness-counterfactual.pdf, id=711, 331.2375pt x 271.0125pt>
+<figures/witness-counterfactual.pdf, id=694, 331.2375pt x 271.0125pt>
 File: figures/witness-counterfactual.pdf Graphic file (type pdf)
 <use figures/witness-counterfactual.pdf>
 Package pdftex.def Info: figures/witness-counterfactual.pdf  used on input line
  34.
 (pdftex.def)             Requested size: 179.81854pt x 147.122pt.
- [21] [22 <./figures/ui/witness-kplex-completion.png (PNG copy)> <./figures/ui/
-witness-kcore-why-not.png (PNG copy)> <./figures/witness-counterfactual.pdf>]
+[20] [21] [22 <./figures/ui/witness-kplex-completion.png (PNG copy)> <./figures
+/ui/witness-kcore-why-not.png (PNG copy)> <./figures/witness-counterfactual.pdf
+>]
 Underfull \hbox (badness 4279) in paragraph at lines 79--80
 \T1/cmr/m/n/10.95 Community con-straints (Sec-tion []5.5[]) may be jointly un-s
 at-is-fi-able. Each gets a
@@ -1154,7 +1155,7 @@ Underfull \hbox (badness 1596) in paragraph at lines 74--74
 []\T1/cmr/m/n/9 Shortest path proven, one wit-ness
  []
 
-[24]) (sections/09-case-studies.tex
+) (sections/09-case-studies.tex [24]
 Underfull \hbox (badness 10000) in paragraph at lines 16--17
 []\T1/cmr/m/n/9 cliques, $\OML/cmm/m/it/9 s$\T1/cmr/m/n/9 -plexes, con-tex-tual
 
@@ -1181,24 +1182,24 @@ Underfull \hbox (badness 1552) in paragraph at lines 23--24
  []
 
 [25] [26]
-<figures/psychology-cliques.pdf, id=854, 331.2375pt x 271.0125pt>
+<figures/psychology-cliques.pdf, id=856, 331.2375pt x 271.0125pt>
 File: figures/psychology-cliques.pdf Graphic file (type pdf)
 <use figures/psychology-cliques.pdf>
 Package pdftex.def Info: figures/psychology-cliques.pdf  used on input line 67.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-splex.pdf, id=855, 331.2375pt x 271.0125pt>
+<figures/psychology-splex.pdf, id=857, 331.2375pt x 271.0125pt>
 File: figures/psychology-splex.pdf Graphic file (type pdf)
 <use figures/psychology-splex.pdf>
 Package pdftex.def Info: figures/psychology-splex.pdf  used on input line 70.
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-contextual.pdf, id=856, 331.2375pt x 271.0125pt>
+<figures/psychology-contextual.pdf, id=858, 331.2375pt x 271.0125pt>
 File: figures/psychology-contextual.pdf Graphic file (type pdf)
 <use figures/psychology-contextual.pdf>
 Package pdftex.def Info: figures/psychology-contextual.pdf  used on input line 
 73.
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/psychology-separator.pdf, id=857, 331.2375pt x 271.0125pt>
+<figures/psychology-separator.pdf, id=859, 331.2375pt x 271.0125pt>
 File: figures/psychology-separator.pdf Graphic file (type pdf)
 <use figures/psychology-separator.pdf>
 Package pdftex.def Info: figures/psychology-separator.pdf  used on input line 7
@@ -1228,77 +1229,82 @@ Underfull \hbox (badness 10000) in paragraph at lines 86--87
 ASP / Sandbox / ?start = example &
  []
 
-[27 <./figures/psychology-cliques.pdf> <./figures/psychology-splex.pdf> <./figu
-res/psychology-contextual.pdf> <./figures/psychology-separator.pdf>]
+
 Underfull \hbox (badness 3302) in paragraph at lines 99--101
 \T1/cmr/bx/n/10.95 Step 1: the static view. \T1/cmr/m/n/10.95 In the ag-gre-gat
 ed graph, 15 reaches 80 in two
  []
 
-<figures/invs-timeline.pdf, id=1085, 466.62328pt x 271.0125pt>
-File: figures/invs-timeline.pdf Graphic file (type pdf)
-<use figures/invs-timeline.pdf>
-Package pdftex.def Info: figures/invs-timeline.pdf  used on input line 110.
-(pdftex.def)             Requested size: 449.55322pt x 261.11188pt.
-[28
+[27
 pdfTeX warning (ext4): destination with the same identifier (name{lstnumber.3.2
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.135         "e
-                xpectedType": "member-of", "newType": "participates-in", "co...
-
+l.104 
+      ]
+<figures/invs-timeline.pdf, id=877, 466.62328pt x 271.0125pt>
+File: figures/invs-timeline.pdf Graphic file (type pdf)
+<use figures/invs-timeline.pdf>
+Package pdftex.def Info: figures/invs-timeline.pdf  used on input line 110.
+(pdftex.def)             Requested size: 449.55322pt x 261.11188pt.
+ [28 <./figures/psychology-cliques.pdf> <./figures/psychology-splex.pdf> <./fig
+ures/psychology-contextual.pdf> <./figures/psychology-separator.pdf>]
+[29
 pdfTeX warning (ext4): destination with the same identifier (name{lstnumber.4.3
 }) has been already used, duplicate ignored
 <argument> ...shipout:D \box_use:N \l_shipout_box 
                                                   \__shipout_drop_firstpage_...
-l.135         "e
-                xpectedType": "member-of", "newType": "participates-in", "co...
-]
-Underfull \hbox (badness 2334) in paragraph at lines 140--142
-\T1/cmr/bx/n/10.95 Step 1: di-ag-no-sis. \T1/cmr/m/n/10.95 The in-tegrity pro-g
-ram re-turns ex-actly two vi-o-la-tions (Fig-
- []
-
-<figures/ui/synthetic-integrity-violations.png, id=1118, 1210.5225pt x 647.4187
+l.139 
+       <./figures/invs-timeline.pdf>]
+<figures/ui/synthetic-integrity-violations.png, id=1139, 1210.5225pt x 647.4187
 5pt>
 File: figures/ui/synthetic-integrity-violations.png Graphic file (type png)
 <use figures/ui/synthetic-integrity-violations.png>
 Package pdftex.def Info: figures/ui/synthetic-integrity-violations.png  used on
- input line 155.
+ input line 143.
 (pdftex.def)             Requested size: 220.28354pt x 117.8047pt.
-<figures/ui/synthetic-constraint-diagnosis.png, id=1119, 1451.4225pt x 716.6775
+<figures/ui/synthetic-constraint-diagnosis.png, id=1140, 1451.4225pt x 716.6775
 pt>
 File: figures/ui/synthetic-constraint-diagnosis.png Graphic file (type png)
 <use figures/ui/synthetic-constraint-diagnosis.png>
 Package pdftex.def Info: figures/ui/synthetic-constraint-diagnosis.png  used on
- input line 158.
+ input line 146.
 (pdftex.def)             Requested size: 220.28354pt x 108.76552pt.
-<figures/ui/synthetic-integrity-repair.png, id=1120, 2396.955pt x 409.53pt>
+<figures/ui/synthetic-integrity-repair.png, id=1141, 2396.955pt x 409.53pt>
 File: figures/ui/synthetic-integrity-repair.png Graphic file (type png)
 <use figures/ui/synthetic-integrity-repair.png>
 Package pdftex.def Info: figures/ui/synthetic-integrity-repair.png  used on inp
-ut line 160.
+ut line 148.
 (pdftex.def)             Requested size: 449.55322pt x 76.80542pt.
-<figures/synthetic-teams-1.pdf, id=1121, 331.2375pt x 271.0125pt>
+<figures/synthetic-teams-1.pdf, id=1142, 331.2375pt x 271.0125pt>
 File: figures/synthetic-teams-1.pdf Graphic file (type pdf)
 <use figures/synthetic-teams-1.pdf>
-Package pdftex.def Info: figures/synthetic-teams-1.pdf  used on input line 162.
+Package pdftex.def Info: figures/synthetic-teams-1.pdf  used on input line 150.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-<figures/synthetic-teams-2.pdf, id=1122, 331.2375pt x 271.0125pt>
+<figures/synthetic-teams-2.pdf, id=1143, 331.2375pt x 271.0125pt>
 File: figures/synthetic-teams-2.pdf Graphic file (type pdf)
 <use figures/synthetic-teams-2.pdf>
-Package pdftex.def Info: figures/synthetic-teams-2.pdf  used on input line 165.
+Package pdftex.def Info: figures/synthetic-teams-2.pdf  used on input line 153.
 
 (pdftex.def)             Requested size: 220.28354pt x 180.22931pt.
-) (sections/10-evaluation.tex [29 <./figures/invs-timeline.pdf>] [30 <./figures
-/ui/synthetic-integrity-violations.png (PNG copy)> <./figures/ui/synthetic-cons
-traint-diagnosis.png (PNG copy)> <./figures/ui/synthetic-integrity-repair.png (
-PNG copy)> <./figures/synthetic-teams-1.pdf> <./figures/synthetic-teams-2.pdf>]
 
-Underfull \hbox (badness 10000) in paragraph at lines 53--53
+Underfull \hbox (badness 2334) in paragraph at lines 159--161
+\T1/cmr/bx/n/10.95 Step 1: di-ag-no-sis. \T1/cmr/m/n/10.95 The in-tegrity pro-g
+ram re-turns ex-actly two vi-o-la-tions (Fig-
+ []
+
+[30 <./figures/ui/synthetic-integrity-violations.png (PNG copy)> <./figures/ui/
+synthetic-constraint-diagnosis.png (PNG copy)> <./figures/ui/synthetic-integrit
+y-repair.png (PNG copy)> <./figures/synthetic-teams-1.pdf> <./figures/synthetic
+-teams-2.pdf>]) (sections/10-evaluation.tex
+Underfull \hbox (badness 5316) in paragraph at lines 53--53
 []\T1/cmr/m/n/9 Psychology, 335
+ []
+
+
+Underfull \hbox (badness 1648) in paragraph at lines 58--58
+[]\T1/cmr/m/n/9 Psychology, per-
  []
 
 
@@ -1307,12 +1313,22 @@ Underfull \hbox (badness 10000) in paragraph at lines 63--63
  []
 
 
+Underfull \hbox (badness 10000) in paragraph at lines 67--67
+[]\T1/cmr/m/n/9 Southern
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 67--67
+\T1/cmr/m/n/9 Women, shared
+ []
+
+
 Underfull \hbox (badness 10000) in paragraph at lines 70--70
 []\T1/cmr/m/n/9 Gahuku--Gama,
  []
 
 
-Overfull \hbox (37.57883pt too wide) in paragraph at lines 49--78
+Overfull \hbox (20.50658pt too wide) in paragraph at lines 49--78
  [][] 
  []
 
@@ -1352,13 +1368,13 @@ Underfull \hbox (badness 2042) in paragraph at lines 141--142
  []
 
 [33]
-<figures/rq5-input.pdf, id=1259, 204.765pt x 242.8272pt>
+<figures/rq5-input.pdf, id=1261, 204.765pt x 242.8272pt>
 File: figures/rq5-input.pdf Graphic file (type pdf)
 <use figures/rq5-input.pdf>
 Package pdftex.def Info: figures/rq5-input.pdf  used on input line 186.
 (pdftex.def)             Requested size: 202.29758pt x 239.91798pt.
- [34]) (sections/11-related.tex [35 <./figures/rq5-input.pdf>])
-(sections/12-conclusions.tex [36]) [37] (main.bbl [38
+ [34] [35 <./figures/rq5-input.pdf>]) (sections/11-related.tex [36])
+(sections/12-conclusions.tex) [37] (main.bbl [38
 
 ]) [39] (main.aux)
  ***********
@@ -1369,13 +1385,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: F2D1F60281586232235915BBEE852EEC;6723.
  ) 
 Here is how much of TeX's memory you used:
- 35171 strings out of 474486
- 806056 string characters out of 5743754
- 2021542 words of memory out of 5000000
+ 35172 strings out of 474486
+ 806066 string characters out of 5743754
+ 2039542 words of memory out of 5000000
  56426 multiletter control sequences out of 15000+600000
  586919 words of font info for 110 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 84i,12n,87p,1751b,2136s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 84i,12n,87p,1789b,2136s stack positions out of 10000i,1000n,20000p,200000b,200000s
  <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi600\ecti
 0900.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec/dpi60
 0\ectt0800.pk> <C:\Users\pierp\AppData\Local\MiKTeX\fonts/pk/ljfour/jknappen/ec
@@ -1422,9 +1438,9 @@ msfonts/cm/cmti10.pfb><C:/Users/pierp/AppData/Local/Programs/MiKTeX/fonts/type1
 ts/type1/public/amsfonts/cm/cmti9.pfb><C:/Users/pierp/AppData/Local/Programs/Mi
 KTeX/fonts/type1/public/amsfonts/symbols/msam10.pfb><C:/Users/pierp/AppData/Loc
 al/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb>
-Output written on main.pdf (39 pages, 3021275 bytes).
+Output written on main.pdf (39 pages, 3023746 bytes).
 PDF statistics:
- 2526 PDF objects out of 2984 (max. 8388607)
- 417 named destinations out of 1000 (max. 500000)
+ 2529 PDF objects out of 2984 (max. 8388607)
+ 418 named destinations out of 1000 (max. 500000)
  405 words of extra memory for PDF output out of 10000 (max. 10000000)
 

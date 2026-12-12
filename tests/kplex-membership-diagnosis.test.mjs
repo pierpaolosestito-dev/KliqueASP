@@ -52,7 +52,7 @@ function maximumSPlexes(candidateIds, edgePairs, s) {
   return results;
 }
 
-test("l'ASP certifica la membership di ogni nodo nei k-plex massimi su tutti i grafi a quattro nodi", async () => {
+test("l'ASP certifica la membership di ogni nodo nei s-plex massimi su tutti i grafi a quattro nodi", async () => {
   const runner = await createClingoWasmRunner();
   for (let graphMask = 0; graphMask < 2 ** allPairs.length; graphMask += 1) {
     const edges = allPairs
@@ -116,7 +116,7 @@ test("l'ASP certifica la membership di ogni nodo nei k-plex massimi su tutti i g
   }
 });
 
-test("membership nei k-plex ottimi distingue universalità, pareggi e assenza", () => {
+test("membership nei s-plex ottimi distingue universalità, pareggi e assenza", () => {
   const maximumKplexes = [["a", "b", "c"], ["a", "b", "d"]];
   const candidates = ["a", "b", "c", "d", "e"];
   const options = { candidateNodeIds: candidates, globalMaximumSize: 3 };
@@ -140,7 +140,7 @@ test("membership nei k-plex ottimi distingue universalità, pareggi e assenza", 
   assert.throws(() => summarizeMaximumKPlexMembershipAcrossOptima("z", maximumKplexes, options), /candidate domain/);
 });
 
-test("la diagnosi k-plex rifiuta risultati non ottimi, witness incoerenti e parametri invalidi", () => {
+test("la diagnosi s-plex rifiuta risultati non ottimi, witness incoerenti e parametri invalidi", () => {
   assert.throws(() => buildKPlexRequiredNodeConstraint(0), /positive integer/);
   assert.throws(() => buildKPlexRequiredNodeConstraint(1.5), /positive integer/);
 
@@ -162,7 +162,7 @@ test("la diagnosi k-plex rifiuta risultati non ottimi, witness incoerenti e para
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(2)", "in(4)"] }] }]
-  }, options), /does not satisfy the k-plex definition/);
+  }, options), /does not satisfy the s-plex definition/);
   assert.throws(() => parseKPlexMaximumMembershipDiagnosis({
     Result: "OPTIMUM FOUND",
     Call: [{ Witnesses: [{ Value: ["in(1)", "in(4)", "unexpected"] }] }]
@@ -173,7 +173,7 @@ test("la diagnosi k-plex rifiuta risultati non ottimi, witness incoerenti e para
   }, { ...options, s: 0 }), /parameter s/);
 });
 
-test("la diagnosi k-plex identifica il target escluso dall'ottimo globale e le coppie mancanti", async () => {
+test("la diagnosi s-plex identifica il target escluso dall'ottimo globale e le coppie mancanti", async () => {
   const runner = await createClingoWasmRunner();
   const graph = normalizeGraphData({
     nodes: nodeIds.map((id) => ({ id })),

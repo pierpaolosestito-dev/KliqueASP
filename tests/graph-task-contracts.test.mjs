@@ -390,7 +390,7 @@ test("il selettore dei controfattuali topologici dichiara il solo ASP sul costo 
   assert.deepEqual(parsed, { indexes: [1], totalCost: 3 });
 });
 
-test("le diagnosi di membership clique e k-plex hanno contratti distinti verificati sui builder e parser", () => {
+test("le diagnosi di membership clique e s-plex hanno contratti distinti verificati sui builder e parser", () => {
   const graph = normalizeGraphData({
     nodes: [{ id: "A" }, { id: "B" }, { id: "C" }],
     edges: [{ source: "A", target: "B" }, { source: "B", target: "C" }]
@@ -456,7 +456,7 @@ test("le diagnosi di membership clique e k-plex hanno contratti distinti verific
   assert.deepEqual(Object.keys(kPlexDiagnosis).sort(), [...kPlexContract.resultFields].sort());
 });
 
-test("completamento e why-not del k-plex dichiarano domini, witness e parser distinti", () => {
+test("completamento e why-not del s-plex dichiarano domini, witness e parser distinti", () => {
   const completionContract = GRAPH_TASK_CONTRACTS.kPlex.supportingQueries?.find(
     (query) => query.id === "kPlexCompletionCounterfactual"
   );
@@ -519,7 +519,7 @@ test("completamento e why-not del k-plex dichiarano domini, witness e parser dis
   assert.deepEqual(Object.keys(certificate).sort(), [...whyNotContract.resultFields].sort());
 });
 
-test("il controfattuale di membership k-plex registra selettore e due query di ottimo", () => {
+test("il controfattuale di membership s-plex registra selettore e due query di ottimo", () => {
   const contract = GRAPH_TASK_CONTRACTS.kPlex.supportingQueries?.find(
     (query) => query.id === "kPlexMaximumMembershipCounterfactual"
   );
@@ -1598,8 +1598,8 @@ test("i task ignoti non leggono il prototipo del registro e le modalità mostran
 
   assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: false }), /a single optimum/);
   assert.match(getTaskEnumerationDescription("kPlex", { enumerateAllOptima: true }), /all optima/);
-  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: false }), /a certified maximal k-plex/);
-  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: true }), /all maximal k-plexes/);
+  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: false }), /a certified maximal s-plex/);
+  assert.match(getTaskEnumerationDescription("maximalKPlex", { enumerateAllMaximalKPlex: true }), /all maximal s-plexes/);
   assert.match(getTaskEnumerationDescription("boundedPath"), /non-reachability/);
   assert.match(getTaskEnumerationDescription("typedMotif"), /complete enumeration/);
   assert.match(getTaskEnumerationDescription("motifCount", { partitionedCount: true }), /all disjoint partitions/);

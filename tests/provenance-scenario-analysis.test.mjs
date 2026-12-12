@@ -206,7 +206,7 @@ test("brave e cautious sono dichiarati solo per mondi finiti esaustivi", () => {
   assert.throws(() => summarizeProvenanceScenarioMaximumCliques(scenarioInputs, "probabilistic"), /worldAssumption/);
 });
 
-test("la membership k-plex distingue domini candidati, scenari e tutti i witness massimi", () => {
+test("la membership s-plex distingue domini candidati, scenari e tutti i witness massimi", () => {
   const comparison = summarizeProvenanceScenarioMaximumKPlexes([
     {
       scenarioId: "source-a",
@@ -263,7 +263,7 @@ test("la membership k-plex distingue domini candidati, scenari e tutti i witness
   });
 });
 
-test("la membership k-plex usa brave/cautious solo sotto l'assunzione di mondi esaustivi", () => {
+test("la membership s-plex usa brave/cautious solo sotto l'assunzione di mondi esaustivi", () => {
   const scenarioInputs = [
     {
       scenarioId: "world-a",
@@ -302,7 +302,7 @@ test("la membership k-plex usa brave/cautious solo sotto l'assunzione di mondi e
   assert.throws(() => summarizeProvenanceScenarioMaximumKPlexes(scenarioInputs, 1, "probabilistic"), /worldAssumption/);
 });
 
-test("il riepilogo k-plex rifiuta parametri, domini e witness fuori dominio invalidi", () => {
+test("il riepilogo s-plex rifiuta parametri, domini e witness fuori dominio invalidi", () => {
   const scenario = {
     scenarioId: "source-a",
     nodesCount: 2,
@@ -321,7 +321,7 @@ test("il riepilogo k-plex rifiuta parametri, domini e witness fuori dominio inva
   ], 1), /candidate domain/);
 });
 
-test("CSV k-plex contiene cardinalità, membership dei witness e neutralizza le etichette formula", () => {
+test("CSV s-plex contiene cardinalità, membership dei witness e neutralizza le etichette formula", () => {
   const comparison = summarizeProvenanceScenarioMaximumKPlexes([
     {
       scenarioId: "source-a",
@@ -741,7 +741,7 @@ test("clingo enumera gli ottimi per ogni scenario e la membership stabile rispet
   assert.deepEqual(summary.nonUniversalNodeIds, ["a", "c", "d"]);
 });
 
-test("clingo prova tutti i k-plex massimi per scenario prima di aggregare la membership", async () => {
+test("clingo prova tutti i s-plex massimi per scenario prima di aggregare la membership", async () => {
   const nodeIds = ["a", "b", "c", "d"];
   const projections = [
     {

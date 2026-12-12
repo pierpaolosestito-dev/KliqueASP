@@ -10,16 +10,16 @@ const counterfactualPanel = await readFile(
 
 test("structural counterfactual validation names the selected graph concept and parameter", () => {
   assert.match(graphApp, /The selected node is not recognized in the current projection/);
-  assert.match(graphApp, /The k-plex parameter s must be a positive integer/);
+  assert.match(graphApp, /The s-plex parameter s must be a positive integer/);
   assert.match(graphApp, /The threshold k must be an integer greater than or equal to \$\{structuralParameter\}/);
   assert.doesNotMatch(graphApp, /The target node is not mappable|target value [sk]|target threshold k/);
-  assert.match(graphApp, /To compare node membership, enable the enumeration of all maximum-cardinality k-plexes/);
+  assert.match(graphApp, /To compare node membership, enable the enumeration of all maximum-cardinality s-plexes/);
   assert.match(graphApp, /The counterfactual membership analysis requires an undirected projection/);
-  assert.match(graphApp, /The k-plex membership search is not available/);
+  assert.match(graphApp, /The s-plex membership search is not available/);
   assert.doesNotMatch(graphApp, /compare the membership|membership counterfactual|ASP search of the membership counterfactual/);
 });
 
-test("optional k-plex and k-core explanations avoid solver jargon and announce updated status", () => {
+test("optional s-plex and k-core explanations avoid solver jargon and announce updated status", () => {
   const assignments = [...graphApp.matchAll(/structural(?:KPlex|KCore)(?:Membership)?CounterfactualWhyNotMessage\s*=/g)];
   assert.ok(assignments.length >= 8, "le tre diagnosi opzionali devono mantenere lo stato esplicativo");
   for (const assignment of assignments) {

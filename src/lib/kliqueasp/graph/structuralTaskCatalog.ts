@@ -13,9 +13,9 @@ export interface StructuralTaskCatalogEntry {
 
 /** Tasks of the structural analysis panel, in selector order. */
 export const STRUCTURAL_TASK_CATALOG: readonly StructuralTaskCatalogEntry[] = [
-  { task: "kPlex", label: "Maximum-cardinality k-plex", family: "kPlex",
+  { task: "kPlex", label: "Maximum-cardinality s-plex", family: "kPlex",
     description: "Find the largest group in which each node may miss ties with at most s−1 other members." },
-  { task: "maximalKPlex", label: "Inclusion-maximal k-plexes", family: "kPlex",
+  { task: "maximalKPlex", label: "Inclusion-maximal s-plexes", family: "kPlex",
     description: "Find groups tolerating s−1 missing ties per node that no other node can join." },
   { task: "kCore", label: "k-core", family: "kCore",
     description: "Keep only the nodes with at least k neighbors inside the remaining group." },

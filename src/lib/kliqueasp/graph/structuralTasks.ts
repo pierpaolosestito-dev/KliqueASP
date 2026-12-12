@@ -125,7 +125,7 @@ export function buildMaximalKPlexProgram(s: number, group = ""): string {
   ].filter(Boolean).join("\n\n");
 }
 
-/** ASP verifier and explanation program for a k-plex supplied as in/1 facts. */
+/** ASP verifier and explanation program for an s-plex supplied as in/1 facts. */
 export function buildMaximalKPlexCertificateProgram(s: number, group = ""): string {
   validateIntegerParameter("s", s, 1);
   const domain = candidateDomain(group);
@@ -591,7 +591,7 @@ export function parseKPlexCompletionWhyNot(
     (unfillableNeighbors.get(node)?.size ?? 0) >= s
   ));
   if (expectedBlockers.size === 0) {
-    throw new Error("The UNSAT result of the completion disagrees with the independent k-plex computation");
+    throw new Error("The UNSAT result of the completion disagrees with the independent s-plex computation");
   }
 
   if (!Array.isArray(witnesses) || witnesses.length !== 1 ||

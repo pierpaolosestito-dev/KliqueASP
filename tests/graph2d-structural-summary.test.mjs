@@ -2,13 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { buildGraph2DStructuralResultLabel } from "../src/lib/kliqueasp/graph/graph2DStructuralSummary.ts";
 
-test("etichetta k-plex massimi e massimali con parametro e gruppo", () => {
+test("etichetta s-plex massimi e massimali con parametro e gruppo", () => {
   assert.equal(buildGraph2DStructuralResultLabel({
     task: "kPlex", parameter: 3, highlightedNodeCount: 5, highlightedEdgeCount: 6, group: "ricerca"
-  }), "Maximum k-plex · s=3 · 5 highlighted nodes · group ricerca");
+  }), "Maximum s-plex · s=3 · 5 highlighted nodes · group ricerca");
   assert.equal(buildGraph2DStructuralResultLabel({
     task: "maximalKPlex", parameter: 2, highlightedNodeCount: 4, highlightedEdgeCount: 4
-  }), "Maximal k-plex · s=2 · 4 highlighted nodes");
+  }), "Maximal s-plex · s=2 · 4 highlighted nodes");
 });
 
 test("distingue un witness k-core dal profilo completo", () => {

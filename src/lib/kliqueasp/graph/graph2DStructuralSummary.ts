@@ -56,9 +56,9 @@ export function buildGraph2DStructuralResultLabel(input: Graph2DStructuralSummar
 
   switch (input.task) {
     case "kPlex":
-      return `Maximum k-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
+      return `Maximum s-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
     case "maximalKPlex":
-      return `Maximal k-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
+      return `Maximal s-plex${parameter ? ` · s=${input.parameter}` : ""} · ${nodeCount} highlighted nodes${group}`;
     case "kCore":
       return input.hasKCoreProfile
         ? `Core profile on the current projection${group}`

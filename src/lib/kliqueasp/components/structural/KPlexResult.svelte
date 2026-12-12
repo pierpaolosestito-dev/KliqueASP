@@ -68,11 +68,11 @@
     visibleMaximalityCandidateLimit = certificatePageSize;
   }
   $: visibleMaximalityCandidateIds = selectedKplexMaximality?.candidateNodeIds.slice(0, visibleMaximalityCandidateLimit) ?? [];
-  $: resultNoun = task === "kPlex" ? "maximum k-plex" : "maximal k-plex";
+  $: resultNoun = task === "kPlex" ? "maximum s-plex" : "maximal s-plex";
   $: statItems = [
     { label: "Size", value: `${formatNumber(resultSize, 0)} ${resultSize === 1 ? "node" : "nodes"}`, emphasis: true },
     {
-      label: task === "kPlex" ? "Maximum k-plexes" : "Maximal k-plexes",
+      label: task === "kPlex" ? "Maximum s-plexes" : "Maximal s-plexes",
       value: formatNumber(resultSets.length, 0),
       hint: task === "kPlex"
         ? enumerateAllOptima ? "all optima" : "one optimum shown"
@@ -126,8 +126,8 @@
   {:else}
     <div class="results">
       <div class="results-heading">
-        <strong>{task === "kPlex" ? "Maximum-cardinality k-plex" : "Inclusion-maximal k-plexes"}</strong>
-        <button type="button" class="csv-button" aria-label={`Download the ${task === "kPlex" ? "maximum" : "maximal"} k-plexes as CSV`} on:click={exportResults}>CSV</button>
+        <strong>{task === "kPlex" ? "Maximum-cardinality s-plex" : "Inclusion-maximal s-plexes"}</strong>
+        <button type="button" class="csv-button" aria-label={`Download the ${task === "kPlex" ? "maximum" : "maximal"} s-plexes as CSV`} on:click={exportResults}>CSV</button>
       </div>
       <ul class="result-list">
         {#each visibleResultSets as nodeSet, index}
@@ -148,7 +148,7 @@
               <div class="result-expansion kplex-explanation" aria-live="polite">
                 <strong>{parameter}-plex certificate</strong>
                 {#if task === "maximalKPlex"}
-                  <p>No node of the external candidate domain can be added while keeping the property; inclusion-maximality does not claim that this is the largest k-plex.</p>
+                  <p>No node of the external candidate domain can be added while keeping the property; inclusion-maximality does not claim that this is the largest s-plex.</p>
                   {#if selectedKplexMaximality}
                     {#if selectedKplexMaximality.candidateNodeIds.length > 0}
                       <strong>One constraint blocking the addition of each candidate</strong>
@@ -213,12 +213,12 @@
                 <StructuralCompletionCounterfactualPanel
                   bind:target={kPlexCompletionTargetS}
                   running={running}
-                  contextText={`Fixes the nodes of this result and looks for hypothetical edges to make it a t-plex.`}
-                  targetLabel="Required value t"
+                  contextText={`Fixes the nodes of this result and looks for hypothetical edges to make it an s-plex.`}
+                  targetLabel="Required value s"
                   minimumTarget={1}
                   maximumTarget={Number(parameter)}
                   targetHelp={`The current group is a ${parameter}-plex; the required value must be between 1 and ${parameter}. Both endpoints of each candidate edge must belong to the group. Type and validity intervals are ignored in this static check.`}
-                  unavailableReason={directedGraph ? "K-plex completion requires an undirected graph." : ""}
+                  unavailableReason={directedGraph ? "S-plex completion requires an undirected graph." : ""}
                   candidateEnabled={kPlexCounterfactualEnabled && !directedGraph}
                   candidateCount={kPlexCounterfactualCandidateCount}
                   proposals={kPlexCounterfactualProposals}

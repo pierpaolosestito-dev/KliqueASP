@@ -29,7 +29,7 @@ export function summarizeMaximumKPlexMembershipAcrossOptima(
   if (candidates.size !== options.candidateNodeIds.length ||
     !Number.isSafeInteger(options.globalMaximumSize) || options.globalMaximumSize < 1 ||
     !Array.isArray(maximumKplexes) || maximumKplexes.length === 0) {
-    throw new Error("The enumeration of maximal k-plexes is not valid or complete.");
+    throw new Error("The enumeration of maximal s-plexes is not valid or complete.");
   }
 
   const seen = new Set<string>();
@@ -38,10 +38,10 @@ export function summarizeMaximumKPlexMembershipAcrossOptima(
     if (!Array.isArray(nodeIds) || nodeIds.length !== options.globalMaximumSize ||
       nodeIds.some((nodeId) => typeof nodeId !== "string" || !candidates.has(nodeId)) ||
       new Set(nodeIds).size !== nodeIds.length) {
-      throw new Error("The enumeration contains a maximal k-plex with inconsistent size or domain.");
+      throw new Error("The enumeration contains a maximal s-plex with inconsistent size or domain.");
     }
     const signature = JSON.stringify([...nodeIds].sort((left, right) => left.localeCompare(right)));
-    if (seen.has(signature)) throw new Error("The enumeration repeats a maximal k-plex.");
+    if (seen.has(signature)) throw new Error("The enumeration repeats a maximal s-plex.");
     seen.add(signature);
     if (nodeIds.includes(targetNodeId)) targetOptimalKplexes += 1;
   }
@@ -96,13 +96,13 @@ export function parseKPlexMaximumMembershipDiagnosis(
 ): KPlexMaximumMembershipDiagnosis {
   const result = record(resultInput);
   if (result.Result !== "OPTIMUM FOUND") {
-    throw new Error("Clingo did not prove the optimum of the k-plex containing the selected node.");
+    throw new Error("Clingo did not prove the optimum of the s-plex containing the selected node.");
   }
   if (!Number.isSafeInteger(options.s) || options.s < 1) {
-    throw new Error("The k-plex parameter s is not valid.");
+    throw new Error("The s-plex parameter s is not valid.");
   }
   if (!Number.isSafeInteger(options.globalMaximumSize) || options.globalMaximumSize < 1) {
-    throw new Error("The global maximum cardinality of the k-plex is not valid.");
+    throw new Error("The global maximum cardinality of the s-plex is not valid.");
   }
 
   const candidateNodeIds = new Set(options.candidateNodeIds);
@@ -120,13 +120,13 @@ export function parseKPlexMaximumMembershipDiagnosis(
     return Array.isArray(rawWitnesses) ? rawWitnesses : [];
   });
   if (witnesses.length === 0) {
-    throw new Error("Clingo did not return a witness for the constrained k-plex.");
+    throw new Error("Clingo did not return a witness for the constrained s-plex.");
   }
 
   const parsedWitnesses = witnesses.map((witness) => {
     const atoms = record(witness).Value;
     if (!Array.isArray(atoms) || atoms.some((atom) => typeof atom !== "string")) {
-      throw new Error("The ASP k-plex witness has an invalid format.");
+      throw new Error("The ASP s-plex witness has an invalid format.");
     }
 
     const selectedIndices: number[] = [];
@@ -191,7 +191,7 @@ export function parseKPlexMaximumMembershipDiagnosis(
       }
     }
     if ([...missingDegree.values()].some((degree) => degree > options.s - 1)) {
-      throw new Error("The ASP witness does not satisfy the k-plex definition.");
+      throw new Error("The ASP witness does not satisfy the s-plex definition.");
     }
     if (reportedMissingPairs.size !== expectedMissingKeys.size ||
       [...expectedMissingKeys].some((key) => !reportedMissingPairs.has(key))) {
@@ -207,7 +207,7 @@ export function parseKPlexMaximumMembershipDiagnosis(
 
   const maximumContainingSize = Math.max(...parsedWitnesses.map((witness) => witness.nodeIds.length));
   if (maximumContainingSize > options.globalMaximumSize) {
-    throw new Error("The constrained k-plex exceeds the global maximum; the results are inconsistent.");
+    throw new Error("The constrained s-plex exceeds the global maximum; the results are inconsistent.");
   }
   const witness = parsedWitnesses.find((candidate) => candidate.nodeIds.length === maximumContainingSize)!;
 

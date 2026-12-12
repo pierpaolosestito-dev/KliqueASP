@@ -83,11 +83,11 @@ export function buildProvenanceScenarioStructuralMembershipGraph2DAnnotation(
   } else if (selection.kind === "kPlex") {
     const { membership, comparison } = selection;
     const optima = comparison.totalOptimalAnswerSetCount > 0
-      ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximal k-plexes`
-      : "no maximal k-plex computed";
+      ? `${membership.optimalAnswerSetCount}/${comparison.totalOptimalAnswerSetCount} maximal s-plexes`
+      : "no maximal s-plex computed";
     annotation = `${optima} · present in ${membership.scenarioSupportCount}/${comparison.scenarioCount} scenarios`;
-    resultLabel = `Node presence in maximal k-plexes s=${comparison.s} across scenarios`;
-    completionLabel = `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximal k-plexes s=${comparison.s} in ${comparison.scenarioCount} scenarios`;
+    resultLabel = `Node presence in maximal s-plexes s=${comparison.s} across scenarios`;
+    completionLabel = `Complete enumeration · ${comparison.totalOptimalAnswerSetCount} maximal s-plexes s=${comparison.s} in ${comparison.scenarioCount} scenarios`;
   } else if (selection.kind === "component") {
     const { membership, comparison } = selection;
     const relation = membership.comparableScenarioCount > 0

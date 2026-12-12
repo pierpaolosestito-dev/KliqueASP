@@ -84,7 +84,7 @@ test("minimum-hop path certificate CSV preserves its schema and does not fabrica
   assert.deepEqual(nonZeroRows[1], ["1", "0", "'=unsafe:alice"]);
 });
 
-test("k-plex maximum-membership CSV preserves the target, optimum gap, witness, and missing pairs", () => {
+test("s-plex maximum-membership CSV preserves the target, optimum gap, witness, and missing pairs", () => {
   const rows = parseCsv(buildKPlexMaximumMembershipDiagnosisCsv({
     targetNodeId: "c",
     s: 2,
@@ -115,7 +115,7 @@ test("k-plex maximum-membership CSV preserves the target, optimum gap, witness, 
   assert.deepEqual(witness.missing_pairs, [["=node-a", "node,c"]]);
 });
 
-test("k-plex membership CSV records brave/skeptical counts only when all optima were enumerated", () => {
+test("s-plex membership CSV records brave/skeptical counts only when all optima were enumerated", () => {
   const rows = parseCsv(buildKPlexMaximumMembershipDiagnosisCsv({
     targetNodeId: "c",
     s: 2,
@@ -355,7 +355,7 @@ test("typed-path why-not CSV describes in English a path con nodi ripetuti", () 
   assert.equal(rows[1][10], "goal reached with a path that repeats nodes; the main query proved that no simple path exists");
 });
 
-test("k-plex massimo CSV conserva schema e righe per le coppie non adiacenti", () => {
+test("s-plex massimo CSV conserva schema e righe per le coppie non adiacenti", () => {
   const rows = parseCsv(buildKPlexWitnessCsv({
     semantics: "maximum_cardinality",
     explanation: {
@@ -378,7 +378,7 @@ test("k-plex massimo CSV conserva schema e righe per le coppie non adiacenti", (
   });
 });
 
-test("k-plex massimale CSV esporta il certificato completo in una sola riga", () => {
+test("s-plex massimale CSV esporta il certificato completo in una sola riga", () => {
   const rows = parseCsv(buildKPlexWitnessCsv({
     semantics: "inclusion_maximal",
     explanation: {
@@ -421,7 +421,7 @@ test("k-plex massimale CSV esporta il certificato completo in una sola riga", ()
   });
 });
 
-test("k-plex massimale CSV rifiuta witness privi del certificato di maximalita", () => {
+test("s-plex massimale CSV rifiuta witness privi del certificato di maximalita", () => {
   assert.throws(() => buildKPlexWitnessCsv({
     semantics: "inclusion_maximal",
     explanation: { nodeIds: ["a"], missingTiePairs: [] },
@@ -612,7 +612,7 @@ test("dominating-set why-not CSV records uncovered targets and neutralizes formu
   assert.equal(rows[1][5], rows[2][5]);
 });
 
-test("k-plex completion why-not CSV preserves its target, cohort, candidate domain, and blockers", () => {
+test("s-plex completion why-not CSV preserves its target, cohort, candidate domain, and blockers", () => {
   const rows = parseCsv(buildKPlexCompletionWhyNotCsv({
     targetS: 1,
     cohortNodeIds: ["a", "b", "c"],

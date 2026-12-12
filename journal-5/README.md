@@ -2,7 +2,7 @@
 
 `main.tex` builds the paper. Each section is in its own file under `sections/`.
 This folder is the condensed revision of `journal-4/` (39 pages; `journal-4/`, rebuilt from
-scratch, is 45). The body ends on page 36 instead of 41. See "Changes from journal-4" at the end.
+scratch, is 45). The body ends on page 37 instead of 41. See "Changes from journal-4" at the end.
 
 ## Before compiling
 
@@ -153,3 +153,33 @@ benchmark networks (`karate-club`, `davis-southern-women`, `gahuku-gama-signed`,
   panel (b) of `fig:synthetic`; the integrity summary screenshot, `running-graph` and
   `witness-missing-ties` dropped; `rq5-input` keeps only the program-size panel.
 * Links to every use case and benchmark network in the deployed system.
+
+## Adherence check against the system
+
+Every claim of the paper and of the supplementary material was checked against the code, the
+example data and the CSVs in `evaluation/` and `evaluator_rq5/`. Corrections made:
+
+* Abstract: 529 agreeing runs are all the decided ones among 581 checked (14 binary-search
+  decisions are not checked individually), not "529 of 595".
+* Model and facts: the optional provenance scenario (step 0 of a projection, also applied by
+  integrity checking); only node identifiers are canonicalised; which configuration sections
+  reject unknown properties; schema version 2 is required with a graph mapping; `node_role/2`
+  and the unparsable-interval predicates added to `tab:edb`; temporal values include ISO dates;
+  application-side outputs name the motif-count batches.
+* Encodings and explanations: contextual cliques added to `tab:complexity`; maximality, not
+  `out/1`, as witness; unparsable or inverted intervals are checked on every record;
+  `closedWorld` conditions are unavailable in temporal templates; `motif_edge_support/2` as the
+  support atom; the missing `replaced_node_type` rule in the repair listing; `fig:witness` is on
+  the person projection.
+* Architecture: 32-bit integers are a clingo limit, not a browser one; `tab:status` lists
+  statement classes; shortest paths are proven by the breadth-first encoding.
+* Case studies: `attendance` (not `attended`); `nodeAttributeDomains` in Listing
+  `lst:synthetic`; Psychology records are not timed (persons are); ten macro-areas, six analysed;
+  seven (not eight) projections with different maximal-clique sets; the must-links 1~10 and 10~2.
+* Evaluation: causes of the 52 undecided runs; Philosophy is a group of the Psychology KG
+  (26 non-isolated persons); `#maximize` atoms measured at s=1; 10 random pairs at two
+  lengths; Bitcoin OTC 6 injected faults affecting 16 subjects; 24 modularity runs; shortest
+  paths limited at 768 persons by the system's 1 MB cap (the raw WASM build solves 1.04 MB);
+  "every other decided task"; 1,300 tests in 228 files, 50 of which solve WASM programs.
+* Interface: every label now says s-plex (it said k-plex or t-plex); the screenshots were
+  retaken, and the capture script closes the graph-check dialog before each figure.

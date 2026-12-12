@@ -181,10 +181,10 @@ export function buildGraph2DStructuralCompletionLabel(options: {
   if (options.resultStatus === "SATISFIABLE" && options.task === "maximalKPlex") {
     if (options.enumerateAllMaximalKPlex === true) {
       return options.completeModelEnumeration
-        ? "Complete enumeration · maximal k-plexes"
-        : "Incomplete enumeration · maximal k-plexes";
+        ? "Complete enumeration · maximal s-plexes"
+        : "Incomplete enumeration · maximal s-plexes";
     }
-    return "Maximal k-plex certified · one result shown";
+    return "Maximal s-plex certified · one result shown";
   }
   if (options.resultStatus === "OPTIMUM FOUND" && options.task === "kCore") {
     return "k-core computed · unique result at the threshold";

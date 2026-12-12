@@ -19,7 +19,7 @@ test("tracked structural witnesses expose their selected state to aria-pressed",
   assert.equal(getStructuralResultPressedState("dominatingSet", "a\u0000c", selection), false);
 });
 
-test("k-plex and k-core result rows follow the witness currently highlighted in the graph", () => {
+test("s-plex and k-core result rows follow the witness currently highlighted in the graph", () => {
   const highlightedCore = {
     ...selection,
     selectedKcoreSignature: "",

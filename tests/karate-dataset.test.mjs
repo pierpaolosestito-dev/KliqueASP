@@ -323,7 +323,7 @@ test("il 3-plex massimo ASP sul dataset indipendente coincide con il branch-and-
   assert.ok([...missingByNode.values()].every((count) => count <= 2));
 });
 
-test("i massimi k-plex ASP s=4\u201312 sul dataset indipendente coincidono col branch-and-bound", async () => {
+test("i massimi s-plex ASP s=4\u201312 sul dataset indipendente coincidono col branch-and-bound", async () => {
   const graph = normalizeKarateGraph();
   const base = buildAspFactsFromGraph(graph);
   const nodeIds = graph.nodes.map((node) => node.id);

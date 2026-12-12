@@ -28,7 +28,8 @@ required attributes & \texttt{sh:minCount 1} & attribute absent \\
 attribute domains & \texttt{sh:in} & value not in the allowed set \\
 unique attributes & \texttt{owl:hasKey} & two elements share the value \\
 cardinalities & qualified \texttt{sh:min/maxCount} & incident records out of bounds \\
-required intervals & -- & interval absent, unparsable or inverted \\
+required intervals & -- & interval absent \\
+(any record) & -- & interval unparsable or inverted \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -42,6 +43,7 @@ Requiring every person to be a member of one or two units yields, on the running
 A repair selects configuration-declared actions that eliminate all violations: remove a record, fill a missing attribute, or replace an attribute value, type or interval. Each action has a cost; each replacement also specifies its expected old value, so it applies only to matching data. The repair program reuses integrity rules unchanged and defines the effective state by inertia:
 \begin{asp}
 active_edge(E) :- edge_record(E), not remove_edge(E).
+replaced_node_type(N) :- replace_node_type(C), repair_node_type_replacement(C,N,_,_,_).
 analysis_node_type(N,T) :- node_type(N,T), not replaced_node_type(N).
 analysis_node_type(N,T) :- replace_node_type(C), repair_node_type_replacement(C,N,_,T,_).
 { remove_edge(E) } :- repair_candidate(E,_).
