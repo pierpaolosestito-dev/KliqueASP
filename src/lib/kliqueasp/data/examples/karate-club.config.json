@@ -15,5 +15,10 @@
       "direction": "undirected",
       "identity": "simple"
     }
+  },
+  "nodeTypes": {
+    "default": {
+      "icon": "assets/KarateClub/member.png"
+    }
   }
 }

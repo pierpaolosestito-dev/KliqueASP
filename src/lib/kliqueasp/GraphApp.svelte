@@ -4253,11 +4253,8 @@
     const rawTypeIcon = RAW_CONFIG?.nodeTypes?.[type]?.icon;
     if (rawTypeIcon !== undefined) return rawTypeIcon;
 
-    const defaultKnownTypeIcon = DEFAULT_GRAPH_CONFIG?.nodeTypes?.[type]?.icon;
-    if (defaultKnownTypeIcon !== undefined && type !== "default") {
-      return defaultKnownTypeIcon;
-    }
-
+    // Icons come only from the loaded configuration: a dataset that declares
+    // none is drawn with the fallback balls, never with another dataset's icons.
     const rawDefaultIcon = RAW_CONFIG?.nodeTypes?.default?.icon;
     if (rawDefaultIcon !== undefined) return rawDefaultIcon;
 

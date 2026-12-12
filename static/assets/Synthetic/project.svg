@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Synthetic graphs: node type "project" (task clipboard on a violet hexagon) -->
+  <polygon points="256,30 452,143 452,369 256,482 60,369 60,143" fill="#9333ea" stroke="#9333ea" stroke-width="20" stroke-linejoin="round"/>
+  <polygon points="256,30 452,143 452,369 256,482 60,369 60,143" fill="none" stroke="#e9d5ff" stroke-width="16" stroke-linejoin="round"/>
+  <rect x="150" y="124" width="212" height="276" rx="24" fill="#ffffff"/>
+  <rect x="204" y="100" width="104" height="52" rx="16" fill="#ffffff" stroke="#9333ea" stroke-width="12"/>
+  <g fill="none" stroke="#9333ea" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M182 208l14 14 26-28M246 208h86"/>
+    <path d="M182 276l14 14 26-28M246 276h86"/>
+    <path d="M246 344h86"/>
+  </g>
+  <rect x="184" y="330" width="30" height="30" rx="6" fill="none" stroke="#9333ea" stroke-width="10"/>
+</svg>

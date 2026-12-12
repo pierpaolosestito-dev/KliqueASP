@@ -5,6 +5,9 @@
     "labelVisibilityToggle": true,
     "nodeLabelsVisibleByDefault": false
   },
+  "nodeTypes": {
+    "person": { "icon": "assets/SocioPatterns/person.png" }
+  },
   "graphMapping": {
     "node": {
       "idField": "$.id",

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Synthetic graphs: node type "person" (researcher with an ID badge on a sky hexagon) -->
+  <polygon points="256,30 452,143 452,369 256,482 60,369 60,143" fill="#0284c7" stroke="#0284c7" stroke-width="20" stroke-linejoin="round"/>
+  <polygon points="256,30 452,143 452,369 256,482 60,369 60,143" fill="none" stroke="#bae6fd" stroke-width="16" stroke-linejoin="round"/>
+  <circle cx="256" cy="190" r="68" fill="#ffffff"/>
+  <path d="M128 394c0-80 58-128 128-128s128 48 128 128c0 6-4 10-10 10H138c-6 0-10-4-10-10z" fill="#ffffff"/>
+  <rect x="282" y="318" width="56" height="40" rx="8" fill="#0284c7"/>
+</svg>

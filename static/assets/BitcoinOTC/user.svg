@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Bitcoin OTC: node type "user" (bitcoin symbol on an orange coin) -->
+  <circle cx="256" cy="256" r="240" fill="#f7931a"/>
+  <g transform="rotate(14 256 256) translate(-12 0)" fill="#ffffff">
+    <path fill-rule="evenodd" d="M196 150H292a52 52 0 0 1 0 104H196zM238 188H286a16 16 0 0 1 0 32H238z"/>
+    <path fill-rule="evenodd" d="M196 246H302a58 58 0 0 1 0 116H196zM238 284H298a20 20 0 0 1 0 40H238z"/>
+    <rect x="172" y="150" width="34" height="38"/>
+    <rect x="172" y="324" width="34" height="38"/>
+    <rect x="214" y="110" width="24" height="48"/><rect x="262" y="110" width="24" height="48"/>
+    <rect x="214" y="354" width="24" height="48"/><rect x="262" y="354" width="24" height="48"/>
+  </g>
+</svg>

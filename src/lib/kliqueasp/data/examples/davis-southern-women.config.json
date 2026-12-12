@@ -10,6 +10,10 @@
       "scale": [12, 5]
     }
   },
+  "nodeTypes": {
+    "woman": { "icon": "assets/DavisSouthernWomen/woman.png" },
+    "event": { "icon": "assets/DavisSouthernWomen/event.png" }
+  },
   "graphMapping": {
     "node": {
       "idField": "$.id",

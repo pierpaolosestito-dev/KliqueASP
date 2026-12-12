@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- SocioPatterns: node type "person" (bust with proximity-sensor waves on a cyan badge) -->
+  <circle cx="256" cy="256" r="232" fill="#0891b2"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#a5f3fc" stroke-width="16"/>
+  <circle cx="222" cy="196" r="62" fill="#ffffff"/>
+  <path d="M106 398c0-76 50-120 116-120s116 44 116 120c0 6-4 10-10 10H116c-6 0-10-4-10-10z" fill="#ffffff"/>
+  <path d="M332 158a56 56 0 0 1 0 80M368 126a104 104 0 0 1 0 144" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="round"/>
+</svg>

@@ -9,6 +9,9 @@
       "mentorship": "#f59e0b"
     }
   },
+  "nodeTypes": {
+    "analyst": { "icon": "assets/TemporalEdgeProjection/analyst.png" }
+  },
   "graphMapping": {
     "node": {
       "idField": "$.id",

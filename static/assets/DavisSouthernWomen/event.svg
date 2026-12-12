@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Davis Southern Women: node type "event" (calendar page on an amber badge) -->
+  <circle cx="256" cy="256" r="232" fill="#d97706"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#fde68a" stroke-width="16"/>
+  <rect x="128" y="148" width="256" height="232" rx="26" fill="#ffffff"/>
+  <rect x="128" y="200" width="256" height="12" fill="#d97706"/>
+  <rect x="180" y="112" width="28" height="68" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="10"/>
+  <rect x="304" y="112" width="28" height="68" rx="12" fill="#ffffff" stroke="#d97706" stroke-width="10"/>
+  <g fill="#d97706">
+    <rect x="164" y="236" width="40" height="36" rx="6"/><rect x="236" y="236" width="40" height="36" rx="6"/><rect x="308" y="236" width="40" height="36" rx="6" opacity="0.35"/>
+    <rect x="164" y="300" width="40" height="36" rx="6" opacity="0.35"/><rect x="236" y="300" width="40" height="36" rx="6" opacity="0.35"/><rect x="308" y="300" width="40" height="36" rx="6" opacity="0.35"/>
+  </g>
+</svg>

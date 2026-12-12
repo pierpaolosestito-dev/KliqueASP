@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Gahuku-Gama: node type "subtribe" (thatched hut on an earth-brown badge) -->
+  <circle cx="256" cy="256" r="232" fill="#92400e"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#fed7aa" stroke-width="16"/>
+  <path d="M256 108 400 260H112z" fill="#ffffff" stroke="#ffffff" stroke-width="12" stroke-linejoin="round"/>
+  <path d="M256 128 196 250M256 128 316 250M256 128v122" stroke="#92400e" stroke-width="8" stroke-linecap="round"/>
+  <rect x="156" y="262" width="200" height="118" fill="#ffffff"/>
+  <path d="M230 380v-52a26 26 0 0 1 52 0v52z" fill="#92400e"/>
+  <rect x="112" y="380" width="288" height="22" rx="8" fill="#ffffff"/>
+</svg>

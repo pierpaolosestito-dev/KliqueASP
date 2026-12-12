@@ -17,6 +17,7 @@
   },
   "nodeTypes": {
     "user": {
+      "icon": "assets/BitcoinOTC/user.png",
       "color": "#4c78a8"
     }
   },

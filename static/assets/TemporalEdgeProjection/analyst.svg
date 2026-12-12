@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Temporal edge projection: node type "analyst" (bust with a clock on an indigo badge) -->
+  <circle cx="256" cy="256" r="232" fill="#4f46e5"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#c7d2fe" stroke-width="16"/>
+  <circle cx="218" cy="182" r="64" fill="#ffffff"/>
+  <path d="M96 392c0-74 54-118 122-118s122 44 122 118c0 6-4 10-10 10H106c-6 0-10-4-10-10z" fill="#ffffff"/>
+  <circle cx="346" cy="318" r="78" fill="#ffffff" stroke="#4f46e5" stroke-width="16"/>
+  <path d="M346 318v-46M346 318l32 22" stroke="#4f46e5" stroke-width="14" stroke-linecap="round"/>
+</svg>

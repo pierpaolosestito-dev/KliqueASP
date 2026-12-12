@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Davis Southern Women: node type "woman" (figure with a hair bun and a dress on a rose badge) -->
+  <circle cx="256" cy="256" r="232" fill="#db2777"/>
+  <circle cx="256" cy="256" r="232" fill="none" stroke="#fbcfe8" stroke-width="16"/>
+  <circle cx="256" cy="98" r="30" fill="#ffffff"/>
+  <circle cx="256" cy="176" r="62" fill="#ffffff"/>
+  <path d="M256 250c40 0 66 20 76 56l50 92c4 8-2 16-10 16H140c-8 0-14-8-10-16l50-92c10-36 36-56 76-56z" fill="#ffffff"/>
+</svg>

@@ -6,6 +6,9 @@
       "hina": "#ef4444"
     }
   },
+  "nodeTypes": {
+    "subtribe": { "icon": "assets/GahukuGama/subtribe.png" }
+  },
   "graphMapping": {
     "node": {
       "idField": "$.id",

@@ -16,9 +16,9 @@
     "debounceMs": 120
   },
   "nodeTypes": {
-    "person": { "color": "#38bdf8" },
-    "unit": { "color": "#f59e0b" },
-    "project": { "color": "#c084fc" }
+    "person": { "icon": "assets/Synthetic/person.png", "color": "#38bdf8" },
+    "unit": { "icon": "assets/Synthetic/unit.png", "color": "#f59e0b" },
+    "project": { "icon": "assets/Synthetic/project.png", "color": "#c084fc" }
   },
   "colors": {
     "edgeTypes": {

@@ -156,5 +156,10 @@
       "partitionSize": 8,
       "maxDurationMs": 1800000
     }
+  },
+  "nodeTypes": {
+    "person": {
+      "icon": "assets/SocioPatterns/person.png"
+    }
   }
 }
