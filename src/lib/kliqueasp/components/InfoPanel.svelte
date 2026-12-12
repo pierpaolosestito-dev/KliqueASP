@@ -36,6 +36,8 @@
   export let onViewNeighbor: (id: string) => void = () => {};
   export let onCommitNeighbor: (id: string) => void = () => {};
   export let onOpenData: () => void = () => {};
+  /** Closes the node details and returns to the overview of the whole graph. */
+  export let onClose: () => void = () => {};
 
   let neighborhoodRadius: number | undefined = 1;
   let maximumNeighborhoodRadius = 1;
@@ -255,9 +257,18 @@
 
 {#if selectedNode}
   <div class="info-panel">
-    <h3 class="info-title">
-      <button class="title-btn" type="button" on:click={openModal}>{selectedNode.label}</button>
-    </h3>
+    <div class="info-head">
+      <h3 class="info-title">
+        <button class="title-btn" type="button" on:click={openModal}>{selectedNode.label}</button>
+      </h3>
+      <button
+        class="info-close"
+        type="button"
+        aria-label={`Close ${selectedNode.label} and return to the whole graph`}
+        title="Close and return to the whole graph"
+        on:click={onClose}
+      >✕</button>
+    </div>
 
     <p><strong>Degree:</strong> {selectedNode.degree}</p>
 
@@ -559,6 +570,35 @@
   .info-title {
     margin: 0;
     font-size: var(--info-title-size);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .info-close {
+    flex: none;
+    border: none;
+    background: var(--modal-close-bg, rgba(148, 163, 184, 0.18));
+    color: inherit;
+    border-radius: 6px;
+    width: 26px;
+    height: 26px;
+    cursor: pointer;
+  }
+
+  .info-close:hover {
+    background: rgba(148, 163, 184, 0.32);
+  }
+
+  .info-close:focus-visible {
+    outline: 2px solid var(--focus-color, #2563eb);
+    outline-offset: 2px;
   }
 
   .back-btn {

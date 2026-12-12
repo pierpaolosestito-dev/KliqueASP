@@ -31,7 +31,8 @@
   } from "$lib/kliqueasp/graph/projectFile";
   import { GraphJsonUploadReadError } from "$lib/kliqueasp/graph/graphJsonUpload";
   import { GraphJsonTextParseError, parseGraphJsonTexts, type GraphJsonTextInput } from "$lib/kliqueasp/graph/graphJsonText";
-  import { parseWorkspaceExampleId, type WorkspaceExampleId } from "$lib/kliqueasp/graph/exampleCatalog";
+  import { isWorkspaceExampleId, parseWorkspaceExampleId, type WorkspaceExampleId } from "$lib/kliqueasp/graph/exampleCatalog";
+  import { buildNotFoundExample } from "$lib/kliqueasp/graph/notFoundGraph";
   import {
     loadWorkbenchSession,
     parseWorkbenchSession,
@@ -174,6 +175,16 @@
     return parseWorkspaceExampleId(new URLSearchParams(search).get("example"));
   }
 
+  /** The example asked for in the address bar when no example has that name, otherwise null. */
+  function readMissingWorkspaceExampleId(search: string): string | null {
+    const requested = new URLSearchParams(search).get("example");
+    return requested !== null && !isWorkspaceExampleId(requested) ? requested : null;
+  }
+
+  // Pinned 3D positions of the 404 example; they apply only while its dataset is the applied one.
+  let notFoundNodePositions: Record<string, { x: number; y: number; z: number }> | null = null;
+  let notFoundDatasetText = "";
+
   async function loadGraphApp() {
     const attempt = ++graphAppLoadAttempt;
     graphAppLoading = true;
@@ -211,13 +222,15 @@
     void loadGraphApp();
     const startAction = readWorkspaceStartAction(window.location.search);
     const exampleId = readWorkspaceExampleId(window.location.search);
+    const missingExampleId = startAction === "example" ? readMissingWorkspaceExampleId(window.location.search) : null;
     if (startAction) {
       const cleanUrl = new URL(window.location.href);
       if (startAction === "example") {
         // Keep the example in the address bar as a permalink (e.g. the paper's link to
         // the running example): reloading or sharing it reopens the same example.
+        // An unknown example keeps its name, so the address shows what was not found.
         cleanUrl.searchParams.set("start", "example");
-        cleanUrl.searchParams.set("example", exampleId);
+        cleanUrl.searchParams.set("example", missingExampleId ?? exampleId);
       } else {
         cleanUrl.searchParams.delete("start");
       }
@@ -239,7 +252,11 @@
     if (startAction === "example") {
       sessionPersistenceEnabled = false;
       sessionStatus = "Example opened in an isolated tab. Export the project to keep a copy.";
-      void loadWorkspaceExample(exampleId).finally(() => {
+      if (missingExampleId !== null) {
+        sessionStatus = "No example has this name: the 404 graph is shown instead. Nothing is saved.";
+        loadNotFoundExample(missingExampleId);
+        sessionReady = true;
+      } else void loadWorkspaceExample(exampleId).finally(() => {
         sessionReady = true;
       });
     } else {
@@ -458,6 +475,19 @@
         loadKarateExample();
         break;
     }
+  }
+
+  // Opened for an example name that does not exist: a real graph whose edges draw "404".
+  // Like every example it runs in an isolated tab, so it never reaches the saved session.
+  function loadNotFoundExample(requestedId: string) {
+    const example = buildNotFoundExample(requestedId);
+    projectName = "Example not found (404)";
+    configText = JSON.stringify(example.config, null, 2);
+    datasetText = JSON.stringify(example.dataset, null, 2);
+    notFoundNodePositions = example.positions;
+    notFoundDatasetText = datasetText;
+    applyJson();
+    projectDirty = true;
   }
 
   function loadRunningExample() {
@@ -796,6 +826,7 @@
           else if (archive.graphKey === appliedGraphKey) analysisArchiveState = archive;
         }}
         sessionRestored={sessionRestored}
+        pinnedNodePositions={notFoundDatasetText !== "" && appliedDatasetText === notFoundDatasetText ? notFoundNodePositions : null}
       />
     {/key}
   {:else}

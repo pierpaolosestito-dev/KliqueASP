@@ -12,7 +12,7 @@ test("selecting a multi-node witness fits the visible witness instead of zooming
 
   assert.match(helper, /new Set\(nodeIds\.map\(String\)\)/);
   assert.match(helper, /\.filter\(\(id\) => getNodeById\(id\)\)/);
-  assert.match(helper, /selectRoot\(rootId, "start", false\)/);
+  assert.match(helper, /selectRoot\(rootId, "visit", false\)/);
   assert.match(helper, /selectedNode = null;\s*selectedDetails = null;/);
   assert.match(helper, /selectedDetails = null;\s*persistCurrentAnalysisSession\(true\);/);
   assert.match(helper, /visibleNodeIds\.length > 1[\s\S]*?graph3D\?\.zoomToFit/);

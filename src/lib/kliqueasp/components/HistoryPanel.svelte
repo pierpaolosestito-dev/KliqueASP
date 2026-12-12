@@ -1,7 +1,9 @@
 <script lang="ts">
   export let history: { id: string; label: string }[] = [];
   export let analysisArchive: { id: string; label: string; savedAt: string }[] = [];
-  export let onJumpTo: (id: string) => void = () => {};
+  /** Position of the node shown now; -1 when no node of the history is open. */
+  export let currentIndex = -1;
+  export let onJumpTo: (id: string, index: number) => void = () => {};
   export let onDismiss: () => void = () => {};
   export let onRestoreAnalysis: (id: string) => void = () => {};
   export let onClearAnalysisArchive: () => void = () => {};
@@ -17,7 +19,14 @@
     {#if history.length > 0}
       <div class="crumbs">
         {#each history as item, i}
-          <button class="crumb" type="button" on:click={() => onJumpTo(item.id)}>
+          <button
+            class="crumb"
+            class:current={i === currentIndex}
+            type="button"
+            aria-current={i === currentIndex ? "step" : undefined}
+            title={i === currentIndex ? `${item.label} (shown now)` : `Go back to ${item.label}`}
+            on:click={() => onJumpTo(item.id, i)}
+          >
             {item.label}
           </button>
           {#if i < history.length - 1}
@@ -181,6 +190,11 @@
 
   .crumb:hover {
     background: var(--history-crumb-hover);
+  }
+
+  .crumb.current {
+    box-shadow: inset 0 0 0 2px #38bdf8;
+    font-weight: 700;
   }
 
   .sep {

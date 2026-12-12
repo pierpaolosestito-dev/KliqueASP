@@ -110,6 +110,11 @@ export function getGraphExampleCatalog(base = ""): GraphExampleCatalogEntry[] {
   ];
 }
 
+/** True when value names an example that the workspace can open. */
+export function isWorkspaceExampleId(value: string | null | undefined): value is WorkspaceExampleId {
+  return value === "karate-club" || (value != null && parseWorkspaceExampleId(value) === value);
+}
+
 export function parseWorkspaceExampleId(value: string | null | undefined): WorkspaceExampleId {
   switch (value) {
     case "running-example":

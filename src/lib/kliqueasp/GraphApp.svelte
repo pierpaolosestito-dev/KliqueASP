@@ -420,6 +420,11 @@
   export let onHistoryChange: (entries: WorkbenchHistoryEntry[]) => void = () => {};
   export let sessionGraphKey = "";
   export let sessionRestored = false;
+  /**
+   * View-only positions that pin nodes in the 3D layout (used by the 404 example to keep
+   * its digits readable). They are not part of the data or of the configuration.
+   */
+  export let pinnedNodePositions: Record<string, { x: number; y: number; z: number }> | null = null;
   export let initialAnalysisSession: WorkbenchAnalysisSessionSnapshot | null = null;
   export let onAnalysisSessionChange: (snapshot: WorkbenchAnalysisSessionSnapshot | null) => void = () => {};
   export let initialAnalysisArchive: WorkbenchAnalysisArchiveSnapshot | null = null;
@@ -2679,6 +2684,12 @@
     graph3D
       ?.linkCurvature((link: GraphDisplayLink) => graphDisplayLinkCurves.get(link)?.curvature ?? 0)
       .linkCurveRotation((link: GraphDisplayLink) => graphDisplayLinkCurves.get(link)?.rotation ?? 0);
+    if (pinnedNodePositions) {
+      for (const node of displayNodes) {
+        const position = pinnedNodePositions[String(node.id)];
+        if (position) Object.assign(node, { fx: position.x, fy: position.y, fz: position.z });
+      }
+    }
     graph3D?.graphData({ ...data, nodes: displayNodes, links: displayLinks });
   }
 
@@ -3946,21 +3957,21 @@
     onHistoryChange(history);
   }
 
-  function startHistory(id: string, label: string) {
-    updateHistory([{ id, label }]);
-  }
+  // The history is the trail of every node visited on this graph. Going back
+  // to an entry only moves the current position: no visited node is dropped.
+  let currentHistoryIndex = -1;
 
   function pushHistory(id: string, label: string) {
-    if (history[history.length - 1]?.id === id) return;
+    if (history[history.length - 1]?.id === id) {
+      currentHistoryIndex = history.length - 1;
+      return;
+    }
     updateHistory([...history, { id, label }]);
-  }
-
-  function truncateHistoryTo(id: string) {
-    const idx = history.findIndex(h => h.id === id);
-    if (idx >= 0) updateHistory(history.slice(0, idx + 1));
+    currentHistoryIndex = history.length - 1;
   }
 
   function clearHistory() {
+    currentHistoryIndex = -1;
     if (!historyRestoredForGraph) {
       history = [];
       return;
@@ -4647,6 +4658,16 @@
     if (mobileViewMenuElement) mobileViewMenuElement.open = false;
   }
 
+  // Toolbar menus are exclusive: opening one closes any other open menu, except
+  // the menu it sits in (the mobile View menu lives inside More).
+  function closeOtherToolbarMenus(event: Event) {
+    const opened = event.target;
+    if (!(opened instanceof HTMLDetailsElement) || !opened.open || !opened.classList.contains("toolbar-menu")) return;
+    for (const menu of toolbarElement?.querySelectorAll<HTMLDetailsElement>("details.toolbar-menu[open]") ?? []) {
+      if (menu !== opened && !menu.contains(opened) && !opened.contains(menu)) menu.open = false;
+    }
+  }
+
   function closeToolbarMenusAndRestoreFocus() {
     closeToolbarMenus();
     const focusTarget = window.matchMedia("(max-width: 900px)").matches
@@ -4954,6 +4975,27 @@
     refreshNodeVisuals();
   }
 
+  // Closing the node details returns to the overview of the whole graph: no
+  // node is selected and an isolated neighborhood is shown again in context.
+  // Filters, analysis results and the history are kept.
+  function closeNodeDetails() {
+    rootSelectedId = null;
+    selectedId = null;
+    selectedNode = null;
+    selectedDetails = null;
+    highlightedNeighbors = new Set();
+    currentHistoryIndex = -1;
+    if (neighborhoodFocusNodeIds !== null) {
+      neighborhoodFocusNodeIds = null;
+      neighborhoodFocusInfo = null;
+      refreshRenderedGraphData();
+      refreshLinkVisuals();
+    }
+    refreshNodeVisuals();
+    graph3D?.zoomToFit(graphTransitionDuration(600), graphViewFitPadding);
+    persistCurrentAnalysisSession(true);
+  }
+
   function backToRoot() {
     if (!rootSelectedId) return;
     highlightedNeighbors = new Set();
@@ -4963,7 +5005,9 @@
   }
 
   // Seleziona id come nuovo nodo radice (click, ricerca, history, clique).
-  function selectRoot(id: string, historyMode: "start" | "truncate" = "start", moveCameraToNode = true) {
+  // "visit" appends the node to the history; "revisit" reopens an entry of the
+  // history (historyIndex) and leaves the history as it is.
+  function selectRoot(id: string, historyMode: "visit" | "revisit" = "visit", moveCameraToNode = true, historyIndex = -1) {
     const node = getNodeById(id);
     if (!node) return;
 
@@ -4971,8 +5015,8 @@
     selectedId = id;
     highlightedNeighbors = new Set();
 
-    if (historyMode === "start") startHistory(node.id, node.label);
-    else truncateHistoryTo(id);
+    if (historyMode === "visit") pushHistory(node.id, node.label);
+    else currentHistoryIndex = historyIndex;
 
     if (moveCameraToNode) focusNode(id);
     selectNode(id);
@@ -4990,7 +5034,7 @@
     const rootId = visibleNodeIds[0];
     if (!rootId) return;
 
-    selectRoot(rootId, "start", false);
+    selectRoot(rootId, "visit", false);
     // Selecting an analysis witness should keep the analysis panel in control;
     // the node details card would otherwise sit underneath it on the same side.
     selectedNode = null;
@@ -11421,7 +11465,7 @@
 {/if}
 
 <!-- TOOLBAR -->
-<div bind:this={toolbarElement} class="toolbar">
+<div bind:this={toolbarElement} class="toolbar" on:toggle|capture={closeOtherToolbarMenus}>
   {#if JsonEditor}
     <span class="project-name-control desktop-toolbar-control" title={jsonEditorProps?.projectName?.trim() || "Untitled project"}>
       <span class="project-name-caption">{jsonEditorProps?.projectName?.trim() || "Untitled project"}</span>
@@ -12096,6 +12140,7 @@
   onBackToRoot={backToRoot}
   onViewNeighbor={viewNeighbor}
   onOpenData={openDataPanel}
+  onClose={closeNodeDetails}
   onCommitNeighbor={(id) => {
   const node = getNodeById(id);
   commitNeighbor(id, node?.label ?? id);
@@ -12109,7 +12154,8 @@
     onDismiss={dismissHistoryPanel}
     onClearAnalysisArchive={clearAnalysisArchive}
     onRestoreAnalysis={restoreArchivedAnalysis}
-    onJumpTo={(id) => selectRoot(id, "truncate")}
+    currentIndex={currentHistoryIndex}
+    onJumpTo={(id, index) => selectRoot(id, "revisit", true, index)}
   />
 </div>
 
